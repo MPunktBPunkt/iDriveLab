@@ -1,0 +1,61 @@
+# Session-Format
+
+Schema `idrive-lab-session`, Version 1.
+
+```
+session-<id>/
+├── manifest.json
+├── metadata.json
+├── events.jsonl
+├── packets.bin
+├── packets.jsonl
+├── capabilities.json
+├── cds.jsonl
+└── rhmi/
+    ├── resources.json
+    └── events.jsonl
+```
+
+`<id>` ist UTC `yyyyMMdd-HHmmss`, bei Kollision mit `-2`, `-3`, …
+
+## manifest.json
+
+`state` ist `recording`, `complete` oder `partial`. `partial` setzt der nächste Start, wenn die App eine Aufnahme nicht geschlossen hat. `endedAt` fehlt, bis die Aufnahme geschlossen wurde.
+
+## metadata.json
+
+Telefon, Bluetooth-Name, Adresse, Kanal, App-Version. Head-Unit-Modell ist `UNKNOWN`, bis es eine Session belegt. Kein VIN-Feld. Kein Passwortfeld.
+
+## packets.bin und packets.jsonl
+
+`packets.bin` ist die Verkettung der Socket-Lesungen und -Schreibungen. `packets.jsonl` nennt Offset, Länge, Richtung und Zeit. Das ist die Evidenz. Parser dürfen sie nicht ersetzen.
+
+## events.jsonl
+
+Eine JSON-Zeile pro Ereignis:
+
+- `seq`, `timestamp` (UTC), `direction` (`PHONE_TO_HU`, `HU_TO_PHONE`, `LOCAL`)
+- `name`
+- `unknown`
+- `evidence` (`OBSERVED`, `SIMULATOR`, `UNVERIFIED`, `UNKNOWN`)
+- `protocol`: Rahmenfelder, zum Beispiel Befehl, Ports, `knownFraming`
+- `semantic`: Deutung, zum Beispiel Handshake-Zahlen oder Methodenname
+- `rawHex`: vorhanden, solange die Rohbytes klein sind oder die Nachricht unbekannt ist. Größere bekannte Nachrichten bleiben in `packets.bin` (`packetSeq`)
+
+Eine abgerissene letzte Zeile wird beim Lesen übergangen und bleibt in der Datei. Eine beschädigte Zeile in der Mitte wird als `TORN_RECORD` sichtbar gemacht.
+
+## capabilities.json
+
+In 0.1.0 absichtlich leer: `evidence=UNKNOWN`, `items=[]`. Eine `rhmi_getCapabilities`-Antwort landet in `events.jsonl` und `rhmi/events.jsonl`, nicht als erfundener Katalog.
+
+## cds.jsonl
+
+Ereignisse, deren Name mit `cds_` beginnt. Keine Property-Idents. Die sechs Ergebniswerte für eine spätere Discovery stehen im Code: `RESPONSE`, `NO_RESPONSE`, `REJECTED`, `INVALID`, `PLACEHOLDER`, `UNKNOWN`.
+
+## rhmi/
+
+`resources.json` ist leer und sagt, dass eine spätere Darstellung die Lesart dieser Console ist, nicht das Bild im Fahrzeug. `events.jsonl` enthält Ereignisse, deren Name mit `rhmi_` beginnt, einschließlich unbekannter Hashes nicht: ohne bekannten Methodennamen bleibt das Ereignis nur in `events.jsonl`.
+
+## Import und Export
+
+Export kopiert das Verzeichnis. Symbolische Links werden abgelehnt. Import verlangt Schema und Version 1 und überschreibt keine vorhandene Session. Die UI exportiert in 0.1.0 nicht. Der Benutzer muss es später ausdrücklich tun.
