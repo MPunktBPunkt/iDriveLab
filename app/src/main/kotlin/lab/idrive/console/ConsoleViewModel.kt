@@ -34,11 +34,21 @@ import java.time.Instant
 
 enum class ConsoleTab { LINK, SESSIONS, SERVER }
 
+enum class LinkPhase { IDLE, CONNECTING, CONNECTED, DISCONNECTING, ENDED, FAULT }
+
+data class LinkPeer(
+    val name: String,
+    val address: String,
+    val viaChannel: Boolean,
+)
+
 data class ConsoleUiState(
     val tab: ConsoleTab = ConsoleTab.LINK,
     val devices: List<BtDevice> = emptyList(),
     val scanning: Boolean = false,
-    val status: String = "Nicht verbunden",
+    val phase: LinkPhase = LinkPhase.IDLE,
+    val peer: LinkPeer? = null,
+    val lastEvent: String = "",
     val live: List<String> = emptyList(),
     val sessions: List<SessionSummary> = emptyList(),
     val openSession: StoredSession? = null,
@@ -126,7 +136,19 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         linkJob = viewModelScope.launch {
             var recording: lab.idrive.session.RecordingSession? = null
             try {
-                uiState.update { it.copy(status = "Verbinde…", live = emptyList(), notice = "") }
+                uiState.update {
+                    it.copy(
+                        phase = LinkPhase.CONNECTING,
+                        peer = LinkPeer(
+                            name = device.displayName(),
+                            address = address,
+                            viaChannel = byChannel,
+                        ),
+                        lastEvent = "",
+                        live = emptyList(),
+                        notice = "",
+                    )
+                }
                 val created = store.create(
                     NewSession(
                         phone = PhoneInfo(
@@ -146,7 +168,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 val opened = CapturePipeline(created)
                 opened.onEvent = { event ->
                     uiState.update { state ->
-                        state.copy(live = (state.live + formatLive(event)).takeLast(200))
+                        state.copy(
+                            live = (state.live + formatLive(event)).takeLast(200),
+                            lastEvent = event.name,
+                        )
                     }
                 }
                 opened.bluetoothConnected(device.displayName(), address)
@@ -162,18 +187,29 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     channel = if (byChannel) LinkPorts.RFCOMM_CHANNEL else null,
                     pipeline = opened,
                     onOpen = {
-                        uiState.update { it.copy(status = "Verbunden") }
+                        uiState.update { it.copy(phase = LinkPhase.CONNECTED) }
                         CaptureForegroundService.start(getApplication())
                     },
                 )
                 link = current
                 current.run()
-                uiState.update { it.copy(status = "Getrennt") }
+                uiState.update { state ->
+                    if (state.phase == LinkPhase.CONNECTED || state.phase == LinkPhase.DISCONNECTING) {
+                        state.copy(phase = LinkPhase.ENDED)
+                    } else {
+                        state.copy(
+                            phase = LinkPhase.FAULT,
+                            notice = state.notice.ifBlank { "RFCOMM hat sich nicht geöffnet." },
+                        )
+                    }
+                }
             } catch (cancelled: CancellationException) {
-                uiState.update { it.copy(status = "Getrennt") }
+                uiState.update { it.copy(phase = LinkPhase.ENDED) }
                 throw cancelled
             } catch (error: Exception) {
-                uiState.update { it.copy(status = "Fehler", notice = error.message ?: error.javaClass.simpleName) }
+                uiState.update {
+                    it.copy(phase = LinkPhase.FAULT, notice = error.message ?: error.javaClass.simpleName)
+                }
             } finally {
                 link = null
                 runCatching { recording?.close(Instant.now()) }
@@ -184,9 +220,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun disconnect() {
+        val active = link != null || linkJob?.isActive == true
         link?.close()
         linkJob?.cancel()
-        uiState.update { it.copy(status = "Trenne…") }
+        if (active) {
+            uiState.update { it.copy(phase = LinkPhase.DISCONNECTING) }
+        }
     }
 
     fun openSession(sessionId: String) {

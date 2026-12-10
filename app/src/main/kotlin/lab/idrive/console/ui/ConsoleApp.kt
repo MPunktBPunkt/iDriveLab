@@ -5,44 +5,76 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
+import lab.idrive.console.LinkPeer
+import lab.idrive.console.LinkPhase
 import lab.idrive.console.layerWord
 import lab.idrive.domain.SessionEventRecord
+import lab.idrive.session.LayerState
+
+private val CardShape = RoundedCornerShape(22.dp)
+private val ControlShape = RoundedCornerShape(14.dp)
 
 @Composable
 fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
@@ -55,65 +87,79 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
             model.refreshBonded()
         }
     }
-    MaterialTheme(colorScheme = darkColorScheme()) {
-        Scaffold { padding ->
-            Column(Modifier.fillMaxSize().padding(padding)) {
+    LabTheme {
+        Scaffold(
+            containerColor = Ink,
+            bottomBar = {
+                LabNavigation(selected = state.tab, onSelect = model::selectTab)
+            },
+        ) { padding ->
+            Column(
+                Modifier
+                    .fillMaxSize()
+                    .padding(padding)
+                    .padding(horizontal = 16.dp),
+            ) {
                 Text(
                     "iDriveLab",
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(top = 12.dp),
                     style = MaterialTheme.typography.titleLarge,
                 )
-                TabRow(selectedTabIndex = state.tab.ordinal) {
-                    Tab(selected = state.tab == ConsoleTab.LINK, onClick = { model.selectTab(ConsoleTab.LINK) }, text = { Text("Verbindung") })
-                    Tab(selected = state.tab == ConsoleTab.SESSIONS, onClick = { model.selectTab(ConsoleTab.SESSIONS) }, text = { Text("Sessions") })
-                    Tab(selected = state.tab == ConsoleTab.SERVER, onClick = { model.selectTab(ConsoleTab.SERVER) }, text = { Text("Server") })
-                }
+                Text(
+                    "Forschungsconsole",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                ConnectionHero(
+                    phase = state.phase,
+                    peer = state.peer,
+                    lastEvent = state.lastEvent,
+                    onDisconnect = model::disconnect,
+                    modifier = Modifier.padding(top = 16.dp),
+                )
                 if (state.notice.isNotBlank()) {
-                    Text(
-                        state.notice,
-                        modifier = Modifier.padding(12.dp),
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 12.sp,
-                    )
+                    Notice(state.notice, fault = state.phase == LinkPhase.FAULT)
                 }
-                when (state.tab) {
-                    ConsoleTab.LINK -> LinkTab(
-                        status = state.status,
-                        scanning = state.scanning,
-                        devices = state.devices,
-                        live = state.live,
-                        onScan = {
-                            if (missingPermissions(context).isEmpty()) {
-                                model.scan()
-                            } else {
-                                launcher.launch(missingPermissions(context))
-                            }
-                        },
-                        onBonded = {
-                            if (missingPermissions(context).isEmpty()) {
-                                model.refreshBonded()
-                            } else {
-                                launcher.launch(missingPermissions(context))
-                            }
-                        },
-                        onChannel = { model.connect(it, byChannel = true) },
-                        onSpp = { model.connect(it, byChannel = false) },
-                        onDisconnect = model::disconnect,
-                    )
-                    ConsoleTab.SESSIONS -> SessionTab(
-                        open = state.openSession,
-                        sessions = state.sessions,
-                        onOpen = model::openSession,
-                        onBack = model::closeSession,
-                    )
-                    ConsoleTab.SERVER -> ServerTab(
-                        host = state.host,
-                        port = state.port,
-                        username = state.username,
-                        hasPassword = state.hasPassword,
-                        onSave = model::saveServer,
-                        onTest = model::showSshUnavailable,
-                    )
+                Box(Modifier.weight(1f).padding(top = 12.dp)) {
+                    when (state.tab) {
+                        ConsoleTab.LINK -> LinkTab(
+                            phase = state.phase,
+                            peer = state.peer,
+                            scanning = state.scanning,
+                            devices = state.devices,
+                            live = state.live,
+                            onScan = {
+                                if (missingPermissions(context).isEmpty()) {
+                                    model.scan()
+                                } else {
+                                    launcher.launch(missingPermissions(context))
+                                }
+                            },
+                            onBonded = {
+                                if (missingPermissions(context).isEmpty()) {
+                                    model.refreshBonded()
+                                } else {
+                                    launcher.launch(missingPermissions(context))
+                                }
+                            },
+                            onChannel = { model.connect(it, byChannel = true) },
+                            onSpp = { model.connect(it, byChannel = false) },
+                        )
+                        ConsoleTab.SESSIONS -> SessionTab(
+                            open = state.openSession,
+                            sessions = state.sessions,
+                            onOpen = model::openSession,
+                            onBack = model::closeSession,
+                        )
+                        ConsoleTab.SERVER -> ServerTab(
+                            host = state.host,
+                            port = state.port,
+                            username = state.username,
+                            hasPassword = state.hasPassword,
+                            onSave = model::saveServer,
+                            onTest = model::showSshUnavailable,
+                        )
+                    }
                 }
             }
         }
@@ -121,8 +167,228 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
 }
 
 @Composable
+private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) {
+    NavigationBar(containerColor = Color(0xFF0E131A), tonalElevation = 0.dp) {
+        val colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = Signal,
+            selectedTextColor = Paper,
+            unselectedIconColor = Mist,
+            unselectedTextColor = Mist,
+            indicatorColor = Color(0xFF1A3358),
+        )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.LINK,
+            onClick = { onSelect(ConsoleTab.LINK) },
+            icon = { NavMark(NavMarkKind.LINK) },
+            label = { Text("Verbindung") },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.SESSIONS,
+            onClick = { onSelect(ConsoleTab.SESSIONS) },
+            icon = { NavMark(NavMarkKind.SESSIONS) },
+            label = { Text("Sessions") },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.SERVER,
+            onClick = { onSelect(ConsoleTab.SERVER) },
+            icon = { NavMark(NavMarkKind.SERVER) },
+            label = { Text("Server") },
+            colors = colors,
+        )
+    }
+}
+
+@Composable
+private fun ConnectionHero(
+    phase: LinkPhase,
+    peer: LinkPeer?,
+    lastEvent: String,
+    onDisconnect: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val accent = phaseAccent(phase)
+    val pulsing = phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED
+    val copy = heroCopy(phase, peer, lastEvent)
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(CardShape)
+            .background(Panel)
+            .border(1.dp, accent.copy(alpha = 0.45f), CardShape),
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            drawCircle(
+                color = accent.copy(alpha = if (phase == LinkPhase.CONNECTED) 0.18f else 0.08f),
+                radius = size.minDimension * 0.72f,
+                center = Offset(size.width * 0.92f, 0f),
+            )
+        }
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                LiveLamp(color = accent, pulsing = pulsing)
+                Text(copy.kicker, color = accent, style = MaterialTheme.typography.labelMedium)
+            }
+            Text(copy.title, style = MaterialTheme.typography.headlineSmall)
+            Text(copy.detail, color = Mist, style = MaterialTheme.typography.bodyMedium)
+            if (copy.meta.isNotBlank()) {
+                Text(copy.meta, color = Paper.copy(alpha = 0.86f), style = MaterialTheme.typography.bodyMedium)
+            }
+            if (phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED || phase == LinkPhase.DISCONNECTING) {
+                OutlinedButton(
+                    onClick = onDisconnect,
+                    enabled = phase != LinkPhase.DISCONNECTING,
+                    shape = ControlShape,
+                    modifier = Modifier.padding(top = 4.dp),
+                ) {
+                    Text(if (phase == LinkPhase.DISCONNECTING) "Trenne…" else "Trennen")
+                }
+            }
+        }
+    }
+}
+
+private enum class NavMarkKind { LINK, SESSIONS, SERVER }
+
+@Composable
+private fun NavMark(kind: NavMarkKind) {
+    val tint = LocalContentColor.current
+    Canvas(Modifier.size(22.dp)) {
+        val stroke = Stroke(width = 1.6.dp.toPx())
+        when (kind) {
+            NavMarkKind.LINK -> {
+                drawCircle(tint, radius = size.minDimension * 0.36f, style = stroke)
+                drawCircle(tint, radius = size.minDimension * 0.12f)
+            }
+            NavMarkKind.SESSIONS -> {
+                val gap = 5.dp.toPx()
+                val bar = 2.dp.toPx()
+                repeat(3) { index ->
+                    val y = size.height * 0.28f + index * gap
+                    drawRoundRect(
+                        tint,
+                        topLeft = Offset(size.width * 0.18f, y),
+                        size = Size(size.width * 0.64f, bar),
+                        cornerRadius = CornerRadius(bar, bar),
+                    )
+                }
+            }
+            NavMarkKind.SERVER -> {
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(size.width * 0.22f, size.height * 0.22f),
+                    size = Size(size.width * 0.56f, size.height * 0.56f),
+                    cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                    style = stroke,
+                )
+                drawCircle(tint, radius = 1.6.dp.toPx(), center = center)
+            }
+        }
+    }
+}
+
+private data class HeroCopy(val kicker: String, val title: String, val detail: String, val meta: String)
+
+private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, lastEvent: String): HeroCopy {
+    val transport = peer?.let { if (it.viaChannel) "RFCOMM Kanal 6" else "RFCOMM über SPP-UUID" }.orEmpty()
+    val who = peer?.let { "${it.name}  ·  ${it.address}" }.orEmpty()
+    return when (phase) {
+        LinkPhase.IDLE -> HeroCopy(
+            kicker = "BEREIT",
+            title = "Keine Verbindung",
+            detail = "Wähle eine Head Unit und öffne RFCOMM.",
+            meta = "",
+        )
+        LinkPhase.CONNECTING -> HeroCopy(
+            kicker = "VERBINDE",
+            title = peer?.name ?: "Head Unit",
+            detail = "Der Socket wird geöffnet.",
+            meta = transport,
+        )
+        LinkPhase.CONNECTED -> HeroCopy(
+            kicker = "LIVE",
+            title = "Mit der Head Unit verbunden",
+            detail = who.ifBlank { transport },
+            meta = listOf(transport, lastEvent.takeIf { it.isNotBlank() }?.let { "Letztes Ereignis  $it" })
+                .filter { !it.isNullOrBlank() }
+                .joinToString("  ·  "),
+        )
+        LinkPhase.DISCONNECTING -> HeroCopy(
+            kicker = "TRENNE",
+            title = peer?.name ?: "Head Unit",
+            detail = "Die Verbindung wird geschlossen.",
+            meta = transport,
+        )
+        LinkPhase.ENDED -> HeroCopy(
+            kicker = "GETRENNT",
+            title = "Verbindung beendet",
+            detail = who.ifBlank { "Die Head Unit ist nicht mehr verbunden." },
+            meta = transport,
+        )
+        LinkPhase.FAULT -> HeroCopy(
+            kicker = "FEHLER",
+            title = "Nicht verbunden",
+            detail = who.ifBlank { "RFCOMM ist nicht zustande gekommen." },
+            meta = transport,
+        )
+    }
+}
+
+private fun phaseAccent(phase: LinkPhase): Color = when (phase) {
+    LinkPhase.CONNECTED -> Live
+    LinkPhase.CONNECTING, LinkPhase.DISCONNECTING -> Amber
+    LinkPhase.FAULT -> Fault
+    LinkPhase.ENDED -> Mist
+    LinkPhase.IDLE -> Signal
+}
+
+@Composable
+private fun LiveLamp(color: Color, pulsing: Boolean) {
+    val transition = rememberInfiniteTransition(label = "lamp")
+    val animated by transition.animateFloat(
+        initialValue = 0.35f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(tween(durationMillis = 900), RepeatMode.Reverse),
+        label = "lamp-alpha",
+    )
+    val alpha = if (pulsing) animated else 1f
+    Box(Modifier.size(14.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier
+                .size(14.dp)
+                .clip(CircleShape)
+                .background(color.copy(alpha = 0.22f * alpha)),
+        )
+        Box(
+            Modifier
+                .size(8.dp)
+                .clip(CircleShape)
+                .background(color.copy(alpha = alpha)),
+        )
+    }
+}
+
+@Composable
+private fun Notice(text: String, fault: Boolean) {
+    val tone = if (fault) Fault else Signal
+    Text(
+        text,
+        modifier = Modifier
+            .padding(top = 10.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .background(tone.copy(alpha = 0.12f))
+            .padding(horizontal = 14.dp, vertical = 10.dp),
+        color = tone,
+        style = MaterialTheme.typography.bodyMedium,
+    )
+}
+
+@Composable
 private fun LinkTab(
-    status: String,
+    phase: LinkPhase,
+    peer: LinkPeer?,
     scanning: Boolean,
     devices: List<lab.idrive.console.bluetooth.BtDevice>,
     live: List<String>,
@@ -130,38 +396,93 @@ private fun LinkTab(
     onBonded: () -> Unit,
     onChannel: (String) -> Unit,
     onSpp: (String) -> Unit,
-    onDisconnect: () -> Unit,
 ) {
-    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Status: $status", fontFamily = FontFamily.Monospace)
-        Text(
-            "Nach dem Connect sendet die App nur das INIT-Magic 12 34 56 78. Kein SAS.",
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
-        )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = onBonded) { Text("Gekoppelt") }
-            Button(onClick = onScan) { Text(if (scanning) "Suche…" else "Suchen") }
-            Button(onClick = onDisconnect) { Text("Trennen") }
-        }
-        LazyColumn(Modifier.weight(1f)) {
-            items(devices, key = { it.address }) { device ->
-                Column(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    Text("${device.name}  ${if (device.bonded) "gekoppelt" else "gefunden"}", fontFamily = FontFamily.Monospace)
-                    Text(device.address, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { onChannel(device.address) }) { Text("Kanal 6") }
-                        TextButton(onClick = { onSpp(device.address) }) { Text("SPP-UUID") }
-                    }
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(bottom = 20.dp),
+    ) {
+        item {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = onBonded,
+                    shape = ControlShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+                ) { Text("Gekoppelt") }
+                OutlinedButton(onClick = onScan, shape = ControlShape) {
+                    Text(if (scanning) "Suche läuft" else "Suchen")
                 }
-                HorizontalDivider()
             }
+        }
+        if (devices.isEmpty()) {
             item {
-                Text("Live", modifier = Modifier.padding(top = 8.dp))
+                Text(
+                    "Noch keine Geräte. Zeige die gekoppelten Einträge oder starte eine Suche.",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
+        }
+        items(devices, key = { it.address }) { device ->
+            val active = peer?.address == device.address &&
+                (phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED || phase == LinkPhase.DISCONNECTING)
+            DeviceCard(device, active, onChannel, onSpp)
+        }
+        item {
+            Text(
+                "Nach dem Connect sendet die App nur das INIT-Magic 12 34 56 78. Kein SAS.",
+                color = Mist,
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+        }
+        if (live.isNotEmpty()) {
+            item { Text("Ereignisse", style = MaterialTheme.typography.titleMedium) }
             items(live) { line ->
-                Text(line, fontFamily = FontFamily.Monospace, fontSize = 12.sp)
+                Text(
+                    line,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(10.dp))
+                        .background(Panel)
+                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                    fontFamily = FontFamily.Monospace,
+                    color = Paper.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyMedium,
+                )
             }
+        }
+    }
+}
+
+@Composable
+private fun DeviceCard(
+    device: lab.idrive.console.bluetooth.BtDevice,
+    active: Boolean,
+    onChannel: (String) -> Unit,
+    onSpp: (String) -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (active) Color(0xFF142033) else Panel)
+            .border(1.dp, if (active) Signal.copy(alpha = 0.7f) else Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+            Text(device.name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+            Text(
+                if (device.bonded) "gekoppelt" else "gefunden",
+                color = if (device.bonded) Live else Mist,
+                style = MaterialTheme.typography.labelMedium,
+            )
+        }
+        Text(device.address, fontFamily = FontFamily.Monospace, color = Mist, style = MaterialTheme.typography.bodyMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 6.dp)) {
+            TextButton(onClick = { onChannel(device.address) }) { Text("Kanal 6") }
+            TextButton(onClick = { onSpp(device.address) }) { Text("SPP-UUID") }
         }
     }
 }
@@ -177,52 +498,91 @@ private fun SessionTab(
         SessionDetail(open, onBack)
         return
     }
-    LazyColumn(Modifier.fillMaxSize().padding(12.dp)) {
+    LazyColumn(
+        Modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        contentPadding = PaddingValues(bottom = 20.dp),
+    ) {
         if (sessions.isEmpty()) {
-            item { Text("Noch keine Session.", fontFamily = FontFamily.Monospace) }
+            item { Text("Noch keine Session.", color = Mist) }
         }
         items(sessions, key = { it.sessionId }) { session ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
-                Text(session.sessionId, fontFamily = FontFamily.Monospace)
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(18.dp))
+                    .background(Panel)
+                    .border(1.dp, Line, RoundedCornerShape(18.dp))
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(session.sessionId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    LayerPill("BT", session.bluetooth)
+                    LayerPill("RFCOMM", session.rfcomm)
+                    LayerPill("BCL", session.bcl)
+                    LayerPill("Etch", session.etch)
+                }
                 Text(
-                    "Bluetooth ${layerWord(session.bluetooth)}   RFCOMM ${layerWord(session.rfcomm)}   BCL ${layerWord(session.bcl)}   Etch ${layerWord(session.etch)}",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
-                )
-                Text(
-                    "${session.state}   ${session.eventCount} Ereignisse   ${session.unknownCount} unbekannt",
-                    fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp,
+                    "${session.state}   ·   ${session.eventCount} Ereignisse   ·   ${session.unknownCount} unbekannt",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodyMedium,
                 )
                 TextButton(onClick = { onOpen(session.sessionId) }) { Text("Öffnen") }
             }
-            HorizontalDivider()
         }
     }
+}
+
+@Composable
+private fun LayerPill(label: String, value: String) {
+    val (bg, fg) = when (value) {
+        LayerState.SEEN -> Color(0xFF123226) to Live
+        LayerState.FAULT -> Color(0xFF3A1818) to Fault
+        else -> PanelRaised to Mist
+    }
+    Text(
+        "$label ${layerWord(value)}",
+        modifier = Modifier
+            .clip(RoundedCornerShape(99.dp))
+            .background(bg)
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+        color = fg,
+        style = MaterialTheme.typography.labelMedium,
+    )
 }
 
 @Composable
 private fun SessionDetail(session: lab.idrive.session.StoredSession, onBack: () -> Unit) {
     val summary = session.summary
     val shown = session.events.takeLast(500)
-    Column(Modifier.fillMaxSize().padding(12.dp)) {
+    Column(Modifier.fillMaxSize()) {
         TextButton(onClick = onBack) { Text("Zurück") }
-        Text(summary.sessionId, fontFamily = FontFamily.Monospace)
-        Text("Bluetooth  ${layerWord(summary.bluetooth)}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-        Text("RFCOMM     ${layerWord(summary.rfcomm)}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-        Text("BCL        ${layerWord(summary.bcl)}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-        Text("Etch       ${layerWord(summary.etch)}", fontFamily = FontFamily.Monospace, fontSize = 13.sp)
-        Text(
-            "Capabilities  nicht dekodiert",
-            fontFamily = FontFamily.Monospace,
-            fontSize = 13.sp,
-        )
-        if (session.events.size > shown.size) {
-            Text("Anzeige: die letzten ${shown.size} von ${session.events.size}", fontSize = 12.sp)
+        Text(summary.sessionId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            modifier = Modifier.padding(vertical = 10.dp),
+        ) {
+            LayerPill("BT", summary.bluetooth)
+            LayerPill("RFCOMM", summary.rfcomm)
+            LayerPill("BCL", summary.bcl)
+            LayerPill("Etch", summary.etch)
         }
-        LazyColumn(Modifier.weight(1f)) {
+        Text("Capabilities  nicht dekodiert", color = Mist, style = MaterialTheme.typography.bodyMedium)
+        if (session.events.size > shown.size) {
+            Text("Anzeige: die letzten ${shown.size} von ${session.events.size}", color = Mist, style = MaterialTheme.typography.bodyMedium)
+        }
+        HorizontalDivider(Modifier.padding(vertical = 8.dp), color = Line)
+        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 20.dp)) {
             items(shown, key = { it.seq }) { event ->
-                Text(eventLine(event), fontFamily = FontFamily.Monospace, fontSize = 12.sp, modifier = Modifier.padding(vertical = 2.dp))
+                Text(
+                    eventLine(event),
+                    fontFamily = FontFamily.Monospace,
+                    color = Paper.copy(alpha = 0.9f),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(vertical = 3.dp),
+                )
             }
         }
     }
@@ -241,36 +601,48 @@ private fun ServerTab(
     var portText by remember(port) { mutableStateOf(port) }
     var userText by remember(username) { mutableStateOf(username) }
     var passwordText by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Die lokale Aufnahme funktioniert ohne diesen Server. Upload ist in dieser Version nicht eingebaut.",
-            fontFamily = FontFamily.Monospace,
-            fontSize = 12.sp,
+            "Die Aufnahme auf dem Telefon braucht diesen Server nicht. Ein Upload ist in dieser Version nicht eingebaut.",
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
         )
-        OutlinedTextField(hostText, { hostText = it }, label = { Text("Host / IP") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(hostText, { hostText = it }, label = { Text("Host / IP") }, modifier = Modifier.fillMaxWidth(), shape = ControlShape)
         OutlinedTextField(
             portText,
             { portText = it },
             label = { Text("Port") },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             modifier = Modifier.fillMaxWidth(),
+            shape = ControlShape,
         )
-        OutlinedTextField(userText, { userText = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(userText, { userText = it }, label = { Text("Username") }, modifier = Modifier.fillMaxWidth(), shape = ControlShape)
         OutlinedTextField(
             passwordText,
             { passwordText = it },
-            label = { Text(if (hasPassword) "Password (gesetzt)" else "Password") },
+            label = { Text(if (hasPassword) "Password, gesetzt" else "Password") },
             visualTransformation = PasswordVisualTransformation(),
             modifier = Modifier.fillMaxWidth(),
+            shape = ControlShape,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = {
-                val copy = passwordText.toCharArray()
-                passwordText = ""
-                onSave(hostText, portText, userText, copy)
-            }) { Text("Speichern") }
-            Button(onClick = onTest) { Text("Test") }
+            Button(
+                onClick = {
+                    val copy = passwordText.toCharArray()
+                    passwordText = ""
+                    onSave(hostText, portText, userText, copy)
+                },
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+            ) { Text("Speichern", fontWeight = FontWeight.Medium) }
+            OutlinedButton(onClick = onTest, shape = ControlShape) { Text("Test") }
         }
     }
 }
