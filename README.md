@@ -13,19 +13,52 @@ Private Android-Forschungsconsole für einen BMW F20 LCI mit NBT Evo. Die App is
 | Room | Die Session ist ein Verzeichnis im App-Speicher. Rohbytes bleiben dort, auch wenn ein Parser später besser wird |
 | APK `iDriveResearch-debug.apk` | Artifact `iDriveLab-debug.apk` |
 
-## Was 0.1.0 kann
+## Was die App jetzt kann
 
-- Gekoppelte und gefundene Bluetooth-Geräte anzeigen
-- RFCOMM auf Kanal 6 oder über die SPP-UUID öffnen
-- Danach nur das INIT-Magic `12 34 56 78` senden
-- BCL-Rahmen und Etch-Umschläge aus fragmentierten Lesungen zusammensetzen
-- Jede Lesung in `packets.bin` schreiben, dazu eine dreistufige Ereignisliste
-- Die Session später wieder öffnen
-- Host, Benutzer und ein Keystore-Passwort für einen späteren Debian-Server merken, ohne sie zu benutzen
+Stand 0.1.0. Das ist der lokale Forschungsclient. Am F20 ist davon noch nichts geprüft: kein Bluetooth, kein RFCOMM, keine Oberfläche auf dem Telefon.
+
+Die App hat drei Bereiche. **Verbindung**, **Sessions** und **Server**. Oben bleibt auf jedem Bildschirm eine Statuskarte.
+
+### Verbindung zur Head Unit
+
+Die Karte zeigt den Zustand, nicht nur einen Log:
+
+| Zustand | Was zu sehen ist |
+| --- | --- |
+| Bereit | Keine Verbindung |
+| Verbinde | Name des gewählten Geräts, Socket wird geöffnet |
+| Live | **Mit der Head Unit verbunden**, Name, Adresse, Kanal 6 oder SPP-UUID, letztes Ereignis |
+| Trenne | Die Verbindung wird geschlossen |
+| Getrennt | Welche Gegenstelle beendet wurde |
+| Fehler | RFCOMM ist nicht zustande gekommen |
+
+**Trennen** liegt auf derselben Karte. Das gekoppelte oder gefundene Gerät, mit dem der Socket offen ist, ist in der Liste markiert.
+
+Die Liste zeigt gekoppelte Geräte und das Ergebnis einer Suche, jeweils mit Name, Adresse und dem Vermerk gekoppelt oder gefunden. Verbinden geht über RFCOMM-Kanal 6 oder über die SPP-UUID. Kanal 10 wird nicht versucht. Nach dem Connect sendet die App einmal das INIT-Magic `12 34 56 78` und sonst nichts. Kein SAS, kein Knock.
+
+Während der Socket offen ist, läuft eine Vordergrundbenachrichtigung. Wegwischen der App beendet die Aufnahme.
+
+Darunter steht die laufende Ereignisliste: Uhrzeit, Richtung, Name, und ob die Nachricht unbekannt ist.
+
+### Aufnahme
+
+Jede Verbindung legt ein Session-Verzeichnis im App-Speicher an. Rohbytes bleiben in `packets.bin`, auch wenn ein Parser später besser wird. Daneben liegen `packets.jsonl`, `events.jsonl`, `manifest.json` und `metadata.json`. `capabilities.json`, `cds.jsonl` und `rhmi/` sind angelegt und in dieser Version leer.
+
+Eine Nachricht hat drei Ebenen, soweit der Parser reicht: Rohbytes, Protokollfelder, Deutung. Unbekannte Nachrichten werden behalten. BCL-Rahmen und Etch-Umschläge werden aus fragmentierten Lesungen zusammengesetzt. Eine Bluetooth-Lesung ist nicht eine Etch-Nachricht.
+
+Die Session wird beim Schließen der Verbindung abgeschlossen. Stirbt der Prozess vorher, markiert der nächste Start sie als `partial`.
+
+### Sessions
+
+Die Liste zeigt jede Session mit den Schichten Bluetooth, RFCOMM, BCL und Etch, jeweils gesehen, nicht gesehen oder Fehler, dazu Zustand, Ereigniszahl und Zahl der unbekannten Nachrichten. Öffnen zeigt die Chronologie. Capabilities stehen dort als nicht dekodiert.
+
+### Server
+
+Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt nur im Android Keystore und wird von dieser Version nicht wieder gelesen. Ein Verbindungstest sagt, dass SSH nicht implementiert ist. Die Aufnahme braucht den Server nicht. Die App hat keine `INTERNET`-Berechtigung.
 
 ## Was 0.1.0 nicht kann
 
-SAS, Capabilities-Katalog, CDS, RHMI-Renderer, Experimente, SSH, SFTP. Die Aufnahme braucht davon nichts. Es gibt keine `INTERNET`-Berechtigung.
+SAS, Capabilities-Katalog, CDS-Abfragen, RHMI-Renderer, Experimente, Event-Replay, SSH, SFTP, Session-Vergleich, Evidence-Export. Die Debian-Brücke ist nur beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
 
 ## Bauen
 
