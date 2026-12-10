@@ -29,6 +29,10 @@ jobs:
 
       - name: Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          # Das Paket "tools" gibt es im SDK-Repository nicht mehr.
+          # Der Action-Default installiert es trotzdem und bricht den Lauf ab.
+          packages: platform-tools
 
       - name: Platform 37.2
         run: |
