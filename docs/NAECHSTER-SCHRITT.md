@@ -1,14 +1,14 @@
 # Nächster Schritt
 
-Stand beim Herunterfahren am 2026-12-10, etwa 20:50 Uhr. Der Gradle-Build wurde auf Wunsch abgebrochen. Es gibt noch kein GitHub-Repository und noch keine APK.
+Stand beim Herunterfahren am 2026-12-10, etwa 20:50 Uhr. Es gibt noch kein GitHub-Repository. Die Debug-APK ist lokal gebaut.
 
 ## Was schon auf der Platte liegt
 
-Arbeitskopie: `/home/martin/projects/idrivelab`, Branch `main`, ein lokaler Commit. Nicht gepusht.
+Arbeitskopie: `/home/martin/projects/idrivelab`, Branch `main`, lokale Commits. Nicht gepusht.
 
 Enthalten sind die Module `:protocol`, `:domain`, `:session`, `:capture` und `:app`, die Doku unter `docs/`, und `.github/workflows/android.yml`.
 
-Vor dem Abbruch waren 22 JVM-Tests grün: protocol 13, domain 6, session 2, capture 1. Der anschließende `:app:assembleDebug` ist nicht zu Ende gelaufen. Zuerst scheiterte er an `compileSdk` 36. Das ist auf 37.2 gestellt. Der zweite Lauf wurde vom Speichermangel beendet, der dritte auf Wunsch gestoppt. `app/build/` kann deshalb unvollständig sein und wird nicht eingecheckt.
+Vor dem APK-Build waren 22 JVM-Tests grün: protocol 13, domain 6, session 2, capture 1. Ein erster `:app:assembleDebug` scheiterte an `compileSdk` 36, ein zweiter verlor den Gradle-Daemon bei Speichermangel. `compileSdk` ist danach auf 37.2 gestellt, die Heaps sind verkleinert. Der dritte Lauf endete mit `BUILD SUCCESSFUL` und hat `app/build/outputs/apk/debug/app-debug.apk` erzeugt, etwa 13 MiB, Zeitstempel 2026-12-10 20:50. Die APK ist gitignored und übersteht das Herunterfahren nur, wenn `/home/martin` erhalten bleibt. Dieser letzte Lauf hat die Tests nicht noch einmal ausgeführt. Kotlin meldet vier ungenutzte `runCatching`-Rückgaben und zwei Deprecated-APIs in der UI. Das sind Warnungen, kein Buildfehler.
 
 `compileSdk` ist 37 mit `compileSdkMinor` 2. `targetSdk` bleibt 36, `minSdk` 26. Der Workflow installiert `platforms;android-37.2` und `build-tools;36.0.0`.
 
@@ -25,25 +25,26 @@ Das System-Java unter `/usr/lib/jvm/java-21-openjdk-amd64` ist nur eine JRE. Dam
 
 Der Rechner hat 4 GiB RAM. In `gradle.properties` stehen deshalb `-Xmx1g` für Gradle und `-Xmx768m` für den Kotlin-Daemon. Diese Werte nicht wieder auf 2g setzen. Ein früherer Daemon mit `-Xmx2g` ist verschwunden, während `:app:compileDebugKotlin` lief.
 
-## Erster Befehl nach dem Start
+## Erster Blick nach dem Start
 
 ```bash
 cd /home/martin/projects/idrivelab
 export JAVA_HOME=/home/martin/jdks/jdk-21
 export PATH="$JAVA_HOME/bin:$PATH"
 test -f local.properties || echo 'sdk.dir=/home/martin/android-sdk' > local.properties
-test -f /home/martin/android-sdk/platforms/android-37.2/android.jar
-./gradlew --stop
-./gradlew clean :protocol:test :domain:test :session:test :capture:test :app:assembleDebug
+ls -lh app/build/outputs/apk/debug/app-debug.apk
 ```
 
-`clean` ist hier absichtlich. Der abgebrochene Build kann inkrementelle Reste hinterlassen haben.
+Wenn diese Datei noch da ist, nicht neu bauen. Direkt das private Repository anlegen.
 
-Die APK muss danach hier liegen:
+Fehlt die APK, denselben Build wiederholen. `clean` nur, wenn Gradle sich über einen kaputten inkrementellen Stand beschwert:
 
-`app/build/outputs/apk/debug/app-debug.apk`
+```bash
+./gradlew --stop
+./gradlew :protocol:test :domain:test :session:test :capture:test :app:assembleDebug
+```
 
-Wenn der Daemon wieder verschwindet, ist es Speicher, nicht das Protokoll. `free -h` prüfen, keine zweiten Gradle-Daemons laufen lassen, die Heap-Werte so lassen.
+Wenn der Daemon verschwindet, ist es Speicher, nicht das Protokoll. `free -h` prüfen, keine zweiten Gradle-Daemons laufen lassen, die Heap-Werte so lassen.
 
 ## Danach, noch in diesem ersten Arbeitsschritt
 
