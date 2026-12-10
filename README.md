@@ -43,7 +43,13 @@ Debug-APK, mit Android-SDK:
 ./gradlew :app:assembleDebug
 ```
 
-Das APK liegt unter `app/build/outputs/apk/debug/`. GitHub Actions lädt es als `iDriveLab-debug.apk` hoch. Der Debug-Schlüssel des Runners ist flüchtig. Eine neuere Actions-APK installiert sich nur nach dem Deinstallieren der vorherigen.
+Das APK liegt unter `app/build/outputs/apk/debug/`. GitHub Actions baut es nicht bei jedem Push. Push und Pull Request führen nur die JVM-Tests aus, ohne Android-SDK. Eine Debug-APK entsteht nur, wenn der Workflow manuell gestartet wird, und liegt dann als Artifact `iDriveLab-debug` (`iDriveLab-debug.apk`).
+
+```bash
+gh workflow run Android --repo MPunktBPunkt/iDriveLab --ref main
+```
+
+Der Debug-Schlüssel des Runners ist flüchtig. Eine neuere Actions-APK installiert sich nur nach dem Deinstallieren der vorherigen.
 
 Sideload. Kein Play Store.
 

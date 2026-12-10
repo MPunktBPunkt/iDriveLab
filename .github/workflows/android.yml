@@ -14,7 +14,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: JVM tests
+        run: |
+          unset ANDROID_HOME ANDROID_SDK_ROOT
+          ./gradlew :protocol:test :domain:test :session:test :capture:test --stacktrace
+
   apk:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -41,9 +63,6 @@ jobs:
 
       - name: Gradle
         uses: gradle/actions/setup-gradle@v4
-
-      - name: Unit tests
-        run: ./gradlew test --stacktrace
 
       - name: Debug APK
         run: ./gradlew :app:assembleDebug --stacktrace
