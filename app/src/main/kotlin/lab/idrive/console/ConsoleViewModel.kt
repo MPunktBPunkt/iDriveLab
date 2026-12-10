@@ -15,8 +15,11 @@ import lab.idrive.console.bluetooth.RfcommSockets
 import lab.idrive.console.capture.CaptureForegroundService
 import lab.idrive.console.settings.ResearchServerStore
 import lab.idrive.domain.BluetoothEndpoint
+import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
+import lab.idrive.protocol.etch.KnownRegisters
+import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
 import lab.idrive.session.NewSession
@@ -42,6 +45,12 @@ data class LinkPeer(
     val viaChannel: Boolean,
 )
 
+data class RegisterRow(
+    val name: String,
+    val outcome: String,
+    val reading: String,
+)
+
 data class ConsoleUiState(
     val tab: ConsoleTab = ConsoleTab.LINK,
     val devices: List<BtDevice> = emptyList(),
@@ -57,7 +66,12 @@ data class ConsoleUiState(
     val username: String = "",
     val hasPassword: Boolean = false,
     val notice: String = "",
+    val registers: List<RegisterRow> = defaultRegisters(),
 )
+
+private fun defaultRegisters(): List<RegisterRow> {
+    return KnownRegisters.READ.map { RegisterRow(it.name, CdsOutcome.UNKNOWN, "") }
+}
 
 class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private val catalog = BluetoothCatalog(app)
@@ -69,6 +83,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var receiver: BroadcastReceiver? = null
     private var linkJob: Job? = null
     private var link: RfcommLink? = null
+    private val traffic = Any()
+    private var nextMessageId = 1L
+    private var amHandle: Int? = null
+    private var cdsHandle: Int? = null
+    private var wantMenu = false
+    private var wantRegisters = false
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
@@ -133,6 +153,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         stopScan()
+        synchronized(traffic) {
+            nextMessageId = 1
+            amHandle = null
+            cdsHandle = null
+            wantMenu = false
+            wantRegisters = false
+        }
         linkJob = viewModelScope.launch {
             var recording: lab.idrive.session.RecordingSession? = null
             try {
@@ -147,6 +174,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         lastEvent = "",
                         live = emptyList(),
                         notice = "",
+                        registers = defaultRegisters(),
                     )
                 }
                 val created = store.create(
@@ -167,11 +195,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 recording = created
                 val opened = CapturePipeline(created)
                 opened.onEvent = { event ->
+                    val more = followUp(event)
                     uiState.update { state ->
-                        state.copy(
-                            live = (state.live + formatLive(event)).takeLast(200),
-                            lastEvent = event.name,
+                        applyReading(
+                            state.copy(
+                                live = (state.live + formatLive(event)).takeLast(200),
+                                lastEvent = event.name,
+                            ),
+                            event,
                         )
+                    }
+                    if (more.isNotEmpty()) {
+                        val target = link
+                        viewModelScope.launch(Dispatchers.IO) {
+                            if (target != null && writeFrames(target, more)) {
+                                val note = if (event.name == "_result_am_create") {
+                                    menuSentNotice()
+                                } else {
+                                    "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
+                                }
+                                uiState.update { it.copy(notice = note) }
+                            }
+                        }
                     }
                 }
                 opened.bluetoothConnected(device.displayName(), address)
@@ -215,6 +260,76 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching { recording?.close(Instant.now()) }
                 CaptureForegroundService.stop(getApplication())
                 refreshSessions()
+            }
+        }
+    }
+
+    fun offerMenu() {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update {
+                it.copy(notice = "Menüdaten gehen erst raus, wenn der Socket offen ist. Die Anmeldung macht myBMW.")
+            }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val outbound = synchronized(traffic) {
+                val handle = amHandle
+                if (handle == null) {
+                    wantMenu = true
+                    Outbound(listOf(MenuCalls.amCreate(nextMessageId++)), waiting = true)
+                } else {
+                    wantMenu = false
+                    Outbound(menuFrames(handle), waiting = false)
+                }
+            }
+            if (!writeFrames(current, outbound.frames)) {
+                uiState.update { it.copy(notice = "Die Menüdaten konnten nicht geschrieben werden.") }
+                return@launch
+            }
+            uiState.update {
+                it.copy(
+                    notice = if (outbound.waiting) {
+                        "am_create ist gesendet. Die Registrierung wartet auf den Handle in _result_am_create."
+                    } else {
+                        menuSentNotice()
+                    },
+                )
+            }
+        }
+    }
+
+    fun readRegisters() {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update {
+                it.copy(notice = "Register gehen erst raus, wenn der Socket offen ist. Die Anmeldung macht myBMW.")
+            }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val outbound = synchronized(traffic) {
+                val handle = cdsHandle
+                if (handle == null) {
+                    wantRegisters = true
+                    Outbound(listOf(MenuCalls.cdsCreate(nextMessageId++)), waiting = true)
+                } else {
+                    wantRegisters = false
+                    Outbound(registerFrames(handle), waiting = false)
+                }
+            }
+            if (!writeFrames(current, outbound.frames)) {
+                uiState.update { it.copy(notice = "Die Registeranfrage konnte nicht geschrieben werden.") }
+                return@launch
+            }
+            uiState.update {
+                it.copy(
+                    notice = if (outbound.waiting) {
+                        "cds_create ist gesendet. Die Abfrage wartet auf den Handle in _result_cds_create."
+                    } else {
+                        "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
+                    },
+                )
             }
         }
     }
@@ -283,6 +398,89 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         super.onCleared()
     }
 
+    private fun followUp(event: SessionEventRecord): List<ByteArray> {
+        if (event.direction != Direction.HU_TO_PHONE) {
+            return emptyList()
+        }
+        return synchronized(traffic) {
+            when (event.name) {
+                "_result_am_create" -> {
+                    event.semantic["result"]?.toIntOrNull()?.let { amHandle = it }
+                    val handle = amHandle
+                    if (wantMenu && handle != null) {
+                        wantMenu = false
+                        menuFrames(handle)
+                    } else {
+                        emptyList()
+                    }
+                }
+                "_result_cds_create" -> {
+                    event.semantic["result"]?.toIntOrNull()?.let { cdsHandle = it }
+                    val handle = cdsHandle
+                    if (wantRegisters && handle != null) {
+                        wantRegisters = false
+                        registerFrames(handle)
+                    } else {
+                        emptyList()
+                    }
+                }
+                else -> emptyList()
+            }
+        }
+    }
+
+    private fun menuFrames(handle: Int): List<ByteArray> {
+        val frames = ArrayList<ByteArray>()
+        frames += MenuCalls.amRegister(nextMessageId++, handle)
+        for ((model, text) in MenuCalls.LINES) {
+            frames += MenuCalls.setLine(nextMessageId++, model, text)
+        }
+        return frames
+    }
+
+    private fun registerFrames(handle: Int): List<ByteArray> {
+        return KnownRegisters.READ.map { register ->
+            MenuCalls.cdsGet(nextMessageId++, handle, register.name)
+        }
+    }
+
+    private fun writeFrames(target: RfcommLink, frames: List<ByteArray>): Boolean {
+        return frames.all { target.send(it) }
+    }
+
+    private fun applyReading(state: ConsoleUiState, event: SessionEventRecord): ConsoleUiState {
+        if (event.direction != Direction.HU_TO_PHONE) {
+            return state
+        }
+        val name = event.semantic["propertyName"] ?: return state
+        val registers = state.registers.map { row ->
+            if (row.name != name) {
+                row
+            } else when (event.name) {
+                "cds_onPropertyChangedEvent" -> {
+                    val ident = event.semantic["ident"]
+                    if (ident == "0") {
+                        row.copy(outcome = CdsOutcome.PLACEHOLDER, reading = "ident 0")
+                    } else {
+                        row.copy(
+                            outcome = CdsOutcome.RESPONSE,
+                            reading = event.semantic["propertyValue"].orEmpty(),
+                        )
+                    }
+                }
+                "_result_cds_getPropertyAsync" -> {
+                    if (row.outcome == CdsOutcome.RESPONSE || row.outcome == CdsOutcome.PLACEHOLDER) {
+                        row
+                    } else {
+                        row.copy(outcome = CdsOutcome.NO_RESPONSE, reading = "Quittung ohne Wert")
+                    }
+                }
+                else -> row
+            }
+        }
+        return state.copy(registers = registers)
+    }
+
     private fun stopScan() {
         receiver?.let { catalog.unregister(it) }
         receiver = null
@@ -318,6 +516,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun BluetoothDevice.displayName(): String {
         return runCatching { name }.getOrNull()?.takeIf { it.isNotBlank() } ?: address
     }
+}
+
+private data class Outbound(val frames: List<ByteArray>, val waiting: Boolean)
+
+private fun menuSentNotice(): String {
+    return "Menüdaten sind raus. Name ${MenuCalls.APP_NAME}, Paket ${MenuCalls.APP_PACKAGE}, " +
+        "Kategorie ${MenuCalls.CATEGORY}. Die Zeilen liegen auf den Musik-Modellen 444 bis 447. " +
+        "Ob die Head Unit sie zeichnet, zeigt die Antwort in der Session."
 }
 
 fun formatLive(event: SessionEventRecord): String {

@@ -14,7 +14,8 @@ import kotlinx.coroutines.withContext
 
 /**
  * Opens one RFCOMM socket and feeds bytes into [CapturePipeline].
- * After the socket connects, the only bytes written are the BCL INIT magic.
+ * The connect path writes the BCL INIT magic. Later writes are menu data and
+ * register reads. This class does not sign a challenge.
  */
 class RfcommLink(
     private val adapter: BluetoothAdapter,
@@ -26,6 +27,23 @@ class RfcommLink(
 ) {
     fun close() {
         runCatching { socket.close() }
+    }
+
+    fun send(bytes: ByteArray): Boolean {
+        if (!socket.isConnected) {
+            return false
+        }
+        return try {
+            synchronized(socket) {
+                socket.outputStream.write(bytes)
+                socket.outputStream.flush()
+            }
+            pipeline.outbound(bytes)
+            true
+        } catch (error: Exception) {
+            pipeline.fault(error.message ?: "Schreiben fehlgeschlagen")
+            false
+        }
     }
 
     @SuppressLint("MissingPermission")

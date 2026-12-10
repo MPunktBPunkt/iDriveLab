@@ -1,6 +1,6 @@
 # RHMI
 
-Status: Framing kann einen bekannten Methodennamen erkennen. Beschreibungen werden nicht zerlegt und nicht gezeichnet.
+Status: Framing erkennt den Methodennamen. **Menü senden** schreibt `am_registerApp` und vier `rhmi_setData` in die Musik-Modelle 444 bis 447. Eine Beschreibung wird nicht zerlegt, nicht hochgeladen und nicht gezeichnet. Die Oberfläche sagt, was gesendet wurde. Sie sagt nicht, dass das Fahrzeug die Zeile zeigt.
 
 ## Belege, die diese App noch nicht wiederholt hat
 

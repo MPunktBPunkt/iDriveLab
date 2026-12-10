@@ -1,6 +1,6 @@
 # CDS
 
-Status: nicht am Fahrzeug angebunden. Es gibt keinen Property-Katalog und keine GET/SUBSCRIBE-Knöpfe.
+Status: vier benannte Leseaufrufe sind gebaut. Am Fahrzeug ist keiner beantwortet. Es gibt keinen Schreibaufruf.
 
 ## Was schon festliegt
 
@@ -22,6 +22,8 @@ Das ist keine Pass/Fail-Skala.
 Discovery-Gruppen (`vehicle`, `driving`, `engine`, …) sind noch nicht angelegt. Sie kommen erst mit einer Liste, deren Einträge eine Quelle haben.
 
 Nachrichten, deren Etch-Name mit `cds_` beginnt, werden zusätzlich nach `cds.jsonl` geschrieben. Der Name ist die Erkennung, nicht der Fahrzeugwert.
+
+**Register lesen** sendet `cds_create` und danach `cds_getPropertyAsync` für `vehicle.language`, `vehicle.country`, `driving.speedActual` und `sensors.temperatureExterior`. Die Namen stehen in iDriveSim. Die Werte stehen hier nicht. `vehicle.VIN` fehlt in der Liste. Kommt der Name trotzdem an, zeigt die Oberfläche den Wert nicht.
 
 ## Später
 

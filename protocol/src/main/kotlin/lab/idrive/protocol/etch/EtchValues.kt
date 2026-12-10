@@ -47,6 +47,17 @@ object EtchInts {
         return encoded
     }
 
+    /**
+     * Message ids in the lab phone script are always an 8-byte long.
+     * A small id must not collapse to a single byte.
+     */
+    fun encodeMessageId(value: Long): ByteArray {
+        val encoded = ByteArray(9)
+        encoded[0] = EtchConstants.TC_LONG
+        ByteBuffer.wrap(encoded, 1, 8).order(ByteOrder.BIG_ENDIAN).putLong(value)
+        return encoded
+    }
+
     fun decode(data: ByteArray, offset: Int): Decoded? {
         if (offset >= data.size) {
             return null

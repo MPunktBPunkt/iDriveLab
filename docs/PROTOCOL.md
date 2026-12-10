@@ -57,6 +57,24 @@ Zahlen: Werte von -64 bis 127 sind ein einzelnes Byte, weil die Typcodes `0x80..
 
 Die Capability-Map wird in 0.1.0 nicht ausgepackt. `capabilities.json` bleibt `UNKNOWN` und leer.
 
+## Menü und Register
+
+Die App signiert nicht. `sas_certificate` und `sas_login` werden nicht gebaut.
+
+`MenuCalls` schreibt BCL-DATA auf Ziel 4004, Quelle 10. Die Etch-Felder folgen `EtchSdbm` und der Feldreihenfolge im Laborprofil `bt_host_fake_phone.py`:
+
+| Aufruf | Felder |
+| --- | --- |
+| `am_create` | `_messageId` |
+| `am_registerApp` | `_messageId`, `handle`, `id`, `name`, `category`, `appId`, `appName` |
+| `rhmi_setData` | `_messageId`, `handle` 23, `modelId` 444–447, `value` |
+| `cds_create` | `_messageId` |
+| `cds_getPropertyAsync` | `_messageId`, `handle`, `propertyName` |
+
+Handle 23 und die Modelle 444–447 sind die Musik-Spine aus dem B3-Feldmitschnitt. Sie sind hier `SIMULATOR` bzw. Feldbeleg einer anderen App. Eine eigene RHMI-Beschreibung wird nicht gesendet. `_messageId` ist immer ein 8-Byte-Long.
+
+Die Registrierung und die Leseaufrufe warten auf den `result`-Handle von `_result_am_create` bzw. `_result_cds_create`. Ein fehlender Handle wird nicht durch eine geratene Zahl ersetzt.
+
 ## Nicht implementiert
 
-SAS-Signatur, Zertifikate, `rhmi_setData`, CDS-Property-Katalog, RHMI-Beschreibung, HMI-Replay. Keine dieser Lücken wird mit erfundenen Feldern gefüllt.
+SAS-Signatur, Zertifikate, Capabilities-Katalog, RHMI-Beschreibung, HMI-Replay. Keine dieser Lücken wird mit erfundenen Feldern gefüllt.

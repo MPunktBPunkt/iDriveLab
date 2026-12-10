@@ -12,7 +12,7 @@ import java.time.Instant
 
 /**
  * Turns socket bytes into session events. It does not open Bluetooth and it does not speak SSH.
- * The only bytes it asks the caller to send are [initMagic].
+ * Connect writes [initMagic]. Menu and register frames are separate writes from the caller.
  */
 class CapturePipeline(
     private val recording: RecordingSession,

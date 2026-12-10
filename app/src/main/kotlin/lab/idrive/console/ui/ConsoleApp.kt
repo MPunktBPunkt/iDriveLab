@@ -69,6 +69,7 @@ import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
 import lab.idrive.console.LinkPeer
 import lab.idrive.console.LinkPhase
+import lab.idrive.console.RegisterRow
 import lab.idrive.console.layerWord
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
@@ -128,6 +129,9 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             scanning = state.scanning,
                             devices = state.devices,
                             live = state.live,
+                            registers = state.registers,
+                            onMenu = model::offerMenu,
+                            onRegisters = model::readRegisters,
                             onScan = {
                                 if (missingPermissions(context).isEmpty()) {
                                     model.scan()
@@ -392,16 +396,23 @@ private fun LinkTab(
     scanning: Boolean,
     devices: List<lab.idrive.console.bluetooth.BtDevice>,
     live: List<String>,
+    registers: List<RegisterRow>,
+    onMenu: () -> Unit,
+    onRegisters: () -> Unit,
     onScan: () -> Unit,
     onBonded: () -> Unit,
     onChannel: (String) -> Unit,
     onSpp: (String) -> Unit,
 ) {
+    val linked = phase == LinkPhase.CONNECTED
     LazyColumn(
         Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
+        item {
+            MenuCard(linked, registers, onMenu, onRegisters)
+        }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
@@ -430,7 +441,7 @@ private fun LinkTab(
         }
         item {
             Text(
-                "Nach dem Connect sendet die App nur das INIT-Magic 12 34 56 78. Kein SAS.",
+                "Nach dem Connect geht automatisch nur das INIT-Magic 12 34 56 78 raus. Menü und Register sind eigene Sendungen.",
                 color = Mist,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 6.dp),
@@ -453,6 +464,65 @@ private fun LinkTab(
             }
         }
     }
+}
+
+@Composable
+private fun MenuCard(
+    linked: Boolean,
+    registers: List<RegisterRow>,
+    onMenu: () -> Unit,
+    onRegisters: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Menü und Register", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Die Anmeldung macht die myBMW-App, wie bei AAIdrive. iDriveLab signiert nichts und liest keinen Schlüssel. Sie liefert den Menünamen und liest die benannten Register.",
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onMenu,
+                enabled = linked,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+            ) { Text("Menü senden") }
+            OutlinedButton(onClick = onRegisters, enabled = linked, shape = ControlShape) {
+                Text("Register lesen")
+            }
+        }
+        registers.forEach { row ->
+            Column(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                    Text(row.name, style = MaterialTheme.typography.bodyMedium)
+                    Text(row.outcome, color = outcomeColor(row.outcome), style = MaterialTheme.typography.labelMedium)
+                }
+                if (row.reading.isNotBlank()) {
+                    Text(
+                        row.reading,
+                        color = Paper.copy(alpha = 0.86f),
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private fun outcomeColor(outcome: String): Color = when (outcome) {
+    "RESPONSE" -> Live
+    "PLACEHOLDER", "NO_RESPONSE" -> Amber
+    "REJECTED", "INVALID" -> Fault
+    else -> Mist
 }
 
 @Composable

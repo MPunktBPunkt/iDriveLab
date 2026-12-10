@@ -5,10 +5,15 @@ import lab.idrive.protocol.bcl.BclConstants
 import lab.idrive.protocol.bcl.BclDecoder
 import lab.idrive.protocol.bcl.BclEncoder
 import lab.idrive.protocol.bcl.BclEvent
+import lab.idrive.protocol.etch.EtchFieldReader
+import lab.idrive.protocol.etch.EtchFields
 import lab.idrive.protocol.etch.EtchMethods
 import lab.idrive.protocol.etch.EtchReassembler
+import lab.idrive.protocol.etch.EtchSdbm
 import lab.idrive.protocol.etch.EtchStringMap
 import lab.idrive.protocol.etch.EtchStrings
+import lab.idrive.protocol.etch.KnownRegisters
+import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.etchWrap
 import lab.idrive.protocol.etch.syntheticMessageBody
 import lab.idrive.protocol.stream.ResearchStreamDecoder
@@ -214,5 +219,104 @@ class EtchReassemblerResidueTest {
         val pieces = EtchReassembler().feed(byteArrayOf(1, 2, 3, 4))
         val unknown = pieces.single() as lab.idrive.protocol.etch.EtchPiece.Unknown
         assertArrayEquals(byteArrayOf(1, 2, 3, 4), unknown.raw)
+    }
+}
+
+class MenuAndRegisterTest {
+    @Test
+    fun `call hashes match the lab phone script`() {
+        assertEquals(0x6306b468u, EtchFields.messageId)
+        assertEquals(0xa29699edu, EtchFields.handle)
+        assertEquals(0x5a24fcc0u, EtchFields.id)
+        assertEquals(0xe5879d30u, EtchFields.name)
+        assertEquals(0x39e94503u, EtchFields.category)
+        assertEquals(0x61d33ef7u, EtchFields.appId)
+        assertEquals(0x914a33e7u, EtchFields.appName)
+        assertEquals(0x896fef7fu, EtchFields.modelId)
+        assertEquals(0x38849bacu, EtchFields.value)
+        assertEquals(0x0e3999e5u, EtchFields.propertyName)
+        assertEquals(0xabb8be4du, EtchSdbm.bmwRemoting("am_create"))
+        assertEquals(0xd46993cau, EtchSdbm.bmwRemoting("_result_am_create"))
+        assertEquals(0x714679adu, EtchSdbm.bmwRemoting("am_registerApp"))
+        assertEquals(0x5485cd21u, EtchSdbm.bmwRemoting("rhmi_setData"))
+        assertEquals(0x3376152bu, EtchSdbm.bmwRemoting("cds_create"))
+        assertEquals(0x0c779eeeu, EtchSdbm.bmwRemoting("_result_cds_create"))
+        assertEquals(0xbaa6a200u, EtchSdbm.bmwRemoting("cds_getPropertyAsync"))
+    }
+
+    @Test
+    fun `menu frames name the app and do not carry a login`() {
+        var id = 1L
+        val frames = listOf(MenuCalls.amCreate(id++)) +
+            listOf(MenuCalls.amRegister(id++, 10)) +
+            MenuCalls.LINES.map { (model, text) -> MenuCalls.setLine(id++, model, text) }
+        val methods = frames.map { typeOf(it) }
+        assertEquals(
+            listOf("am_create", "am_registerApp", "rhmi_setData", "rhmi_setData", "rhmi_setData", "rhmi_setData"),
+            methods,
+        )
+        val register = String(frames[1], Charsets.ISO_8859_1)
+        assertTrue(register.contains(MenuCalls.APP_NAME))
+        assertTrue(register.contains(MenuCalls.APP_PACKAGE))
+        assertTrue(register.contains(MenuCalls.CATEGORY))
+        val joined = frames.joinToString("") { String(it, Charsets.ISO_8859_1) }
+        assertFalse(joined.contains("sas_certificate"))
+        assertFalse(joined.contains("sas_login"))
+        assertEquals(BclConstants.ETCH_PORT, readDest(frames[0]))
+
+        val created = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("_result_am_create"),
+            listOf(EtchFields.result to lab.idrive.protocol.etch.EtchInts.encode(10)),
+        )
+        val reply = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, MenuCalls.PHONE_SRC, created),
+        ).single { it.name == "_result_am_create" }
+        assertEquals("10", reply.semantic["result"])
+    }
+
+    @Test
+    fun `register read asks by name and keeps a vin out of the view`() {
+        assertFalse(KnownRegisters.READ.any { it.name == "vehicle.VIN" })
+        val ask = MenuCalls.cdsGet(4, 10, "vehicle.language")
+        val item = ResearchStreamDecoder().feed(ask).single { it.protocol["layer"] == "ETCH" }
+        assertEquals("cds_getPropertyAsync", item.name)
+        assertEquals("vehicle.language", item.semantic["propertyName"])
+        assertEquals("10", item.semantic["handle"])
+
+        val event = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("cds_onPropertyChangedEvent"),
+            listOf(
+                EtchFields.ident to EtchStrings.encode("83"),
+                EtchFields.propertyName to EtchStrings.encode("vehicle.language"),
+                EtchFields.propertyValue to EtchStrings.encode("""{"language":1}"""),
+            ),
+        )
+        val seen = EtchFieldReader.read(event)
+        assertEquals("83", seen.ident)
+        assertEquals("vehicle.language", seen.propertyName)
+        assertEquals("""{"language":1}""", seen.propertyValue)
+
+        val vin = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("cds_onPropertyChangedEvent"),
+            listOf(
+                EtchFields.propertyName to EtchStrings.encode("vehicle.VIN"),
+                EtchFields.propertyValue to EtchStrings.encode("""{"VIN":"WBAEXAMPLE0000000"}"""),
+            ),
+        )
+        val hidden = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, 9, vin),
+        ).single { it.name == "cds_onPropertyChangedEvent" }
+        assertEquals("vehicle.VIN", hidden.semantic["propertyName"])
+        assertEquals("[nicht angezeigt]", hidden.semantic["propertyValue"])
+        assertFalse(hidden.semantic.values.any { it.contains("WBAEXAMPLE") })
+    }
+
+    private fun typeOf(frame: ByteArray): String? {
+        val item = ResearchStreamDecoder().feed(frame).single { it.protocol["layer"] == "ETCH" }
+        return item.semantic["method"]
+    }
+
+    private fun readDest(frame: ByteArray): Int {
+        return ((frame[4].toInt() and 0xFF) shl 8) or (frame[5].toInt() and 0xFF)
     }
 }

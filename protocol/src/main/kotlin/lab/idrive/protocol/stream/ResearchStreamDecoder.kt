@@ -6,6 +6,7 @@ import lab.idrive.protocol.bcl.BclConstants
 import lab.idrive.protocol.bcl.BclDecoder
 import lab.idrive.protocol.bcl.BclEvent
 import lab.idrive.protocol.bcl.parseHandshake
+import lab.idrive.protocol.etch.EtchFieldReader
 import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
 import lab.idrive.protocol.readU32
@@ -152,6 +153,18 @@ class ResearchStreamDecoder {
                     } else {
                         semantic["method"] = "UNKNOWN"
                     }
+                    val fields = EtchFieldReader.read(message.body)
+                    fields.result?.let { semantic["result"] = it.toString() }
+                    fields.handle?.let { semantic["handle"] = it.toString() }
+                    fields.modelId?.let { semantic["modelId"] = it.toString() }
+                    fields.ident?.let { semantic["ident"] = it }
+                    fields.propertyName?.let { semantic["propertyName"] = it }
+                    if (fields.propertyName == "vehicle.VIN") {
+                        semantic["propertyValue"] = "[nicht angezeigt]"
+                    } else {
+                        fields.propertyValue?.let { semantic["propertyValue"] = it.take(180) }
+                    }
+                    fields.text?.let { semantic["text"] = it.take(180) }
                     StreamItem(
                         name = message.method ?: "ETCH",
                         raw = message.raw,

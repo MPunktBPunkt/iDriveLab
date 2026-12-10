@@ -34,7 +34,14 @@ Die Karte zeigt den Zustand, nicht nur einen Log:
 
 **Trennen** liegt auf derselben Karte. Das gekoppelte oder gefundene Gerät, mit dem der Socket offen ist, ist in der Liste markiert.
 
-Die Liste zeigt gekoppelte Geräte und das Ergebnis einer Suche, jeweils mit Name, Adresse und dem Vermerk gekoppelt oder gefunden. Verbinden geht über RFCOMM-Kanal 6 oder über die SPP-UUID. Kanal 10 wird nicht versucht. Nach dem Connect sendet die App einmal das INIT-Magic `12 34 56 78` und sonst nichts. Kein SAS, kein Knock.
+Die Liste zeigt gekoppelte Geräte und das Ergebnis einer Suche, jeweils mit Name, Adresse und dem Vermerk gekoppelt oder gefunden. Verbinden geht über RFCOMM-Kanal 6 oder über die SPP-UUID. Kanal 10 wird nicht versucht. Nach dem Connect sendet die App einmal das INIT-Magic `12 34 56 78`. Kein Knock.
+
+Die Anmeldung bleibt bei der myBMW-App, wie bei AAIdrive. iDriveLab signiert keine Challenge und liest keinen Schlüssel. Auf der Verbindungskarte liegen dafür zwei Sendungen, sobald der Socket offen ist:
+
+- **Menü senden** schreibt `am_create`. Kommt `_result_am_create` mit einem Handle, folgen `am_registerApp` (Name `iDriveLab`, Paket `lab.idrive.console`, Kategorie `Multimedia`) und vier `rhmi_setData` auf die Musik-Modelle 444 bis 447. Eine RHMI-Beschreibung wird nicht hochgeladen.
+- **Register lesen** schreibt `cds_create`. Kommt der Handle, fragt die App `vehicle.language`, `vehicle.country`, `driving.speedActual` und `sensors.temperatureExterior` über `cds_getPropertyAsync`. `vehicle.VIN` wird nicht abgefragt. Ein Wert erscheint erst, wenn die Head Unit `cds_onPropertyChangedEvent` schickt. Eine VIN in so einem Ereignis bleibt aus der Anzeige.
+
+Ob die Head Unit diese Bytes auf diesem Socket annimmt, ist `UNVERIFIED`, bis eine Session die Antwort zeigt. Die Form der Nachrichten ist `SIMULATOR`.
 
 Während der Socket offen ist, läuft eine Vordergrundbenachrichtigung. Wegwischen der App beendet die Aufnahme.
 
@@ -42,9 +49,9 @@ Darunter steht die laufende Ereignisliste: Uhrzeit, Richtung, Name, und ob die N
 
 ### Aufnahme
 
-Jede Verbindung legt ein Session-Verzeichnis im App-Speicher an. Rohbytes bleiben in `packets.bin`, auch wenn ein Parser später besser wird. Daneben liegen `packets.jsonl`, `events.jsonl`, `manifest.json` und `metadata.json`. `capabilities.json`, `cds.jsonl` und `rhmi/` sind angelegt und in dieser Version leer.
+Jede Verbindung legt ein Session-Verzeichnis im App-Speicher an. Rohbytes bleiben in `packets.bin`, auch wenn ein Parser später besser wird. Daneben liegen `packets.jsonl`, `events.jsonl`, `manifest.json` und `metadata.json`. `capabilities.json` und `rhmi/resources.json` bleiben in dieser Version leer. `cds.jsonl` nimmt `cds_`-Nachrichten auf.
 
-Eine Nachricht hat drei Ebenen, soweit der Parser reicht: Rohbytes, Protokollfelder, Deutung. Unbekannte Nachrichten werden behalten. BCL-Rahmen und Etch-Umschläge werden aus fragmentierten Lesungen zusammengesetzt. Eine Bluetooth-Lesung ist nicht eine Etch-Nachricht.
+Eine Nachricht hat drei Ebenen, soweit der Parser reicht: Rohbytes, Protokollfelder, Deutung. Unbekannte Nachrichten werden behalten. BCL-Rahmen und Etch-Umschläge werden aus fragmentierten Lesungen zusammengesetzt. Eine Bluetooth-Lesung ist nicht eine Etch-Nachricht. `cds_`-Nachrichten landen zusätzlich in `cds.jsonl`. `capabilities.json` und `rhmi/resources.json` bleiben leer.
 
 Die Session wird beim Schließen der Verbindung abgeschlossen. Stirbt der Prozess vorher, markiert der nächste Start sie als `partial`.
 
@@ -58,7 +65,7 @@ Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt 
 
 ## Was 0.1.0 nicht kann
 
-SAS, Capabilities-Katalog, CDS-Abfragen, RHMI-Renderer, Experimente, Event-Replay, SSH, SFTP, Session-Vergleich, Evidence-Export. Die Debian-Brücke ist nur beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
+SAS-Signatur, Capabilities-Katalog, RHMI-Beschreibung, RHMI-Renderer, Experimente, Event-Replay, SSH, SFTP, Session-Vergleich, Evidence-Export. Die Debian-Brücke ist nur beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
 
 ## Bauen
 
