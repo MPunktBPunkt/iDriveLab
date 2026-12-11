@@ -12,6 +12,7 @@ import lab.idrive.protocol.toHex
 import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
 import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
+import lab.idrive.protocol.etch.SasCertificateResult
 import lab.idrive.protocol.readU32
 import lab.idrive.protocol.toHex
 
@@ -159,13 +160,7 @@ class ResearchStreamDecoder {
                     val fields = EtchFieldReader.read(message.body)
                     fields.result?.let { semantic["result"] = it.toString() }
                     if (message.method == "_result_sas_certificate") {
-                        val challenge = EtchFieldReader.bytesField(message.body, EtchFields.result)
-                        if (challenge != null) {
-                            semantic["challengeLength"] = challenge.size.toString()
-                            if (challenge.size == 16) {
-                                semantic["challengeHex"] = challenge.toHex()
-                            }
-                        }
+                        semantic.putAll(SasCertificateResult.decode(message.body))
                     }
                     if (message.method == "_result_sas_login") {
                         semantic["authOutcome"] = "accepted"

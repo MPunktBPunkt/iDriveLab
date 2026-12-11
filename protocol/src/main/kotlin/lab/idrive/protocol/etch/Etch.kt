@@ -44,6 +44,7 @@ object EtchMethods {
         "sas_login",
         "_result_sas_login",
         "SecurityException",
+        "ServiceException",
         "sas_permission",
         "_result_sas_permission",
         "sas_logout",

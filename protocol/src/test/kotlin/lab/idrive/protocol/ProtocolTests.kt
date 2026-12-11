@@ -265,6 +265,44 @@ class MenuAndRegisterTest {
     }
 
     @Test
+    fun `f20 capture sas certificate rejection exposes hu error text`() {
+        val body = hexToBytes(
+            "03869c6372b803868104fdc295864bbacb4d0286a5c355be688622d75bde9322" +
+                "436572746966696361746520697320696e76616c6964206f7220657870697265642e" +
+                "8186eda8c9a601866306b468870006625d25ff66f581",
+        )
+        val decoded = lab.idrive.protocol.etch.SasCertificateResult.decode(body)
+        assertEquals("rejected", decoded["authOutcome"])
+        assertEquals("Certificate is invalid or expired.", decoded["certificateError"])
+        assertNull(decoded["challengeHex"])
+    }
+
+    @Test
+    fun `sas certificate result decodes challenge or cert error`() {
+        val challenge = ByteArray(16) { (it + 1).toByte() }
+        val okBody = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("_result_sas_certificate"),
+            listOf(EtchFields.result to lab.idrive.protocol.etch.EtchBytes.encode(challenge)),
+        )
+        val ok = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, MenuCalls.PHONE_SRC, okBody),
+        ).single { it.name == "_result_sas_certificate" }
+        assertEquals("challenge", ok.semantic["authOutcome"])
+        assertEquals(challenge.joinToString("") { "%02x".format(it) }, ok.semantic["challengeHex"])
+
+        val errText = "Certificate is invalid or expired."
+        val errBody = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("_result_sas_certificate"),
+            listOf(EtchFields.result to EtchStrings.encode(errText)),
+        )
+        val err = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, MenuCalls.PHONE_SRC, errBody),
+        ).single { it.name == "_result_sas_certificate" }
+        assertEquals("rejected", err.semantic["authOutcome"])
+        assertEquals(errText, err.semantic["certificateError"])
+    }
+
+    @Test
     fun `sas frames carry certificate and login bytes`() {
         val cert = byteArrayOf(0x30, 0x01)
         val sig = ByteArray(512) { 0x15 }
@@ -350,5 +388,12 @@ class MenuAndRegisterTest {
 
     private fun readDest(frame: ByteArray): Int {
         return ((frame[4].toInt() and 0xFF) shl 8) or (frame[5].toInt() and 0xFF)
+    }
+
+    private fun hexToBytes(hex: String): ByteArray {
+        val clean = hex.replace(" ", "")
+        return ByteArray(clean.length / 2) { index ->
+            clean.substring(index * 2, index * 2 + 2).toInt(16).toByte()
+        }
     }
 }

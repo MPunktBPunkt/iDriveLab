@@ -25,7 +25,8 @@ object LinkPeerProfile {
     fun classify(bluetooth: BluetoothEndpoint): Result {
         val address = bluetooth.address.uppercase()
         val name = bluetooth.name.trim()
-        if (name.contains("38304") || address == labSimAddress) {
+        // Lab sim: fixed CSR8510 address (name may also say BMW 38304 on a real HU).
+        if (address == labSimAddress) {
             return Result(
                 headUnit = HeadUnitInfo(
                     model = "iDriveSim (BMW 38304)",

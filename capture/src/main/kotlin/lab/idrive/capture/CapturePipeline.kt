@@ -81,6 +81,23 @@ class CapturePipeline(
         record(Direction.HU_TO_PHONE, bytes, fromHeadUnit.feed(bytes))
     }
 
+    fun sasAuth(semantic: Map<String, String>) = synchronized(gate) {
+        record(
+            direction = Direction.LOCAL,
+            bytes = null,
+            items = listOf(
+                StreamItem(
+                    name = EventNames.SAS_AUTH,
+                    raw = null,
+                    protocol = emptyMap(),
+                    semantic = semantic,
+                    evidence = Evidence.OBSERVED,
+                    unknown = false,
+                ),
+            ),
+        )
+    }
+
     fun fault(message: String) = synchronized(gate) {
         record(
             direction = Direction.LOCAL,

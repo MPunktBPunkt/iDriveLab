@@ -16,7 +16,7 @@ import java.time.Instant
 
 class SessionStoreTest {
     private val phone = PhoneInfo(manufacturer = "test", model = "test", sdkInt = 0)
-    private val peer = BluetoothEndpoint(name = "BMW 38304", address = "00:00:00:00:00:00")
+    private val peer = BluetoothEndpoint(name = "BMW 38304", address = "00:1A:7D:DA:71:02")
 
     @Test
     fun `bundle keeps raw bytes and redacts a password in text fields only`() {

@@ -27,6 +27,8 @@ class RfcommLink(
     /** When true, [BluetoothSocket.connect] was already called (e.g. channel failover). */
     private val socketAlreadyConnected: Boolean = false,
 ) {
+    val capture: CapturePipeline get() = pipeline
+
     fun close() {
         runCatching { socket.close() }
     }

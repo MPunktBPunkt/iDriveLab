@@ -42,6 +42,8 @@ import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
+import lab.idrive.session.LinkPeerProfile
+import lab.idrive.session.LinkProfiles
 import lab.idrive.session.NewSession
 import lab.idrive.session.SessionStore
 import lab.idrive.session.SessionSummary
@@ -458,6 +460,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
+        if (uiState.value.authPhase == AuthPhase.REJECTED) {
+            uiState.update {
+                it.copy(
+                    notice = "Zertifikat wurde abgelehnt. Bitte trennen, neu verbinden, dann erneut anmelden.",
+                )
+            }
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             uiState.update {
                 it.copy(
@@ -466,7 +476,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     notice = "",
                 )
             }
-            val cert = security.prepareCertificate().getOrElse { error ->
+            val peer = uiState.value.peer
+            val vehicleSweep = peer?.let { endpoint ->
+                LinkPeerProfile.classify(
+                    BluetoothEndpoint(name = endpoint.name, address = endpoint.address),
+                ).linkProfile == LinkProfiles.VEHICLE_BMW
+            } ?: false
+            val cert = security.prepareCertificate(sweepVehicleAppNames = vehicleSweep).getOrElse { error ->
+                logSasAuth(
+                    "cert_prepare_failed",
+                    mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
+                )
                 uiState.update {
                     it.copy(
                         authPhase = AuthPhase.REJECTED,
@@ -476,6 +496,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 return@launch
             }
+            for (probe in security.lastCertProbes) {
+                logSasAuth("cert_probe", probe.toSemantic())
+            }
+            logSasAuth("cert_prepared", certDiagnostics())
             synchronized(traffic) {
                 wantAuth = true
             }
@@ -489,6 +513,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 return@launch
             }
+            logSasAuth(
+                "cert_sent",
+                mapOf("wireCertBytes" to cert.size.toString()) + certDiagnostics(),
+            )
             uiState.update {
                 it.copy(
                     authDetail = "Challenge von der Head Unit wird erwartet…",
@@ -818,6 +846,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 lastEvent = state.lastEvent,
                 authPhase = state.authPhase.name,
                 authDetail = state.authDetail,
+                sasTrace = security.lastDiagnostics?.traceLine().orEmpty(),
                 registerSummary = state.registers.map { row ->
                     AppStatusRegister(row.name, row.outcome, row.reading)
                 },
@@ -898,23 +927,64 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         super.onCleared()
     }
 
+    private fun logSasAuth(step: String, extra: Map<String, String> = emptyMap()) {
+        val semantic = linkedMapOf<String, String>()
+        semantic.putAll(security.lastDiagnostics?.toSemantic(step) ?: mapOf("step" to step))
+        semantic.putAll(extra)
+        if (!semantic.containsKey("step")) {
+            semantic["step"] = step
+        }
+        link?.capture?.sasAuth(semantic)
+    }
+
+    private fun certDiagnostics(): Map<String, String> {
+        val diag = security.lastDiagnostics?.toSemantic("context") ?: return emptyMap()
+        return diag.filterKeys { key ->
+            key in setOf(
+                "certSource",
+                "certByteLength",
+                "certSha256Prefix",
+                "oemPackage",
+                "appNameUsed",
+                "clientPackage",
+                "contextAttempts",
+            )
+        }
+    }
+
     private fun maybeFinishSas(event: SessionEventRecord) {
         if (event.direction != Direction.HU_TO_PHONE) {
             return
         }
         when (event.name) {
             "_result_sas_certificate" -> {
-                val pending = synchronized(traffic) {
-                    if (!wantAuth) {
-                        return
+                val waiting = synchronized(traffic) { wantAuth }
+                if (!waiting) {
+                    return
+                }
+                logSasAuth("hu_certificate_result", event.semantic)
+                val challengeHex = event.semantic["challengeHex"]
+                if (challengeHex == null || event.semantic["authOutcome"] != "challenge") {
+                    synchronized(traffic) { wantAuth = false }
+                    val detail = event.semantic["certificateError"]
+                        ?: "Head Unit hat das Zertifikat abgelehnt (keine 16-Byte-Challenge)."
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = detail,
+                            notice = "SAS abgelehnt: $detail",
+                        )
                     }
-                    event.semantic["challengeHex"]
-                } ?: return
+                    logSasAuth("cert_rejected", mapOf("certificateError" to detail.take(180)))
+                    return
+                }
+                val pending = challengeHex
                 val target = link ?: return
                 viewModelScope.launch(Dispatchers.IO) {
                     uiState.update {
                         it.copy(authPhase = AuthPhase.SIGNING, authDetail = "myBMW signiert die Challenge…")
                     }
+                    logSasAuth("signing", mapOf("challengeHex" to pending))
                     val challenge = hexToBytes(pending).getOrElse { error ->
                         uiState.update {
                             it.copy(
@@ -926,6 +996,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         return@launch
                     }
                     val signature = security.signChallenge(challenge).getOrElse { error ->
+                        logSasAuth(
+                            "sign_failed",
+                            mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
+                        )
                         uiState.update {
                             it.copy(
                                 authPhase = AuthPhase.REJECTED,
@@ -936,6 +1010,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         synchronized(traffic) { wantAuth = false }
                         return@launch
                     }
+                    logSasAuth("signed", certDiagnostics())
                     val login = synchronized(traffic) {
                         wantAuth = false
                         SasCalls.sasLogin(nextMessageId++, signature)
@@ -947,14 +1022,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                                 authDetail = "sas_login konnte nicht geschrieben werden.",
                             )
                         }
+                        logSasAuth("login_write_failed")
                         return@launch
                     }
+                    logSasAuth("login_sent", certDiagnostics())
                     uiState.update {
                         it.copy(authDetail = "Login gesendet. Antwort der Head Unit wird erwartet…")
                     }
                 }
             }
             "_result_sas_login" -> {
+                logSasAuth("hu_login_result", event.semantic)
                 when (event.semantic["authOutcome"]) {
                     "accepted" -> uiState.update {
                         it.copy(
@@ -974,6 +1052,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             "SecurityException" -> {
                 if (event.semantic["authOutcome"] == "rejected") {
+                    logSasAuth("hu_security_exception", event.semantic)
                     uiState.update { state ->
                         if (state.authPhase == AuthPhase.SIGNING ||
                             state.authPhase == AuthPhase.CERT_SENT

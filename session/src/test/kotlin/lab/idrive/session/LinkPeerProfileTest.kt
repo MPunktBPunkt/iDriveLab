@@ -22,4 +22,13 @@ class LinkPeerProfileTest {
         assertEquals(LinkProfiles.VEHICLE_BMW, result.linkProfile)
         assertEquals("OBSERVED", result.headUnit.evidence)
     }
+
+    @Test
+    fun `f20 lab name without sim mac is vehicle not simulator`() {
+        val result = LinkPeerProfile.classify(
+            BluetoothEndpoint(name = "BMW 38304", address = "D4:36:39:CF:E1:B5"),
+        )
+        assertEquals(LinkProfiles.VEHICLE_BMW, result.linkProfile)
+        assertEquals("BMW 38304", result.headUnit.model)
+    }
 }

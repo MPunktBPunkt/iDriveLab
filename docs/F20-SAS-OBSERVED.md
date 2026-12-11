@@ -1,0 +1,141 @@
+# Beobachteter SAS-Prozess am F20 (Felddaten Dez. 2026)
+
+Stand: 11. Dezember 2026. Belege: Sessions unter `~/idrive-lab/inbox/` am Research-Host, vor allem **143009** (iDriveSim), **151529–153600** (echter F20 `D4:36:39:CF:E1:B5`, BT-Name oft „BMW 38304“). App-Versionen **0.3.10** / **0.3.11**.
+
+Siehe auch [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md) (Checkliste) und iDriveSim [F20-SAS-AUTHENTISIERUNG.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-SAS-AUTHENTISIERUNG.md) (B3-Referenz).
+
+---
+
+## 1. End-to-end Ablauf (logischer Kanal)
+
+SAS läuft **nicht** über SPP-Rohbytes allein, sondern als **Etch-RPC** innerhalb von BCL-`DATA` auf Port **4004**, nachdem beide Seiten BCL-Handshake und `OPEN 4004` (plus Watchdog auf Port 3) etabliert haben.
+
+```mermaid
+sequenceDiagram
+    participant Phone as iDriveLab / myBMW
+    participant HU as F20 Head Unit
+    Note over Phone,HU: RFCOMM ch 6 oder 10, INIT 12 34 56 78
+    HU->>Phone: HANDSHAKE v5 inst 14 buf 16384
+    Phone->>HU: HANDSHAKE v5 inst 14 buf 16384
+    Phone->>HU: SELECT_PROTO, OPEN 4004/5001, Watchdog
+    Phone->>HU: sas_certificate (PKCS#7 Bündel)
+    alt Zertifikat akzeptiert
+        HU->>Phone: _result_sas_certificate (16 B Challenge)
+        Phone->>Phone: signChallenge via myBMW SecurityModule
+        Phone->>HU: sas_login (512 B Signatur)
+        HU->>Phone: _result_sas_login (Void / Erfolg)
+    else Zertifikat abgelehnt (F20 beobachtet)
+        HU->>Phone: _result_sas_certificate (Ausnahmetext, ~88 B Body)
+    end
+```
+
+**Telefon (myBMW):** iDriveLab ruft per Reflection `SecurityModule.init("bmw")`, `createSecurityContext(lab.idrive.console, appName)`, `getCertificates(handle)` und später `signChallenge(handle, 16 B)`. Private Schlüssel verbleiben in der OEM-App (native `libaudio.so` / Binder), nicht in iDriveLab.
+
+**Head Unit:** Prüft das PKCS#7 (APP_AUTH / App-Eligibility) **bevor** eine Challenge ausgegeben wird. Erfolg = `result` als **16 Byte** (`TC_BYTES`). Ablehnung = **keine** gültige Challenge; im F20-Mitschnitt ein lesbarer Fehlertext.
+
+---
+
+## 2. Was am echten F20 zuverlässig funktioniert
+
+| Schicht | Beobachtung |
+| --- | --- |
+| Bluetooth | ACL „verbunden“ zum Fahrzeug; Peer `D4:36:39:CF:E1:B5` |
+| RFCOMM | Kanal **6** direkt oder **Failover 6→10** (`RFCOMM_OPEN` in Session) |
+| BCL | `INIT`, HU→Phone→HU **HANDSHAKE** mit `version=5`, `instanceId=14`, `bufferSize=16384` (`matchesF20Reference=true`) |
+| Bootstrap 0.3.9+ | Phone **SELECT_PROTO**, **OPEN**, periodischer **Watchdog** mit HU **DATA_ACK** |
+| Etch SAS (Senden) | `sas_certificate` mit **bodyLength 3283**, PKCS#7 (`BEGIN PKCS7` im Rohstream) |
+| Latenz | Zertifikat → HU-Antwort typ. **&lt;100 ms** (z. B. Session **153600**: 49 ms) |
+
+Damit ist der **Transport und die Protokollreihenfolge** am F20 vergleichbar mit dem Labor (**143009**): dort dieselbe Zertifikatsgröße, dort aber `_result_sas_certificate` mit **16-Byte-Challenge** (bodyLength **59**).
+
+---
+
+## 3. Wo wir scheitern (Root Cause)
+
+### 3.1 HU lehnt das Zertifikat ab (nicht den Socket)
+
+In allen F20-Sessions mit SAS-Versuch liefert die HU auf `_result_sas_certificate` **keine Challenge**, sondern (im Rohframe):
+
+**`Certificate is invalid or expired.`**
+
+- Etch-**bodyLength 88** (Simulator-Erfolg: **59**).
+- Kein `sas_login`, keine `rhmi_getCapabilities`, kein Menü/CDS — erwartbar ohne gültiges SAS.
+
+Das PKCS#7 auf dem Draht ist **byteidentisch** zum Simulator-Lauf (Wire-DER SHA256-Präfix **`2edc70a9…`**, 3291 B). Der **iDriveSim-Stub** prüft die PKI nicht; der **F20** schon.
+
+### 3.2 App-Identität vs. AAIdrive
+
+AAIdrive nutzt dieselbe **myBMW-Signatur-Pipeline**, aber eine beim Connected-Stack **registrierte `appName`**-Identität (B3-Referenz: APP_AUTH-CN z. B. `a4a_app_BMWTouchCommand_Connection_00.00.10`). iDriveLab 0.3.10/0.3.11 erreichte zunächst nur:
+
+`createSecurityContext(lab.idrive.console, lab.idrive.console)` → Handle **1** → `getCertificates`.
+
+Das liefert ein myBMW-Bündel, das die HU für **diese Remote-App** nicht als gültig einstuft. **Grünes AAIdrive** überträgt sich nicht: andere App-Identität, anderer Trust-Entscheid.
+
+### 3.3 OEM-/Session-Diagnose (0.3.11, Session **153600**)
+
+LOCAL-Events **`SAS_AUTH`** bestätigen:
+
+| Schritt | Inhalt |
+| --- | --- |
+| `cert_prepared` | `oem=de.bmw.connected.mobile20.row`, `appNameUsed=lab.idrive.console`, `certSha256Prefix=4b6ac182…` (3252 B aus OEM, Wire weiter 3283 B) |
+| `cert_sent` | Zertifikat auf Port 4004 |
+| `hu_certificate_result` | `_result_sas_certificate` von HU |
+| `cert_rejected` | Keine Challenge (UI/Logik 0.3.11) |
+
+**Hinweis:** Doppeltes Tippen auf „Anmelden“ nach Ablehnung (153600, zweites `sas_certificate` ~13 s später) erzeugt **keine zweite HU-Antwort**; Status-Snapshot kann fälschlich noch `CERT_SENT` zeigen. Ab **0.3.12**: `REJECTED` sperrt erneutes Anmelden bis **Trennen**.
+
+### 3.4 Decoder-Lücke (bis 0.3.11 auf dem Telefon)
+
+F20-Ablehnungsframes kodieren den Fehlertext **nicht** als einfaches `TC_STRING` im `result`-Feld (iDriveSim: „typisierte Ausnahme ≠ Challenge“). Der Decoder schrieb deshalb oft nur `method=_result_sas_certificate` ohne `certificateError`. **0.3.12** nutzt `SasCertificateResult` (String-Scan + Etch-Strings) und setzt den HU-Text in `events.jsonl`.
+
+---
+
+## 4. Vergleich Simulator vs. F20 (gleiches Telefon, gleiches PKCS#7)
+
+| Merkmal | iDriveSim **143009** | F20 **153600** / **152346** |
+| --- | --- | --- |
+| `linkProfile` | `idrivesim` (MAC `00:1A:7D:DA:71:02`) | `vehicle-bmw` (ab 0.3.11) |
+| `_result_sas_certificate` | `challengeHex` 16 B | Fehlertext, body 88 B |
+| `sas_login` | ja, angenommen | nein |
+| Caps / CDS | 176 / 31 Register | nein |
+| SAS blocker | — | **Zertifikats- / App-Eligibility** |
+
+---
+
+## 5. Was wir tun (Repo-Stand 0.3.12)
+
+1. **Dekodierung** — `SasCertificateResult` für F20-Ablehnungen; HU-Text in UI und `events.jsonl`.
+2. **F20 OEM-Sweep** — Bei `vehicle-bmw` alle `createSecurityContext`-/`appName`-Kandidaten (TouchCommand / AAIdrive zuerst) durchprobieren, je Kandidat `getCertificates` + **`SAS_AUTH` `cert_probe`** mit SHA-Präfix; gewählter Kontext für Signatur.
+3. **UX** — Nach `REJECTED` kein erneutes Anmelden ohne Trennen.
+4. **Optional** — Manuelles PKCS#7: `Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b` (nur HU-vertrauenswürdiges Material, **nicht** ins Git).
+
+### Was SAS-Grün am F20 wirklich braucht
+
+Eines von:
+
+- Ein von der HU akzeptiertes **APP_AUTH-PKCS#7** für die Remote-App-Identität, mit der signiert wird (offizielle Freigabe / gültiges Lab-Material), **oder**
+- Einen OEM-`appName` + Zertifikatskette, die zusammen dasselbe leisten wie AAIdrive (Feldtest über `cert_probe`-Zeilen in der Session).
+
+**Nicht** ausreichend: identische Wire-Bytes am Simulator, grünes AAIdrive, oder nur geänderter RFCOMM-Kanal.
+
+---
+
+## 6. Nächste Feld-Session (kurz)
+
+1. **0.3.12** installieren, AAIdrive **nicht** verbunden, F20 verbinden (Kanal egal).
+2. **Einmal** „Anmelden“ → UI **REJECTED** mit HU-Text; Session **Senden**.
+3. In `events.jsonl`: `SAS_AUTH` mit `cert_probe` (verschiedene SHA?) und `_result_sas_certificate` mit `certificateError`.
+4. Wenn alle Probes gleiche SHA und HU weiter ablehnt: Blocker ist **HU-Trust**, nicht falsches `appName`-Listing — dann nur `sas-bundle.p7b` / BMW-Freigabe oder tieferer AAIdrive-Parity-Test (Signatur + Login).
+
+---
+
+## 7. Session-Index (Auszug)
+
+| Session | App | Peer | SAS-Ergebnis |
+| --- | --- | --- | --- |
+| 20261211-143009 | 0.3.10 | Sim | Challenge + Login OK |
+| 20261211-151529 … 152346 | 0.3.10 | F20 | Zertifikat abgelehnt |
+| 20261211-153600 | 0.3.11 | F20 | `SAS_AUTH` + abgelehnt |
+| 20261211-153600+ | 0.3.12 | F20 | Zertifikats-Sweep + HU-Text im Decoder (erwartet) |
+
+Lab-Report Simulator: [lab-results-20261211-143009.md](lab-results-20261211-143009.md).

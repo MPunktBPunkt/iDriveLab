@@ -13,6 +13,27 @@ Stand: Dezember 2026. Ziel ist eine **eigene** RFCOMM-Sitzung mit vollständigem
 
 Protokollreferenz: iDriveSim [F20-SAS-Authentisierung](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-SAS-AUTHENTISIERUNG.md), [android-hilfsapp](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/ideas/android-hilfsapp.md).
 
+## Wie AAIdrive SAS schafft (und was davon auf iDriveLab übertragbar ist)
+
+Am **Draht** ist die Reihenfolge für beide Apps gleich: Phone sendet `sas_certificate` (PKCS#7-Bündel) → Head Unit antwortet mit `_result_sas_certificate` (16-Byte-Challenge **oder** Fehlertext) → Phone sendet `sas_login` (512-Byte-Signatur). Die Challenge wird **nicht** in iDriveLab gerechnet, sondern in der installierten **myBMW-/Connected-App** über `SecurityModule` / `ICarSecurityService.signChallenge` (native `libaudio.so`).
+
+Was AAIdrive **zusätzlich** mitbringt:
+
+1. **Registrierte App-Identität** — `createSecurityContext(connectedPackage, appName)` mit dem **eigenen** App-Namen, den BMW für AAIdrive im Connected-Stack kennt (nicht `lab.idrive.console`). Das PKCS#7 aus `getCertificates` ist an diese Identität gebunden.
+2. **HU-Trust** — Im Auto prüft die Head Unit, ob das Bündel gültig und für genau diese Remote-App freigegeben ist. Der **iDriveSim-Stub** nimmt dagegen oft dieselben Bytes ohne PKI-Check an.
+3. **Kein „grünes AAIdrive“-Erben** — Wenn AAIdrive vorher SAS grün zeigt, heißt das nur: *AAIdrive-Paket + AAIdrive-appName + deren Zertifikat* wurden akzeptiert. Das überträgt sich **nicht** auf iDriveLab, solange die HU kein für `lab.idrive.console` gültiges Bündel sieht.
+
+iDriveLab ab **0.3.11**: Status **REJECTED** statt hängendem **CERT_SENT**; **LOCAL** `SAS_AUTH` in `events.jsonl`. Ab **0.3.12**: HU-Fehltext im Decoder, F20-**appName-Sweep** (`cert_probe`), kein zweites „Anmelden“ nach REJECTED ohne Trennen.
+
+Ausführlicher SAS-Befund (Felddaten, Sequenzdiagramm, Root Cause): **[F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md)**.
+
+Optionen für ein echtes F20-Grün:
+
+- **PKCS#7 unter** `Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b`, das die HU für diese Remote-App akzeptiert (BMW-Freigabe / Lab-Material — **nicht** ins Repo).
+- Oder OEM-Kontext finden, bei dem `getCertificates` für `lab.idrive.console` + passendem `appName` ein **vom Auto akzeptiertes** Bündel liefert (siehe `SAS_AUTH.contextAttempts` in der Session).
+
+`linkProfile`: nur Adresse `00:1A:7D:DA:71:02` = Simulator; echter F20 mit Namen „BMW 38304“ = `vehicle-bmw`.
+
 ## Vorbereitung auf dem OnePlus
 
 1. **iDriveLab 0.3.0** (oder neuer) installieren — gleicher Debug-Signierschlüssel wie zuvor, sonst Update holen über Server oder Neuinstallation.
@@ -49,7 +70,8 @@ Protokollreferenz: iDriveSim [F20-SAS-Authentisierung](https://github.com/MPunkt
 | Symptom | Wahrscheinliche Ursache |
 | --- | --- |
 | RFCOMM timeout / kein HANDSHAKE | Nur gekoppelt, nicht verbunden; falsches BT-Gerät |
-| Keine Challenge nach Zertifikat | Etch noch nicht offen; falsche Reihenfolge; Session nur Knock (56 B) — am F20 selten bei INIT |
+| Keine Challenge nach Zertifikat | Etch noch nicht offen; falsche Reihenfolge; oder HU lehnt Zertifikat ab — UI **REJECTED**, `certificateError` in `_result_sas_certificate` / `SAS_AUTH` |
+| UI bleibt CERT_SENT (ältere APK) | HU hat String-Fehler statt Challenge geschickt — **0.3.11+** aktualisieren |
 | myBMW signiert nicht / leere Signatur | OEM-Modul nicht erreichbar; App-Paket nicht freigegeben — dann `sas-bundle.p7b` oder Blocker dokumentieren |
 | `SecurityException` auf Login | HU lehnt Zertifikat/Signatur ab — Feldmitschnitt vergleichen, **kein** zweiter Login-Versuch mit eingebettetem Schlüssel |
 | Menü ohne Wirkung trotz SAS | Capabilities, RHMI-Beschreibung oder App-Manager — trotzdem Session senden |

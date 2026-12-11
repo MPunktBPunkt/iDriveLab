@@ -148,6 +148,24 @@ object EtchStrings {
     }
 
     data class Decoded(val text: String, val size: Int)
+
+    /** Every decoded `TC_STRING` / empty string in a struct body (best-effort scan). */
+    fun collectAll(data: ByteArray): List<String> {
+        val out = ArrayList<String>()
+        var offset = 0
+        while (offset < data.size) {
+            val decoded = decode(data, offset)
+            if (decoded != null) {
+                if (decoded.text.isNotEmpty()) {
+                    out += decoded.text
+                }
+                offset += decoded.size
+            } else {
+                offset += 1
+            }
+        }
+        return out
+    }
 }
 
 object EtchStringMap {

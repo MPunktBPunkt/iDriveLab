@@ -40,6 +40,8 @@ data class AppStatusLink(
     val lastEvent: String = "",
     val authPhase: String = "",
     val authDetail: String = "",
+    /** Compact OEM cert context (sha prefix, appName, oem package) for remote triage. */
+    val sasTrace: String = "",
     val registerSummary: List<AppStatusRegister> = emptyList(),
 )
 

@@ -566,7 +566,10 @@ private fun AuthCard(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onAuth,
-                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
+                enabled = linked &&
+                    authPhase != AuthPhase.SIGNING &&
+                    authPhase != AuthPhase.CERT_SENT &&
+                    authPhase != AuthPhase.REJECTED,
                 shape = ControlShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
             ) { Text("Anmelden") }

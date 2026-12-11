@@ -17,6 +17,14 @@ class OemSecurityBridge(private val context: Context) {
     private var module: Any? = null
     private var moduleClass: Class<*>? = null
     private var securityHandle: Int? = null
+    private var appNameUsed: String? = null
+    private var lastContextAttempts: List<String> = emptyList()
+
+    var lastDiagnostics: SasOemDiagnostics? = null
+        private set
+
+    var lastCertProbes: List<CertProbeRow> = emptyList()
+        private set
 
     fun bundlePath(): String = bundleFile.absolutePath
 
@@ -34,44 +42,199 @@ class OemSecurityBridge(private val context: Context) {
         return found.toList()
     }
 
-    fun prepareCertificate(): Result<ByteArray> {
+    fun prepareCertificate(sweepVehicleAppNames: Boolean = false): Result<ByteArray> {
+        val clientPackage = context.packageName
+        lastCertProbes = emptyList()
         if (bundleFile.isFile && bundleFile.length() > 0) {
-            return Result.success(bundleFile.readBytes())
+            val bytes = bundleFile.readBytes()
+            lastDiagnostics = SasOemDiagnostics(
+                certSource = "sas-bundle.p7b",
+                certByteLength = bytes.size,
+                certSha256Prefix = sha256Prefix(bytes),
+                clientPackage = clientPackage,
+            )
+            return Result.success(bytes)
         }
         return runCatching {
-            val handle = connectModule().getOrThrow()
-            invokeBytes("getCertificates", handle) ?: error(
-                "myBMW lieferte kein Zertifikatsbündel. Lege optional PKCS#7 unter ${bundleFile.path}.",
+            if (sweepVehicleAppNames) {
+                prepareWithVehicleSweep(clientPackage)
+            } else {
+                prepareWithSingleContext(clientPackage)
+            }
+        }.onFailure {
+            lastDiagnostics = SasOemDiagnostics(
+                oemPackage = oemPackage.orEmpty(),
+                clientPackage = clientPackage,
+                contextAttempts = lastContextAttempts,
+                certSource = "failed",
+                certProbes = lastCertProbes,
             )
         }
+    }
+
+    private fun prepareWithSingleContext(clientPackage: String): ByteArray {
+        val handle = connectModule().getOrThrow()
+        return loadCertificateBytes(handle, clientPackage, emptyList())
+    }
+
+    private fun prepareWithVehicleSweep(clientPackage: String): ByteArray {
+        ensureModuleLoaded(clientPackage).getOrThrow()
+        val probes = LinkedHashMap<String, CertProbeRow>()
+        val attempts = mutableListOf<String>()
+        val appNames = VEHICLE_APP_NAME_ORDER
+            .plus(APP_NAME_CANDIDATES)
+            .plus(clientPackage)
+            .distinct()
+        for (appName in appNames) {
+            releaseSecurityContextOnly()
+            val handle = invokeIntOn(
+                moduleClass!!,
+                module!!,
+                "createSecurityContext",
+                clientPackage,
+                appName,
+            )
+            attempts += "$clientPackage+$appName=${handle ?: 0}"
+            if (handle == null || handle <= 0) {
+                continue
+            }
+            val bytes = invokeBytes("getCertificates", handle)
+            if (bytes == null || bytes.isEmpty()) {
+                releaseSecurityContextOnly()
+                continue
+            }
+            val row = CertProbeRow(
+                appName = appName,
+                handle = handle,
+                certByteLength = bytes.size,
+                certSha256Prefix = sha256Prefix(bytes),
+            )
+            probes[appName] = row
+            releaseSecurityContextOnly()
+        }
+        lastContextAttempts = attempts
+        lastCertProbes = probes.values.toList()
+        if (lastCertProbes.isEmpty()) {
+            error(
+                "Kein myBMW-Zertifikat für einen der App-Namen. Versuche: " +
+                    attempts.joinToString(", ").take(200),
+            )
+        }
+        val pick = selectVehicleCertificate(lastCertProbes)
+        val marked = lastCertProbes.map { row ->
+            row.copy(selected = row.appName == pick.appName)
+        }
+        lastCertProbes = marked
+        releaseSecurityContextOnly()
+        val activeHandle = invokeIntOn(
+            moduleClass!!,
+            module!!,
+            "createSecurityContext",
+            clientPackage,
+            pick.appName,
+        ) ?: error("createSecurityContext für ${pick.appName} nach Sweep fehlgeschlagen.")
+        securityHandle = activeHandle
+        appNameUsed = pick.appName
+        val bytes = invokeBytes("getCertificates", activeHandle)
+            ?: error("getCertificates für ${pick.appName} fehlgeschlagen.")
+        lastDiagnostics = SasOemDiagnostics(
+            oemPackage = oemPackage.orEmpty(),
+            securityClass = moduleClass?.name.orEmpty(),
+            securityHandle = pick.handle,
+            appNameUsed = pick.appName,
+            clientPackage = clientPackage,
+            contextAttempts = lastContextAttempts,
+            certSource = "oem_getCertificates_vehicle_sweep",
+            certByteLength = bytes.size,
+            certSha256Prefix = sha256Prefix(bytes),
+            certProbes = marked,
+        )
+        return bytes
+    }
+
+    private fun selectVehicleCertificate(probes: List<CertProbeRow>): CertProbeRow {
+        for (preferred in VEHICLE_APP_NAME_ORDER) {
+            val row = probes.firstOrNull { it.appName == preferred }
+            if (row != null) {
+                return row
+            }
+        }
+        return probes.first()
+    }
+
+    private fun loadCertificateBytes(
+        handle: Int,
+        clientPackage: String,
+        probes: List<CertProbeRow>,
+    ): ByteArray {
+        val bytes = invokeBytes("getCertificates", handle) ?: error(
+            "myBMW lieferte kein Zertifikatsbündel. Lege optional PKCS#7 unter ${bundleFile.path}.",
+        )
+        lastDiagnostics = SasOemDiagnostics(
+            oemPackage = oemPackage.orEmpty(),
+            securityClass = moduleClass?.name.orEmpty(),
+            securityHandle = handle,
+            appNameUsed = appNameUsed.orEmpty(),
+            clientPackage = clientPackage,
+            contextAttempts = lastContextAttempts,
+            certSource = "oem_getCertificates",
+            certByteLength = bytes.size,
+            certSha256Prefix = sha256Prefix(bytes),
+            certProbes = probes,
+        )
+        return bytes
     }
 
     fun signChallenge(challenge: ByteArray): Result<ByteArray> {
         require(challenge.size == 16) { "Challenge muss 16 Byte haben, war ${challenge.size}." }
         return runCatching {
             val handle = connectModule().getOrThrow()
-            invokeBytes("signChallenge", handle, challenge)
+            val signature = invokeBytes("signChallenge", handle, challenge)
                 ?: error("myBMW hat keine Signatur geliefert.")
+            val prior = lastDiagnostics ?: SasOemDiagnostics()
+            lastDiagnostics = prior.copy(signatureByteLength = signature.size)
+            signature
         }
     }
 
     fun release() {
-        val handle = securityHandle
-        val clazz = moduleClass
-        val instance = module
-        if (handle != null && clazz != null && instance != null) {
-            runCatching { invokeVoid("releaseSecurityContext", handle) }
-            runCatching { invokeVoid("destroy", handle) }
-        }
-        securityHandle = null
+        releaseSecurityContextOnly()
         runCatching { invokeVoid("deInit") }
         module = null
         moduleClass = null
         oemPackage = null
+        lastCertProbes = emptyList()
+    }
+
+    private fun releaseSecurityContextOnly() {
+        val handle = securityHandle
+        val clazz = moduleClass
+        val instance = module
+        if (handle != null && clazz != null && instance != null) {
+            runCatching { invokeVoidOn(clazz, instance, "releaseSecurityContext", handle) }
+            runCatching { invokeVoidOn(clazz, instance, "destroy", handle) }
+        }
+        securityHandle = null
+        appNameUsed = null
     }
 
     private fun connectModule(): Result<Int> {
         securityHandle?.let { return Result.success(it) }
+        val clientPackage = context.packageName
+        return ensureModuleLoaded(clientPackage).mapCatching {
+            createSecurityHandle(moduleClass!!, module!!, clientPackage)
+                ?: error(
+                    "createSecurityContext für $clientPackage fehlgeschlagen " +
+                        "(myBMW-Paket ${oemPackage}; Versuche: " +
+                        lastContextAttempts.joinToString(", ").take(200),
+                )
+        }
+    }
+
+    private fun ensureModuleLoaded(clientPackage: String): Result<Unit> {
+        if (module != null && moduleClass != null) {
+            return Result.success(Unit)
+        }
         val pkg = installedOemPackages().firstOrNull()
             ?: return Result.failure(
                 IllegalStateException("Keine myBMW-/Connected-App gefunden. Vor der Fahrt myBMW installieren und einloggen."),
@@ -86,28 +249,28 @@ class OemSecurityBridge(private val context: Context) {
                 ?: error("Security-Modul in $pkg nicht gefunden.")
             val instance = clazz.getDeclaredConstructor().newInstance()
             invokeVoidOn(clazz, instance, "init", "bmw")
-            val handle = createSecurityHandle(clazz, instance, context.packageName)
-                ?: error(
-                    "createSecurityContext für ${context.packageName} fehlgeschlagen " +
-                        "(myBMW-Paket $pkg; OEM erwartet pkg+appName).",
-                )
             oemPackage = pkg
             module = instance
             moduleClass = clazz
-            securityHandle = handle
-            handle
         }
     }
 
     private fun createSecurityHandle(clazz: Class<*>, instance: Any, clientPackage: String): Int? {
-        val appNames = listOf(clientPackage, "iDriveLab", "lab.idrive.console")
-        for (appName in appNames.distinct()) {
+        val attempts = mutableListOf<String>()
+        val appNames = (listOf(clientPackage) + APP_NAME_CANDIDATES).distinct()
+        for (appName in appNames) {
+            releaseSecurityContextOnly()
             val handle = invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, appName)
+            attempts += "$clientPackage+$appName=${handle ?: 0}"
             if (handle != null && handle > 0) {
+                lastContextAttempts = attempts
+                appNameUsed = appName
+                securityHandle = handle
                 return handle
             }
         }
-        return invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, clientPackage)
+        lastContextAttempts = attempts
+        return null
     }
 
     fun lastOemPackage(): String? = oemPackage
@@ -219,6 +382,31 @@ class OemSecurityBridge(private val context: Context) {
         private val SECURITY_SERVICE_ACTIONS = listOf(
             "com.bmwgroup.connected.bmw.SECURITY_SERVICE",
             "com.bmwgroup.connected.mini.SECURITY_SERVICE",
+        )
+
+        /**
+         * Second argument to OEM `createSecurityContext`. AAIdrive uses its own registered
+         * app id inside myBMW (package it.smart12…); these names are desk guesses for F20 tuning.
+         */
+        /** B3 APP_AUTH CN order — tried first on `vehicle-bmw` sweeps. */
+        val VEHICLE_APP_NAME_ORDER = listOf(
+            "a4a_app_BMWTouchCommand_Connection_00.00.10",
+            "BMWTouchCommand",
+            "AndroidAutoIdrive",
+            "AAIdrive",
+            "it.smart12.android.aap.aap_service",
+            "iDriveLab",
+            "lab.idrive.console",
+        )
+
+        private val APP_NAME_CANDIDATES = listOf(
+            "iDriveLab",
+            "lab.idrive.console",
+            "BMWTouchCommand",
+            "AndroidAutoIdrive",
+            "AAIdrive",
+            "it.smart12.android.aap.aap_service",
+            "a4a_app_BMWTouchCommand_Connection_00.00.10",
         )
     }
 }

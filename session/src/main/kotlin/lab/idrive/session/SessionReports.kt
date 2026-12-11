@@ -13,6 +13,8 @@ object EventNames {
     const val RFCOMM_OPEN = "RFCOMM_OPEN"
     const val RFCOMM_CLOSED = "RFCOMM_CLOSED"
     const val LINK_FAULT = "LINK_FAULT"
+    /** LOCAL auth/OEM diagnostics (not Etch wire). */
+    const val SAS_AUTH = "SAS_AUTH"
     const val INIT = "INIT"
     const val KNOCK = "KNOCK"
     const val DECODER_FAULT = "DECODER_FAULT"
