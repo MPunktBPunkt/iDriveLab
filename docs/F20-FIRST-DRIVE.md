@@ -1,0 +1,71 @@
+# Erster F20-Fahrzeugtest mit iDriveLab
+
+Stand: Dezember 2026. Ziel ist eine **eigene** RFCOMM-Sitzung mit vollständigem Mitschnitt — kein Mitlesen über AAIdrive. Die Anmeldung läuft wie bei AAIdrive über **myBMW** (Challenge signieren, kein Schlüssel in iDriveLab).
+
+## Was sich vom Simulator unterscheidet
+
+| Thema | iDriveSim | F20 im Auto |
+| --- | --- | --- |
+| SAS | Stub nimmt beliebiges Zertifikat/Login an | PKCS#7 → 16-Byte-Challenge → 512-Byte-Signatur über myBMW |
+| Menü/CDS | oft ohne vorheriges SAS | in der Regel erst nach angenommenem `sas_login` |
+| SPP-Kanal | Labor-HU | Nur **eine** App gleichzeitig; AAIdrive **beenden** oder nicht verbinden |
+| Eligibility | CoD `0x340408`, A2DP-Hinweis im Labor | Bluetooth **verbunden** (nicht nur gekoppelt); myBMW sieht das Auto |
+
+Protokollreferenz: iDriveSim [F20-SAS-Authentisierung](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-SAS-AUTHENTISIERUNG.md), [android-hilfsapp](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/ideas/android-hilfsapp.md).
+
+## Vorbereitung auf dem OnePlus
+
+1. **iDriveLab 0.3.0** (oder neuer) installieren — gleicher Debug-Signierschlüssel wie zuvor, sonst Update holen über Server oder Neuinstallation.
+2. **myBMW** installiert, Fahrzeugprofil vorhanden, **am Auto eingeloggt** (oder unmittelbar vor dem Test im Stand).
+3. **AAIdrive nicht verbunden** — die App den SPP-Kanal nicht halten lassen.
+4. **SSH-Server** in iDriveLab eingetragen und **Test** erfolgreich (Sessions später per **Senden** nach Debian).
+5. Optional: PKCS#7-Bündel nur auf dem Telefon ablegen, wenn myBMW kein Bundle für `lab.idrive.console` liefert:
+   - Pfad: `Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b`
+   - **Nicht** ins Git, nicht per SFTP hochladen, wenn es Zertifikatsmaterial enthält.
+6. Im Auto: **Motor an oder KL15**, Head Unit wach; Handy-Bluetooth mit dem Fahrzeug **verbunden**.
+
+## Ablauf in der App (Reihenfolge)
+
+1. **Verbindung** — gekoppeltes BMW-Gerät, bevorzugt **Kanal 6** (SPP-UUID als Fallback).
+2. Warten bis **Live** / INIT und Handshake in den Ereignissen erscheinen (Handshake-Referenz F20: Version 5, Instanz 14, Puffer `0x4000` — nur Hinweis, kein harter Pass/Fail).
+3. **Anmelden** — sendet `sas_certificate`, wartet auf Challenge, ruft myBMW zum Signieren auf, sendet `sas_login`.
+   - Status **AUTHENTICATED** und Hinweis „Head Unit hat sas_login angenommen“.
+   - Bei **REJECTED**: Session offen lassen, **Trennen**, `events.jsonl` prüfen; Session **Senden** zur Analyse.
+4. **Capabilities** (optional) — `rhmi_getCapabilities`; große Antwort steht in den Ereignissen, Katalog-Dekodierung folgt später.
+5. **Menü senden** — wie im Simulator (`am_create` → Handle → Registrierung + vier `rhmi_setData`).
+6. **Register lesen** — `cds_create` und die vier benannten Properties (kein VIN-Abruf).
+7. **Trennen** — Session wird abgeschlossen.
+8. **Sessions → Senden** — Debian: `~/idrive-lab/inbox/session-<id>/`.
+
+## Erfolgskriterien für den ersten Ausflug
+
+- Mindestens eine Session mit sichtbarem `_result_sas_certificate` (16-Byte-Challenge) und `_result_sas_login` ohne Ablehnung.
+- Optional: `_result_rhmi_getCapabilities` mit großem Payload.
+- Optional: `_result_am_create` / `cds_onPropertyChangedEvent` für die bekannten Register.
+- **Nicht** nötig beim ersten Mal: sichtbarer Medienlisten-Eintrag oder RHMI-Vorschau — das ist ein späterer Schritt (Beschreibung, `rhmi_checkResource`).
+
+## Typische Fehler
+
+| Symptom | Wahrscheinliche Ursache |
+| --- | --- |
+| RFCOMM timeout / kein HANDSHAKE | Nur gekoppelt, nicht verbunden; falsches BT-Gerät |
+| Keine Challenge nach Zertifikat | Etch noch nicht offen; falsche Reihenfolge; Session nur Knock (56 B) — am F20 selten bei INIT |
+| myBMW signiert nicht / leere Signatur | OEM-Modul nicht erreichbar; App-Paket nicht freigegeben — dann `sas-bundle.p7b` oder Blocker dokumentieren |
+| `SecurityException` auf Login | HU lehnt Zertifikat/Signatur ab — Feldmitschnitt vergleichen, **kein** zweiter Login-Versuch mit eingebettetem Schlüssel |
+| Menü ohne Wirkung trotz SAS | Capabilities, RHMI-Beschreibung oder App-Manager — trotzdem Session senden |
+
+## Was bewusst fehlt
+
+- Kein automatischer Knock, kein Kanal-10-Failover.
+- Capabilities werden nicht in der UI ausgepackt.
+- Kein RHMI-Upload / `rhmi_checkResource`.
+- Kein Ersatz für myBMW durch eingebettete Schlüssel.
+
+## Nach dem Test auf Debian
+
+```bash
+ls -la ~/idrive-lab/inbox/
+# events.jsonl nach sas_, rhmi_getCapabilities, am_, cds_ durchsuchen
+```
+
+Wenn SAS steht, nächste Schritte im Repo: Capabilities-Katalog dekodieren, dann RHMI-Beschreibung und Fahrzeug-Menü — Reihenfolge wie in [ARCHITECTURE.md](ARCHITECTURE.md).

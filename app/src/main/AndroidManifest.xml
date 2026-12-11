@@ -11,6 +11,40 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
+    <queries>
+        <package android:name="de.bmw.connected.mobile20.row" />
+        <package android:name="de.bmw.connected.mobile20.eu" />
+        <package android:name="de.bmw.connected.mobile20.na" />
+        <package android:name="de.bmw.connected.mobile20.hm" />
+        <package android:name="de.bmw.connected.mobile20.kr" />
+        <package android:name="de.bmw.connected.mobile20.cn" />
+        <package android:name="de.mini.connected.mobile20.row" />
+        <package android:name="de.mini.connected.mobile20.eu" />
+        <package android:name="de.mini.connected.mobile20.na" />
+        <package android:name="de.mini.connected.mobile20.hm" />
+        <package android:name="de.mini.connected.mobile20.kr" />
+        <package android:name="de.mini.connected.mobile20.cn" />
+        <package android:name="de.j29.connected.mobile20.row" />
+        <package android:name="de.j29.connected.mobile20.eu" />
+        <package android:name="de.j29.connected.mobile20.na" />
+        <package android:name="de.bmw.connected" />
+        <package android:name="de.bmw.connected.na" />
+        <package android:name="de.mini.connected" />
+        <package android:name="de.mini.connected.na" />
+        <package android:name="com.bmwgroup.connected.bmw" />
+        <package android:name="com.bmwgroup.connected.bmw.usa" />
+        <package android:name="com.bmwgroup.connected.mini" />
+        <package android:name="com.bmwgroup.connected.mini.usa" />
+        <intent>
+            <action android:name="com.bmwgroup.connected.bmw.SECURITY_SERVICE" />
+        </intent>
+        <intent>
+            <action android:name="com.bmwgroup.connected.mini.SECURITY_SERVICE" />
+        </intent>
+    </queries>
 
     <application
         android:allowBackup="false"
@@ -21,6 +55,15 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.IDriveLab"
         android:usesCleartextTraffic="false">
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
         <activity
             android:name=".MainActivity"
             android:exported="true">

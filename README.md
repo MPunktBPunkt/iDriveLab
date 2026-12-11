@@ -15,7 +15,7 @@ Private Android-Forschungsconsole für einen BMW F20 LCI mit NBT Evo. Die App is
 
 ## Was die App jetzt kann
 
-Stand 0.1.0. Das ist der lokale Forschungsclient. Am F20 ist davon noch nichts geprüft: kein Bluetooth, kein RFCOMM, keine Oberfläche auf dem Telefon.
+Stand 0.3.2. Gegen iDriveSim sind Bluetooth, RFCOMM, BCL, Menü-Senden und Registerlesen gesehen. **Anmelden** baut `sas_certificate` → myBMW-Signatur → `sas_login` nach dem AAIdrive-Muster; am F20 ist das noch `UNVERIFIED`. Fahrzeug-Checkliste: [docs/F20-FIRST-DRIVE.md](docs/F20-FIRST-DRIVE.md).
 
 Die App hat drei Bereiche. **Verbindung**, **Sessions** und **Server**. Oben bleibt auf jedem Bildschirm eine Statuskarte.
 
@@ -27,7 +27,7 @@ Die Karte zeigt den Zustand, nicht nur einen Log:
 | --- | --- |
 | Bereit | Keine Verbindung |
 | Verbinde | Name des gewählten Geräts, Socket wird geöffnet |
-| Live | **Mit der Head Unit verbunden**, Name, Adresse, Kanal 6 oder SPP-UUID, letztes Ereignis |
+| Live | **Mit der Head Unit verbunden** (erst nach BCL-`HANDSHAKE` von der Gegenstelle), Name, Adresse, Kanal 6 oder SPP-UUID, letztes Ereignis |
 | Trenne | Die Verbindung wird geschlossen |
 | Getrennt | Welche Gegenstelle beendet wurde |
 | Fehler | RFCOMM ist nicht zustande gekommen |
@@ -36,10 +36,14 @@ Die Karte zeigt den Zustand, nicht nur einen Log:
 
 Die Liste zeigt gekoppelte Geräte und das Ergebnis einer Suche, jeweils mit Name, Adresse und dem Vermerk gekoppelt oder gefunden. Verbinden geht über RFCOMM-Kanal 6 oder über die SPP-UUID. Kanal 10 wird nicht versucht. Nach dem Connect sendet die App einmal das INIT-Magic `12 34 56 78`. Kein Knock.
 
-Die Anmeldung bleibt bei der myBMW-App, wie bei AAIdrive. iDriveLab signiert keine Challenge und liest keinen Schlüssel. Auf der Verbindungskarte liegen dafür zwei Sendungen, sobald der Socket offen ist:
+Auf der Verbindungskarte:
 
+- **Anmelden** legt das Zertifikatsbündel vor (optional Datei `files/secrets/sas-bundle.p7b`, sonst myBMW-Modul), nimmt die 16-Byte-Challenge an und lässt **myBMW** signieren; danach geht `sas_login` an die Head Unit.
+- **Capabilities** sendet `rhmi_getCapabilities` (sinnvoll nach angenommenem Login).
 - **Menü senden** schreibt `am_create`. Kommt `_result_am_create` mit einem Handle, folgen `am_registerApp` (Name `iDriveLab`, Paket `lab.idrive.console`, Kategorie `Multimedia`) und vier `rhmi_setData` auf die Musik-Modelle 444 bis 447. Eine RHMI-Beschreibung wird nicht hochgeladen.
-- **Register lesen** schreibt `cds_create`. Kommt der Handle, fragt die App `vehicle.language`, `vehicle.country`, `driving.speedActual` und `sensors.temperatureExterior` über `cds_getPropertyAsync`. `vehicle.VIN` wird nicht abgefragt. Ein Wert erscheint erst, wenn die Head Unit `cds_onPropertyChangedEvent` schickt. Eine VIN in so einem Ereignis bleibt aus der Anzeige.
+- **Register lesen** schreibt `cds_create`. Kommt der Handle, fragt die App `vehicle.language`, `vehicle.country`, `driving.speedActual` und `sensors.temperatureExterior` über `cds_getPropertyAsync`. `vehicle.VIN` wird nicht abgefragt.
+
+Am F20: zuerst **Anmelden**, dann Menü/Register. Im Simulator geht Menü oft auch ohne SAS.
 
 Ob die Head Unit diese Bytes auf diesem Socket annimmt, ist `UNVERIFIED`, bis eine Session die Antwort zeigt. Die Form der Nachrichten ist `SIMULATOR`.
 
@@ -61,11 +65,11 @@ Die Liste zeigt jede Session mit den Schichten Bluetooth, RFCOMM, BCL und Etch, 
 
 ### Server
 
-Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt nur im Android Keystore und wird von dieser Version nicht wieder gelesen. Ein Verbindungstest sagt, dass SSH nicht implementiert ist. Die Aufnahme braucht den Server nicht. Die App hat keine `INTERNET`-Berechtigung.
+Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt nur im Android Keystore und wird nur für den Verbindungsaufbau gelesen. **Test** öffnet SFTP und legt `idrive-lab/inbox` im Home des SSH-Kontos an. **Senden** kopiert eine Session dorthin. **Status senden** schreibt einen JSON-Schnappschuss der App nach `idrive-lab/inbox/status/` (Version, Link-Zustand, myBMW-Sichtbarkeit, Probe, letzte LIVE-Zeilen — kein Passwort). **Update holen** lädt `idrive-lab/dist/iDriveLab-debug.apk` und öffnet den Installer. **Ablauf holen** liest `probe.json`, damit Menüzeilen und Registernamen ohne neue APK wechseln. Die Aufnahme braucht den Server nicht. Die Job-Bridge bleibt beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
 
-## Was 0.1.0 nicht kann
+## Was 0.3.2 nicht kann
 
-SAS-Signatur, Capabilities-Katalog, RHMI-Beschreibung, RHMI-Renderer, Experimente, Event-Replay, SSH, SFTP, Session-Vergleich, Evidence-Export. Die Debian-Brücke ist nur beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
+Capabilities-Katalog in der UI, RHMI-Beschreibung, RHMI-Renderer, Experimente, Event-Replay, Session-Vergleich und die Job-Befehle `submit`, `status`, `result`. SSH-Schlüssel statt Passwort sind nicht gebaut. myBMW muss die Signatur liefern — gibt es keine OEM-Freigabe für `lab.idrive.console`, bleibt das ein dokumentierter Blocker (siehe F20-FIRST-DRIVE).
 
 ## Bauen
 
@@ -83,7 +87,9 @@ Debug-APK, mit Android-SDK:
 ./gradlew :app:assembleDebug
 ```
 
-Das APK liegt unter `app/build/outputs/apk/debug/`. GitHub Actions baut es nicht bei jedem Push. Push und Pull Request führen nur die JVM-Tests aus, ohne Android-SDK. Eine Debug-APK entsteht nur, wenn der Workflow manuell gestartet wird, und liegt dann als Artifact `iDriveLab-debug` (`iDriveLab-debug.apk`).
+Das APK liegt unter `app/build/outputs/apk/debug/`. Der Debug-Build signiert mit `~/.android/debug.keystore`, oder mit `~/.idrivelab/debug.keystore`, wenn die Datei vorhanden ist. Beide bleiben außerhalb des Git. GitHub Actions baut die APK nicht bei jedem Push und signiert mit einem flüchtigen Schlüssel. Push und Pull Request führen nur die JVM-Tests aus, ohne Android-SDK. Eine Actions-APK entsteht nur, wenn der Workflow manuell gestartet wird, und liegt dann als Artifact `iDriveLab-debug` (`iDriveLab-debug.apk`).
+
+Der schnelle Weg nach der einmaligen Installation dieser Fassung: auf Debian bauen, die APK nach `~/idrive-lab/dist/iDriveLab-debug.apk` legen, auf dem Telefon **Update holen**. Eine Actions-APK lässt sich darüber nicht ersetzen, weil der Schlüssel ein anderer ist.
 
 ```bash
 gh workflow run Android --repo MPunktBPunkt/iDriveLab --ref main
@@ -95,7 +101,7 @@ Sideload. Kein Play Store.
 
 ## Sicherheit
 
-Keine Schlüssel, Zertifikate, SAS-Signaturen oder Passwörter ins Git. Session-Bündel bleiben auf dem Telefon. VIN wird nicht in Metadaten geschrieben. Das Server-Passwort liegt nur im Android Keystore, verschlüsselt, und wird von dieser Version nicht wieder gelesen. Backup und Geräteübertragung sind aus.
+Keine Schlüssel, Zertifikate, SAS-Signaturen oder Passwörter ins Git. Session-Bündel bleiben auf dem Telefon, bis der Benutzer eine Session sendet. VIN wird nicht in Metadaten geschrieben und ist kein Ablauf-Register. Das Server-Passwort liegt nur im Android Keystore, verschlüsselt, und wird nur für den Verbindungsaufbau gelesen. Backup und Geräteübertragung sind aus.
 
 ## Belege
 

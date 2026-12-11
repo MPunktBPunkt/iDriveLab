@@ -14,12 +14,31 @@ import lab.idrive.console.bluetooth.RfcommLink
 import lab.idrive.console.bluetooth.RfcommSockets
 import lab.idrive.console.capture.CaptureForegroundService
 import lab.idrive.console.settings.ResearchServerStore
+import lab.idrive.console.ssh.ApkInstall
+import lab.idrive.console.ssh.LabPaths
+import lab.idrive.console.ssh.ResearchSftp
+import lab.idrive.console.ssh.ensureDrop
+import lab.idrive.console.ssh.fetch
+import lab.idrive.console.ssh.missingFile
+import lab.idrive.console.ssh.putText
+import lab.idrive.console.ssh.putTree
+import lab.idrive.domain.AppStatusApp
+import lab.idrive.domain.AppStatusLink
+import lab.idrive.domain.AppStatusProbe
+import lab.idrive.domain.AppStatusRegister
+import lab.idrive.domain.AppStatusReport
+import lab.idrive.domain.AppStatusServer
+import lab.idrive.domain.AppStatusSession
+import lab.idrive.domain.AppStatusReports
 import lab.idrive.domain.BluetoothEndpoint
 import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
+import lab.idrive.domain.ProbePlan
+import lab.idrive.console.security.OemSecurityBridge
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
 import lab.idrive.session.NewSession
@@ -33,11 +52,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.io.File
 import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 
 enum class ConsoleTab { LINK, SESSIONS, SERVER }
 
 enum class LinkPhase { IDLE, CONNECTING, CONNECTED, DISCONNECTING, ENDED, FAULT }
+
+enum class AuthPhase { IDLE, CERT_SENT, SIGNING, AUTHENTICATED, REJECTED }
 
 data class LinkPeer(
     val name: String,
@@ -66,6 +90,8 @@ data class ConsoleUiState(
     val username: String = "",
     val hasPassword: Boolean = false,
     val notice: String = "",
+    val authPhase: AuthPhase = AuthPhase.IDLE,
+    val authDetail: String = "",
     val registers: List<RegisterRow> = defaultRegisters(),
 )
 
@@ -73,10 +99,15 @@ private fun defaultRegisters(): List<RegisterRow> {
     return KnownRegisters.READ.map { RegisterRow(it.name, CdsOutcome.UNKNOWN, "") }
 }
 
+private val STATUS_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss'Z'")
+
 class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private val catalog = BluetoothCatalog(app)
     private val settings = ResearchServerStore(app)
     private val store = SessionStore(app.filesDir.toPath().resolve("sessions"))
+    private val sftp = ResearchSftp(File(app.filesDir, "secrets/known_hosts"))
+    private val probeFile = File(app.filesDir, "probe.json")
+    private val security = OemSecurityBridge(app)
     private val uiState = MutableStateFlow(ConsoleUiState())
     val ui: StateFlow<ConsoleUiState> = uiState
 
@@ -89,11 +120,22 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var cdsHandle: Int? = null
     private var wantMenu = false
     private var wantRegisters = false
+    private var wantAuth = false
+    private var probe = ProbePlan.EMPTY
+    private var transfer: Job? = null
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            loadProbe()
             reloadSettings()
             refreshSessions()
+            uiState.update { state ->
+                if (state.registers.all { it.reading.isEmpty() }) {
+                    state.copy(registers = registerRows())
+                } else {
+                    state
+                }
+            }
         }
     }
 
@@ -159,7 +201,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             cdsHandle = null
             wantMenu = false
             wantRegisters = false
+            wantAuth = false
         }
+        security.release()
         linkJob = viewModelScope.launch {
             var recording: lab.idrive.session.RecordingSession? = null
             try {
@@ -174,7 +218,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         lastEvent = "",
                         live = emptyList(),
                         notice = "",
-                        registers = defaultRegisters(),
+                        authPhase = AuthPhase.IDLE,
+                        authDetail = "",
+                        registers = registerRows(),
                     )
                 }
                 val created = store.create(
@@ -193,13 +239,32 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     ),
                 )
                 recording = created
+                refreshSessions()
+                val aclUp = catalog.aclConnected(device)
+                if (!aclUp) {
+                    uiState.update {
+                        it.copy(
+                            notice = "Bluetooth ist nur gekoppelt, nicht verbunden. " +
+                                "In den System-Einstellungen zuerst verbinden, dann hier erneut Kanal 6.",
+                        )
+                    }
+                }
                 val opened = CapturePipeline(created)
                 opened.onEvent = { event ->
                     val more = followUp(event)
                     uiState.update { state ->
+                        val withLive = if (
+                            event.direction == Direction.HU_TO_PHONE &&
+                            state.phase == LinkPhase.CONNECTING &&
+                            event.name == "HANDSHAKE"
+                        ) {
+                            state.copy(phase = LinkPhase.CONNECTED)
+                        } else {
+                            state
+                        }
                         applyReading(
-                            state.copy(
-                                live = (state.live + formatLive(event)).takeLast(200),
+                            withLive.copy(
+                                live = (withLive.live + formatLive(event)).takeLast(200),
                                 lastEvent = event.name,
                             ),
                             event,
@@ -218,6 +283,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             }
                         }
                     }
+                    maybeFinishSas(event)
                 }
                 opened.bluetoothConnected(device.displayName(), address)
                 val socket = if (byChannel) {
@@ -232,7 +298,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     channel = if (byChannel) LinkPorts.RFCOMM_CHANNEL else null,
                     pipeline = opened,
                     onOpen = {
-                        uiState.update { it.copy(phase = LinkPhase.CONNECTED) }
+                        uiState.update {
+                            it.copy(
+                                notice = if (it.notice.isNotBlank()) {
+                                    it.notice
+                                } else {
+                                    "RFCOMM steht. INIT ist raus. Warte auf Antwort der Head Unit…"
+                                },
+                            )
+                        }
                         CaptureForegroundService.start(getApplication())
                     },
                 )
@@ -257,9 +331,86 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             } finally {
                 link = null
+                security.release()
                 runCatching { recording?.close(Instant.now()) }
                 CaptureForegroundService.stop(getApplication())
                 refreshSessions()
+            }
+        }
+    }
+
+    fun startAuth() {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update {
+                it.copy(notice = "Anmeldung erst nach offenem Socket. Zuerst verbinden.")
+            }
+            return
+        }
+        val oem = security.installedOemPackages()
+        if (oem.isEmpty()) {
+            uiState.update {
+                it.copy(
+                    notice = "Keine myBMW-App in der Paket-Sichtbarkeit (iDriveLab ${BuildConfig.VERSION_NAME}). " +
+                        "myBMW installiert und eingeloggt? Nach einem Update ohne neue APK die App neu starten. " +
+                        "Typische Pakete: de.bmw.connected.mobile20.eu oder .row.",
+                )
+            }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            uiState.update {
+                it.copy(
+                    authPhase = AuthPhase.CERT_SENT,
+                    authDetail = "Zertifikat wird vorbereitet (${oem.first()})…",
+                    notice = "",
+                )
+            }
+            val cert = security.prepareCertificate().getOrElse { error ->
+                uiState.update {
+                    it.copy(
+                        authPhase = AuthPhase.REJECTED,
+                        authDetail = error.message.orEmpty(),
+                        notice = error.message ?: "Zertifikat fehlgeschlagen",
+                    )
+                }
+                return@launch
+            }
+            synchronized(traffic) {
+                wantAuth = true
+            }
+            val frame = SasCalls.sasCertificate(nextMessageId++, cert)
+            if (!writeFrames(current, listOf(frame))) {
+                uiState.update {
+                    it.copy(
+                        authPhase = AuthPhase.REJECTED,
+                        authDetail = "sas_certificate konnte nicht geschrieben werden.",
+                    )
+                }
+                return@launch
+            }
+            uiState.update {
+                it.copy(
+                    authDetail = "Challenge von der Head Unit wird erwartet…",
+                )
+            }
+        }
+    }
+
+    fun fetchCapabilities() {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update { it.copy(notice = "Capabilities erst bei offener Verbindung.") }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            val frame = synchronized(traffic) {
+                SasCalls.rhmiGetCapabilities(nextMessageId++)
+            }
+            if (writeFrames(current, listOf(frame))) {
+                uiState.update {
+                    it.copy(notice = "rhmi_getCapabilities ist gesendet. Antwort steht in den Ereignissen.")
+                }
             }
         }
     }
@@ -268,7 +419,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val current = link
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
             uiState.update {
-                it.copy(notice = "Menüdaten gehen erst raus, wenn der Socket offen ist. Die Anmeldung macht myBMW.")
+                it.copy(notice = "Menüdaten gehen erst raus, wenn der Socket offen ist. Am F20 zuerst Anmelden.")
             }
             return
         }
@@ -303,7 +454,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val current = link
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
             uiState.update {
-                it.copy(notice = "Register gehen erst raus, wenn der Socket offen ist. Die Anmeldung macht myBMW.")
+                it.copy(notice = "Register gehen erst raus, wenn der Socket offen ist. Am F20 zuerst Anmelden.")
             }
             return
         }
@@ -375,18 +526,205 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             try {
                 settings.save(host, port, username, password.takeIf { it.isNotEmpty() })
                 reloadSettings()
-                uiState.update {
-                    it.copy(notice = "Gespeichert. Ein SSH-Client ist in dieser Version nicht enthalten.")
-                }
+                uiState.update { it.copy(notice = "Gespeichert.") }
             } catch (error: Exception) {
                 uiState.update { it.copy(notice = error.message ?: "Speichern fehlgeschlagen") }
             }
         }
     }
 
-    fun showSshUnavailable() {
-        uiState.update {
-            it.copy(notice = "SSH ist nicht implementiert. Die Aufnahme auf dem Telefon braucht es nicht.")
+    fun testServer() = transfer { channel ->
+        channel.ensureDrop()
+        "SSH steht. Ablage idrive-lab/inbox ist bereit."
+    }
+
+    fun uploadSession(sessionId: String) = transfer { channel ->
+        channel.putTree(LabPaths.inbox(sessionId), store.location(sessionId), store.relativeFiles(sessionId))
+        "Session $sessionId liegt in idrive-lab/inbox."
+    }
+
+    fun fetchUpdate() = transfer { channel ->
+        val destination = File(getApplication<Application>().cacheDir, "updates/iDriveLab-debug.apk")
+        try {
+            channel.fetch(LabPaths.APK, destination)
+        } catch (error: com.jcraft.jsch.SftpException) {
+            if (error.missingFile()) {
+                return@transfer "Auf dem Server liegt keine iDriveLab-debug.apk in idrive-lab/dist."
+            }
+            throw error
+        }
+        ApkInstall.start(getApplication(), destination)
+    }
+
+    fun uploadStatus() = transfer { channel ->
+        refreshSessions()
+        channel.ensureDrop()
+        val now = Instant.now()
+        val remote = LabPaths.statusFile(statusStamp(now))
+        channel.putText(remote, buildStatusReport(now))
+        "Status liegt unter $remote."
+    }
+
+    fun fetchProbe() = transfer { channel ->
+        val temporary = File(probeFile.parentFile, "probe.json.part")
+        try {
+            channel.fetch(LabPaths.PROBE, temporary)
+        } catch (error: com.jcraft.jsch.SftpException) {
+            temporary.delete()
+            if (error.missingFile()) {
+                return@transfer "Keine probe.json auf dem Server. Die eingebauten Zeilen bleiben."
+            }
+            throw error
+        }
+        val plan = try {
+            ProbePlan.parse(temporary.readText()).also { loaded ->
+                loaded.requireCompatible(BuildConfig.VERSION_NAME)
+            }
+        } catch (error: Exception) {
+            temporary.delete()
+            throw IllegalArgumentException(error.message ?: "probe.json ist ungültig")
+        }
+        if (!temporary.renameTo(probeFile)) {
+            probeFile.writeText(temporary.readText())
+            temporary.delete()
+        }
+        probe = plan
+        uiState.update { state ->
+            if (state.registers.any { it.reading.isNotEmpty() }) {
+                state
+            } else {
+                state.copy(registers = registerRows())
+            }
+        }
+        val title = plan.label.ifBlank { "Ablauf" }
+        val lines = if (plan.lines.isEmpty()) "eingebaute Zeilen" else "${plan.lines.size} Zeilen"
+        val registers = if (plan.registers.isEmpty()) "eingebaute Register" else plan.registers.joinToString(", ")
+        "$title geladen: $lines, Register $registers."
+    }
+
+    private fun transfer(block: (com.jcraft.jsch.ChannelSftp) -> String) {
+        if (transfer?.isActive == true) {
+            uiState.update { it.copy(notice = "Es läuft schon eine Übertragung.") }
+            return
+        }
+        transfer = viewModelScope.launch(Dispatchers.IO) {
+            val config = settings.read()
+            if (config.host.isBlank() || config.username.isBlank() || !config.hasPassword) {
+                uiState.update { it.copy(notice = "Zuerst Host, Benutzer und Passwort speichern.") }
+                return@launch
+            }
+            val password = runCatching { settings.password() }.getOrElse { error ->
+                uiState.update { it.copy(notice = error.message ?: "Passwort nicht lesbar") }
+                return@launch
+            }
+            try {
+                val notice = sftp.use(
+                    ResearchSftp.Endpoint(config.host, config.port, config.username, password),
+                    block,
+                )
+                uiState.update { it.copy(notice = notice) }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (error: Exception) {
+                uiState.update { it.copy(notice = sshNotice(error)) }
+            } finally {
+                password.fill('\u0000')
+            }
+        }
+    }
+
+    private fun statusStamp(now: Instant): String {
+        return STATUS_STAMP.format(now.atOffset(ZoneOffset.UTC))
+    }
+
+    private fun buildStatusReport(now: Instant): String {
+        val state = uiState.value
+        val settings = settings.read()
+        val socketActive = linkJob?.isActive == true && link != null
+        val report = AppStatusReport(
+            capturedAt = now.toString(),
+            app = AppStatusApp(
+                versionName = BuildConfig.VERSION_NAME,
+                versionCode = BuildConfig.VERSION_CODE,
+                manufacturer = android.os.Build.MANUFACTURER,
+                model = android.os.Build.MODEL,
+                sdkInt = android.os.Build.VERSION.SDK_INT,
+            ),
+            link = AppStatusLink(
+                phase = state.phase.name,
+                socketActive = socketActive,
+                peerName = state.peer?.name.orEmpty(),
+                peerAddress = state.peer?.address.orEmpty(),
+                viaChannel = state.peer?.viaChannel ?: true,
+                lastEvent = state.lastEvent,
+                authPhase = state.authPhase.name,
+                authDetail = state.authDetail,
+                registerSummary = state.registers.map { row ->
+                    AppStatusRegister(row.name, row.outcome, row.reading)
+                },
+            ),
+            probe = AppStatusProbe(
+                filePresent = probeFile.isFile,
+                label = probe.label,
+                minAppVersion = probe.minAppVersion.orEmpty(),
+                customLines = probe.lines.isNotEmpty(),
+                customRegisters = probe.registers.isNotEmpty(),
+            ),
+            server = AppStatusServer(
+                host = settings.host,
+                port = settings.port,
+                username = settings.username,
+                passwordSaved = settings.hasPassword,
+            ),
+            oemPackages = security.installedOemPackages(),
+            notice = state.notice,
+            liveTail = state.live.takeLast(40),
+            sessions = state.sessions.map { summary ->
+                AppStatusSession(
+                    sessionId = summary.sessionId,
+                    state = summary.state,
+                    startedAt = summary.startedAt,
+                    bluetooth = summary.bluetooth,
+                    rfcomm = summary.rfcomm,
+                    bcl = summary.bcl,
+                    etch = summary.etch,
+                    eventCount = summary.eventCount,
+                    unknownCount = summary.unknownCount,
+                )
+            },
+        )
+        return AppStatusReports.encode(report)
+    }
+
+    private fun loadProbe() {
+        probe = if (!probeFile.isFile) {
+            ProbePlan.EMPTY
+        } else {
+            runCatching {
+                ProbePlan.parse(probeFile.readText()).also { loaded ->
+                    loaded.requireCompatible(BuildConfig.VERSION_NAME)
+                }
+            }.getOrDefault(ProbePlan.EMPTY)
+        }
+    }
+
+    private fun menuLines(): List<Pair<Int, String>> = probe.lines.ifEmpty { MenuCalls.LINES }
+
+    private fun registerNames(): List<String> {
+        return probe.registers.ifEmpty { KnownRegisters.READ.map { it.name } }
+    }
+
+    private fun registerRows(): List<RegisterRow> {
+        return registerNames().map { RegisterRow(it, CdsOutcome.UNKNOWN, "") }
+    }
+
+    private fun sshNotice(error: Exception): String {
+        val message = error.message ?: error.javaClass.simpleName
+        return when {
+            message.contains("Auth fail", ignoreCase = true) -> "SSH hat Benutzer oder Passwort abgelehnt."
+            message.contains("HostKey", ignoreCase = true) -> "Host-Schlüssel wurde abgelehnt."
+            message.contains("timeout", ignoreCase = true) -> "SSH hat nicht geantwortet."
+            else -> message
         }
     }
 
@@ -394,8 +732,88 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         stopScan()
         link?.close()
         linkJob?.cancel()
+        security.release()
         CaptureForegroundService.stop(getApplication())
         super.onCleared()
+    }
+
+    private fun maybeFinishSas(event: SessionEventRecord) {
+        if (event.direction != Direction.HU_TO_PHONE) {
+            return
+        }
+        when (event.name) {
+            "_result_sas_certificate" -> {
+                val pending = synchronized(traffic) {
+                    if (!wantAuth) {
+                        return
+                    }
+                    event.semantic["challengeHex"]
+                } ?: return
+                val target = link ?: return
+                viewModelScope.launch(Dispatchers.IO) {
+                    uiState.update {
+                        it.copy(authPhase = AuthPhase.SIGNING, authDetail = "myBMW signiert die Challenge…")
+                    }
+                    val challenge = hexToBytes(pending).getOrElse { error ->
+                        uiState.update {
+                            it.copy(
+                                authPhase = AuthPhase.REJECTED,
+                                authDetail = error.message.orEmpty(),
+                            )
+                        }
+                        synchronized(traffic) { wantAuth = false }
+                        return@launch
+                    }
+                    val signature = security.signChallenge(challenge).getOrElse { error ->
+                        uiState.update {
+                            it.copy(
+                                authPhase = AuthPhase.REJECTED,
+                                authDetail = error.message.orEmpty(),
+                                notice = error.message ?: "Signatur fehlgeschlagen",
+                            )
+                        }
+                        synchronized(traffic) { wantAuth = false }
+                        return@launch
+                    }
+                    val login = synchronized(traffic) {
+                        wantAuth = false
+                        SasCalls.sasLogin(nextMessageId++, signature)
+                    }
+                    if (!writeFrames(target, listOf(login))) {
+                        uiState.update {
+                            it.copy(
+                                authPhase = AuthPhase.REJECTED,
+                                authDetail = "sas_login konnte nicht geschrieben werden.",
+                            )
+                        }
+                        return@launch
+                    }
+                    uiState.update {
+                        it.copy(authDetail = "Login gesendet. Antwort der Head Unit wird erwartet…")
+                    }
+                }
+            }
+            "_result_sas_login" -> {
+                if (event.semantic["authOutcome"] == "accepted") {
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.AUTHENTICATED,
+                            authDetail = "Head Unit hat sas_login angenommen.",
+                            notice = "Anmeldung steht. Jetzt Capabilities, Menü oder Register.",
+                        )
+                    }
+                }
+            }
+            else -> Unit
+        }
+    }
+
+    private fun hexToBytes(text: String): Result<ByteArray> = runCatching {
+        val clean = text.trim()
+        require(clean.length == 32 && clean.length % 2 == 0) { "Challenge-Hex ungültig: $text" }
+        ByteArray(clean.length / 2) { index ->
+            clean.substring(index * 2, index * 2 + 2).toInt(16).toByte()
+        }
     }
 
     private fun followUp(event: SessionEventRecord): List<ByteArray> {
@@ -432,15 +850,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun menuFrames(handle: Int): List<ByteArray> {
         val frames = ArrayList<ByteArray>()
         frames += MenuCalls.amRegister(nextMessageId++, handle)
-        for ((model, text) in MenuCalls.LINES) {
+        for ((model, text) in menuLines()) {
             frames += MenuCalls.setLine(nextMessageId++, model, text)
         }
         return frames
     }
 
     private fun registerFrames(handle: Int): List<ByteArray> {
-        return KnownRegisters.READ.map { register ->
-            MenuCalls.cdsGet(nextMessageId++, handle, register.name)
+        return registerNames().map { name ->
+            MenuCalls.cdsGet(nextMessageId++, handle, name)
         }
     }
 

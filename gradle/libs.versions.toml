@@ -6,6 +6,7 @@ coreKtx = "1.19.1"
 activity = "1.13.0"
 lifecycle = "2.11.1"
 coroutines = "1.11.0"
+jsch = "0.2.23"
 serialization = "1.13.0"
 junitJupiter = "5.11.4"
 junitPlatform = "1.11.4"
@@ -26,6 +27,7 @@ androidx-compose-ui-tooling = { module = "androidx.compose.ui:ui-tooling" }
 androidx-compose-ui-tooling-preview = { module = "androidx.compose.ui:ui-tooling-preview" }
 androidx-compose-material3 = { module = "androidx.compose.material3:material3" }
 kotlinx-coroutines-android = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
+jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junitJupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }

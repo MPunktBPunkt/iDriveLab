@@ -15,8 +15,20 @@ android {
         applicationId = "lab.idrive.console"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 5
+        versionName = "0.3.2"
+    }
+
+    val labKeystore = file("${System.getProperty("user.home")}/.idrivelab/debug.keystore")
+    if (labKeystore.isFile) {
+        signingConfigs {
+            getByName("debug") {
+                storeFile = labKeystore
+                storePassword = "android"
+                keyAlias = "androiddebugkey"
+                keyPassword = "android"
+            }
+        }
     }
 
     buildTypes {
@@ -57,6 +69,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.viewmodel.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.kotlinx.coroutines.android)
+    implementation(libs.jsch)
 
     val composeBom = platform(libs.androidx.compose.bom)
     implementation(composeBom)

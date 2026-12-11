@@ -1,10 +1,10 @@
 # Architektur
 
-Stand: Version 0.1.0. Annahmen sind markiert.
+Stand: Version 0.3.2. Annahmen sind markiert.
 
 ## Zwei Ebenen
 
-Die lokale Forschungsfunktion ist vollständig. Die Debian-Ebene ist nur beschrieben.
+Die Aufnahme bleibt lokal. SFTP ist eine ausdrückliche Handlung danach.
 
 ```
 Android
@@ -13,22 +13,17 @@ Android
   BCL
   Etch
   Session-Verzeichnis
-  Experimente später
 
 Android
-  |  SFTP, nur wenn der Benutzer es später ausdrücklich startet
+  |  SFTP, nur wenn der Benutzer es ausdrücklich startet
   v
-/srv/idrive-lab/inbox/<session-id>/
-  |  SSH exec, ein Kommando, kein Terminal
-  v
-idrive-lab submit
-  v
-/srv/idrive-lab/jobs/<job-id>/
+$HOME/idrive-lab/inbox/session-<id>/
+$HOME/idrive-lab/inbox/status/status-*.json
 ```
 
-Die App spricht später mit diesem Verzeichnisvertrag, nicht mit Cursor. Cursor kann auf dem Debian-Rechner in `jobs/<job-id>/` arbeiten. Die App sieht nur `QUEUED`, `RUNNING`, `COMPLETED`, `FAILED` und danach `result.json`.
+Die Session liegt im Home des SSH-Kontos, weil dieser Benutzer sie lesen kann. `Status senden` legt dort einen JSON-Schnappschuss der laufenden App ab, damit der Debian-Host Link- und myBMW-Probleme ohne Logcat sieht. Der spätere Dienstvertrag unter `/srv/idrive-lab` und die Job-Bridge (`submit`, `status`, `result`) sind weiterhin nur beschrieben. Fehlt der Server, ändert das an Bluetooth, BCL oder Etch nichts.
 
-SSH, SFTP und die Bridge sind nicht implementiert. Fehlt der Server, ändert das an Bluetooth, BCL oder Etch nichts.
+Eine neue APK kommt aus `$HOME/idrive-lab/dist/iDriveLab-debug.apk`. Der Installer von Android fragt einmal. `probe.json` daneben tauscht Menüzeilen und Registernamen, ohne eine neue APK.
 
 ## Module
 
@@ -66,4 +61,4 @@ Das Session-Verzeichnis ist die Persistenz. Room würde die Rohdaten nur doppelt
 
 ## Nächste Schichten
 
-SAS über den myBMW-Weg, dann `rhmi_getCapabilities` und die Anzeige der gemeldeten Merkmale, dann CDS, dann RHMI-Beschreibungen, dann SSH/SFTP. Keine Schicht darf die lokale Aufnahme zur Voraussetzung machen.
+SAS über den myBMW-Weg ist in 0.3.0 verdrahtet (`Anmelden` in der App). Als Nächstes: Capabilities-Katalog auspacken und anzeigen, dann CDS vertiefen, dann RHMI-Beschreibungen. SFTP für Session, APK und `probe.json` ist da. Die Job-Bridge nicht. Keine Schicht darf die lokale Aufnahme zur Voraussetzung machen. Fahrzeugablauf: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md).

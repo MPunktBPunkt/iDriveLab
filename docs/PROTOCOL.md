@@ -59,7 +59,7 @@ Die Capability-Map wird in 0.1.0 nicht ausgepackt. `capabilities.json` bleibt `U
 
 ## Menü und Register
 
-Die App signiert nicht. `sas_certificate` und `sas_login` werden nicht gebaut.
+Ab 0.3.0 baut die App `sas_certificate` und `sas_login`; die Signatur kommt vom myBMW-Security-Modul auf dem Telefon, nicht aus diesem Repository.
 
 `MenuCalls` schreibt BCL-DATA auf Ziel 4004, Quelle 10. Die Etch-Felder folgen `EtchSdbm` und der Feldreihenfolge im Laborprofil `bt_host_fake_phone.py`:
 

@@ -74,16 +74,33 @@ class RfcommLink(
                 socket.outputStream.write(init)
                 socket.outputStream.flush()
                 pipeline.outbound(init)
+                var sawHeadUnitBytes = false
+                val quiet = launch {
+                    delay(15_000)
+                    if (!sawHeadUnitBytes) {
+                        pipeline.fault(
+                            "15 s keine Bytes von der Head Unit. In den Bluetooth-Einstellungen " +
+                                "muss das Gerät verbunden sein (nicht nur gekoppelt). iDriveSim braucht A2DP.",
+                        )
+                        close()
+                    }
+                }
                 val buffer = ByteArray(2048)
                 val input = socket.inputStream
-                while (isActive) {
-                    val count = input.read(buffer)
-                    if (count < 0) {
-                        break
+                try {
+                    while (isActive) {
+                        val count = input.read(buffer)
+                        if (count < 0) {
+                            break
+                        }
+                        if (count > 0) {
+                            sawHeadUnitBytes = true
+                            quiet.cancel()
+                            pipeline.inbound(buffer.copyOf(count))
+                        }
                     }
-                    if (count > 0) {
-                        pipeline.inbound(buffer.copyOf(count))
-                    }
+                } finally {
+                    quiet.cancel()
                 }
             }
         } catch (cancelled: CancellationException) {

@@ -7,6 +7,7 @@ import java.security.KeyStore
 import javax.crypto.Cipher
 import javax.crypto.KeyGenerator
 import javax.crypto.SecretKey
+import javax.crypto.spec.GCMParameterSpec
 
 /**
  * Host, port and username are ordinary preferences.
@@ -57,6 +58,23 @@ class ResearchServerStore(context: Context) {
             }
         } finally {
             password.fill('\u0000')
+        }
+    }
+
+    fun password(): CharArray {
+        val stored = secretFile.readBytes()
+        check(stored.size > GCM_IV_LENGTH) { "Kein Passwort gespeichert" }
+        val cipher = Cipher.getInstance(TRANSFORMATION)
+        cipher.init(
+            Cipher.DECRYPT_MODE,
+            secretKey(),
+            GCMParameterSpec(128, stored.copyOfRange(0, GCM_IV_LENGTH)),
+        )
+        val plain = cipher.doFinal(stored.copyOfRange(GCM_IV_LENGTH, stored.size))
+        return try {
+            String(plain, Charsets.UTF_8).toCharArray()
+        } finally {
+            plain.fill(0)
         }
     }
 

@@ -1,0 +1,18 @@
+{
+  "schema": "idrive-lab-probe",
+  "version": 1,
+  "label": "iDriveSim Dez 2026",
+  "minAppVersion": "0.3.0",
+  "lines": [
+    { "modelId": 444, "text": "iDriveLab Zeile 1" },
+    { "modelId": 445, "text": "iDriveLab Zeile 2" },
+    { "modelId": 446, "text": "iDriveLab Zeile 3" },
+    { "modelId": 447, "text": "iDriveLab Zeile 4" }
+  ],
+  "registers": [
+    "vehicle.language",
+    "vehicle.country",
+    "driving.speedActual",
+    "sensors.temperatureExterior"
+  ]
+}

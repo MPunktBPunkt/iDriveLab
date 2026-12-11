@@ -14,6 +14,8 @@ object Schemas {
     const val JOB_RESULT = "idrive-lab-result"
     const val EVIDENCE = "idrive-lab-evidence"
     const val EXPERIMENT = "idrive-lab-experiment"
+    const val PROBE = "idrive-lab-probe"
+    const val APP_STATUS = "idrive-lab-app-status"
     const val CDS_OBSERVATION = "idrive-lab-cds-observation"
     const val VERSION = 1
 }

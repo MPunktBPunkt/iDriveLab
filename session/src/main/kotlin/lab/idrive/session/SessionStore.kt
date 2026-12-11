@@ -172,6 +172,27 @@ class SessionStore(private val root: Path) {
         return StoredSession(manifest, metadata, SessionReports.summarize(manifest, events), events)
     }
 
+    fun location(sessionId: String): Path = directory(sessionId)
+
+    fun relativeFiles(sessionId: String): List<Path> {
+        val source = directory(sessionId)
+        if (!source.isDirectory()) {
+            throw IOException("session not found: $sessionId")
+        }
+        val files = ArrayList<Path>()
+        Files.walk(source).use { stream ->
+            for (path in stream) {
+                if (Files.isSymbolicLink(path)) {
+                    throw IOException("refusing to copy a symlink")
+                }
+                if (Files.isRegularFile(path)) {
+                    files.add(source.relativize(path))
+                }
+            }
+        }
+        return files.sortedBy { it.toString() }
+    }
+
     fun exportTo(sessionId: String, destination: Path) {
         val source = directory(sessionId)
         if (!source.isDirectory()) {

@@ -17,6 +17,7 @@ object EtchFields {
     val messageId: UInt = EtchSdbm.hash("_messageId")
     val handle: UInt = EtchSdbm.hash("handle")
     val result: UInt = EtchSdbm.hash("result")
+    val data: UInt = EtchSdbm.hash("data")
     val id: UInt = EtchSdbm.hash("id")
     val name: UInt = EtchSdbm.hash("name")
     val category: UInt = EtchSdbm.hash("category")
@@ -79,6 +80,11 @@ object EtchFieldReader {
     fun stringField(data: ByteArray, field: UInt): String? {
         val at = lastValue(data, field) ?: return null
         return EtchStrings.decode(data, at)?.text
+    }
+
+    fun bytesField(data: ByteArray, field: UInt): ByteArray? {
+        val at = lastValue(data, field) ?: return null
+        return EtchBytes.decode(data, at)?.bytes
     }
 
     private fun lastValue(data: ByteArray, field: UInt): Int? {
@@ -182,6 +188,46 @@ object MenuCalls {
 
     private fun etchData(payload: ByteArray): ByteArray {
         return BclEncoder.frame(BclCommand.DATA.code, PHONE_SRC, BclConstants.ETCH_PORT, payload)
+    }
+}
+
+/**
+ * SAS login before menu or CDS on a real head unit. Signing stays in myBMW; this module
+ * only builds Etch frames. Evidence: SIMULATOR until a phone session matches field bytes.
+ */
+object SasCalls {
+    fun sasCertificate(messageId: Long, certificateBundle: ByteArray): ByteArray =
+        etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("sas_certificate"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.data to EtchBytes.encode(certificateBundle),
+                ),
+            ),
+        )
+
+    fun sasLogin(messageId: Long, signature: ByteArray): ByteArray =
+        etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("sas_login"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.data to EtchBytes.encode(signature),
+                ),
+            ),
+        )
+
+    fun rhmiGetCapabilities(messageId: Long): ByteArray =
+        etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("rhmi_getCapabilities"),
+                listOf(EtchFields.messageId to EtchInts.encodeMessageId(messageId)),
+            ),
+        )
+
+    private fun etchData(payload: ByteArray): ByteArray {
+        return BclEncoder.frame(BclCommand.DATA.code, MenuCalls.PHONE_SRC, BclConstants.ETCH_PORT, payload)
     }
 }
 

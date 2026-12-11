@@ -7,8 +7,10 @@ import lab.idrive.domain.Schemas
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import java.io.IOException
 import java.nio.file.Files
 import java.time.Instant
 
@@ -101,6 +103,21 @@ class SessionStoreTest {
         assertEquals("BLUETOOTH_CONNECTED", read.events.single().name)
         assertEquals(LayerState.SEEN, read.summary.bluetooth)
         assertEquals(LayerState.NOT_SEEN, read.summary.rfcomm)
+    }
+
+    @Test
+    fun `relative files list the bundle and refuse a symlink`() {
+        val root = Files.createTempDirectory("idrivelab-files")
+        val store = SessionStore(root)
+        val sessionId = store.create(
+            NewSession(phone, peer, appVersion = "0.2.0", startedAt = Instant.parse("2026-12-11T10:00:00Z")),
+        ).sessionId
+        val names = store.relativeFiles(sessionId).map { it.toString() }
+        assertTrue(names.contains("manifest.json"))
+        assertTrue(names.contains("packets.bin"))
+        val directory = store.location(sessionId)
+        Files.createSymbolicLink(directory.resolve("rhmi").resolve("alias.json"), directory.resolve("manifest.json"))
+        assertThrows(IOException::class.java) { store.relativeFiles(sessionId) }
     }
 }
 

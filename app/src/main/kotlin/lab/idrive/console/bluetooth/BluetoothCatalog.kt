@@ -40,6 +40,14 @@ class BluetoothCatalog(private val context: Context) {
     }
 
     @SuppressLint("MissingPermission")
+    fun aclConnected(device: BluetoothDevice): Boolean {
+        return runCatching {
+            val method = BluetoothDevice::class.java.getMethod("isConnected")
+            method.invoke(device) as Boolean
+        }.getOrDefault(false)
+    }
+
+    @SuppressLint("MissingPermission")
     fun bonded(): List<BtDevice> {
         val adapter = adapter() ?: return emptyList()
         return adapter.bondedDevices.orEmpty().map { device -> device.toRow(bonded = true) }

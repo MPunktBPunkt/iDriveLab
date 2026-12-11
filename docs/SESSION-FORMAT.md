@@ -58,4 +58,4 @@ Ereignisse, deren Name mit `cds_` beginnt. Keine Property-Idents. Die sechs Erge
 
 ## Import und Export
 
-Export kopiert das Verzeichnis. Symbolische Links werden abgelehnt. Import verlangt Schema und Version 1 und überschreibt keine vorhandene Session. Die UI exportiert in 0.1.0 nicht. Der Benutzer muss es später ausdrücklich tun.
+Export kopiert das Verzeichnis. Symbolische Links werden abgelehnt. Import verlangt Schema und Version 1 und überschreibt keine vorhandene Session. **Senden** in der App kopiert dasselbe Verzeichnis per SFTP nach `idrive-lab/inbox/session-<id>/` im Home des SSH-Kontos. Das ist eine ausdrückliche Handlung.

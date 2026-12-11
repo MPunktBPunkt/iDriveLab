@@ -65,6 +65,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import lab.idrive.console.AuthPhase
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
 import lab.idrive.console.LinkPeer
@@ -129,7 +130,11 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             scanning = state.scanning,
                             devices = state.devices,
                             live = state.live,
+                            authPhase = state.authPhase,
+                            authDetail = state.authDetail,
                             registers = state.registers,
+                            onAuth = model::startAuth,
+                            onCapabilities = model::fetchCapabilities,
                             onMenu = model::offerMenu,
                             onRegisters = model::readRegisters,
                             onScan = {
@@ -154,6 +159,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             sessions = state.sessions,
                             onOpen = model::openSession,
                             onBack = model::closeSession,
+                            onSend = model::uploadSession,
                         )
                         ConsoleTab.SERVER -> ServerTab(
                             host = state.host,
@@ -161,7 +167,10 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             username = state.username,
                             hasPassword = state.hasPassword,
                             onSave = model::saveServer,
-                            onTest = model::showSshUnavailable,
+                            onTest = model::testServer,
+                            onUpdate = model::fetchUpdate,
+                            onProbe = model::fetchProbe,
+                            onStatus = model::uploadStatus,
                         )
                     }
                 }
@@ -307,7 +316,7 @@ private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, lastEvent: String): Hero
         LinkPhase.CONNECTING -> HeroCopy(
             kicker = "VERBINDE",
             title = peer?.name ?: "Head Unit",
-            detail = "Der Socket wird geöffnet.",
+            detail = "RFCOMM oder BCL wird aufgebaut. LIVE erst nach Bytes von der Head Unit.",
             meta = transport,
         )
         LinkPhase.CONNECTED -> HeroCopy(
@@ -396,7 +405,11 @@ private fun LinkTab(
     scanning: Boolean,
     devices: List<lab.idrive.console.bluetooth.BtDevice>,
     live: List<String>,
+    authPhase: AuthPhase,
+    authDetail: String,
     registers: List<RegisterRow>,
+    onAuth: () -> Unit,
+    onCapabilities: () -> Unit,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
     onScan: () -> Unit,
@@ -411,7 +424,10 @@ private fun LinkTab(
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
         item {
-            MenuCard(linked, registers, onMenu, onRegisters)
+            AuthCard(linked, authPhase, authDetail, onAuth, onCapabilities)
+        }
+        item {
+            MenuCard(linked, authPhase, registers, onMenu, onRegisters)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -441,7 +457,7 @@ private fun LinkTab(
         }
         item {
             Text(
-                "Nach dem Connect geht automatisch nur das INIT-Magic 12 34 56 78 raus. Menü und Register sind eigene Sendungen.",
+                "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: Anmelden, dann Capabilities optional, dann Menü oder Register.",
                 color = Mist,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 6.dp),
@@ -467,8 +483,53 @@ private fun LinkTab(
 }
 
 @Composable
+private fun AuthCard(
+    linked: Boolean,
+    authPhase: AuthPhase,
+    authDetail: String,
+    onAuth: () -> Unit,
+    onCapabilities: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Anmeldung (SAS)", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Wie bei AAIdrive signiert myBMW die Challenge. iDriveLab hält keinen Schlüssel. " +
+                "myBMW muss installiert und am Auto eingeloggt sein. AAIdrive darf den SPP-Kanal nicht halten.",
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        Text("Status: ${authPhase.name}", color = outcomeColor(authPhase.name), style = MaterialTheme.typography.labelLarge)
+        if (authDetail.isNotBlank()) {
+            Text(authDetail, color = Paper.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onAuth,
+                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+            ) { Text("Anmelden") }
+            OutlinedButton(
+                onClick = onCapabilities,
+                enabled = linked && authPhase == AuthPhase.AUTHENTICATED,
+                shape = ControlShape,
+            ) { Text("Capabilities") }
+        }
+    }
+}
+
+@Composable
 private fun MenuCard(
     linked: Boolean,
+    authPhase: AuthPhase,
     registers: List<RegisterRow>,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
@@ -484,18 +545,22 @@ private fun MenuCard(
     ) {
         Text("Menü und Register", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Die Anmeldung macht die myBMW-App, wie bei AAIdrive. iDriveLab signiert nichts und liest keinen Schlüssel. Sie liefert den Menünamen und liest die benannten Register.",
+            "iDriveLab liefert den Menünamen und liest benannte CDS-Register. Am F20 erst nach erfolgreicher Anmeldung senden.",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onMenu,
-                enabled = linked,
+                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
                 shape = ControlShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
             ) { Text("Menü senden") }
-            OutlinedButton(onClick = onRegisters, enabled = linked, shape = ControlShape) {
+            OutlinedButton(
+                onClick = onRegisters,
+                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
+                shape = ControlShape,
+            ) {
                 Text("Register lesen")
             }
         }
@@ -519,8 +584,8 @@ private fun MenuCard(
 }
 
 private fun outcomeColor(outcome: String): Color = when (outcome) {
-    "RESPONSE" -> Live
-    "PLACEHOLDER", "NO_RESPONSE" -> Amber
+    "RESPONSE", "AUTHENTICATED" -> Live
+    "PLACEHOLDER", "NO_RESPONSE", "CERT_SENT", "SIGNING", "IDLE" -> Amber
     "REJECTED", "INVALID" -> Fault
     else -> Mist
 }
@@ -563,9 +628,10 @@ private fun SessionTab(
     sessions: List<lab.idrive.session.SessionSummary>,
     onOpen: (String) -> Unit,
     onBack: () -> Unit,
+    onSend: (String) -> Unit,
 ) {
     if (open != null) {
-        SessionDetail(open, onBack)
+        SessionDetail(open, onBack, onSend)
         return
     }
     LazyColumn(
@@ -598,7 +664,10 @@ private fun SessionTab(
                     color = Mist,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                TextButton(onClick = { onOpen(session.sessionId) }) { Text("Öffnen") }
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { onOpen(session.sessionId) }) { Text("Öffnen") }
+                    TextButton(onClick = { onSend(session.sessionId) }) { Text("Senden") }
+                }
             }
         }
     }
@@ -623,11 +692,18 @@ private fun LayerPill(label: String, value: String) {
 }
 
 @Composable
-private fun SessionDetail(session: lab.idrive.session.StoredSession, onBack: () -> Unit) {
+private fun SessionDetail(
+    session: lab.idrive.session.StoredSession,
+    onBack: () -> Unit,
+    onSend: (String) -> Unit,
+) {
     val summary = session.summary
     val shown = session.events.takeLast(500)
     Column(Modifier.fillMaxSize()) {
-        TextButton(onClick = onBack) { Text("Zurück") }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = onBack) { Text("Zurück") }
+            TextButton(onClick = { onSend(summary.sessionId) }) { Text("Senden") }
+        }
         Text(summary.sessionId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -666,6 +742,9 @@ private fun ServerTab(
     hasPassword: Boolean,
     onSave: (String, String, String, CharArray) -> Unit,
     onTest: () -> Unit,
+    onUpdate: () -> Unit,
+    onProbe: () -> Unit,
+    onStatus: () -> Unit,
 ) {
     var hostText by remember(host) { mutableStateOf(host) }
     var portText by remember(port) { mutableStateOf(port) }
@@ -680,7 +759,7 @@ private fun ServerTab(
     ) {
         Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Die Aufnahme auf dem Telefon braucht diesen Server nicht. Ein Upload ist in dieser Version nicht eingebaut.",
+            "Die Aufnahme bleibt auf dem Telefon, bis eine Session ausdrücklich gesendet wird. Sie liegt dann im Home des SSH-Benutzers unter idrive-lab/inbox. Status senden legt einen JSON-Schnappschuss der App unter idrive-lab/inbox/status ab (ohne Passwort). Update holen installiert idrive-lab/dist/iDriveLab-debug.apk. Ablauf holen liest probe.json, damit die nächsten Zeilen ohne neue APK wechseln.",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -713,6 +792,13 @@ private fun ServerTab(
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
             ) { Text("Speichern", fontWeight = FontWeight.Medium) }
             OutlinedButton(onClick = onTest, shape = ControlShape) { Text("Test") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onUpdate, shape = ControlShape) { Text("Update holen") }
+            OutlinedButton(onClick = onProbe, shape = ControlShape) { Text("Ablauf holen") }
+        }
+        OutlinedButton(onClick = onStatus, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+            Text("Status senden")
         }
     }
 }

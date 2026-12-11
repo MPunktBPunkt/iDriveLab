@@ -14,6 +14,7 @@ import lab.idrive.protocol.etch.EtchStringMap
 import lab.idrive.protocol.etch.EtchStrings
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.etch.etchWrap
 import lab.idrive.protocol.etch.syntheticMessageBody
 import lab.idrive.protocol.stream.ResearchStreamDecoder
@@ -242,6 +243,18 @@ class MenuAndRegisterTest {
         assertEquals(0x3376152bu, EtchSdbm.bmwRemoting("cds_create"))
         assertEquals(0x0c779eeeu, EtchSdbm.bmwRemoting("_result_cds_create"))
         assertEquals(0xbaa6a200u, EtchSdbm.bmwRemoting("cds_getPropertyAsync"))
+    }
+
+    @Test
+    fun `sas frames carry certificate and login bytes`() {
+        val cert = byteArrayOf(0x30, 0x01)
+        val sig = ByteArray(512) { 0x15 }
+        val certFrame = SasCalls.sasCertificate(1, cert)
+        val loginFrame = SasCalls.sasLogin(2, sig)
+        assertEquals("sas_certificate", typeOf(certFrame))
+        assertEquals("sas_login", typeOf(loginFrame))
+        val caps = SasCalls.rhmiGetCapabilities(3)
+        assertEquals("rhmi_getCapabilities", typeOf(caps))
     }
 
     @Test
