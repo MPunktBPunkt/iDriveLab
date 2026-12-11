@@ -251,12 +251,12 @@ F20-Ablehnungsframes kodieren den Fehlertext **nicht** als einfaches `TC_STRING`
 
 ---
 
-## 7. Was wir tun (Repo-Stand 0.3.12)
+## 7. Was wir tun (Repo-Stand 0.3.14)
 
 1. **Dekodierung** — `SasCertificateResult` für F20-Ablehnungen; HU-Text in UI und `events.jsonl`.
-2. **F20 OEM-Sweep** — Bei `vehicle-bmw` alle `createSecurityContext`-/`appName`-Kandidaten (TouchCommand / AAIdrive zuerst) durchprobieren, je Kandidat `getCertificates` + **`SAS_AUTH` `cert_probe`** mit SHA-Präfix; gewählter Kontext für Signatur.
-3. **UX** — Nach `REJECTED` kein erneutes Anmelden ohne Trennen.
-4. **Optional** — Manuelles PKCS#7: `Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b` (nur HU-vertrauenswürdiges Material, **nicht** ins Git).
+2. **Kit-Pfad + Wire-Sweep** — Bei `vehicle-bmw`: lokale Strategien `getCertificates`, `loadAppCert`, `mergeBMWCert` (siehe [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md)); **Erfolg nur bei 16-Byte-Challenge** — `cert_wire_probe` / `cert_rejected` pro Strategie, nicht nur `cert_probe`.
+3. **UX** — Nach finalem `REJECTED` (Sweep erschöpft) kein erneutes Anmelden ohne Trennen.
+4. **Optional** — Manuelles PKCS#7: `Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b` (überspringt Sweep).
 
 ### Was SAS-Grün am F20 wirklich braucht
 

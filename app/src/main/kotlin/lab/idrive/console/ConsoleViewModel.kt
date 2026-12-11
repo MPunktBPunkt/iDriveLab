@@ -35,6 +35,7 @@ import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
 import lab.idrive.domain.ProbePlan
+import lab.idrive.console.security.CertStrategy
 import lab.idrive.console.security.OemSecurityBridge
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
@@ -150,6 +151,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var wantMenu = false
     private var wantRegisters = false
     private var wantAuth = false
+    private var certWireStrategies: List<CertStrategy> = emptyList()
+    private var certWireIndex: Int = 0
+    private var certWireActive: Boolean = false
     private var probe = ProbePlan.EMPTY
     private var transfer: Job? = null
 
@@ -258,6 +262,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             wantMenu = false
             wantRegisters = false
             wantAuth = false
+            certWireStrategies = emptyList()
+            certWireIndex = 0
+            certWireActive = false
             bclBootstrapDone = false
             huHandshakeSeen = false
         }
@@ -468,6 +475,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
+        if (certWireActive || uiState.value.authPhase == AuthPhase.CERT_SENT) {
+            uiState.update {
+                it.copy(notice = "Anmeldung läuft bereits (Zertifikats-Wire-Sweep).")
+            }
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             uiState.update {
                 it.copy(
@@ -482,28 +495,123 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     BluetoothEndpoint(name = endpoint.name, address = endpoint.address),
                 ).linkProfile == LinkProfiles.VEHICLE_BMW
             } ?: false
-            val cert = security.prepareCertificate(sweepVehicleAppNames = vehicleSweep).getOrElse { error ->
-                logSasAuth(
-                    "cert_prepare_failed",
-                    mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
-                )
-                uiState.update {
-                    it.copy(
-                        authPhase = AuthPhase.REJECTED,
-                        authDetail = error.message.orEmpty(),
-                        notice = error.message ?: "Zertifikat fehlgeschlagen",
+            if (vehicleSweep && !security.hasManualBundle()) {
+                val strategies = security.buildVehicleCertStrategies().getOrElse { error ->
+                    logSasAuth(
+                        "cert_prepare_failed",
+                        mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
                     )
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = error.message.orEmpty(),
+                            notice = error.message ?: "Zertifikat fehlgeschlagen",
+                        )
+                    }
+                    return@launch
                 }
-                return@launch
+                logLocalCertProbes()
+                beginVehicleCertWireCampaign(current, strategies)
+            } else {
+                val cert = security.prepareCertificate(sweepVehicleAppNames = false).getOrElse { error ->
+                    logSasAuth(
+                        "cert_prepare_failed",
+                        mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
+                    )
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = error.message.orEmpty(),
+                            notice = error.message ?: "Zertifikat fehlgeschlagen",
+                        )
+                    }
+                    return@launch
+                }
+                for (probe in security.lastCertProbes) {
+                    logSasAuth("cert_probe", probe.toSemantic())
+                }
+                logSasAuth("cert_prepared", certDiagnostics())
+                sendSingleSasCertificate(current, cert)
             }
-            for (probe in security.lastCertProbes) {
-                logSasAuth("cert_probe", probe.toSemantic())
-            }
-            logSasAuth("cert_prepared", certDiagnostics())
-            synchronized(traffic) {
-                wantAuth = true
-            }
-            val frame = SasCalls.sasCertificate(nextMessageId++, cert)
+        }
+    }
+
+    private fun logLocalCertProbes() {
+        for (probe in security.lastCertProbes) {
+            logSasAuth("cert_probe", probe.toSemantic())
+        }
+        if (security.lastCertProbeUniformSha) {
+            logSasAuth(
+                "cert_probe_all_same_sha",
+                mapOf(
+                    "certSha256Prefix" to security.lastCertProbes.firstOrNull()?.certSha256Prefix.orEmpty(),
+                    "certProbeCount" to security.lastCertProbes.size.toString(),
+                ),
+            )
+        }
+    }
+
+    private fun beginVehicleCertWireCampaign(current: RfcommLink, strategies: List<CertStrategy>) {
+        certWireStrategies = strategies
+        certWireIndex = 0
+        certWireActive = true
+        viewModelScope.launch(Dispatchers.IO) {
+            sendCertWireProbe(current)
+        }
+    }
+
+    private suspend fun sendCertWireProbe(current: RfcommLink) {
+        val strategies = certWireStrategies
+        if (certWireIndex >= strategies.size) {
+            finishCertWireCampaignRejected("Alle ${strategies.size} Zertifikatsstrategien von der HU abgelehnt.")
+            return
+        }
+        val strategy = strategies[certWireIndex]
+        val activated = runCatching { security.activateStrategy(strategy) }
+        if (activated.isFailure) {
+            logSasAuth(
+                "cert_wire_activate_failed",
+                strategy.toSemantic(
+                    mapOf("error" to activated.exceptionOrNull()?.message.orEmpty().take(160)),
+                ),
+            )
+            certWireIndex++
+            sendCertWireProbe(current)
+            return
+        }
+        val wireMeta = strategy.toSemantic(
+            mapOf(
+                "wireIndex" to (certWireIndex + 1).toString(),
+                "wireTotal" to strategies.size.toString(),
+            ),
+        )
+        logSasAuth("cert_wire_probe", wireMeta)
+        synchronized(traffic) {
+            wantAuth = true
+        }
+        val frame = SasCalls.sasCertificate(nextMessageId++, strategy.certBytes)
+        if (!writeFrames(current, listOf(frame))) {
+            finishCertWireCampaignRejected("sas_certificate konnte nicht geschrieben werden.")
+            return
+        }
+        logSasAuth(
+            "cert_sent",
+            mapOf("wireCertBytes" to strategy.certByteLength.toString()) + certDiagnostics(),
+        )
+        uiState.update {
+            it.copy(
+                authDetail = "HU-Probe ${certWireIndex + 1}/${strategies.size}: " +
+                    "${strategy.strategyId} (${strategy.appName})…",
+            )
+        }
+    }
+
+    private fun sendSingleSasCertificate(current: RfcommLink, cert: ByteArray) {
+        synchronized(traffic) {
+            wantAuth = true
+        }
+        val frame = SasCalls.sasCertificate(nextMessageId++, cert)
+        viewModelScope.launch(Dispatchers.IO) {
             if (!writeFrames(current, listOf(frame))) {
                 uiState.update {
                     it.copy(
@@ -511,6 +619,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         authDetail = "sas_certificate konnte nicht geschrieben werden.",
                     )
                 }
+                synchronized(traffic) { wantAuth = false }
                 return@launch
             }
             logSasAuth(
@@ -522,6 +631,40 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     authDetail = "Challenge von der Head Unit wird erwartet…",
                 )
             }
+        }
+    }
+
+    private fun finishCertWireCampaignRejected(detail: String) {
+        certWireActive = false
+        synchronized(traffic) { wantAuth = false }
+        logSasAuth(
+            "cert_wire_exhausted",
+            mapOf(
+                "wireTotal" to certWireStrategies.size.toString(),
+                "certificateError" to detail.take(180),
+            ),
+        )
+        uiState.update {
+            it.copy(
+                authPhase = AuthPhase.REJECTED,
+                authDetail = detail,
+                notice = "SAS abgelehnt: $detail",
+            )
+        }
+    }
+
+    private fun scheduleNextCertWireProbe() {
+        val target = link ?: run {
+            finishCertWireCampaignRejected("Verbindung verloren während Zertifikats-Sweep.")
+            return
+        }
+        certWireIndex++
+        viewModelScope.launch(Dispatchers.IO) {
+            delay(350)
+            if (!certWireActive) {
+                return@launch
+            }
+            sendCertWireProbe(target)
         }
     }
 
@@ -939,7 +1082,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun certDiagnostics(): Map<String, String> {
         val diag = security.lastDiagnostics?.toSemantic("context") ?: return emptyMap()
-        return diag.filterKeys { key ->
+        val withStrategy = if (security.activeStrategy != null) {
+            diag + mapOf("strategyId" to security.activeStrategy!!.strategyId)
+        } else {
+            diag
+        }
+        return withStrategy.filterKeys { key ->
             key in setOf(
                 "certSource",
                 "certByteLength",
@@ -948,6 +1096,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 "appNameUsed",
                 "clientPackage",
                 "contextAttempts",
+                "strategyId",
             )
         }
     }
@@ -962,12 +1111,25 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 if (!waiting) {
                     return
                 }
-                logSasAuth("hu_certificate_result", event.semantic)
+                val strategyMeta = security.activeStrategy?.toSemantic() ?: emptyMap()
+                logSasAuth(
+                    "hu_certificate_result",
+                    event.semantic + strategyMeta,
+                )
                 val challengeHex = event.semantic["challengeHex"]
                 if (challengeHex == null || event.semantic["authOutcome"] != "challenge") {
-                    synchronized(traffic) { wantAuth = false }
                     val detail = event.semantic["certificateError"]
                         ?: "Head Unit hat das Zertifikat abgelehnt (keine 16-Byte-Challenge)."
+                    logSasAuth(
+                        "cert_rejected",
+                        mapOf("certificateError" to detail.take(180)) + strategyMeta,
+                    )
+                    if (certWireActive) {
+                        synchronized(traffic) { wantAuth = false }
+                        scheduleNextCertWireProbe()
+                        return
+                    }
+                    synchronized(traffic) { wantAuth = false }
                     uiState.update {
                         it.copy(
                             authPhase = AuthPhase.REJECTED,
@@ -975,13 +1137,20 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             notice = "SAS abgelehnt: $detail",
                         )
                     }
-                    logSasAuth("cert_rejected", mapOf("certificateError" to detail.take(180)))
                     return
                 }
+                certWireActive = false
                 val pending = challengeHex
+                val challengeBytes = hexToBytes(pending).getOrNull()
                 logSasAuth(
                     "challenge_received",
-                    event.semantic.filterKeys { it in setOf("challengeHex", "challengeLength", "resultKind") },
+                    event.semantic.filterKeys { it in setOf("challengeHex", "challengeLength", "resultKind") } +
+                        strategyMeta +
+                        if (challengeBytes != null) {
+                            mapOf("challengeSha256Prefix" to lab.idrive.console.security.sha256Prefix(challengeBytes))
+                        } else {
+                            emptyMap()
+                        },
                 )
                 val target = link ?: return
                 viewModelScope.launch(Dispatchers.IO) {
@@ -1014,7 +1183,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         synchronized(traffic) { wantAuth = false }
                         return@launch
                     }
-                    logSasAuth("signed", certDiagnostics())
+                    logSasAuth(
+                        "signed",
+                        certDiagnostics() +
+                            mapOf(
+                                "responseByteLength" to signature.size.toString(),
+                                "responseSha256Prefix" to
+                                    lab.idrive.console.security.sha256Prefix(signature),
+                            ),
+                    )
                     val login = synchronized(traffic) {
                         wantAuth = false
                         SasCalls.sasLogin(nextMessageId++, signature)

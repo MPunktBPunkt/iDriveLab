@@ -5,13 +5,15 @@ data class CertProbeRow(
     val handle: Int,
     val certByteLength: Int,
     val certSha256Prefix: String,
+    val strategyId: String = "",
     val selected: Boolean = false,
 ) {
-    fun toSemantic(): Map<String, String> = mapOf(
-        "appName" to appName,
-        "securityHandle" to handle.toString(),
-        "certByteLength" to certByteLength.toString(),
-        "certSha256Prefix" to certSha256Prefix,
-        "selected" to selected.toString(),
-    )
+    fun toSemantic(): Map<String, String> = buildMap {
+        put("appName", appName)
+        put("securityHandle", handle.toString())
+        put("certByteLength", certByteLength.toString())
+        put("certSha256Prefix", certSha256Prefix)
+        if (strategyId.isNotBlank()) put("strategyId", strategyId)
+        put("selected", selected.toString())
+    }
 }

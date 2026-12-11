@@ -26,7 +26,16 @@ class OemSecurityBridge(private val context: Context) {
     var lastCertProbes: List<CertProbeRow> = emptyList()
         private set
 
+    /** True when every enumerated strategy shares the same cert SHA (appName sweep may be pointless). */
+    var lastCertProbeUniformSha: Boolean = false
+        private set
+
+    var activeStrategy: CertStrategy? = null
+        private set
+
     fun bundlePath(): String = bundleFile.absolutePath
+
+    fun hasManualBundle(): Boolean = bundleFile.isFile && bundleFile.length() > 0L
 
     fun installedOemPackages(): List<String> {
         val pm = context.packageManager
@@ -57,7 +66,11 @@ class OemSecurityBridge(private val context: Context) {
         }
         return runCatching {
             if (sweepVehicleAppNames) {
-                prepareWithVehicleSweep(clientPackage)
+                val strategies = buildVehicleCertStrategies().getOrThrow()
+                val pick = selectPreferredStrategy(strategies)
+                    ?: error("Keine SAS-Zertifikatsstrategie nach OEM-Sweep.")
+                activateStrategy(pick)
+                pick.certBytes
             } else {
                 prepareWithSingleContext(clientPackage)
             }
@@ -77,89 +90,139 @@ class OemSecurityBridge(private val context: Context) {
         return loadCertificateBytes(handle, clientPackage, emptyList())
     }
 
-    private fun prepareWithVehicleSweep(clientPackage: String): ByteArray {
-        ensureModuleLoaded(clientPackage).getOrThrow()
-        val probes = LinkedHashMap<String, CertProbeRow>()
-        val attempts = mutableListOf<String>()
-        val appNames = VEHICLE_APP_NAME_ORDER
-            .plus(APP_NAME_CANDIDATES)
-            .plus(clientPackage)
-            .distinct()
-        for (appName in appNames) {
-            releaseSecurityContextOnly()
-            val handle = invokeIntOn(
-                moduleClass!!,
-                module!!,
-                "createSecurityContext",
-                clientPackage,
-                appName,
-            )
-            attempts += "$clientPackage+$appName=${handle ?: 0}"
-            if (handle == null || handle <= 0) {
-                continue
-            }
-            val bytes = invokeBytes("getCertificates", handle)
-            if (bytes == null || bytes.isEmpty()) {
+    /**
+     * Enumerates Kit-audit certificate paths per appName: getCertificates, loadAppCert, mergeBMWCert.
+     * Does not contact the HU; wire proof remains a 16-byte challenge per strategy.
+     */
+    fun buildVehicleCertStrategies(): Result<List<CertStrategy>> {
+        val clientPackage = context.packageName
+        return runCatching {
+            ensureModuleLoaded(clientPackage).getOrThrow()
+            val strategies = mutableListOf<CertStrategy>()
+            val attempts = mutableListOf<String>()
+            val appNames = VEHICLE_APP_NAME_ORDER
+                .plus(APP_NAME_CANDIDATES)
+                .plus(clientPackage)
+                .distinct()
+            val clazz = moduleClass ?: error("Security-Modul nicht geladen.")
+            val instance = module ?: error("Security-Modul nicht geladen.")
+            for (appName in appNames) {
                 releaseSecurityContextOnly()
-                continue
+                val handle = invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, appName)
+                attempts += "$clientPackage+$appName=${handle ?: 0}"
+                if (handle == null || handle <= 0) {
+                    continue
+                }
+                strategies += strategiesForHandle(clientPackage, appName, handle)
+                releaseSecurityContextOnly()
             }
-            val row = CertProbeRow(
-                appName = appName,
-                handle = handle,
-                certByteLength = bytes.size,
-                certSha256Prefix = sha256Prefix(bytes),
-            )
-            probes[appName] = row
-            releaseSecurityContextOnly()
+            lastContextAttempts = attempts
+            if (strategies.isEmpty()) {
+                error(
+                    "Keine Zertifikatsstrategie (getCertificates/loadAppCert/merge). Versuche: " +
+                        attempts.joinToString(", ").take(240),
+                )
+            }
+            lastCertProbes = strategies.map { strategy ->
+                CertProbeRow(
+                    appName = strategy.appName,
+                    handle = strategy.handle,
+                    certByteLength = strategy.certByteLength,
+                    certSha256Prefix = strategy.certSha256Prefix,
+                    strategyId = strategy.strategyId,
+                )
+            }
+            noteUniformSha(strategies)
+            strategies
         }
-        lastContextAttempts = attempts
-        lastCertProbes = probes.values.toList()
-        if (lastCertProbes.isEmpty()) {
-            error(
-                "Kein myBMW-Zertifikat für einen der App-Namen. Versuche: " +
-                    attempts.joinToString(", ").take(200),
-            )
-        }
-        val pick = selectVehicleCertificate(lastCertProbes)
-        val marked = lastCertProbes.map { row ->
-            row.copy(selected = row.appName == pick.appName)
-        }
-        lastCertProbes = marked
-        releaseSecurityContextOnly()
-        val activeHandle = invokeIntOn(
-            moduleClass!!,
-            module!!,
-            "createSecurityContext",
-            clientPackage,
-            pick.appName,
-        ) ?: error("createSecurityContext für ${pick.appName} nach Sweep fehlgeschlagen.")
-        securityHandle = activeHandle
-        appNameUsed = pick.appName
-        val bytes = invokeBytes("getCertificates", activeHandle)
-            ?: error("getCertificates für ${pick.appName} fehlgeschlagen.")
-        lastDiagnostics = SasOemDiagnostics(
-            oemPackage = oemPackage.orEmpty(),
-            securityClass = moduleClass?.name.orEmpty(),
-            securityHandle = pick.handle,
-            appNameUsed = pick.appName,
-            clientPackage = clientPackage,
-            contextAttempts = lastContextAttempts,
-            certSource = "oem_getCertificates_vehicle_sweep",
-            certByteLength = bytes.size,
-            certSha256Prefix = sha256Prefix(bytes),
-            certProbes = marked,
-        )
-        return bytes
     }
 
-    private fun selectVehicleCertificate(probes: List<CertProbeRow>): CertProbeRow {
-        for (preferred in VEHICLE_APP_NAME_ORDER) {
-            val row = probes.firstOrNull { it.appName == preferred }
-            if (row != null) {
-                return row
+    fun activateStrategy(strategy: CertStrategy) {
+        val clientPackage = context.packageName
+        ensureModuleLoaded(clientPackage).getOrThrow()
+        releaseSecurityContextOnly()
+        val clazz = moduleClass ?: error("Security-Modul nicht geladen.")
+        val instance = module ?: error("Security-Modul nicht geladen.")
+        val handle = invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, strategy.appName)
+            ?: error("createSecurityContext für ${strategy.appName} fehlgeschlagen.")
+        securityHandle = handle
+        appNameUsed = strategy.appName
+        activeStrategy = strategy
+        lastDiagnostics = SasOemDiagnostics(
+            oemPackage = oemPackage.orEmpty(),
+            securityClass = clazz.name,
+            securityHandle = handle,
+            appNameUsed = strategy.appName,
+            clientPackage = clientPackage,
+            contextAttempts = lastContextAttempts,
+            certSource = strategy.strategyId,
+            certByteLength = strategy.certByteLength,
+            certSha256Prefix = strategy.certSha256Prefix,
+            certProbes = lastCertProbes,
+        )
+    }
+
+    private fun strategiesForHandle(
+        clientPackage: String,
+        appName: String,
+        handle: Int,
+    ): List<CertStrategy> {
+        val list = mutableListOf<CertStrategy>()
+        val fromGet = invokeCertificateBytes("getCertificates", handle)
+        val fromLoad = invokeCertificateBytes("loadAppCert", handle)
+        if (fromGet != null) {
+            list += CertStrategy("oem_getCertificates", appName, handle, fromGet)
+        }
+        if (fromLoad != null) {
+            list += CertStrategy("oem_loadAppCert", appName, handle, fromLoad)
+        }
+        if (fromGet != null && fromLoad != null) {
+            PemCertMerge.mergeBmwCert(fromGet, fromLoad)?.let { merged ->
+                list += CertStrategy("oem_merge_bmw_cert", appName, handle, merged)
+            }
+            PemCertMerge.mergeBmwCert(fromLoad, fromGet)?.let { merged ->
+                val id = "oem_merge_bmw_cert_rev"
+                if (list.none { it.strategyId == id && it.certSha256Prefix == sha256Prefix(merged) }) {
+                    list += CertStrategy(id, appName, handle, merged)
+                }
             }
         }
-        return probes.first()
+        return list
+    }
+
+    private fun invokeCertificateBytes(method: String, handle: Int): ByteArray? {
+        val bytes = invokeBytes(method, handle) ?: return null
+        return bytes.takeIf { it.isNotEmpty() }
+    }
+
+    private fun selectPreferredStrategy(strategies: List<CertStrategy>): CertStrategy? {
+        val strategyOrder = listOf(
+            "oem_merge_bmw_cert",
+            "oem_merge_bmw_cert_rev",
+            "oem_loadAppCert",
+            "oem_getCertificates",
+        )
+        for (appName in VEHICLE_APP_NAME_ORDER) {
+            for (strategyId in strategyOrder) {
+                val found = strategies.firstOrNull {
+                    it.appName == appName && it.strategyId == strategyId
+                }
+                if (found != null) {
+                    return found
+                }
+            }
+        }
+        return strategies.firstOrNull()
+    }
+
+    private fun noteUniformSha(strategies: List<CertStrategy>) {
+        val distinct = strategies.map { it.certSha256Prefix }.distinct()
+        lastCertProbeUniformSha = distinct.size == 1 && strategies.size > 1
+        if (lastCertProbeUniformSha) {
+            lastCertProbes = lastCertProbes.map { row ->
+                row.copy(selected = row.strategyId == strategies.first().strategyId)
+            }
+        }
     }
 
     private fun loadCertificateBytes(
@@ -204,6 +267,8 @@ class OemSecurityBridge(private val context: Context) {
         moduleClass = null
         oemPackage = null
         lastCertProbes = emptyList()
+        lastCertProbeUniformSha = false
+        activeStrategy = null
     }
 
     private fun releaseSecurityContextOnly() {
