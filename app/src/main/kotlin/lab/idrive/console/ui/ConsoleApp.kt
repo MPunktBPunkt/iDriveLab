@@ -178,14 +178,14 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             hasPassword = state.hasPassword,
                             onSave = model::saveServer,
                             onTest = model::testServer,
-                            onUpdate = model::fetchUpdate,
                             onProbe = model::fetchProbe,
                             onProbeF20 = model::fetchProbeF20Lab,
-                            onStatus = model::uploadStatus,
                         )
                         ConsoleTab.SETTINGS -> SettingsTab(
                             snapshot = state.settings,
                             onRefresh = model::refreshSettingsSnapshot,
+                            onUpdate = model::fetchUpdate,
+                            onStatus = model::uploadStatus,
                         )
                     }
                 }
@@ -855,6 +855,8 @@ private fun CapabilitiesBlock(document: CapabilitiesDocument?) {
 private fun SettingsTab(
     snapshot: SettingsSnapshot,
     onRefresh: () -> Unit,
+    onUpdate: () -> Unit,
+    onStatus: () -> Unit,
 ) {
     Column(
         Modifier
@@ -896,8 +898,23 @@ private fun SettingsTab(
                 }
             }
         }
+        SettingsCard("Research-Host") {
+            Text(
+                "Gespeicherte SSH-Zugangsdaten unter Server. Update installiert die Debug-APK von idrive-lab/dist. Status sendet einen App-Schnappschuss nach idrive-lab/inbox/status.",
+                color = Mist,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = onUpdate, shape = ControlShape, modifier = Modifier.weight(1f)) {
+                    Text("Update holen")
+                }
+                OutlinedButton(onClick = onStatus, shape = ControlShape, modifier = Modifier.weight(1f)) {
+                    Text("Status senden")
+                }
+            }
+        }
         Text(
-            "SSH- und Update-Aktionen liegen im Tab Server. Die Verbindungskarte nur unter Verbindung.",
+            "SSH-Zugang und Probes unter Server. Die Verbindungskarte nur unter Verbindung.",
             color = Mist,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -928,10 +945,8 @@ private fun ServerTab(
     hasPassword: Boolean,
     onSave: (String, String, String, CharArray) -> Unit,
     onTest: () -> Unit,
-    onUpdate: () -> Unit,
     onProbe: () -> Unit,
     onProbeF20: () -> Unit,
-    onStatus: () -> Unit,
 ) {
     var hostText by remember(host) { mutableStateOf(host) }
     var portText by remember(port) { mutableStateOf(port) }
@@ -946,7 +961,7 @@ private fun ServerTab(
     ) {
         Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Die Aufnahme bleibt auf dem Telefon, bis eine Session ausdrücklich gesendet wird. Sie liegt dann im Home des SSH-Benutzers unter idrive-lab/inbox. Status senden legt einen JSON-Schnappschuss der App unter idrive-lab/inbox/status ab (ohne Passwort). Update holen installiert idrive-lab/dist/iDriveLab-debug.apk. Ablauf holen liest probe.json, damit die nächsten Zeilen ohne neue APK wechseln.",
+            "Die Aufnahme bleibt auf dem Telefon, bis eine Session ausdrücklich gesendet wird. Sie liegt dann im Home des SSH-Benutzers unter idrive-lab/inbox. Ablauf holen liest probe.json, damit die nächsten Zeilen ohne neue APK wechseln. Update und Status senden sind unter Einstellungen.",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -980,15 +995,11 @@ private fun ServerTab(
             ) { Text("Speichern", fontWeight = FontWeight.Medium) }
             OutlinedButton(onClick = onTest, shape = ControlShape) { Text("Test") }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedButton(onClick = onUpdate, shape = ControlShape) { Text("Update holen") }
-            OutlinedButton(onClick = onProbe, shape = ControlShape) { Text("Ablauf holen") }
+        OutlinedButton(onClick = onProbe, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+            Text("Ablauf holen")
         }
         OutlinedButton(onClick = onProbeF20, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
             Text("F20-Labor-Probe holen (probe-f20-lab.json)")
-        }
-        OutlinedButton(onClick = onStatus, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
-            Text("Status senden")
         }
     }
 }
