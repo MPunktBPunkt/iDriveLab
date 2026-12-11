@@ -107,6 +107,55 @@ Der Ablauf auf dem Draht (iDriveLab sendet `sas_login`, myBMW signiert nur auf d
 
 **Wichtig:** Eine 16-Byte-Challenge am **echten F20** wäre ein echter Fortschritt (PKCS#7/APP_AUTH-Schranke überwunden). In der Inbox liegt das **bislang nicht** vor — nur im Simulator mit gleichem Wire-PKCS#7.
 
+Die HU **liefert keine Challenge**, weil sie das Zertifikat **zuvor** ablehnt — nicht weil myBMW „die Challenge noch nicht liefert“. `signChallenge()` ist in Fall A **noch nicht im Spiel**.
+
+### Zustandsmaschine (hart)
+
+```
+sas_certificate
+       │
+       ├── HU: Fehlertext / kein 16-B-TC_BYTES ──► REJECTED ──► STOP
+       │         (kein signChallenge, kein sas_login)
+       │
+       └── HU: 16-Byte-Challenge
+                    │
+                    ▼
+              signChallenge()  (myBMW, gleicher Handle wie getCertificates)
+                    │
+                    ▼
+              512-B-Signatur
+                    │
+                    ▼
+              sas_login (iDriveLab auf dem Draht)
+                    │
+                    ▼
+              _result_sas_login
+```
+
+**Session 153600 (0.3.11):** eindeutig oberer Zweig — `4b6ac182…` / 3252 B raus, ~27–49 ms später *invalid or expired*, kein `challenge_received`. Der **zweite** Anmeldeversuch (~13 s später) nutzte **dieselbe** Identität (`lab.idrive.console` + Handle 1, gleiche SHA) — erwartbar erneut Fall A, kein zweites HU-Ergebnis nötig.
+
+### FACT / UNKNOWN (Stand Inbox Dez. 2026)
+
+| | |
+| --- | --- |
+| **FACT** | `getCertificates()` über SecurityModule funktioniert (3252 B). |
+| **FACT** | Dasselbe Material wird als Etch `sas_certificate` gesendet (`wireCertBytes` 3252). |
+| **FACT** | F20 antwortet *Certificate is invalid or expired.* — Transport/BCL/OPEN 4004/Etch ok. |
+| **FACT** | Keine 16-Byte-Challenge → `signChallenge()` in diesem Lauf nicht relevant. |
+| **UNKNOWN** | Welcher `appName`/Kontext ein **vom F20 akzeptiertes** PKCS#7 liefert. |
+| **UNKNOWN** | Ob andere Kandidaten **anderes** PKCS#7 (SHA) liefern (0.3.12+ `cert_probe`). |
+| **UNKNOWN** | Ob ein anderes Bundle vom F20 eine Challenge auslösen würde. |
+| **Noch nicht am F20** | Vergleich zu AAIdrives registriertem Kontext auf dem **Draht** (ein Sweep-Lauf mit 0.3.12+). |
+
+**Denkfehler vermeiden:** Erfolgreiches `createSecurityContext` + `getCertificates` heißt nur „myBMW kann **ein** Bundle liefern“ — nicht „die HU autorisiert **diese** Remote-App-Identität“.
+
+### Was 0.3.12+ beim F20-Test macht (und was nicht)
+
+- **Ja:** Vor `sas_certificate` alle `appName`-Kandidaten per `getCertificates` sondieren → **`SAS_AUTH` `cert_probe`** (appName, Länge, SHA); gewählten Kontext (TouchCommand-Reihenfolge) für **einen** Wire-Versuch verwenden.
+- **Erfolgskriterium am Auto:** `_result_sas_certificate` mit **`challengeHex` (16 B)** — nicht bloß erfolgreiches `getCertificates`.
+- **Nein (aktuell):** Kein automatisches „pro Kandidat ein eigenes `sas_certificate` in einer Session“; wenn `cert_probe` mehrere **unterschiedliche** SHA zeigt, braucht es ggf. mehrere Anmelde-Läufe (oder spätere Auto-Sequenz).
+- **Nein (sinnlos vor Challenge):** `signChallenge` umbauen, `sas_login` erzwingen, RFCOMM 6↔10, BCL tiefer debuggen.
+
 ### `SAS_AUTH`-Schritte in `events.jsonl` (ab 0.3.12)
 
 | Schritt | Wann |
