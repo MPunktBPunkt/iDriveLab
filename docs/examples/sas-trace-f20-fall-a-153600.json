@@ -1,0 +1,224 @@
+{
+  "schema": "idrive-lab-sas-trace-example",
+  "sessionId": "20261211-153600",
+  "appVersion": "0.3.11",
+  "peer": "BMW 38304 @ D4:36:39:CF:E1:B5",
+  "linkProfile": "vehicle-bmw",
+  "fall": "A",
+  "classification": "certificate_rejected_before_challenge",
+  "fullCapturePath": "~/idrive-lab/inbox/session-20261211-153600/ on research host (not in git; upload via App Senden)",
+  "statusSnapshot": "~/idrive-lab/inbox/status/status-20261211-153703Z.json",
+  "expectedSasAuthStepsForFallB": [
+    "cert_sent",
+    "hu_certificate_result",
+    "challenge_received",
+    "signed",
+    "login_sent",
+    "hu_login_result"
+  ],
+  "observedSasAuthSteps": [
+    "cert_prepared",
+    "cert_sent",
+    "hu_certificate_result",
+    "cert_rejected"
+  ],
+  "events": [
+    {
+      "seq": 18,
+      "timestamp": "2026-12-11T15:36:06.385926Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "cert_prepared",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d"
+      }
+    },
+    {
+      "seq": 20,
+      "timestamp": "2026-12-11T15:36:06.402542Z",
+      "direction": "PHONE_TO_HU",
+      "name": "sas_certificate",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "3283",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x304ba8bb"
+      },
+      "semantic": {
+        "method": "sas_certificate"
+      },
+      "rawHex": "deadbeef00000cd30386304ba8bb02866306b46887000000000000000186144a...[truncated]",
+      "packetSeq": 13
+    },
+    {
+      "seq": 21,
+      "timestamp": "2026-12-11T15:36:06.433950Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "cert_sent",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d",
+        "wireCertBytes": "3252"
+      }
+    },
+    {
+      "seq": 24,
+      "timestamp": "2026-12-11T15:36:06.458916Z",
+      "direction": "HU_TO_PHONE",
+      "name": "_result_sas_certificate",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "88",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x9c6372b8"
+      },
+      "semantic": {
+        "method": "_result_sas_certificate",
+        "authOutcome": "rejected",
+        "certificateError": "Certificate is invalid or expired.",
+        "resultKind": "exception",
+        "bodyLengthNote": "88 bytes on F20 vs 59 bytes for 16-B challenge (sim)"
+      },
+      "rawHex": "deadbeef0000005803869c6372b803868104fdc295864bbacb4d0286a5c355be...[truncated]",
+      "packetSeq": 15
+    },
+    {
+      "seq": 25,
+      "timestamp": "2026-12-11T15:36:06.462690Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "hu_certificate_result",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d",
+        "method": "_result_sas_certificate"
+      }
+    },
+    {
+      "seq": 26,
+      "timestamp": "2026-12-11T15:36:06.464247Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "cert_rejected",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d",
+        "certificateError": "Head Unit hat das Zertifikat abgelehnt (keine 16-Byte-Challenge)."
+      }
+    },
+    {
+      "seq": 40,
+      "timestamp": "2026-12-11T15:36:19.371443Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "cert_prepared",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d"
+      }
+    },
+    {
+      "seq": 42,
+      "timestamp": "2026-12-11T15:36:19.392928Z",
+      "direction": "PHONE_TO_HU",
+      "name": "sas_certificate",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "3283",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x304ba8bb"
+      },
+      "semantic": {
+        "method": "sas_certificate"
+      },
+      "rawHex": "deadbeef00000cd30386304ba8bb02866306b46887000000000000000286144a...[truncated]",
+      "packetSeq": 26
+    },
+    {
+      "seq": 43,
+      "timestamp": "2026-12-11T15:36:19.439559Z",
+      "direction": "LOCAL",
+      "name": "SAS_AUTH",
+      "unknown": false,
+      "evidence": "OBSERVED",
+      "protocol": {},
+      "semantic": {
+        "step": "cert_sent",
+        "oemPackage": "de.bmw.connected.mobile20.row",
+        "securityClass": "com.bmwgroup.connected.core.security.SecurityModule",
+        "securityHandle": "1",
+        "appNameUsed": "lab.idrive.console",
+        "clientPackage": "lab.idrive.console",
+        "contextAttempts": "lab.idrive.console+lab.idrive.console=1",
+        "certSource": "oem_getCertificates",
+        "certByteLength": "3252",
+        "certSha256Prefix": "4b6ac182355c923d",
+        "wireCertBytes": "3252"
+      }
+    }
+  ]
+}

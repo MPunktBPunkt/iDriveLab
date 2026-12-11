@@ -1,0 +1,97 @@
+{
+  "schema": "idrive-lab-sas-trace-example",
+  "sessionId": "20261211-143009",
+  "appVersion": "0.3.10",
+  "peer": "iDriveSim 00:1A:7D:DA:71:02",
+  "fall": "B_success",
+  "note": "Simulator accepts same PKCS#7; full SAS through login. Reference for happy path.",
+  "events": [
+    {
+      "seq": 21,
+      "timestamp": "2026-12-11T14:30:15.107093Z",
+      "direction": "PHONE_TO_HU",
+      "name": "sas_certificate",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "3283",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x304ba8bb"
+      },
+      "semantic": {
+        "method": "sas_certificate"
+      },
+      "rawHex": "deadbeef00000cd30386304ba8bb02866306b46887000000000000000186144a...[truncated]",
+      "packetSeq": 15
+    },
+    {
+      "seq": 25,
+      "timestamp": "2026-12-11T14:30:15.258176Z",
+      "direction": "HU_TO_PHONE",
+      "name": "_result_sas_certificate",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "59",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x9c6372b8"
+      },
+      "semantic": {
+        "method": "_result_sas_certificate",
+        "challengeLength": "16",
+        "challengeHex": "78ccfc9819cb42e2b84075a9ce3f42b6"
+      },
+      "rawHex": "deadbeef0000003b03869c6372b803868104fdc28b1078ccfc9819cb42e2b840...[truncated]",
+      "packetSeq": 17
+    },
+    {
+      "seq": 29,
+      "timestamp": "2026-12-11T14:30:15.316106Z",
+      "direction": "PHONE_TO_HU",
+      "name": "sas_login",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "543",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0x7e002a4d"
+      },
+      "semantic": {
+        "method": "sas_login"
+      },
+      "rawHex": "deadbeef0000021f03867e002a4d02866306b46887000000000000000286144a...[truncated]",
+      "packetSeq": 18
+    },
+    {
+      "seq": 32,
+      "timestamp": "2026-12-11T14:30:15.366173Z",
+      "direction": "HU_TO_PHONE",
+      "name": "_result_sas_login",
+      "unknown": false,
+      "evidence": "SIMULATOR",
+      "protocol": {
+        "layer": "ETCH",
+        "bodyLength": "36",
+        "knownFraming": "true",
+        "knownHash": "true",
+        "knownMethod": "true",
+        "typeHash": "0xa6b0ffca"
+      },
+      "semantic": {
+        "method": "_result_sas_login",
+        "authOutcome": "accepted"
+      },
+      "rawHex": "deadbeef000000240386a6b0ffca0286eda8c9a6870000000000000002866306...[truncated]",
+      "packetSeq": 19
+    }
+  ]
+}

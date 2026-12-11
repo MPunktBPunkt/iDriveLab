@@ -979,6 +979,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     return
                 }
                 val pending = challengeHex
+                logSasAuth(
+                    "challenge_received",
+                    event.semantic.filterKeys { it in setOf("challengeHex", "challengeLength", "resultKind") },
+                )
                 val target = link ?: return
                 viewModelScope.launch(Dispatchers.IO) {
                     uiState.update {
