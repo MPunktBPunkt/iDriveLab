@@ -1,6 +1,8 @@
 # Architektur
 
-Stand: Version 0.3.2. Annahmen sind markiert.
+Stand: Version 0.3.8. Annahmen sind markiert.
+
+**Simulator-Tuning vor F20:** Prioritäten für iDriveLab (BCL-Client, Auth-Gating, Probe) stehen in [SIMULATOR-TUNING-BACKLOG.md](SIMULATOR-TUNING-BACKLOG.md). Gegenstelle und Inbox-Workflow: iDriveSim [IDRIVELAB-SESSION-INBOX.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/IDRIVELAB-SESSION-INBOX.md).
 
 ## Zwei Ebenen
 
