@@ -170,6 +170,11 @@ class ResearchStreamDecoder {
                     if (message.method == "_result_sas_login") {
                         semantic["authOutcome"] = "accepted"
                     }
+                    if (message.method == "SecurityException") {
+                        semantic["authOutcome"] = "rejected"
+                        EtchFieldReader.stringField(message.body, EtchFields.value)
+                            ?.let { semantic["exceptionText"] = it.take(180) }
+                    }
                     fields.handle?.let { semantic["handle"] = it.toString() }
                     fields.modelId?.let { semantic["modelId"] = it.toString() }
                     fields.ident?.let { semantic["ident"] = it }

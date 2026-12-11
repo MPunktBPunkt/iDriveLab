@@ -102,6 +102,7 @@ object LabPaths {
     const val DIST = "$ROOT/dist"
     const val APK = "$DIST/iDriveLab-debug.apk"
     const val PROBE = "$DIST/probe.json"
+    const val PROBE_F20_LAB = "$DIST/probe-f20-lab.json"
 
     fun inbox(sessionId: String): String = "$INBOX/session-$sessionId"
 

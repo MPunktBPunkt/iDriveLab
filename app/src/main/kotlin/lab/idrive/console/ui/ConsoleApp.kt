@@ -180,6 +180,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             onTest = model::testServer,
                             onUpdate = model::fetchUpdate,
                             onProbe = model::fetchProbe,
+                            onProbeF20 = model::fetchProbeF20Lab,
                             onStatus = model::uploadStatus,
                         )
                         ConsoleTab.SETTINGS -> SettingsTab(
@@ -604,13 +605,13 @@ private fun MenuCard(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onMenu,
-                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
+                enabled = linked && authPhase == AuthPhase.AUTHENTICATED,
                 shape = ControlShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
             ) { Text("Menü senden") }
             OutlinedButton(
                 onClick = onRegisters,
-                enabled = linked && authPhase != AuthPhase.SIGNING && authPhase != AuthPhase.CERT_SENT,
+                enabled = linked && authPhase == AuthPhase.AUTHENTICATED,
                 shape = ControlShape,
             ) {
                 Text("Register lesen")
@@ -926,6 +927,7 @@ private fun ServerTab(
     onTest: () -> Unit,
     onUpdate: () -> Unit,
     onProbe: () -> Unit,
+    onProbeF20: () -> Unit,
     onStatus: () -> Unit,
 ) {
     var hostText by remember(host) { mutableStateOf(host) }
@@ -978,6 +980,9 @@ private fun ServerTab(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             OutlinedButton(onClick = onUpdate, shape = ControlShape) { Text("Update holen") }
             OutlinedButton(onClick = onProbe, shape = ControlShape) { Text("Ablauf holen") }
+        }
+        OutlinedButton(onClick = onProbeF20, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+            Text("F20-Labor-Probe holen (probe-f20-lab.json)")
         }
         OutlinedButton(onClick = onStatus, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
             Text("Status senden")

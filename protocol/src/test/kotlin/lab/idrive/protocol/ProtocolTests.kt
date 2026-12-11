@@ -26,6 +26,25 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
+class BclPhoneBootstrapTest {
+    @Test
+    fun `bootstrap sequence matches iDriveSim etch profile ordering`() {
+        val frames = lab.idrive.protocol.bcl.BclPhoneBootstrap.framesAfterHeadUnitHandshake()
+        assertEquals(5, frames.size)
+        val commands = frames.map { frame ->
+            val cmd = lab.idrive.protocol.readU16(frame, 0)
+            val dest = lab.idrive.protocol.readU16(frame, 4)
+            BclCommand.from(cmd) to dest
+        }
+        assertEquals(BclCommand.HANDSHAKE to 0, commands[0])
+        assertEquals(BclCommand.SELECT_PROTO to 0, commands[1])
+        assertEquals(BclCommand.OPEN to BclConstants.WATCHDOG_PORT, commands[2])
+        assertEquals(BclCommand.DATA to BclConstants.WATCHDOG_PORT, commands[3])
+        assertEquals(BclCommand.OPEN to BclConstants.ETCH_PORT, commands[4])
+        assertTrue(lab.idrive.protocol.bcl.BclPhoneBootstrap.isGatedEtchFrame(MenuCalls.amCreate(1)))
+    }
+}
+
 class BclFramingTest {
     @Test
     fun `init magic is the four documented bytes and not an ascii length`() {

@@ -20,6 +20,10 @@ data class BtDevice(
 object LinkPorts {
     /** Documented SPP channel. iDriveSim BT-PARAMETERS. Not re-measured in this repository. */
     const val RFCOMM_CHANNEL = 6
+    const val RFCOMM_CHANNEL_ALT = 10
+
+    val RFCOMM_CHANNELS = intArrayOf(RFCOMM_CHANNEL, RFCOMM_CHANNEL_ALT)
+
     val SPP_UUID: UUID = UUID.fromString("00001101-0000-1000-8000-00805f9b34fb")
 }
 

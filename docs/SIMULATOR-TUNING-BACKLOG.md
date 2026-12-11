@@ -21,7 +21,7 @@ Dieses Dokument listet **nur iDriveLab-/App-Arbeit**. Änderungen am Simulator l
 
 ## P0 — Vor dem ersten F20-Trip
 
-### 1. Voller BCL-Client (wie AAIdrive)
+### 1. Voller BCL-Client (wie AAIdrive) — **0.3.9**
 
 **Problem:** Nach HU-`HANDSHAKE` sendet die App heute sofort Etch-`DATA` auf Port 4004 (`EtchCalls` → `BclEncoder.frame`). Am F20 fehlen damit Phone-`HANDSHAKE`, `SELECTPROTO`, `OPEN` (4004 + 5001) und der **Watchdog** (~2,5 s, Port 5001).
 
@@ -33,13 +33,13 @@ Dieses Dokument listet **nur iDriveLab-/App-Arbeit**. Änderungen am Simulator l
 
 **Referenz:** iDriveSim [BT-PARAMETERS.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/BT-PARAMETERS.md), `protocol/…/Bcl.kt` (WATCHDOG_PORT 5001).
 
-### 2. UI: Menü und Register nur nach `AUTHENTICATED`
+### 2. UI: Menü und Register nur nach `AUTHENTICATED` — **0.3.9**
 
 **Problem:** Sessions **122759** / **124016**: `am_*` / `rhmi_setData` ohne `sas_*` — am Simulator möglich, am Auto nutzlos.
 
 **Ziel:** `MenuCard`-Buttons wie Capabilities nur bei `authPhase == AUTHENTICATED` aktiv; klare Meldung wenn der Nutzer zu früh tippt.
 
-### 3. Session sauber abschließen
+### 3. Session sauber abschließen — **0.3.9**
 
 **Problem:** `manifest.state=recording`, `endedAt` fehlt nach **Senden** bei offener Verbindung.
 
@@ -49,19 +49,19 @@ Dieses Dokument listet **nur iDriveLab-/App-Arbeit**. Änderungen am Simulator l
 
 ## P1 — Simulator-Regression und F20-Vorbereitung
 
-### 4. Probe erweitern (`probe.json` / Beispiel)
+### 4. Probe erweitern (`probe.json` / Beispiel) — **0.3.9**
 
 Aktuell vier CDS-Namen (`docs/examples/probe.example.json`). AAIdrive/iDriveSim-Labor liste ~30+ Properties (siehe iDriveSim `capabilities.md` / `FIELD-CDS.md`).
 
 **Ziel:** zweite Probe-Datei z. B. `probe-f20-lab.json` mit der Labor-Tabelle; optional vom Server unter `~/idrive-lab/dist/` ausliefern.
 
-### 5. RFCOMM Kanal 10
+### 5. RFCOMM Kanal 10 — **0.3.9**
 
 **Problem:** Nur Kanal 6; Failover 10 manuell (Hinweis in SESSION).
 
 **Ziel:** Nach Timeout auf Kanal 6 automatisch Kanal 10 versuchen; in `metadata.json` den genutzten Kanal protokollieren.
 
-### 6. Register-Outcome und `ident`
+### 6. Register-Outcome und `ident` — **0.3.9** (`outcome` in `cds.jsonl`)
 
 App wertet `ident 0` als PLACEHOLDER (`ConsoleViewModel`). Telefon sendet **kein** `ident` in `cds_getPropertyAsync` — korrekt, HU muss es liefern.
 
@@ -81,7 +81,7 @@ App wertet `ident 0` als PLACEHOLDER (`ConsoleViewModel`). Telefon sendet **kein
 
 Bewusst noch nicht im Scope ([F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md)): kein `rhmi_setResource`, kein `rhmi_checkResource`. Erst wenn SAS + CDS + BCL am Auto stabil sind.
 
-### 9. SAS / myBMW
+### 9. SAS / myBMW — **0.3.9** (`SecurityException` → REJECTED)
 
 Kein eingebetteter Schlüssel. Blocker dokumentieren (`SecurityException`, leere Signatur, fehlendes `sas-bundle.p7b`) in Session-`notice` / Status-Upload.
 

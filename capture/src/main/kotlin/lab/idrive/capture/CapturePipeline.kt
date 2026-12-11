@@ -2,6 +2,7 @@ package lab.idrive.capture
 
 import lab.idrive.domain.CapabilitiesDocument
 import lab.idrive.domain.CapabilityEntry
+import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.protocol.bcl.BclEncoder
 import lab.idrive.protocol.Evidence
@@ -63,7 +64,7 @@ class CapturePipeline(
                     raw = null,
                     protocol = mapOf("channel" to (channel?.toString() ?: "UNKNOWN")),
                     semantic = mapOf(
-                        "note" to "RFCOMM socket opened by this app. Channel 10 is not tried automatically.",
+                        "note" to "RFCOMM socket opened. Kanal-Failover 6→10 erfolgt beim Verbinden per Kanal.",
                     ),
                     evidence = "OBSERVED",
                     unknown = false,
@@ -132,6 +133,7 @@ class CapturePipeline(
             null
         }
         for (item in items) {
+            val semantic = enrichCdsSemantic(item)
             val saved = recording.append(
                 SessionEventDraft(
                     timestamp = now,
@@ -140,7 +142,7 @@ class CapturePipeline(
                     unknown = item.unknown,
                     evidence = item.evidence,
                     protocol = item.protocol,
-                    semantic = item.semantic,
+                    semantic = semantic,
                     rawHex = item.inlineHex(),
                     packetSeq = packetSeq,
                 ),
@@ -148,6 +150,31 @@ class CapturePipeline(
             onEvent(saved)
             maybeStoreCapabilities(item, now)
         }
+    }
+
+    private fun enrichCdsSemantic(item: StreamItem): Map<String, String> {
+        if (!item.name.startsWith("cds_") && !item.name.startsWith("_result_cds_")) {
+            return item.semantic
+        }
+        val semantic = item.semantic.toMutableMap()
+        when (item.name) {
+            "cds_onPropertyChangedEvent" -> {
+                if (!semantic.containsKey("outcome")) {
+                    val ident = semantic["ident"]
+                    semantic["outcome"] = when {
+                        ident == "0" -> CdsOutcome.PLACEHOLDER
+                        !semantic["propertyValue"].isNullOrBlank() || ident != null -> CdsOutcome.RESPONSE
+                        else -> CdsOutcome.UNKNOWN
+                    }
+                }
+            }
+            "_result_cds_getPropertyAsync" -> {
+                if (!semantic.containsKey("outcome")) {
+                    semantic["outcome"] = CdsOutcome.NO_RESPONSE
+                }
+            }
+        }
+        return semantic
     }
 
     private fun maybeStoreCapabilities(item: lab.idrive.protocol.stream.StreamItem, capturedAt: Instant) {

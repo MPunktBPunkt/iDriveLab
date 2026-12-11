@@ -24,6 +24,8 @@ class RfcommLink(
     private val channel: Int?,
     private val pipeline: CapturePipeline,
     private val onOpen: () -> Unit,
+    /** When true, [BluetoothSocket.connect] was already called (e.g. channel failover). */
+    private val socketAlreadyConnected: Boolean = false,
 ) {
     fun close() {
         runCatching { socket.close() }
@@ -57,14 +59,18 @@ class RfcommLink(
                     close()
                 }
             }
-            try {
-                socket.connect()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                failure = error.message ?: error.javaClass.simpleName
-                pipeline.fault(failure)
-            } finally {
+            if (!socketAlreadyConnected) {
+                try {
+                    socket.connect()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    failure = error.message ?: error.javaClass.simpleName
+                    pipeline.fault(failure)
+                } finally {
+                    killer.cancel()
+                }
+            } else {
                 killer.cancel()
             }
             if (failure == null) {

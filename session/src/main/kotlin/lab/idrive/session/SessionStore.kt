@@ -184,6 +184,26 @@ class SessionStore(private val root: Path) {
 
     fun location(sessionId: String): Path = directory(sessionId)
 
+    /** Marks an open recording complete before SFTP upload (link may still be up). */
+    fun finalizeForUpload(sessionId: String, endedAt: Instant) {
+        val dir = directory(sessionId)
+        if (!dir.isDirectory()) {
+            throw IOException("session not found: $sessionId")
+        }
+        val manifest = readManifest(dir)
+        if (manifest.state == "recording") {
+            writeAtomic(
+                dir.resolve("manifest.json"),
+                DomainJson.pretty.encodeToString(
+                    manifest.copy(
+                        state = "complete",
+                        endedAt = DateTimeFormatter.ISO_INSTANT.format(endedAt),
+                    ),
+                ),
+            )
+        }
+    }
+
     fun relativeFiles(sessionId: String): List<Path> {
         val source = directory(sessionId)
         if (!source.isDirectory()) {

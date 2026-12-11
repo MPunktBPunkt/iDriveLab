@@ -36,6 +36,7 @@ import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
 import lab.idrive.domain.ProbePlan
 import lab.idrive.console.security.OemSecurityBridge
+import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.SasCalls
@@ -51,7 +52,11 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeout
 import java.io.File
 import java.time.Instant
 import java.time.ZoneId
@@ -132,7 +137,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var receiver: BroadcastReceiver? = null
     private var linkJob: Job? = null
     private var link: RfcommLink? = null
+    private var watchdogJob: Job? = null
+    private var liveRecording: lab.idrive.session.RecordingSession? = null
     private val traffic = Any()
+    private var bclBootstrapDone = false
+    private var huHandshakeSeen = false
     private var nextMessageId = 1L
     private var amHandle: Int? = null
     private var cdsHandle: Int? = null
@@ -247,7 +256,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             wantMenu = false
             wantRegisters = false
             wantAuth = false
+            bclBootstrapDone = false
+            huHandshakeSeen = false
         }
+        watchdogJob?.cancel()
+        watchdogJob = null
         security.release()
         linkJob = viewModelScope.launch {
             var recording: lab.idrive.session.RecordingSession? = null
@@ -285,6 +298,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     ),
                 )
                 recording = created
+                liveRecording = created
                 refreshSessions()
                 val aclUp = catalog.aclConnected(device)
                 uiState.update { it.copy(btAclUp = aclUp) }
@@ -331,6 +345,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                     maybeFinishSas(event)
+                    handleBclSideEffects(event)
                     if (event.name == "_result_rhmi_getCapabilities") {
                         val count = event.semantic["capabilityEntries"]
                         if (count != null) {
@@ -342,17 +357,43 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
                 opened.bluetoothConnected(device.displayName(), address)
-                val socket = if (byChannel) {
-                    RfcommSockets.openChannel(device, LinkPorts.RFCOMM_CHANNEL)
+                val (socket, channelUsed, socketAlreadyConnected) = if (byChannel) {
+                    var connected: Pair<android.bluetooth.BluetoothSocket, Int>? = null
+                    var lastFault: Exception? = null
+                    for (ch in LinkPorts.RFCOMM_CHANNELS) {
+                        val candidate = RfcommSockets.openChannel(device, ch)
+                        try {
+                            withContext(Dispatchers.IO) {
+                                withTimeout(15_000) { candidate.connect() }
+                            }
+                            connected = candidate to ch
+                            break
+                        } catch (error: Exception) {
+                            lastFault = error
+                            runCatching { candidate.close() }
+                        }
+                    }
+                    val pair = connected
+                        ?: throw (lastFault ?: IllegalStateException("RFCOMM Kanal 6 und 10 fehlgeschlagen"))
+                    if (pair.second != LinkPorts.RFCOMM_CHANNEL) {
+                        uiState.update {
+                            it.copy(
+                                notice = "RFCOMM über Kanal ${pair.second} " +
+                                    "(Kanal ${LinkPorts.RFCOMM_CHANNEL} hat nicht geöffnet).",
+                            )
+                        }
+                    }
+                    Triple(pair.first, pair.second, true)
                 } else {
-                    RfcommSockets.openSppRecord(device)
+                    Triple(RfcommSockets.openSppRecord(device), null, false)
                 }
                 val current = RfcommLink(
                     adapter = adapter,
                     device = device,
                     socket = socket,
-                    channel = if (byChannel) LinkPorts.RFCOMM_CHANNEL else null,
+                    channel = channelUsed,
                     pipeline = opened,
+                    socketAlreadyConnected = socketAlreadyConnected,
                     onOpen = {
                         uiState.update {
                             it.copy(
@@ -386,7 +427,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     it.copy(phase = LinkPhase.FAULT, notice = error.message ?: error.javaClass.simpleName)
                 }
             } finally {
+                watchdogJob?.cancel()
+                watchdogJob = null
                 link = null
+                liveRecording = null
                 security.release()
                 runCatching { recording?.close(Instant.now()) }
                 CaptureForegroundService.stop(getApplication())
@@ -479,6 +523,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            uiState.update {
+                it.copy(notice = "Menü erst nach erfolgreicher Anmeldung (Status AUTHENTICATED).")
+            }
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val outbound = synchronized(traffic) {
                 val handle = amHandle
@@ -511,6 +561,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
             uiState.update {
                 it.copy(notice = "Register gehen erst raus, wenn der Socket offen ist. Am F20 zuerst Anmelden.")
+            }
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            uiState.update {
+                it.copy(notice = "Register erst nach erfolgreicher Anmeldung (Status AUTHENTICATED).")
             }
             return
         }
@@ -595,8 +651,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun uploadSession(sessionId: String) = transfer { channel ->
+        val now = Instant.now()
+        liveRecording?.takeIf { it.sessionId == sessionId }?.close(now)
+        store.finalizeForUpload(sessionId, now)
         channel.putTree(LabPaths.inbox(sessionId), store.location(sessionId), store.relativeFiles(sessionId))
-        "Session $sessionId liegt in idrive-lab/inbox."
+        refreshSessions()
+        "Session $sessionId liegt in idrive-lab/inbox (Manifest complete)."
     }
 
     fun fetchUpdate() = transfer { channel ->
@@ -656,6 +716,44 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val lines = if (plan.lines.isEmpty()) "eingebaute Zeilen" else "${plan.lines.size} Zeilen"
         val registers = if (plan.registers.isEmpty()) "eingebaute Register" else plan.registers.joinToString(", ")
         "$title geladen: $lines, Register $registers."
+    }
+
+    fun fetchProbeF20Lab() = transfer { channel ->
+        val temporary = File(probeFile.parentFile, "probe.json.part")
+        try {
+            channel.fetch(LabPaths.PROBE_F20_LAB, temporary)
+        } catch (error: com.jcraft.jsch.SftpException) {
+            temporary.delete()
+            if (error.missingFile()) {
+                return@transfer "Keine probe-f20-lab.json auf dem Server. Siehe docs/examples/probe-f20-lab.json."
+            }
+            throw error
+        }
+        val plan = try {
+            ProbePlan.parse(temporary.readText()).also { loaded ->
+                loaded.requireCompatible(BuildConfig.VERSION_NAME)
+            }
+        } catch (error: Exception) {
+            temporary.delete()
+            throw IllegalArgumentException(error.message ?: "probe-f20-lab.json ist ungültig")
+        }
+        if (!temporary.renameTo(probeFile)) {
+            probeFile.writeText(temporary.readText())
+            temporary.delete()
+        }
+        probe = plan
+        uiState.update { state ->
+            state.copy(
+                registers = if (state.registers.any { it.reading.isNotEmpty() }) {
+                    state.registers
+                } else {
+                    registerRows()
+                },
+            )
+        }
+        refreshSettingsSnapshot()
+        val title = plan.label.ifBlank { "F20-Labor" }
+        "$title geladen: ${plan.registers.size} CDS-Register (ohne VIN)."
     }
 
     private fun transfer(block: (com.jcraft.jsch.ChannelSftp) -> String) {
@@ -792,6 +890,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         stopScan()
+        watchdogJob?.cancel()
         link?.close()
         linkJob?.cancel()
         security.release()
@@ -856,17 +955,90 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             "_result_sas_login" -> {
-                if (event.semantic["authOutcome"] == "accepted") {
-                    uiState.update {
+                when (event.semantic["authOutcome"]) {
+                    "accepted" -> uiState.update {
                         it.copy(
                             authPhase = AuthPhase.AUTHENTICATED,
                             authDetail = "Head Unit hat sas_login angenommen.",
                             notice = "Anmeldung steht. Jetzt Capabilities, Menü oder Register.",
                         )
                     }
+                    "rejected" -> uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = event.semantic["exceptionText"]
+                                ?: "Head Unit hat sas_login abgelehnt.",
+                        )
+                    }
+                }
+            }
+            "SecurityException" -> {
+                if (event.semantic["authOutcome"] == "rejected") {
+                    uiState.update { state ->
+                        if (state.authPhase == AuthPhase.SIGNING ||
+                            state.authPhase == AuthPhase.CERT_SENT
+                        ) {
+                            state.copy(
+                                authPhase = AuthPhase.REJECTED,
+                                authDetail = event.semantic["exceptionText"]
+                                    ?: "BMWRemoting.SecurityException von der Head Unit.",
+                            )
+                        } else {
+                            state
+                        }
+                    }
                 }
             }
             else -> Unit
+        }
+    }
+
+    private fun handleBclSideEffects(event: SessionEventRecord) {
+        if (event.direction == Direction.HU_TO_PHONE && event.name == "HANDSHAKE") {
+            val start = synchronized(traffic) {
+                if (huHandshakeSeen) {
+                    false
+                } else {
+                    huHandshakeSeen = true
+                    true
+                }
+            }
+            if (start) {
+                val target = link
+                viewModelScope.launch(Dispatchers.IO) {
+                    val frames = BclPhoneBootstrap.framesAfterHeadUnitHandshake()
+                    if (target != null && writeFrames(target, frames, requireBootstrap = false)) {
+                        synchronized(traffic) { bclBootstrapDone = true }
+                        startWatchdog(target)
+                        uiState.update {
+                            it.copy(
+                                notice = "BCL steht (Phone-HS, SELECT_PROTO, OPEN 4004/5001, Watchdog). " +
+                                    "Jetzt anmelden.",
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        if (event.direction == Direction.HU_TO_PHONE &&
+            event.name == "DATA" &&
+            event.protocol["port"] == "watchdog" &&
+            event.semantic["watchdogPing"] == "true"
+        ) {
+            link?.send(BclPhoneBootstrap.watchdogPingFrame())
+        }
+    }
+
+    private fun startWatchdog(target: RfcommLink) {
+        watchdogJob?.cancel()
+        watchdogJob = viewModelScope.launch(Dispatchers.IO) {
+            while (isActive) {
+                delay(BclPhoneBootstrap.WATCHDOG_INTERVAL_MS)
+                if (!synchronized(traffic) { bclBootstrapDone }) {
+                    continue
+                }
+                target.send(BclPhoneBootstrap.watchdogPingFrame())
+            }
         }
     }
 
@@ -924,7 +1096,22 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun writeFrames(target: RfcommLink, frames: List<ByteArray>): Boolean {
+    private fun writeFrames(
+        target: RfcommLink,
+        frames: List<ByteArray>,
+        requireBootstrap: Boolean = true,
+    ): Boolean {
+        if (requireBootstrap) {
+            val blocked = synchronized(traffic) {
+                !bclBootstrapDone && frames.any { BclPhoneBootstrap.isGatedEtchFrame(it) }
+            }
+            if (blocked) {
+                uiState.update {
+                    it.copy(notice = "Etch geht erst nach BCL-OPEN (warte auf HANDSHAKE der Head Unit).")
+                }
+                return false
+            }
+        }
         return frames.all { target.send(it) }
     }
 
