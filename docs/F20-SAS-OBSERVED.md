@@ -251,7 +251,7 @@ F20-Ablehnungsframes kodieren den Fehlertext **nicht** als einfaches `TC_STRING`
 
 ---
 
-## 7. Was wir tun (Repo-Stand 0.3.14)
+## 7. Was wir tun (Repo-Stand 0.3.15)
 
 1. **Dekodierung** — `SasCertificateResult` für F20-Ablehnungen; HU-Text in UI und `events.jsonl`.
 2. **Kit-Pfad + Wire-Sweep** — Bei `vehicle-bmw`: lokale Strategien `getCertificates`, `loadAppCert`, `mergeBMWCert` (siehe [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md)); **Erfolg nur bei 16-Byte-Challenge** — `cert_wire_probe` / `cert_rejected` pro Strategie, nicht nur `cert_probe`.

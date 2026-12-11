@@ -30,6 +30,12 @@ class OemSecurityBridge(private val context: Context) {
     var lastCertProbeUniformSha: Boolean = false
         private set
 
+    var lastGetCertificatesUniformSha: Boolean = false
+        private set
+
+    var lastLoadAppCertUniformSha: Boolean = false
+        private set
+
     var activeStrategy: CertStrategy? = null
         private set
 
@@ -123,18 +129,40 @@ class OemSecurityBridge(private val context: Context) {
                         attempts.joinToString(", ").take(240),
                 )
             }
-            lastCertProbes = strategies.map { strategy ->
-                CertProbeRow(
-                    appName = strategy.appName,
-                    handle = strategy.handle,
-                    certByteLength = strategy.certByteLength,
-                    certSha256Prefix = strategy.certSha256Prefix,
-                    strategyId = strategy.strategyId,
-                )
-            }
+            lastCertProbes = strategies.map { strategy -> probeRowFrom(strategy) }
             noteUniformSha(strategies)
-            strategies
+            strategies.sortedWith(compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }))
         }
+    }
+
+    private fun probeRowFrom(strategy: CertStrategy): CertProbeRow {
+        val inv = strategy.inventory
+        return CertProbeRow(
+            appName = strategy.appName,
+            handle = strategy.handle,
+            certByteLength = strategy.certByteLength,
+            certSha256Prefix = strategy.certSha256Prefix,
+            strategyId = strategy.strategyId,
+            strategyRole = CertBundleInventory.strategyRoleHint(strategy.strategyId),
+            certificateCount = inv.certificateCount,
+            commonNames = inv.commonNames,
+            sasCertificateTypes = inv.sasCertificateTypes,
+            subjectDns = inv.subjectDns,
+            issuerDns = inv.issuerDns,
+        )
+    }
+
+    private fun wireSweepPriority(strategyId: String): Int = when (strategyId) {
+        "oem_getCertificates" -> 0
+        "oem_loadAppCert" -> 1
+        "oem_merge_bmw_cert" -> 2
+        "oem_merge_bmw_cert_rev" -> 3
+        else -> 9
+    }
+
+    private fun appNameIndex(appName: String): Int {
+        val idx = VEHICLE_APP_NAME_ORDER.indexOf(appName)
+        return if (idx >= 0) idx else 999
     }
 
     fun activateStrategy(strategy: CertStrategy) {
@@ -177,13 +205,15 @@ class OemSecurityBridge(private val context: Context) {
             list += CertStrategy("oem_loadAppCert", appName, handle, fromLoad)
         }
         if (fromGet != null && fromLoad != null) {
-            PemCertMerge.mergeBmwCert(fromGet, fromLoad)?.let { merged ->
+            val forward = PemCertMerge.mergeBmwCert(fromGet, fromLoad)
+            forward?.let { merged ->
                 list += CertStrategy("oem_merge_bmw_cert", appName, handle, merged)
             }
+            val forwardSha = forward?.let { sha256Prefix(it) }
             PemCertMerge.mergeBmwCert(fromLoad, fromGet)?.let { merged ->
-                val id = "oem_merge_bmw_cert_rev"
-                if (list.none { it.strategyId == id && it.certSha256Prefix == sha256Prefix(merged) }) {
-                    list += CertStrategy(id, appName, handle, merged)
+                val revSha = sha256Prefix(merged)
+                if (forwardSha != null && revSha != forwardSha) {
+                    list += CertStrategy("oem_merge_bmw_cert_rev", appName, handle, merged)
                 }
             }
         }
@@ -197,10 +227,10 @@ class OemSecurityBridge(private val context: Context) {
 
     private fun selectPreferredStrategy(strategies: List<CertStrategy>): CertStrategy? {
         val strategyOrder = listOf(
+            "oem_getCertificates",
+            "oem_loadAppCert",
             "oem_merge_bmw_cert",
             "oem_merge_bmw_cert_rev",
-            "oem_loadAppCert",
-            "oem_getCertificates",
         )
         for (appName in VEHICLE_APP_NAME_ORDER) {
             for (strategyId in strategyOrder) {
@@ -218,11 +248,18 @@ class OemSecurityBridge(private val context: Context) {
     private fun noteUniformSha(strategies: List<CertStrategy>) {
         val distinct = strategies.map { it.certSha256Prefix }.distinct()
         lastCertProbeUniformSha = distinct.size == 1 && strategies.size > 1
+        lastGetCertificatesUniformSha = uniformShaAmong(strategies, "oem_getCertificates")
+        lastLoadAppCertUniformSha = uniformShaAmong(strategies, "oem_loadAppCert")
         if (lastCertProbeUniformSha) {
             lastCertProbes = lastCertProbes.map { row ->
                 row.copy(selected = row.strategyId == strategies.first().strategyId)
             }
         }
+    }
+
+    private fun uniformShaAmong(strategies: List<CertStrategy>, strategyId: String): Boolean {
+        val subset = strategies.filter { it.strategyId == strategyId }
+        return subset.size > 1 && subset.map { it.certSha256Prefix }.distinct().size == 1
     }
 
     private fun loadCertificateBytes(
@@ -268,6 +305,8 @@ class OemSecurityBridge(private val context: Context) {
         oemPackage = null
         lastCertProbes = emptyList()
         lastCertProbeUniformSha = false
+        lastGetCertificatesUniformSha = false
+        lastLoadAppCertUniformSha = false
         activeStrategy = null
     }
 

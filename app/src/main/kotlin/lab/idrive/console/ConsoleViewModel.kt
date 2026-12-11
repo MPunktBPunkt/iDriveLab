@@ -549,6 +549,27 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }
+        if (security.lastGetCertificatesUniformSha) {
+            logSasAuth(
+                "cert_probe_uniform_getCertificates_sha",
+                mapOf(
+                    "certSha256Prefix" to security.lastCertProbes
+                        .firstOrNull { it.strategyId == "oem_getCertificates" }
+                        ?.certSha256Prefix.orEmpty(),
+                ),
+            )
+        }
+        if (security.lastLoadAppCertUniformSha) {
+            logSasAuth(
+                "cert_probe_uniform_loadAppCert_sha",
+                mapOf(
+                    "certSha256Prefix" to security.lastCertProbes
+                        .firstOrNull { it.strategyId == "oem_loadAppCert" }
+                        ?.certSha256Prefix.orEmpty(),
+                    "note" to "loadAppCert_output_oem_candidate_not_kit_fetchBMWCerts",
+                ),
+            )
+        }
     }
 
     private fun beginVehicleCertWireCampaign(current: RfcommLink, strategies: List<CertStrategy>) {

@@ -1,4 +1,4 @@
-# F20 SAS — Zertifikatsstrategien (0.3.14+)
+# F20 SAS — Zertifikatsstrategien (0.3.15+)
 
 Ziel am echten F20: **16-Byte-Challenge** nach `sas_certificate` — nicht nur erfolgreiches `getCertificates()` auf dem Telefon.
 
@@ -21,12 +21,15 @@ Bei `linkProfile=vehicle-bmw` (ohne manuelles `files/secrets/sas-bundle.p7b`) f�
 
 ### Lokale Strategien (pro `appName` + Handle)
 
-| `strategyId` | Quelle |
-| --- | --- |
-| `oem_getCertificates` | `SecurityModule.getCertificates(handle)` |
-| `oem_loadAppCert` | `SecurityModule.loadAppCert(handle)` (Kit: `fetchBMWCerts`) |
-| `oem_merge_bmw_cert` | `PemCertMerge.mergeBmwCert(getCertificates, loadAppCert)` |
-| `oem_merge_bmw_cert_rev` | Merge mit vertauschter Reihenfolge (nur wenn SHA abweicht) |
+| `strategyId` | Quelle | `strategyRole` (Log) |
+| --- | --- | --- |
+| `oem_getCertificates` | `SecurityModule.getCertificates(handle)` | `oem_getCertificates_output` |
+| `oem_loadAppCert` | `SecurityModule.loadAppCert(handle)` | **`loadAppCert_output_oem_candidate_not_kit_fetchBMWCerts`** — Kit-`fetchBMWCerts()` ist gleichwertig *nicht* automatisch bewiesen; Zuordnung erst über CN/Extensions/SHA-Inventar |
+| `oem_merge_bmw_cert` | `PemCertMerge.mergeBmwCert(getCertificates, loadAppCert)` | `kit_style_merge_getCertificates_plus_loadAppCert` |
+| `oem_merge_bmw_cert_rev` | Reverse-Merge | `control_merge_…` **nur** wenn SHA vom Kit-Merge abweicht (Kontrollstrategie) |
+
+**Wire-Reihenfolge** (pro `appName`, TouchCommand/AAIdrive-Namen zuerst):  
+`getCertificates` → `loadAppCert` → Kit-Merge → Reverse-Merge.
 
 Merge-Regeln (Port von Kit `CertMangling.mergeBMWCert`):
 
@@ -37,8 +40,10 @@ Merge-Regeln (Port von Kit `CertMangling.mergeBMWCert`):
 
 | `step` | Bedeutung |
 | --- | --- |
-| `cert_probe` | Lokale Enumeration (SHA, Länge, `strategyId`) |
-| `cert_probe_all_same_sha` | Alle Kandidaten gleiche SHA → appName-Sweep ändert Material vermutlich nicht |
+| `cert_probe` | Lokale Enumeration: SHA, Länge, `strategyId`, `strategyRole`, `certificateCount`, `commonNames`, `subjectDns`/`issuerDns`, `sasCertificateTypes` (kein Roh-P7B) |
+| `cert_probe_all_same_sha` | Alle Strategien gleiche SHA → appName-Sweep ändert Material vermutlich nicht |
+| `cert_probe_uniform_getCertificates_sha` | Jedes `appName` → gleiche `getCertificates`-SHA |
+| `cert_probe_uniform_loadAppCert_sha` | Jedes `appName` → gleiche `loadAppCert`-SHA (OEM-Kandidat, nicht automatisch APP_AUTH) |
 | `cert_wire_probe` | Aktuelle Wire-Probe (`wireIndex` / `wireTotal`) |
 | `cert_sent` / `hu_certificate_result` | Etch + HU-Antwort |
 | `cert_rejected` | Keine Challenge; bei Sweep → nächste Strategie |
@@ -66,6 +71,6 @@ Vertrauenswürdiges PKCS#7 (z. B. nach offizieller Freigabe):
 
 1. App **0.3.14+**, F20 verbinden, **einmal** Anmelden
 2. Session senden; in `events.jsonl` nach `challenge_received` oder `cert_wire_exhausted` suchen
-3. Wenn `cert_probe_all_same_sha` und `cert_wire_exhausted`: Blocker = HU-Trust / fehlendes Kit-Merge-Material (App-P7B aus Connected-Assets), nicht Transport
+3. Wenn `cert_wire_exhausted`: HU akzeptiert **keine** der lokal erzeugten Varianten. Wenn dabei `getCertificates` und `loadAppCert` jeweils abgelehnt wurden, der **Kit-Merge** aber noch nicht getestet oder ebenfalls abgelehnt ist: als nächste Ursache fehlendes oder nicht passendes BMW-App-/APP_AUTH-Material aus Connected-Assets prüfen (AAIdrive-Referenz), nicht pauschal „nur HU-Trust“.
 
 Siehe auch [F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md) und [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md).
