@@ -178,14 +178,14 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             hasPassword = state.hasPassword,
                             onSave = model::saveServer,
                             onTest = model::testServer,
-                            onProbe = model::fetchProbe,
-                            onProbeF20 = model::fetchProbeF20Lab,
                         )
                         ConsoleTab.SETTINGS -> SettingsTab(
                             snapshot = state.settings,
                             onRefresh = model::refreshSettingsSnapshot,
                             onUpdate = model::fetchUpdate,
                             onStatus = model::uploadStatus,
+                            onProbe = model::fetchProbe,
+                            onProbeF20 = model::fetchProbeF20Lab,
                         )
                     }
                 }
@@ -857,6 +857,8 @@ private fun SettingsTab(
     onRefresh: () -> Unit,
     onUpdate: () -> Unit,
     onStatus: () -> Unit,
+    onProbe: () -> Unit,
+    onProbeF20: () -> Unit,
 ) {
     Column(
         Modifier
@@ -900,7 +902,7 @@ private fun SettingsTab(
         }
         SettingsCard("Research-Host") {
             Text(
-                "Gespeicherte SSH-Zugangsdaten unter Server. Update installiert die Debug-APK von idrive-lab/dist. Status sendet einen App-Schnappschuss nach idrive-lab/inbox/status.",
+                "SSH-Zugang speichern unter Server. Aktionen hier laden oder senden per SFTP ins Home des SSH-Kontos.",
                 color = Mist,
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -912,9 +914,35 @@ private fun SettingsTab(
                     Text("Status senden")
                 }
             }
+            Text(
+                "Update holen — lädt iDriveLab-debug.apk von idrive-lab/dist und startet den Installer.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            Text(
+                "Status senden — schreibt einen JSON-Schnappschuss (Version, Link, SAS, Register) nach idrive-lab/inbox/status.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onProbe, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+                Text("Ablauf holen")
+            }
+            Text(
+                "Ablauf holen — lädt probe.json vom Server: Menüzeilen und CDS-Registernamen für die nächste Fahrt, ohne neue APK.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onProbeF20, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+                Text("F20-Labor-Probe holen")
+            }
+            Text(
+                "F20-Labor-Probe holen — lädt probe-f20-lab.json (erweiterte Labor-Probe, bis 32 CDS-Namen) für den F20-Kernlauf.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         Text(
-            "SSH-Zugang und Probes unter Server. Die Verbindungskarte nur unter Verbindung.",
+            "Die Verbindungskarte nur unter Verbindung. Sessions senden unter Sitzungen.",
             color = Mist,
             style = MaterialTheme.typography.bodySmall,
         )
@@ -945,8 +973,6 @@ private fun ServerTab(
     hasPassword: Boolean,
     onSave: (String, String, String, CharArray) -> Unit,
     onTest: () -> Unit,
-    onProbe: () -> Unit,
-    onProbeF20: () -> Unit,
 ) {
     var hostText by remember(host) { mutableStateOf(host) }
     var portText by remember(port) { mutableStateOf(port) }
@@ -961,7 +987,7 @@ private fun ServerTab(
     ) {
         Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Die Aufnahme bleibt auf dem Telefon, bis eine Session ausdrücklich gesendet wird. Sie liegt dann im Home des SSH-Benutzers unter idrive-lab/inbox. Ablauf holen liest probe.json, damit die nächsten Zeilen ohne neue APK wechseln. Update und Status senden sind unter Einstellungen.",
+            "Die Aufnahme bleibt auf dem Telefon, bis eine Session unter Sitzungen gesendet wird — dann liegt sie unter idrive-lab/inbox im Home dieses Kontos. Update, Status und Probes sind unter Einstellungen.",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -994,12 +1020,6 @@ private fun ServerTab(
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
             ) { Text("Speichern", fontWeight = FontWeight.Medium) }
             OutlinedButton(onClick = onTest, shape = ControlShape) { Text("Test") }
-        }
-        OutlinedButton(onClick = onProbe, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
-            Text("Ablauf holen")
-        }
-        OutlinedButton(onClick = onProbeF20, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
-            Text("F20-Labor-Probe holen (probe-f20-lab.json)")
         }
     }
 }
