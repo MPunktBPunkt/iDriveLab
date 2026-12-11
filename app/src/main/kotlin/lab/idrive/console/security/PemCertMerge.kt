@@ -39,7 +39,32 @@ object PemCertMerge {
         return cert.subjectX500Principal.name.contains(needle, ignoreCase = true)
     }
 
-    private fun encodePkcs7Pem(certs: List<X509Certificate>): ByteArray {
+    /**
+     * Re-pack a getCertificates bundle into Kit order (APP leafs + connection leafs)
+     * when loadAppCert is unavailable on SecurityModule.
+     */
+    fun splitKitMergeFromGet(bundle: ByteArray): ByteArray? {
+        val certs = certificates(bundle)
+        if (certs.isEmpty()) {
+            return null
+        }
+        val appFiltered = certs.filter { cert ->
+            !subjectCnContains(cert, "a4a_root-ca")
+        }
+        val connection = appFiltered.filter { cert ->
+            subjectCnContains(cert, "connection")
+        }
+        val appSide = appFiltered.filter { cert ->
+            !subjectCnContains(cert, "connection")
+        }
+        if (connection.isEmpty() || appSide.isEmpty()) {
+            return null
+        }
+        val merged = (appSide + connection).distinctBy { it.encoded.contentHashCode() }
+        return encodePkcs7Pem(merged)
+    }
+
+    fun encodePkcs7Pem(certs: List<X509Certificate>): ByteArray {
         val body = buildString {
             appendLine("-----BEGIN PKCS7-----")
             for (cert in certs) {

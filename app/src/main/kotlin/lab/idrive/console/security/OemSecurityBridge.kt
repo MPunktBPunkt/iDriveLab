@@ -36,6 +36,10 @@ class OemSecurityBridge(private val context: Context) {
     var lastLoadAppCertUniformSha: Boolean = false
         private set
 
+    /** Set when no strategy produced loadAppCert bytes — reflection probe summary. */
+    var lastLoadAppCertProbeNote: String = ""
+        private set
+
     var activeStrategy: CertStrategy? = null
         private set
 
@@ -131,8 +135,27 @@ class OemSecurityBridge(private val context: Context) {
             }
             lastCertProbes = strategies.map { strategy -> probeRowFrom(strategy) }
             noteUniformSha(strategies)
+            if (strategies.none { it.strategyId == "oem_loadAppCert" }) {
+                lastLoadAppCertProbeNote = lastLoadAppCertProbeDetail.ifBlank {
+                    "no_nonempty_bytes_from_loadAppCert_reflection"
+                }
+            } else {
+                lastLoadAppCertProbeNote = ""
+            }
             strategies.sortedWith(compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }))
         }
+    }
+
+    /** Wire queue: one probe per distinct cert SHA (sorted strategies keep Kit-merge priority). */
+    fun dedupeStrategiesForWire(strategies: List<CertStrategy>): Pair<List<CertStrategy>, Int> {
+        val seen = LinkedHashSet<String>()
+        val out = mutableListOf<CertStrategy>()
+        for (strategy in strategies) {
+            if (seen.add(strategy.certSha256Prefix)) {
+                out += strategy
+            }
+        }
+        return out to (strategies.size - out.size)
     }
 
     private fun probeRowFrom(strategy: CertStrategy): CertProbeRow {
@@ -155,8 +178,9 @@ class OemSecurityBridge(private val context: Context) {
     private fun wireSweepPriority(strategyId: String): Int = when (strategyId) {
         "oem_getCertificates" -> 0
         "oem_loadAppCert" -> 1
-        "oem_merge_bmw_cert" -> 2
-        "oem_merge_bmw_cert_rev" -> 3
+        "oem_merge_split_get_cert" -> 2
+        "oem_merge_bmw_cert" -> 3
+        "oem_merge_bmw_cert_rev" -> 4
         else -> 9
     }
 
@@ -197,9 +221,15 @@ class OemSecurityBridge(private val context: Context) {
     ): List<CertStrategy> {
         val list = mutableListOf<CertStrategy>()
         val fromGet = invokeCertificateBytes("getCertificates", handle)
-        val fromLoad = invokeCertificateBytes("loadAppCert", handle)
+        val fromLoad = invokeLoadAppCertBytes(handle)
         if (fromGet != null) {
             list += CertStrategy("oem_getCertificates", appName, handle, fromGet)
+            PemCertMerge.splitKitMergeFromGet(fromGet)?.let { repacked ->
+                val sha = sha256Prefix(repacked)
+                if (sha != sha256Prefix(fromGet)) {
+                    list += CertStrategy("oem_merge_split_get_cert", appName, handle, repacked)
+                }
+            }
         }
         if (fromLoad != null) {
             list += CertStrategy("oem_loadAppCert", appName, handle, fromLoad)
@@ -220,15 +250,64 @@ class OemSecurityBridge(private val context: Context) {
         return list
     }
 
+    private var lastLoadAppCertProbeDetail: String = ""
+
     private fun invokeCertificateBytes(method: String, handle: Int): ByteArray? {
         val bytes = invokeBytes(method, handle) ?: return null
         return bytes.takeIf { it.isNotEmpty() }
+    }
+
+    private fun invokeLoadAppCertBytes(handle: Int): ByteArray? {
+        val clazz = moduleClass ?: return null
+        val instance = module ?: return null
+        val attempts = mutableListOf<String>()
+        for (name in LOAD_APP_CERT_METHOD_NAMES) {
+            invokeBytes(name, handle)?.takeIf { it.isNotEmpty() }?.let { bytes ->
+                lastLoadAppCertProbeDetail = "$name(int)=${bytes.size}B"
+                return bytes
+            }
+            attempts += "$name(int)=miss"
+        }
+        for (name in LOAD_APP_CERT_METHOD_NAMES) {
+            for (brand in BRAND_HINTS) {
+                val bytes = invokeBytes(name, brand) ?: invokeBytes(name, brand, handle)
+                if (bytes != null && bytes.isNotEmpty()) {
+                    lastLoadAppCertProbeDetail = "$name(brand=$brand)=${bytes.size}B"
+                    return bytes
+                }
+                attempts += "$name($brand)=miss"
+            }
+        }
+        for (method in clazz.methods) {
+            if (method.returnType != ByteArray::class.java || method.parameterTypes.size != 1) {
+                continue
+            }
+            if (method.name in SKIP_BYTE_PROBE_METHODS) {
+                continue
+            }
+            val param = method.parameterTypes[0]
+            val arg: Any? = when (param) {
+                java.lang.Integer.TYPE, Integer::class.java -> handle
+                java.lang.Long.TYPE, Long::class.java -> handle.toLong()
+                String::class.java -> "bmw"
+                else -> continue
+            }
+            val bytes = runCatching { method.invoke(instance, arg) as? ByteArray }.getOrNull()
+            if (bytes != null && bytes.isNotEmpty()) {
+                lastLoadAppCertProbeDetail = "${method.name}(${param.simpleName})=${bytes.size}B"
+                return bytes
+            }
+            attempts += "${method.name}=empty"
+        }
+        lastLoadAppCertProbeDetail = attempts.joinToString("; ").take(400)
+        return null
     }
 
     private fun selectPreferredStrategy(strategies: List<CertStrategy>): CertStrategy? {
         val strategyOrder = listOf(
             "oem_getCertificates",
             "oem_loadAppCert",
+            "oem_merge_split_get_cert",
             "oem_merge_bmw_cert",
             "oem_merge_bmw_cert_rev",
         )
@@ -307,6 +386,8 @@ class OemSecurityBridge(private val context: Context) {
         lastCertProbeUniformSha = false
         lastGetCertificatesUniformSha = false
         lastLoadAppCertUniformSha = false
+        lastLoadAppCertProbeNote = ""
+        lastLoadAppCertProbeDetail = ""
         activeStrategy = null
     }
 
@@ -429,9 +510,28 @@ class OemSecurityBridge(private val context: Context) {
         val clazz = moduleClass ?: return null
         val instance = module ?: return null
         val method = clazz.methods.firstOrNull { candidate ->
-            candidate.name == name && candidate.parameterTypes.size == args.size
+            candidate.name == name && candidate.parameterTypes.size == args.size &&
+                parametersCompatible(candidate.parameterTypes, args)
         } ?: return null
-        return method.invoke(instance, *args) as? ByteArray
+        return runCatching { method.invoke(instance, *args) }.getOrNull() as? ByteArray
+    }
+
+    private fun parametersCompatible(paramTypes: Array<Class<*>>, args: Array<out Any?>): Boolean {
+        if (paramTypes.size != args.size) {
+            return false
+        }
+        for (i in paramTypes.indices) {
+            val arg = args[i] ?: continue
+            val param = paramTypes[i]
+            when (param) {
+                java.lang.Integer.TYPE, Integer::class.java ->
+                    if (arg !is Int && arg !is Integer) return false
+                java.lang.Long.TYPE, Long::class.java ->
+                    if (arg !is Long && arg !is Int) return false
+                String::class.java -> if (arg !is String) return false
+            }
+        }
+        return true
     }
 
     private fun PackageManager.canSeePackage(packageName: String): Boolean {
@@ -501,6 +601,22 @@ class OemSecurityBridge(private val context: Context) {
             "it.smart12.android.aap.aap_service",
             "iDriveLab",
             "lab.idrive.console",
+        )
+
+        private val LOAD_APP_CERT_METHOD_NAMES = listOf(
+            "loadAppCert",
+            "loadApplicationCert",
+            "loadBMWCert",
+            "loadBmwCert",
+            "fetchBMWCerts",
+            "getBMWCerts",
+        )
+
+        private val BRAND_HINTS = listOf("bmw", "BMW", "mini", "MINI")
+
+        private val SKIP_BYTE_PROBE_METHODS = setOf(
+            "getCertificates",
+            "signChallenge",
         )
 
         private val APP_NAME_CANDIDATES = listOf(

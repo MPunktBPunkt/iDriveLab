@@ -570,10 +570,27 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }
+        if (security.lastLoadAppCertProbeNote.isNotBlank()) {
+            logSasAuth(
+                "cert_probe_loadAppCert_missing",
+                mapOf("probe" to security.lastLoadAppCertProbeNote.take(400)),
+            )
+        }
     }
 
     private fun beginVehicleCertWireCampaign(current: RfcommLink, strategies: List<CertStrategy>) {
-        certWireStrategies = strategies
+        val (deduped, skippedSameSha) = security.dedupeStrategiesForWire(strategies)
+        if (skippedSameSha > 0) {
+            logSasAuth(
+                "cert_wire_deduped",
+                mapOf(
+                    "skippedSameSha" to skippedSameSha.toString(),
+                    "wireTotalBefore" to strategies.size.toString(),
+                    "wireTotalAfter" to deduped.size.toString(),
+                ),
+            )
+        }
+        certWireStrategies = deduped
         certWireIndex = 0
         certWireActive = true
         viewModelScope.launch(Dispatchers.IO) {
@@ -1147,7 +1164,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     )
                     if (certWireActive) {
                         synchronized(traffic) { wantAuth = false }
-                        scheduleNextCertWireProbe()
+                        if (detail.contains("too many login", ignoreCase = true)) {
+                            finishCertWireCampaignRejected(
+                                "HU Rate-Limit — Sweep gestoppt (nicht erneut senden). $detail",
+                            )
+                        } else {
+                            scheduleNextCertWireProbe()
+                        }
                         return
                     }
                     synchronized(traffic) { wantAuth = false }

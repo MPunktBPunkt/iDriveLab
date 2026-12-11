@@ -1,8 +1,8 @@
 # Beobachteter SAS-Prozess am F20 (Felddaten Dez. 2026)
 
-Stand: 11. Dezember 2026. Belege: Sessions unter `~/idrive-lab/inbox/` am Research-Host, vor allem **143009** (iDriveSim), **151529–153600** (echter F20 `D4:36:39:CF:E1:B5`, BT-Name oft „BMW 38304“). App-Versionen **0.3.10** / **0.3.11**.
+Stand: 11. Dezember 2026. Belege: Sessions unter `~/idrive-lab/inbox/` am Research-Host, vor allem **143009** (iDriveSim), **151529–153600** und **174846–175625** (F20 `D4:36:39:CF:E1:B5`, „BMW 38304“). App **0.3.15** für Sweep/Inventar-Sessions.
 
-Siehe auch [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md) (Checkliste) und iDriveSim [F20-SAS-AUTHENTISIERUNG.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-SAS-AUTHENTISIERUNG.md) (B3-Referenz).
+Siehe auch [F20-SAS-TECHNICAL-REPORT.md](F20-SAS-TECHNICAL-REPORT.md) (Gesamtbericht Audit × B3 × iDriveLab), [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md) (Checkliste) und iDriveSim [F20-SAS-AUTHENTISIERUNG.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-SAS-AUTHENTISIERUNG.md) (B3-Referenz).
 
 ---
 

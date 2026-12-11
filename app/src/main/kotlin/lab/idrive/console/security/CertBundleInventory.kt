@@ -58,6 +58,8 @@ object CertBundleInventory {
             "kit_style_merge_getCertificates_plus_loadAppCert"
         "oem_merge_bmw_cert_rev" ->
             "control_merge_loadAppCert_plus_getCertificates_sha_differs"
+        "oem_merge_split_get_cert" ->
+            "kit_style_repack_app_plus_connection_from_getCertificates_only"
         else -> strategyId
     }
 

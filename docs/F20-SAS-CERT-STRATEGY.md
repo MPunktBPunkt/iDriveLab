@@ -1,4 +1,4 @@
-# F20 SAS — Zertifikatsstrategien (0.3.15+)
+# F20 SAS — Zertifikatsstrategien (0.3.16+)
 
 Ziel am echten F20: **16-Byte-Challenge** nach `sas_certificate` — nicht nur erfolgreiches `getCertificates()` auf dem Telefon.
 
@@ -25,6 +25,7 @@ Bei `linkProfile=vehicle-bmw` (ohne manuelles `files/secrets/sas-bundle.p7b`) f�
 | --- | --- | --- |
 | `oem_getCertificates` | `SecurityModule.getCertificates(handle)` | `oem_getCertificates_output` |
 | `oem_loadAppCert` | `SecurityModule.loadAppCert(handle)` | **`loadAppCert_output_oem_candidate_not_kit_fetchBMWCerts`** — Kit-`fetchBMWCerts()` ist gleichwertig *nicht* automatisch bewiesen; Zuordnung erst über CN/Extensions/SHA-Inventar |
+| `oem_merge_split_get_cert` | `PemCertMerge.splitKitMergeFromGet(getCertificates)` wenn SHA ≠ Roh-`getCertificates` | Repack APP+connection ohne `loadAppCert` |
 | `oem_merge_bmw_cert` | `PemCertMerge.mergeBmwCert(getCertificates, loadAppCert)` | `kit_style_merge_getCertificates_plus_loadAppCert` |
 | `oem_merge_bmw_cert_rev` | Reverse-Merge | `control_merge_…` **nur** wenn SHA vom Kit-Merge abweicht (Kontrollstrategie) |
 
@@ -47,7 +48,9 @@ Merge-Regeln (Port von Kit `CertMangling.mergeBMWCert`):
 | `cert_wire_probe` | Aktuelle Wire-Probe (`wireIndex` / `wireTotal`) |
 | `cert_sent` / `hu_certificate_result` | Etch + HU-Antwort |
 | `cert_rejected` | Keine Challenge; bei Sweep → nächste Strategie |
-| `cert_wire_exhausted` | Alle Strategien abgelehnt |
+| `cert_wire_deduped` | Gleiche SHA nur einmal an HU (vermeidet Rate-Limit) |
+| `cert_probe_loadAppCert_missing` | OEM lieferte kein `loadAppCert`-Material (Reflection-Probe) |
+| `cert_wire_exhausted` | Alle Strategien abgelehnt (oder HU Rate-Limit) |
 | `challenge_received` | Durchbruch Phase A (`challengeSha256Prefix`) |
 | `signed` / `login_sent` | Phase B/C |
 

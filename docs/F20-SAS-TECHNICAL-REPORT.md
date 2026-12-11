@@ -1,0 +1,345 @@
+# F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
+
+Stand: **11. Dezember 2026**.  
+Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
+
+Verwandte Docs im Repo:
+
+- [F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md) — Feldmitschnitte, Fall A/B/C
+- [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md) — 0.3.15 Wire-Sweep / Strategien
+- [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md) — Operator-Checkliste
+
+Externe Referenz-Audits (`technology-audit`):
+
+| Audit | Rolle |
+| --- | --- |
+| [bmw-connected-sas-auth-2026-11-06](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-sas-auth-2026-11-06) | Desk-RE: Etch `sas_*`, Zertifikats-Merge, OEM-Signatur |
+| [idriveconnectkit-securityaccess-2026-11-19](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectkit-securityaccess-2026-11-19) | Kit: `getAppCertificate` → `fetchBMWCerts` / `mergeBMWCert` |
+| [bmw-sas-auth-field-crypto-2026-11-21](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-sas-auth-field-crypto-2026-11-21) | B3-Capture: 18/18 RSA-VERIFY, Leaf-CN TouchCommand |
+| [nbt-evo-bt-control-plane-closure-2026-11-21](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/nbt-evo-bt-control-plane-closure-2026-11-21) | Control-Plane CLOSED*; eigener Client OPEN |
+
+Product-Evidence B3 (nicht in git): `bt-analyzer` → `FIELD_B3_GATEB_20261121T112446Z` (commit `4d05169`, laut Closure-Docs).
+
+---
+
+## 1. Executive Summary
+
+| Ebene | Status | Kurz |
+| --- | --- | --- |
+| **Transport** (BT Classic, RFCOMM SCN 6/10, BCL, Etch 4004) | **FIELD FACT** | iDriveLab + B3 + ältere F20-Captures konsistent |
+| **SAS-Wire** (`sas_certificate` → Challenge → `sas_login`) | **DESK + FIELD FACT** | Sequenz und Payload-Größen geschlossen |
+| **SAS-Krypto** (Pad `0x02000000`, MD5-XOR, RSA-4096, 512 B) | **LAB + FIELD FACT** | B3: 18/18 VERIFY gegen TouchCommand-Leaf |
+| **Gate B1** — Live **MyBMW/AAIdrive** am F20 | **FIELD FACT** | B3 Run: Challenge + acceptierte Logins + RHMI/AM/CDS |
+| **Gate B2** — **Standalone** / reproduzierter Credential ohne OEM | **OPEN** | Lab-sim Cert → F20 reject (historisch) |
+| **iDriveLab** `lab.idrive.console` am F20 | **FIELD FACT: Fall A** | PKCS#7 raus, **keine** 16-B-Challenge (Dez. 2026) |
+
+**Kernurteil:** Das Problem ist **nicht** „verstehen wir SAS?“ oder „kommt BCL an?“. Offen ist **Credential-Identität / Zertifikatskonstruktion** für eine **eigene** Remote-App auf einem **eigenen** RFCOMM-Socket — analog Gate B2, nicht ein Rätsel in `signChallenge`.
+
+---
+
+## 2. Gate-Modell (nach Crypto-Closure + B3)
+
+Aus `F20_CONNECTED_GAP_AUDIT_20261120` (historisch) und `F20_BT_CONTROL_PLANE_CLOSURE_20261121` (aktuell):
+
+```text
+Gate A — Krypto-Korrektheit (Pad, Digest, RSA gegen Wire-Leaf)
+         → CLOSED (Lab 8/8 + B3 18/18)
+
+Gate B1 — F20 akzeptiert autorisierten MyBMW/AAIdrive-Live-Pfad
+         → CLOSED (B3 FIELD FACT)
+
+Gate B2 — F20 akzeptiert reproduzierten / standalone Credential-Kontext
+         → OPEN (iDriveLab Ziel)
+
+Gate D  — Eigener RHMI/AM-PoC nach Auth
+         → OPEN (B3 beweist Relay-Pfad für AAIdrive, nicht für lab.idrive.console)
+```
+
+**Epistemik (verbindlich):**
+
+| ≠ | |
+| --- | --- |
+| `getCertificates()` erfolgreich | HU gibt Challenge |
+| iDriveSim Challenge | F20 Challenge |
+| AAIdrive grün am HU | iDriveLab grün am gleichen oder neuen Socket |
+| Transport OK | SAS AUTHENTICATED |
+
+---
+
+## 3. Referenzarchitektur — Schichten
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ Phone App (AAIdrive / iDriveLab / Connected CarAPI …)       │
+│   • Etch-Client ODER BCL+RFCOMM (iDriveLab: direkt RFCOMM)  │
+│   • sas_certificate / sas_login auf Port 4004 (innerhalb BCL)│
+└───────────────────────────┬─────────────────────────────────┘
+                            │
+┌───────────────────────────▼─────────────────────────────────┐
+│ OEM Security (MyBMW SecurityModule / Classic Binder)       │
+│   createSecurityContext(clientPackage, appName)             │
+│   getCertificates / loadAppCert / signChallenge             │
+│   Private Key: native (libaudio.so / embedded PKCS#12)       │
+│   → Keys verlassen OEM-Prozess nicht                          │
+└───────────────────────────┬─────────────────────────────────┘
+                            │ BCL mux
+┌───────────────────────────▼─────────────────────────────────┐
+│ F20 HU — CarEtchServer (BMWRemoting)                          │
+│   Validiert PKCS#7 → Challenge ODER Certificate-Exception     │
+│   Verifiziert sas_login (512 B)                               │
+│   Danach: RHMI / AM / CDS / AV                                 │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**myBMW ist kein zweiter RFCOMM-Peer** für iDriveLab: myBMW liefert **Zertifikat + Signatur**; **iDriveLab** schreibt Etch-Frames auf den Forschungs-Socket (siehe [F20-SAS-OBSERVED.md §2](F20-SAS-OBSERVED.md)).
+
+---
+
+## 4. SAS-Sequenz (Soll, audit-belegt)
+
+```mermaid
+sequenceDiagram
+    participant App as Remote-App
+    participant OEM as MyBMW SecurityModule
+    participant HU as F20 HU
+
+    Note over App,OEM: Zertifikat vorbereiten (Kit-Pfad)
+    App->>OEM: createSecurityContext(pkg, appName)
+    App->>App: optional mergeBMWCert(appP7b, connectionP7b)
+    App->>HU: sas_certificate(merged PKCS#7)
+    alt HU akzeptiert APP/APP_AUTH-Bundle für diese Session
+        HU->>App: _result_sas_certificate (16 B)
+        App->>OEM: signChallenge(handle, challenge)
+        OEM-->>App: 512 B signature
+        App->>HU: sas_login(signature)
+        HU->>App: _result_sas_login (accepted)
+    else HU lehnt ab (iDriveLab Fall A)
+        HU->>App: _result_sas_certificate (exception text)
+    end
+```
+
+**Erfolgskriterium Phase A (iDriveLab 0.3.15+):** HU liefert **genau eine 16-Byte-Challenge**, nicht nur lokales `getCertificates()`.
+
+### 4.1 Zertifikatskonstruktion (Kit / Connected-Desk **FACT**)
+
+| Schritt | Kit / AAIdrive | Befund |
+| --- | --- | --- |
+| App-Zertifikat | `CarAppAssetResources.getAppCertificate(brand)` aus **App-Assets** (oft aus offiziellen Connected-APKs extrahiert) | E2 |
+| BMW Connection / APP_AUTH | `SecurityAccess.fetchBMWCerts()` → OEM `loadAppCert(handle)` | E2 |
+| Merge | `CertMangling.mergeBMWCert(appCert, bmwCert)` — drop `a4a_root-ca`; behalte CN mit `connection` | E2 |
+| Wire | `sas_certificate(merged P7B)` | E2 + B3 FIELD |
+| Challenge | **HU** nach erfolgreicher Cert-Prüfung | E1+E2 |
+| Signatur | **Phone** `signChallenge` (nicht `PrivateKeyHandling` in AAIdrive-Runtime) | E2 + Tests |
+
+**Wichtig:** `MusicApp.kt` zeigt teils `sas_certificate(appCert)` ohne expliziten Merge im Snippet; `CarProber` macht Merge **explizit** vor `sas_certificate`. Produktionspfad für TouchCommand/Connection ist **APP + APP_AUTH im Bündel**, B3-Leaf: `a4a_app_BMWTouchCommand_Connection_00.00.10`.
+
+### 4.2 Signatur (nach Challenge) — **geschlossen**
+
+| Parameter | Wert | Evidence |
+| --- | --- | --- |
+| Challenge-Länge | 16 B | B3 + Desk |
+| Pad-u32 | `0x02000000` (≠ X509-Serial `0x0AA9`) | LAB + B3 |
+| Digest | `MD5(challenge XOR MD5(pad))` | VERIFY.json |
+| Signatur | RSA-4096 PKCS#1 v1.5 DigestInfo-MD5, 512 B | 18/18 B3 |
+
+iDriveLab muss **keinen** privaten Schlüssel halten; OEM-`signChallenge` reicht **nach** echter HU-Challenge.
+
+---
+
+## 5. B3-Feldlauf — Verfahren und Ergebnis
+
+### 5.1 Ziel (Gap-Audit §7)
+
+**Eine kontrollierte Variable:** autorisierter **APP/APP_AUTH**-Credential-Kontext (live MyBMW/AAIdrive-Signer), **kein** Key-Export.
+
+**Zielkette:**
+
+```text
+autorisierter Kontext → realer F20 → sas_certificate → challenge → sas_login
+→ HU-Ergebnis (Gate-Messpunkt) → bei ACCEPT: Run B (AM/RHMI/CDS)
+```
+
+**Konstant halten:** Phone/BT, BCL, Etch, Timing; nur Credential/Signer-Kontext variieren.
+
+**Erforderliche Beobachtungen (Checkliste):**
+
+1. Zertifikat (CN, Bundle-Quelle, APP vs APP_AUTH)
+2. CertificateType / Pad-Kontext (`0x02000000` für Signatur)
+3. Challenge (16 B hex)
+4. Signatur (512 B)
+5. Offline RSA-VERIFY = VALID
+6. HU-Result (`CERTIFICATE_REJECTED` / `LOGIN_REJECTED` / `AUTHENTICATED`)
+7. Run B nur nach Snapshot: AM/RHMI/CDS
+
+### 5.2 Ergebnis B3 (`FIELD_B3_GATEB_20261121T112446Z`)
+
+Laut `nbt-evo-bt-control-plane-closure` und `bmw-sas-auth-field-crypto`:
+
+| Messgröße | B3 |
+| --- | --- |
+| `_result_sas_login` akzeptiert | FIELD FACT (mehrfach im Capture) |
+| RSA-VERIFY | **18/18 VALID** |
+| Leaf-CN (APP_AUTH) | `a4a_app_BMWTouchCommand_Connection_00.00.10` |
+| Counts (Capture) | 12× cert, 19× challenge, 18× login, 18× accept (Raw) |
+| Parallele BCL `src`→4004 | FIELD FACT |
+| RHMI/AM/CDS/AV nach Auth | FIELD FACT (Methoden-Histogramm) |
+| Lab-stub / falscher Cert → F20 | **REJECTED** (historische SAS_EVAL) |
+
+**B3 beweist Gate B1**, nicht automatisch Gate B2 für `lab.idrive.console`.
+
+### 5.3 Was B3 für einen eigenen Client **nicht** liefert
+
+- Music DESCRIPTION-Blob (~92 085 B) vollständig im Repo
+- Feld-Model/Action-IDs für **eigene** RHMI-App
+- Standalone-Signer ohne MyBMW-Prozess
+- Paket `lab.idrive.console` als von der HU freigegebene Identität
+
+---
+
+## 6. iDriveLab — Implementierung vs. Kit-Pfad
+
+### 6.1 Was iDriveLab heute macht (0.3.15)
+
+| Komponente | Verhalten |
+| --- | --- |
+| Transport | Eigener RFCOMM → BCL Phone bootstrap → OPEN **4004** + Watchdog **5001** |
+| OEM | `createPackageContext(de.bmw.connected.mobile20.row)` → `SecurityModule` per Reflection |
+| Kontext | `createSecurityContext(lab.idrive.console, appName)` — Sweep vieler `appName`-Kandidaten (TouchCommand zuerst) |
+| Zertifikat (primär) | `getCertificates(handle)` → an HU `sas_certificate` |
+| Zertifikat (geplant) | `loadAppCert` + `PemCertMerge.mergeBmwCert` — **Wire-Sweep**, wenn OEM liefert |
+| Signatur | `signChallenge` nach `challenge_received` |
+| Diagnose | `SAS_AUTH` in `events.jsonl`; Zertifikats-Inventar ohne Roh-P7B |
+| F20 | `linkProfile=vehicle-bmw` → automatischer **Wire-Sweep** (bis Challenge oder Exhaust) |
+
+### 6.2 Abweichungen vom audit-referenzierten Happy Path
+
+| Kit / B3 | iDriveLab Dez. 2026 | Bewertung |
+| --- | --- | --- |
+| App-P7B aus **eigenen Assets** (`getAppCertificate`) | Keine BMW-App-Assets; nur OEM `getCertificates` | **Lücke** |
+| `fetchBMWCerts` / `loadAppCert` + Merge | `loadAppCert` per Reflection liefert in Feldsessions **kein** zweites Material → **kein Merge** in Logs | **Implementierungslücke** |
+| `appName` = bei AAIdrive registrierte ID in OEM-Stack | Sweep ändert **nicht** SHA des Bundles | **FIELD FACT** (Inbox 0.3.15) |
+| HU akzeptiert Bundle | Fall A: *Certificate is invalid or expired.* | **FIELD FACT** |
+
+---
+
+## 7. Feldbefunde iDriveLab (Dez. 2026, Inbox)
+
+Research-Host: `~/idrive-lab/inbox/`. App **0.3.15**, F20 **BMW 38304**, `D4:36:39:CF:E1:B5`.
+
+| Session | Zeit (UTC) | Kanal | SAS-Kern |
+| --- | --- | --- | --- |
+| **143009** | Sim `00:1A:7D:DA:71:02` | 6 | **Fall B** — Challenge + Login (Sim prüft PKI nicht strikt) |
+| **153600** | früher | 6 | **Fall A** — ein `oem_getCertificates`, Reject |
+| **174846** | 17:48 | 10 | Sweep 7× gleiche SHA; 1× invalid/expired, 6× *Too many login attempts* |
+| **175549** | 17:55 | 6 | Gleich nach App-Neustart: identisch zu 174846 |
+| **175625** | 17:56 | 6 | Nur **1×** cert gesendet, **keine** HU-Antwort in Session (evtl. Cooldown / früh getrennt) |
+
+### 7.1 Stabiler OEM-Bundle-Inhalt (0.3.15 `cert_probe`)
+
+Für **alle** `appName`-Kandidaten identisch:
+
+| Feld | Wert |
+| --- | --- |
+| OEM-Paket | `de.bmw.connected.mobile20.row` |
+| Bytes / SHA | 3252 B / `4b6ac182355c923d` |
+| `certificateCount` | 2 |
+| `sasCertificateTypes` | APP, APP_AUTH |
+| CNs | `a4a_app_Android_FeatureCertificate_PIA_KML_VOICE_00.00.01` **\|** `a4a_app_BMWTouchCommand_Connection_00.00.10` |
+
+**Interpretation:**
+
+- Das Bündel enthält bereits ein **TouchCommand-Connection-APP_AUTH-Leaf** — trotzdem lehnt die HU ab → eher **falsches APP-Blatt** (PIA_KML_VOICE ≠ iDriveLab-Identität), **Session-Bindung an `lab.idrive.console`**, oder **CMS-/Merge-Form** weicht vom Kit-Bündel ab — **nicht** „Connection-Zertifikat fehlt komplett“.
+- **appName-Sweep** ist für Materialauswahl **erschöpft** (`cert_probe_uniform_getCertificates_sha`).
+- **Kit-Merge-Hypothese** ist mit Inbox **nicht getestet** (kein `loadAppCert`-Output).
+- **Wire-Sweep** mit 7× identischer SHA ist **kontraproduktiv** (HU Rate-Limit *Too many login attempts*).
+
+### 7.2 Vergleich Wire-SHA Sim vs. F20 (historisch)
+
+Ältere Docs nannten Wire-Präfix `2edc70a9…` (Sim **143009**). Aktuelle OEM/F20-Läufe **0.3.15** nutzen konsistent **`4b6ac182…`** (3252 B OEM → ~3283 B Etch-Body). Simulator und Feldpfad können **unterschiedliche** myBMW-Bundles akzeptieren.
+
+---
+
+## 8. AAIdrive vs. iDriveLab (forensische Gegenüberstellung)
+
+| Dimension | AAIdrive (B3 / Desk) | iDriveLab (Dez. 2026) |
+| --- | --- | --- |
+| Android-Paket | `me.hufman.androidautoidrive…` | `lab.idrive.console` |
+| RFCOMM-Client | AAIdrive (eigener Tunnel) | iDriveLab direkt |
+| App-Zertifikat | Aus AAIdrive-Assets / extrahierte Connected-P7B | **Keins** — OEM `getCertificates` für Lab-Paket |
+| `appName` in OEM | Registrierte AAIdrive-ID im BMW-Stack | Sweep ohne SHA-Wechsel |
+| Merge | `mergeBMWCert` in Prober / Asset-Pfad | Geplant, aber `loadAppCert` fehlt lokal |
+| HU `sas_certificate` | Challenge (B3) | Exception *invalid or expired* |
+| Nächster Schritt nach Cert OK | `signChallenge` → `sas_login` | **Nicht erreicht** |
+
+**Schluss:** Parität ist **nicht** „gleiches Telefon + myBMW installiert“, sondern **gleiche effektive Credential-Konstruktion** wie der autorisierte Pfad (Gate B1) — übertragen auf Gate B2 für die Lab-App.
+
+---
+
+## 9. Phasenplan iDriveLab (align mit Audits)
+
+| Phase | Inhalt | Erfolg | iDriveLab Status |
+| --- | --- | --- | --- |
+| **A** | BCL + `sas_certificate` | 16-B-Challenge | **OFFEN** (Fall A) |
+| **B** | `signChallenge` | ~512 B, VERIFY-Formel | **NOT_REACHED** |
+| **C** | `sas_login` | `_result_sas_login` accepted | **NOT_REACHED** |
+| **D** | RHMI/Capabilities/CDS | Wie B3 Run B | **NOT_REACHED** |
+
+**Nicht priorisieren ohne Phase A:** natives Signatur-Debugging, Kanal-Wechsel als Hauptthese, künstliche Login-Payloads.
+
+---
+
+## 10. Offene Arbeit (priorisiert)
+
+### P0 — Zertifikat / Credential (Gate B2)
+
+1. **`loadAppCert` korrekt anbinden** (Methodensignaturen wie Kit/Binder: `int` handle, ggf. weitere Varianten); loggen `cert_probe_loadAppCert_missing` vs. Erfolg.
+2. **Kit-Merge** testen: `mergeBmwCert(appSide, connectionSide)` — wenn SHA ≠ `getCertificates` allein, **einmal** an HU senden (nach HU-Cooldown).
+3. **APP-Zertifikat-Quelle** wie AAIdrive: inventarisieren offizielle Connected-APK-`carapplications` / P7B; mit aktuellem `4b6ac182…`-Bundle vergleichen (CN, Types, Digests) — **ohne** Keys zu exportieren.
+4. **Wire-Sweep härten:** SHA-Deduplizierung; Stop bei *Too many login attempts* (**0.3.16**); ein Cert-Versuch pro Session für saubere HU-Antworten.
+
+### P1 — Nach erster Challenge
+
+5. `signChallenge` + `sas_login` mit Metadaten-Logging (Challenge-/Response-SHA).
+6. Erst dann RHMI/Capabilities (B3 Run B analog).
+
+### P2 — Forschungsdisziplin
+
+7. Sessions weiter nach `~/idrive-lab/inbox/`; rohe PKCS#7 nicht in git.
+8. Status-Snapshots nach Fahrt für UI-Korrelation.
+
+---
+
+## 11. Status-Tabelle (konsolidiert)
+
+| Aussage | Status |
+| --- | --- |
+| RFCOMM + BCL + Etch am F20 | **FACT** |
+| `sas_certificate` erreicht HU | **FACT** (iDriveLab Inbox) |
+| myBMW `getCertificates` liefert PKCS#7 | **FACT** |
+| HU gibt Challenge für iDriveLab-Bündel | **REJECTED** (Dez. 2026) |
+| HU lehnt mit lesbarem Cert-Fehler ab | **FACT** |
+| B3: autorisiertes Bündel → Challenge → Login OK | **FIELD FACT** |
+| Krypto-Formel für akzeptierte Logins | **CRYPTO VERIFIED** |
+| `appName`-Sweep ändert OEM-Bundle-SHA | **REJECTED** (0.3.15 Inbox) |
+| Kit-Merge würde Challenge liefern | **HYPOTHESIS** (ungetestet) |
+| `signChallenge` ist aktueller Blocker | **REJECTED** (keine Challenge) |
+| myBMW ist protokollpflichtig | **REJECTED**; Implementierungsträger **FACT** |
+
+---
+
+## 12. Literatur- und Evidence-Index
+
+| Thema | Wo nachlesen |
+| --- | --- |
+| RE-Geschichte / Architektur | `bmw-connected-sas-auth-2026-11-06` AUDIT-REPORT §3–8 |
+| SecurityAccess / Merge | `idriveconnectkit-securityaccess` SECURITY-PATH.md |
+| B3 Crypto Closure | `bmw-sas-auth-field-crypto-2026-11-21` |
+| Control Plane CLOSED* | `nbt-evo-bt-control-plane-closure-2026-11-21` |
+| Gap → B3 Experimentdesign | `technology-audit/docs/analysis/F20_CONNECTED_GAP_AUDIT_20261120.md` §7 |
+| Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
+| iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*` |
+| iDriveSim Referenz | iDriveSim `F20-SAS-AUTHENTISIERUNG.md` (B3-Spine) |
+
+---
+
+*Dieser Bericht ersetzt keine Roh-Captures; er verknüpft audit-geschlossene Mechanik mit dem messbaren iDriveLab-Stand. Bei Widerspruch zwischen Bericht und neuer Inbox-Session gilt die Session (OBSERVED).*
