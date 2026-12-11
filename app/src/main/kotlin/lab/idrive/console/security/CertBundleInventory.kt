@@ -1,6 +1,9 @@
 package lab.idrive.console.security
 
 import java.security.cert.X509Certificate
+import java.time.Instant
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
 import javax.security.auth.x500.X500Principal
 
 /**
@@ -24,6 +27,7 @@ data class CertBundleSummary(
 
 object CertBundleInventory {
     private const val FIELD_LIMIT = 320
+    private val UTC_DAY = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneOffset.UTC)
 
     fun summarize(bundle: ByteArray): CertBundleSummary {
         val certs = PemCertMerge.certificates(bundle)
@@ -60,7 +64,44 @@ object CertBundleInventory {
             "control_merge_loadAppCert_plus_getCertificates_sha_differs"
         "oem_merge_split_get_cert" ->
             "kit_style_repack_app_plus_connection_from_getCertificates_only"
+        "kit_merge_external_app_p7b" ->
+            "kit_style_merge_sas_app_p7b_plus_oem_connection"
         else -> strategyId
+    }
+
+    /** Offline validity per leaf — for cert_probe_validity (no keys, no raw PEM). */
+    fun validitySemantic(bundle: ByteArray): Map<String, String> {
+        val certs = PemCertMerge.certificates(bundle)
+        if (certs.isEmpty()) {
+            return mapOf("validityCount" to "0")
+        }
+        val now = Instant.now()
+        val lines = certs.mapIndexed { index, cert ->
+            val cn = extractCn(cert.subjectX500Principal).orEmpty().take(80)
+            val notBefore = UTC_DAY.format(cert.notBefore.toInstant())
+            val notAfter = UTC_DAY.format(cert.notAfter.toInstant())
+            val expired = !now.isBefore(cert.notAfter.toInstant())
+            val notYetValid = now.isBefore(cert.notBefore.toInstant())
+            buildString {
+                append(index + 1)
+                append(':')
+                append(cn.ifBlank { "?" })
+                append('|')
+                append(notBefore)
+                append("..")
+                append(notAfter)
+                if (expired) append("|EXPIRED")
+                if (notYetValid) append("|NOT_YET_VALID")
+            }
+        }
+        val anyExpired = certs.any { !now.isBefore(it.notAfter.toInstant()) }
+        val anyNotYet = certs.any { now.isBefore(it.notBefore.toInstant()) }
+        return buildMap {
+            put("validityCount", certs.size.toString())
+            put("validityLines", lines.joinToString("; ").take(FIELD_LIMIT))
+            put("anyLeafExpired", anyExpired.toString())
+            put("anyLeafNotYetValid", anyNotYet.toString())
+        }
     }
 
     private fun trimDn(principal: X500Principal): String {

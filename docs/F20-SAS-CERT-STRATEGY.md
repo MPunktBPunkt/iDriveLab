@@ -1,4 +1,4 @@
-# F20 SAS — Zertifikatsstrategien (0.3.16+)
+# F20 SAS — Zertifikatsstrategien (0.3.17+)
 
 Ziel am echten F20: **16-Byte-Challenge** nach `sas_certificate` — nicht nur erfolgreiches `getCertificates()` auf dem Telefon.
 
@@ -28,9 +28,12 @@ Bei `linkProfile=vehicle-bmw` (ohne manuelles `files/secrets/sas-bundle.p7b`) f�
 | `oem_merge_split_get_cert` | `PemCertMerge.splitKitMergeFromGet(getCertificates)` wenn SHA ≠ Roh-`getCertificates` | Repack APP+connection ohne `loadAppCert` |
 | `oem_merge_bmw_cert` | `PemCertMerge.mergeBmwCert(getCertificates, loadAppCert)` | `kit_style_merge_getCertificates_plus_loadAppCert` |
 | `oem_merge_bmw_cert_rev` | Reverse-Merge | `control_merge_…` **nur** wenn SHA vom Kit-Merge abweicht (Kontrollstrategie) |
+| `kit_merge_external_app_p7b` | `mergeBmwCert(sas-app.p7b, OEM connection)` | APP aus AAIdrive/Connected-Assets, Connection von OEM |
 
-**Wire-Reihenfolge** (pro `appName`, TouchCommand/AAIdrive-Namen zuerst):  
-`getCertificates` → `loadAppCert` → Kit-Merge → Reverse-Merge.
+**Wire-Reihenfolge** (nach SHA-Dedup, Kit zuerst):  
+`kit_merge_external_app_p7b` → OEM-Merges → `loadAppCert` → **`oem_getCertificates` zuletzt**.
+
+Bei **`sas-app.p7b`** oder **`wire-one-shot.flag`** nur **ein** HU-`sas_certificate` pro Anmelden.
 
 Merge-Regeln (Port von Kit `CertMangling.mergeBMWCert`):
 
@@ -50,6 +53,10 @@ Merge-Regeln (Port von Kit `CertMangling.mergeBMWCert`):
 | `cert_rejected` | Keine Challenge; bei Sweep → nächste Strategie |
 | `cert_wire_deduped` | Gleiche SHA nur einmal an HU (vermeidet Rate-Limit) |
 | `cert_probe_loadAppCert_missing` | OEM lieferte kein `loadAppCert`-Material (Reflection-Probe) |
+| `cert_probe_validity` | NotBefore/NotAfter pro Leaf (`anyLeafExpired`) |
+| `cert_material_compare` | `getCertificates` vs `loadAppCert` (Outcome + `materialRelationship`) |
+| `cert_probe_external_app` | `sas-app.p7b` vorhanden, ob Kit-Strategie gebaut wurde |
+| `cert_wire_one_shot` | Nur ein Credential an die HU (Flag oder `sas-app.p7b`) |
 | `cert_wire_exhausted` | Alle Strategien abgelehnt (oder HU Rate-Limit) |
 | `challenge_received` | Durchbruch Phase A (`challengeSha256Prefix`) |
 | `signed` / `login_sent` | Phase B/C |
@@ -64,16 +71,16 @@ Roh-PKCS#7 und private Schlüssel **nicht** in Logs oder Git.
 
 ## Manueller Override
 
-Vertrauenswürdiges PKCS#7 (z. B. nach offizieller Freigabe):
-
-`Android/data/lab.idrive.console/files/secrets/sas-bundle.p7b`
-
-→ kein Wire-Sweep, einzelnes `sas_certificate`.
+| Datei | Zweck |
+| --- | --- |
+| `files/secrets/sas-bundle.p7b` | Fertiges PKCS#7 → kein Sweep, ein `sas_certificate` |
+| `files/secrets/sas-app.p7b` | APP-P7B (z. B. aus AAIdrive/Connected) → Kit-Merge mit OEM-Connection |
+| `files/secrets/wire-one-shot.flag` | Leere Flag-Datei → nur **eine** Wire-Strategie pro Anmelden |
 
 ## Feld-Checkliste
 
-1. App **0.3.14+**, F20 verbinden, **einmal** Anmelden
-2. Session senden; in `events.jsonl` nach `challenge_received` oder `cert_wire_exhausted` suchen
-3. Wenn `cert_wire_exhausted`: HU akzeptiert **keine** der lokal erzeugten Varianten. Wenn dabei `getCertificates` und `loadAppCert` jeweils abgelehnt wurden, der **Kit-Merge** aber noch nicht getestet oder ebenfalls abgelehnt ist: als nächste Ursache fehlendes oder nicht passendes BMW-App-/APP_AUTH-Material aus Connected-Assets prüfen (AAIdrive-Referenz), nicht pauschal „nur HU-Trust“.
+1. App **0.3.17+**, optional `sas-app.p7b` legen, F20 verbinden, **einmal** Anmelden (Cooldown beachten).
+2. In `events.jsonl`: `cert_probe_validity`, `cert_material_compare`, dann `challenge_received` oder eine saubere HU-Ablehnung.
+3. Kein erneuter appName-Sweep; neues Credential = neues Merge-Ergebnis mit **neuer SHA**, dann ein Wire-Versuch.
 
 Siehe auch [F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md) und [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md).

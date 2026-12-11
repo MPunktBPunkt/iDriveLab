@@ -43,6 +43,17 @@ object PemCertMerge {
      * Re-pack a getCertificates bundle into Kit order (APP leafs + connection leafs)
      * when loadAppCert is unavailable on SecurityModule.
      */
+    /** Connection / APP_AUTH leaves only — input for Kit merge when loadAppCert is empty. */
+    fun extractConnectionBundle(bundle: ByteArray): ByteArray? {
+        val connection = certificates(bundle).filter { cert ->
+            subjectCnContains(cert, "connection")
+        }
+        if (connection.isEmpty()) {
+            return null
+        }
+        return encodePkcs7Pem(connection.distinctBy { it.encoded.contentHashCode() })
+    }
+
     fun splitKitMergeFromGet(bundle: ByteArray): ByteArray? {
         val certs = certificates(bundle)
         if (certs.isEmpty()) {

@@ -576,6 +576,22 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 mapOf("probe" to security.lastLoadAppCertProbeNote.take(400)),
             )
         }
+        security.lastMaterialCompare?.let { compare ->
+            logSasAuth("cert_material_compare", compare.toSemantic())
+        }
+        if (security.lastGetCertificatesValidity.isNotEmpty()) {
+            logSasAuth("cert_probe_validity", security.lastGetCertificatesValidity)
+        }
+        if (security.hasExternalAppBundle()) {
+            val hasKit = security.lastCertProbes.any { it.strategyId == "kit_merge_external_app_p7b" }
+            logSasAuth(
+                "cert_probe_external_app",
+                mapOf(
+                    "sasAppPath" to security.externalAppBundlePath(),
+                    "kitMergeStrategy" to hasKit.toString(),
+                ),
+            )
+        }
     }
 
     private fun beginVehicleCertWireCampaign(current: RfcommLink, strategies: List<CertStrategy>) {
@@ -590,7 +606,23 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }
-        certWireStrategies = deduped
+        val queue = security.planWireQueue(deduped)
+        if (queue.size < deduped.size) {
+            logSasAuth(
+                "cert_wire_one_shot",
+                mapOf(
+                    "wireTotalBefore" to deduped.size.toString(),
+                    "wireTotalAfter" to queue.size.toString(),
+                    "strategyId" to queue.firstOrNull()?.strategyId.orEmpty(),
+                    "reason" to when {
+                        security.hasWireOneShot() -> "wire-one-shot.flag"
+                        security.hasExternalAppBundle() -> "sas-app.p7b_present"
+                        else -> "priority_pick"
+                    },
+                ),
+            )
+        }
+        certWireStrategies = queue
         certWireIndex = 0
         certWireActive = true
         viewModelScope.launch(Dispatchers.IO) {

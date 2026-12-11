@@ -12,6 +12,8 @@ import java.io.File
  */
 class OemSecurityBridge(private val context: Context) {
     private val bundleFile = File(context.filesDir, "secrets/sas-bundle.p7b")
+    private val appSideBundleFile = File(context.filesDir, "secrets/sas-app.p7b")
+    private val wireOneShotFlag = File(context.filesDir, "secrets/wire-one-shot.flag")
 
     private var oemPackage: String? = null
     private var module: Any? = null
@@ -40,12 +42,42 @@ class OemSecurityBridge(private val context: Context) {
     var lastLoadAppCertProbeNote: String = ""
         private set
 
+    var lastMaterialCompare: CertMaterialCompare? = null
+        private set
+
+    var lastGetCertificatesValidity: Map<String, String> = emptyMap()
+        private set
+
     var activeStrategy: CertStrategy? = null
         private set
 
     fun bundlePath(): String = bundleFile.absolutePath
 
     fun hasManualBundle(): Boolean = bundleFile.isFile && bundleFile.length() > 0L
+
+    fun hasExternalAppBundle(): Boolean = appSideBundleFile.isFile && appSideBundleFile.length() > 0L
+
+    fun externalAppBundlePath(): String = appSideBundleFile.absolutePath
+
+    fun hasWireOneShot(): Boolean = wireOneShotFlag.isFile
+
+    /**
+     * Vehicle wire order: Kit/high-value strategies first; optional single HU attempt.
+     */
+    fun planWireQueue(deduped: List<CertStrategy>): List<CertStrategy> {
+        val sorted = deduped.sortedWith(
+            compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }),
+        )
+        val kitExternal = sorted.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
+        val oneShot = hasWireOneShot() || kitExternal != null
+        if (!oneShot) {
+            return sorted
+        }
+        val pick = kitExternal
+            ?: sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
+            ?: sorted.firstOrNull()
+        return listOfNotNull(pick)
+    }
 
     fun installedOemPackages(): List<String> {
         val pm = context.packageManager
@@ -108,6 +140,9 @@ class OemSecurityBridge(private val context: Context) {
         val clientPackage = context.packageName
         return runCatching {
             ensureModuleLoaded(clientPackage).getOrThrow()
+            lastMaterialCompare = null
+            lastGetCertificatesValidity = emptyMap()
+            lastLoadAppCertOrderNote = ""
             val strategies = mutableListOf<CertStrategy>()
             val attempts = mutableListOf<String>()
             val appNames = VEHICLE_APP_NAME_ORDER
@@ -176,11 +211,12 @@ class OemSecurityBridge(private val context: Context) {
     }
 
     private fun wireSweepPriority(strategyId: String): Int = when (strategyId) {
-        "oem_getCertificates" -> 0
-        "oem_loadAppCert" -> 1
+        "kit_merge_external_app_p7b" -> 0
+        "oem_merge_bmw_cert" -> 1
         "oem_merge_split_get_cert" -> 2
-        "oem_merge_bmw_cert" -> 3
+        "oem_loadAppCert" -> 3
         "oem_merge_bmw_cert_rev" -> 4
+        "oem_getCertificates" -> 5
         else -> 9
     }
 
@@ -220,8 +256,22 @@ class OemSecurityBridge(private val context: Context) {
         handle: Int,
     ): List<CertStrategy> {
         val list = mutableListOf<CertStrategy>()
+        val loadBefore = invokeLoadAppCertBytes(handle)
         val fromGet = invokeCertificateBytes("getCertificates", handle)
-        val fromLoad = invokeLoadAppCertBytes(handle)
+        val loadAfter = if (loadBefore == null) invokeLoadAppCertBytes(handle) else null
+        val fromLoad = loadBefore ?: loadAfter
+        if (fromGet != null && lastMaterialCompare == null) {
+            when {
+                loadBefore != null ->
+                    lastLoadAppCertOrderNote = "before_get:${lastLoadAppCertProbeDetail.ifBlank { "ok" }}"
+                loadAfter != null ->
+                    lastLoadAppCertOrderNote = "after_get:${lastLoadAppCertProbeDetail.ifBlank { "ok" }}"
+                else -> lastLoadAppCertOrderNote = "load_unavailable"
+            }
+            lastMaterialCompare = buildMaterialCompare(fromGet, fromLoad)
+            lastGetCertificatesValidity = CertBundleInventory.validitySemantic(fromGet)
+        }
+        list += externalAppKitStrategies(appName, handle, fromGet, fromLoad)
         if (fromGet != null) {
             list += CertStrategy("oem_getCertificates", appName, handle, fromGet)
             PemCertMerge.splitKitMergeFromGet(fromGet)?.let { repacked ->
@@ -248,6 +298,46 @@ class OemSecurityBridge(private val context: Context) {
             }
         }
         return list
+    }
+
+    private var lastLoadAppCertOrderNote: String = ""
+
+    private fun externalAppKitStrategies(
+        appName: String,
+        handle: Int,
+        fromGet: ByteArray?,
+        fromLoad: ByteArray?,
+    ): List<CertStrategy> {
+        if (!hasExternalAppBundle() || fromGet == null) {
+            return emptyList()
+        }
+        val appBytes = runCatching { appSideBundleFile.readBytes() }.getOrNull()
+            ?: return emptyList()
+        val connectionSide = fromLoad?.takeIf { it.isNotEmpty() }
+            ?: PemCertMerge.extractConnectionBundle(fromGet)
+            ?: return emptyList()
+        val merged = PemCertMerge.mergeBmwCert(appBytes, connectionSide) ?: return emptyList()
+        return listOf(CertStrategy("kit_merge_external_app_p7b", appName, handle, merged))
+    }
+
+    private fun buildMaterialCompare(fromGet: ByteArray, fromLoad: ByteArray?): CertMaterialCompare {
+        val outcome = when {
+            fromLoad == null || fromLoad.isEmpty() -> {
+                if (lastLoadAppCertProbeDetail.contains("miss", ignoreCase = true)) {
+                    "METHOD_MISS_OR_EMPTY"
+                } else {
+                    "EMPTY"
+                }
+            }
+            else -> "MATERIAL"
+        }
+        return CertMaterialCompare(
+            loadAppCertOutcome = outcome,
+            loadOrderNote = lastLoadAppCertOrderNote,
+            getCertSha256Prefix = sha256Prefix(fromGet),
+            loadCertSha256Prefix = fromLoad?.let { sha256Prefix(it) }.orEmpty(),
+            relationship = CertMaterialRelations.relate(fromGet, fromLoad),
+        )
     }
 
     private var lastLoadAppCertProbeDetail: String = ""
@@ -305,11 +395,12 @@ class OemSecurityBridge(private val context: Context) {
 
     private fun selectPreferredStrategy(strategies: List<CertStrategy>): CertStrategy? {
         val strategyOrder = listOf(
-            "oem_getCertificates",
-            "oem_loadAppCert",
-            "oem_merge_split_get_cert",
+            "kit_merge_external_app_p7b",
             "oem_merge_bmw_cert",
+            "oem_merge_split_get_cert",
+            "oem_loadAppCert",
             "oem_merge_bmw_cert_rev",
+            "oem_getCertificates",
         )
         for (appName in VEHICLE_APP_NAME_ORDER) {
             for (strategyId in strategyOrder) {
@@ -388,6 +479,9 @@ class OemSecurityBridge(private val context: Context) {
         lastLoadAppCertUniformSha = false
         lastLoadAppCertProbeNote = ""
         lastLoadAppCertProbeDetail = ""
+        lastLoadAppCertOrderNote = ""
+        lastMaterialCompare = null
+        lastGetCertificatesValidity = emptyMap()
         activeStrategy = null
     }
 

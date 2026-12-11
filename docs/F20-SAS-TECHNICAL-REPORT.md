@@ -6,7 +6,7 @@ Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-au
 Verwandte Docs im Repo:
 
 - [F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md) — Feldmitschnitte, Fall A/B/C
-- [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md) — 0.3.15 Wire-Sweep / Strategien
+- [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md) — 0.3.16+ Wire-Sweep / Strategien
 - [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md) — Operator-Checkliste
 
 Externe Referenz-Audits (`technology-audit`):
@@ -29,11 +29,11 @@ Product-Evidence B3 (nicht in git): `bt-analyzer` → `FIELD_B3_GATEB_20261121T1
 | **Transport** (BT Classic, RFCOMM SCN 6/10, BCL, Etch 4004) | **FIELD FACT** | iDriveLab + B3 + ältere F20-Captures konsistent |
 | **SAS-Wire** (`sas_certificate` → Challenge → `sas_login`) | **DESK + FIELD FACT** | Sequenz und Payload-Größen geschlossen |
 | **SAS-Krypto** (Pad `0x02000000`, MD5-XOR, RSA-4096, 512 B) | **LAB + FIELD FACT** | B3: 18/18 VERIFY gegen TouchCommand-Leaf |
-| **Gate B1** — Live **MyBMW/AAIdrive** am F20 | **FIELD FACT** | B3 Run: Challenge + acceptierte Logins + RHMI/AM/CDS |
+| **Gate B1** — F20 akzeptiert **autorisierten APP/APP_AUTH-Credential-Pfad** | **FIELD FACT / CLOSED** | B3 Run: Challenge + acceptierte Logins + RHMI/AM/CDS |
 | **Gate B2** — **Standalone** / reproduzierter Credential ohne OEM | **OPEN** | Lab-sim Cert → F20 reject (historisch) |
 | **iDriveLab** `lab.idrive.console` am F20 | **FIELD FACT: Fall A** | PKCS#7 raus, **keine** 16-B-Challenge (Dez. 2026) |
 
-**Kernurteil:** Das Problem ist **nicht** „verstehen wir SAS?“ oder „kommt BCL an?“. Offen ist **Credential-Identität / Zertifikatskonstruktion** für eine **eigene** Remote-App auf einem **eigenen** RFCOMM-Socket — analog Gate B2, nicht ein Rätsel in `signChallenge`.
+**Kernurteil:** Transport und SAS-Sequenz sind geschlossen. Der **beobachtete Blocker** liegt in **Phase A** (HU-Akzeptanz des gesendeten Credentials). Ob die Ursache Zertifikatskonstruktion, Gültigkeit, CMS-Form oder Credential-/Session-Bindung ist, ist noch offen — nicht `signChallenge` (Gate B2-Hypothesen, nicht bewiesene Diagnose).
 
 ---
 
@@ -79,8 +79,9 @@ Gate D  — Eigener RHMI/AM-PoC nach Auth
 │ OEM Security (MyBMW SecurityModule / Classic Binder)       │
 │   createSecurityContext(clientPackage, appName)             │
 │   getCertificates / loadAppCert / signChallenge             │
-│   Private Key: native (libaudio.so / embedded PKCS#12)       │
-│   → Keys verlassen OEM-Prozess nicht                          │
+│   Private Key: OEM SecurityModule / native Implementierung     │
+│   → Keys verlassen den OEM-Prozess nicht (Speicherort hier    │
+│     nicht Bestandteil dieses Reports)                         │
 └───────────────────────────┬─────────────────────────────────┘
                             │ BCL mux
 ┌───────────────────────────▼─────────────────────────────────┐
@@ -198,27 +199,29 @@ Laut `nbt-evo-bt-control-plane-closure` und `bmw-sas-auth-field-crypto`:
 
 ## 6. iDriveLab — Implementierung vs. Kit-Pfad
 
-### 6.1 Was iDriveLab heute macht (0.3.15)
+### 6.1 Was iDriveLab heute macht (0.3.17)
 
 | Komponente | Verhalten |
 | --- | --- |
 | Transport | Eigener RFCOMM → BCL Phone bootstrap → OPEN **4004** + Watchdog **5001** |
-| OEM | `createPackageContext(de.bmw.connected.mobile20.row)` → `SecurityModule` per Reflection |
-| Kontext | `createSecurityContext(lab.idrive.console, appName)` — Sweep vieler `appName`-Kandidaten (TouchCommand zuerst) |
-| Zertifikat (primär) | `getCertificates(handle)` → an HU `sas_certificate` |
-| Zertifikat (geplant) | `loadAppCert` + `PemCertMerge.mergeBmwCert` — **Wire-Sweep**, wenn OEM liefert |
-| Signatur | `signChallenge` nach `challenge_received` |
-| Diagnose | `SAS_AUTH` in `events.jsonl`; Zertifikats-Inventar ohne Roh-P7B |
-| F20 | `linkProfile=vehicle-bmw` → automatischer **Wire-Sweep** (bis Challenge oder Exhaust) |
+| OEM | `createPackageContext(…)` → `SecurityModule.init("bmw")` → Reflection |
+| Kontext | `createSecurityContext(lab.idrive.console, appName)` — **appName-Sweep als Material-Selektor REJECTED** (gleiche SHA) |
+| Zertifikat | Priorität: **`sas-app.p7b` + Kit-Merge** → OEM-Merge-Strategien → `getCertificates` zuletzt |
+| Kit-Override | `files/secrets/sas-app.p7b` (APP aus Connected/AAIdrive) + OEM-Connection-Leaf → `kit_merge_external_app_p7b` |
+| Offline | `cert_probe_validity` (NotBefore/NotAfter), `cert_material_compare` (get vs loadAppCert) |
+| Wire | SHA-Dedup, Stopp bei Rate-Limit; bei `sas-app.p7b` oder `wire-one-shot.flag` **ein** HU-Versuch |
+| Signatur | `signChallenge` erst nach `challenge_received` |
+| Diagnose | `SAS_AUTH` in `events.jsonl`; kein Roh-P7B in Git/Logs |
 
 ### 6.2 Abweichungen vom audit-referenzierten Happy Path
 
 | Kit / B3 | iDriveLab Dez. 2026 | Bewertung |
 | --- | --- | --- |
-| App-P7B aus **eigenen Assets** (`getAppCertificate`) | Keine BMW-App-Assets; nur OEM `getCertificates` | **Lücke** |
-| `fetchBMWCerts` / `loadAppCert` + Merge | `loadAppCert` per Reflection liefert in Feldsessions **kein** zweites Material → **kein Merge** in Logs | **Implementierungslücke** |
-| `appName` = bei AAIdrive registrierte ID in OEM-Stack | Sweep ändert **nicht** SHA des Bundles | **FIELD FACT** (Inbox 0.3.15) |
-| HU akzeptiert Bundle | Fall A: *Certificate is invalid or expired.* | **FIELD FACT** |
+| App-P7B aus **eigenen Assets** (`getAppCertificate`) | Optional `sas-app.p7b`; sonst nur OEM `getCertificates` | **Testpfad offen** |
+| `fetchBMWCerts` / `loadAppCert` + Merge | Feld: oft **kein** separates loadAppCert-Material; Merge ungetestet am F20 | **OPEN / HIGH-VALUE** |
+| Ob `getCertificates()` bereits intern „fertig“ merged | Unbekannt — `cert_material_compare` unterscheidet IDENTICAL/SUBSET/DISJOINT | **OPEN** |
+| `appName`-Sweep | 7 Kandidaten → **identische SHA** → kein Materialwechsel | **REJECTED** als Suchstrategie |
+| HU akzeptiert aktuelles Bundle | Fall A: *Certificate is invalid or expired.* | **FIELD FACT** |
 
 ---
 
@@ -248,10 +251,11 @@ Für **alle** `appName`-Kandidaten identisch:
 
 **Interpretation:**
 
-- Das Bündel enthält bereits ein **TouchCommand-Connection-APP_AUTH-Leaf** — trotzdem lehnt die HU ab → eher **falsches APP-Blatt** (PIA_KML_VOICE ≠ iDriveLab-Identität), **Session-Bindung an `lab.idrive.console`**, oder **CMS-/Merge-Form** weicht vom Kit-Bündel ab — **nicht** „Connection-Zertifikat fehlt komplett“.
-- **appName-Sweep** ist für Materialauswahl **erschöpft** (`cert_probe_uniform_getCertificates_sha`).
-- **Kit-Merge-Hypothese** ist mit Inbox **nicht getestet** (kein `loadAppCert`-Output).
-- **Wire-Sweep** mit 7× identischer SHA ist **kontraproduktiv** (HU Rate-Limit *Too many login attempts*).
+- **`certificateCount=2` + APP_AUTH=`BMWTouchCommand_Connection`** widerlegt die einfache Hypothese „iDriveLab hat überhaupt kein APP_AUTH-Material“. Die Frage ist jetzt: **Warum akzeptiert der F20 dieses konkrete APP/APP_AUTH-Bündel nicht?**
+- Plausible Ursachen (**HYPOTHESIS**, nicht bewiesen): falsche APP/APP_AUTH-Kombination; CMS/PKCS#7-Form ≠ Kit-Merge; Credential-Bindung an `lab.idrive.console`/Session; HU-Fehlertext *invalid or expired* kann auch Kette/Kontext meinen — **`cert_probe_validity`** prüft NotAfter offline.
+- **Unbewiesen:** dass `getCertificates()`-Output „ungemergt“ im Kit-Sinn ist (könnte OEM-intern bereits konstruiert sein).
+- **appName-Sweep:** experimentell **REJECTED** — 7× gleiche SHA, danach Rate-Limit (`174846`); `175625` unter Cooldown kein sauberer Datenpunkt.
+- **Kit-Merge** (inkl. externes `sas-app.p7b`) am F20: **noch nicht** erfolgreich (keine Challenge).
 
 ### 7.2 Vergleich Wire-SHA Sim vs. F20 (historisch)
 
@@ -292,10 +296,10 @@ Für **alle** `appName`-Kandidaten identisch:
 
 ### P0 — Zertifikat / Credential (Gate B2)
 
-1. **`loadAppCert` korrekt anbinden** (Methodensignaturen wie Kit/Binder: `int` handle, ggf. weitere Varianten); loggen `cert_probe_loadAppCert_missing` vs. Erfolg.
-2. **Kit-Merge** testen: `mergeBmwCert(appSide, connectionSide)` — wenn SHA ≠ `getCertificates` allein, **einmal** an HU senden (nach HU-Cooldown).
-3. **APP-Zertifikat-Quelle** wie AAIdrive: inventarisieren offizielle Connected-APK-`carapplications` / P7B; mit aktuellem `4b6ac182…`-Bundle vergleichen (CN, Types, Digests) — **ohne** Keys zu exportieren.
-4. **Wire-Sweep härten:** SHA-Deduplizierung; Stop bei *Too many login attempts* (**0.3.16**); ein Cert-Versuch pro Session für saubere HU-Antworten.
+1. **Offline:** `cert_probe_validity` auf OEM-`getCertificates`-Bündel; Leaves mit B3/AAIdrive-Referenz vergleichen (CN, Types, NotAfter).
+2. **`loadAppCert` forensisch:** `cert_material_compare` — METHOD_MISS / EMPTY / MATERIAL; Relation zu `getCertificates` (IDENTICAL, SUBSET, DISJOINT); `init("bmw")` vor Calls (**0.3.17**).
+3. **Kit-Merge reproduzieren:** APP-P7B nach `files/secrets/sas-app.p7b` → `kit_merge_external_app_p7b` + OEM-Connection-Leaf; SHA/Länge/CNs vor Wire dokumentieren.
+4. **Ein F20-Versuch** pro neuem Credential (Cooldown, `wire-one-shot.flag` oder automatisch bei `sas-app.p7b`); **kein** weiterer appName-Sweep.
 
 ### P1 — Nach erster Challenge
 
@@ -321,7 +325,9 @@ Für **alle** `appName`-Kandidaten identisch:
 | B3: autorisiertes Bündel → Challenge → Login OK | **FIELD FACT** |
 | Krypto-Formel für akzeptierte Logins | **CRYPTO VERIFIED** |
 | `appName`-Sweep ändert OEM-Bundle-SHA | **REJECTED** (0.3.15 Inbox) |
-| Kit-Merge würde Challenge liefern | **HYPOTHESIS** (ungetestet) |
+| APP_AUTH-Leaf fehlt in OEM-Bundle | **REJECTED** (TouchCommand_Connection in Inbox) |
+| Kit-Merge liefert F20-Challenge | **HYPOTHESIS** (ungetestet am F20) |
+| Leaf tatsächlich abgelaufen (NotAfter) | **UNKNOWN** (HU-Text allein reicht nicht) |
 | `signChallenge` ist aktueller Blocker | **REJECTED** (keine Challenge) |
 | myBMW ist protokollpflichtig | **REJECTED**; Implementierungsträger **FACT** |
 
