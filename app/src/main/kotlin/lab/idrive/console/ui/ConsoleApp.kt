@@ -141,11 +141,8 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 live = state.live,
                                 authPhase = state.authPhase,
                                 authDetail = state.authDetail,
-                                registers = state.registers,
                                 onAuth = model::startAuth,
                                 onCapabilities = model::fetchCapabilities,
-                                onMenu = model::offerMenu,
-                                onRegisters = model::readRegisters,
                                 onScan = {
                                     if (missingPermissions(context).isEmpty()) {
                                         model.scan()
@@ -164,6 +161,13 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onSpp = { model.connect(it, byChannel = false) },
                             )
                         }
+                        ConsoleTab.KONTEXT -> KontextTab(
+                            phase = state.phase,
+                            authPhase = state.authPhase,
+                            registers = state.registers,
+                            onMenu = model::offerMenu,
+                            onRegisters = model::readRegisters,
+                        )
                         ConsoleTab.SESSIONS -> SessionTab(
                             open = state.openSession,
                             sessions = state.sessions,
@@ -209,6 +213,13 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             onClick = { onSelect(ConsoleTab.LINK) },
             icon = { NavMark(NavMarkKind.LINK) },
             label = { Text("Verbindung") },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.KONTEXT,
+            onClick = { onSelect(ConsoleTab.KONTEXT) },
+            icon = { NavMark(NavMarkKind.KONTEXT) },
+            label = { Text("Kontext") },
             colors = colors,
         )
         NavigationBarItem(
@@ -285,7 +296,7 @@ private fun ConnectionHero(
     }
 }
 
-private enum class NavMarkKind { LINK, SESSIONS, SERVER, SETTINGS }
+private enum class NavMarkKind { LINK, KONTEXT, SESSIONS, SERVER, SETTINGS }
 
 @Composable
 private fun NavMark(kind: NavMarkKind) {
@@ -296,6 +307,26 @@ private fun NavMark(kind: NavMarkKind) {
             NavMarkKind.LINK -> {
                 drawCircle(tint, radius = size.minDimension * 0.36f, style = stroke)
                 drawCircle(tint, radius = size.minDimension * 0.12f)
+            }
+            NavMarkKind.KONTEXT -> {
+                val gap = 4.dp.toPx()
+                val bar = 2.dp.toPx()
+                repeat(2) { index ->
+                    val y = size.height * 0.24f + index * gap
+                    drawRoundRect(
+                        tint,
+                        topLeft = Offset(size.width * 0.16f, y),
+                        size = Size(size.width * 0.52f, bar),
+                        cornerRadius = CornerRadius(bar, bar),
+                    )
+                }
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(size.width * 0.52f, size.height * 0.48f),
+                    size = Size(size.width * 0.32f, size.height * 0.32f),
+                    cornerRadius = CornerRadius(2.dp.toPx(), 2.dp.toPx()),
+                    style = stroke,
+                )
             }
             NavMarkKind.SESSIONS -> {
                 val gap = 5.dp.toPx()
@@ -460,11 +491,8 @@ private fun LinkTab(
     live: List<String>,
     authPhase: AuthPhase,
     authDetail: String,
-    registers: List<RegisterRow>,
     onAuth: () -> Unit,
     onCapabilities: () -> Unit,
-    onMenu: () -> Unit,
-    onRegisters: () -> Unit,
     onScan: () -> Unit,
     onBonded: () -> Unit,
     onChannel: (String) -> Unit,
@@ -478,9 +506,6 @@ private fun LinkTab(
     ) {
         item {
             AuthCard(linked, authPhase, authDetail, onAuth, onCapabilities)
-        }
-        item {
-            MenuCard(linked, authPhase, registers, onMenu, onRegisters)
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -510,7 +535,7 @@ private fun LinkTab(
         }
         item {
             Text(
-                "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: Anmelden, dann Capabilities optional, dann Menü oder Register.",
+                "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: hier Anmelden; Menü und Register im Tab Kontext.",
                 color = Mist,
                 style = MaterialTheme.typography.bodyMedium,
                 modifier = Modifier.padding(top = 6.dp),
@@ -532,6 +557,41 @@ private fun LinkTab(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun KontextTab(
+    phase: LinkPhase,
+    authPhase: AuthPhase,
+    registers: List<RegisterRow>,
+    onMenu: () -> Unit,
+    onRegisters: () -> Unit,
+) {
+    val linked = phase == LinkPhase.CONNECTED
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Kontext", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "App-Kontext an die Head Unit (Menü) und Fahrzeug-CDS lesen. Nach AUTHENTICATED unter Verbindung — dann hier Menü senden oder Register abfragen.",
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        if (!linked) {
+            Text("Noch nicht verbunden — zuerst unter Verbindung koppeln und verbinden.", color = Amber, style = MaterialTheme.typography.bodyMedium)
+        } else if (authPhase != AuthPhase.AUTHENTICATED) {
+            Text(
+                "Anmeldung: ${authPhase.name} — am F20 zuerst unter Verbindung Anmelden.",
+                color = Amber,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        MenuCard(linked, authPhase, registers, onMenu, onRegisters)
     }
 }
 

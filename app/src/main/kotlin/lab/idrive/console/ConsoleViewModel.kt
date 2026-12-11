@@ -66,7 +66,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-enum class ConsoleTab { LINK, SESSIONS, SERVER, SETTINGS }
+enum class ConsoleTab { LINK, KONTEXT, SESSIONS, SERVER, SETTINGS }
 
 data class InstalledPackageRow(
     val packageName: String,
