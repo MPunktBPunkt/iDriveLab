@@ -725,7 +725,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         } catch (error: com.jcraft.jsch.SftpException) {
             temporary.delete()
             if (error.missingFile()) {
-                return@transfer "Keine probe-f20-lab.json auf dem Server. Siehe docs/examples/probe-f20-lab.json."
+                return@transfer "Keine probe-f20-lab.json auf dem Server. Max. 32 CDS-Namen pro Probe; Katalog: docs/examples/probe-f20-lab-catalog.json."
             }
             throw error
         }
@@ -1019,13 +1019,6 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                 }
             }
-        }
-        if (event.direction == Direction.HU_TO_PHONE &&
-            event.name == "DATA" &&
-            event.protocol["port"] == "watchdog" &&
-            event.semantic["watchdogPing"] == "true"
-        ) {
-            link?.send(BclPhoneBootstrap.watchdogPingFrame())
         }
     }
 
