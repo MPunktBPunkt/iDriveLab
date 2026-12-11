@@ -298,7 +298,7 @@ Für **alle** `appName`-Kandidaten identisch:
 
 1. **Offline:** `cert_probe_validity` auf OEM-`getCertificates`-Bündel; Leaves mit B3/AAIdrive-Referenz vergleichen (CN, Types, NotAfter).
 2. **`loadAppCert` forensisch:** `cert_material_compare` — METHOD_MISS / EMPTY / MATERIAL; Relation zu `getCertificates` (IDENTICAL, SUBSET, DISJOINT); `init("bmw")` vor Calls (**0.3.17**).
-3. **Kit-Merge reproduzieren:** APP-P7B nach `files/secrets/sas-app.p7b` → `kit_merge_external_app_p7b` + OEM-Connection-Leaf; SHA/Länge/CNs vor Wire dokumentieren.
+3. **Kit-Merge reproduzieren:** APP-P7B nach `files/secrets/sas-app.p7b` → `kit_merge_external_app_p7b` + OEM-Connection-Leaf; SHA/Länge/CNs vor Wire dokumentieren. Extraktion/Deploy: [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), Skripte unter `scripts/`.
 4. **Ein F20-Versuch** pro neuem Credential (Cooldown, `wire-one-shot.flag` oder automatisch bei `sas-app.p7b`); **kein** weiterer appName-Sweep.
 
 ### P1 — Nach erster Challenge
