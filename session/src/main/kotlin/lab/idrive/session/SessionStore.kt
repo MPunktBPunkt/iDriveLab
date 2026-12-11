@@ -1,5 +1,6 @@
 package lab.idrive.session
 
+import lab.idrive.domain.CapabilitiesDocument
 import lab.idrive.domain.BluetoothEndpoint
 import lab.idrive.domain.DomainJson
 import lab.idrive.domain.HeadUnitInfo
@@ -57,6 +58,8 @@ data class SessionMetadata(
     val sessionId: String,
     val phone: PhoneInfo,
     val headUnit: HeadUnitInfo = HeadUnitInfo(),
+    /** `idrivesim`, `vehicle-bmw`, or `unknown` — where the link peer is classified. */
+    val linkProfile: String = LinkProfiles.UNKNOWN,
     val bluetooth: BluetoothEndpoint,
     val appVersion: String,
     val firmware: String? = null,
@@ -86,6 +89,7 @@ data class StoredSession(
     val metadata: SessionMetadata,
     val summary: SessionSummary,
     val events: List<SessionEventRecord>,
+    val capabilities: CapabilitiesDocument? = null,
 )
 
 /**
@@ -104,9 +108,12 @@ class SessionStore(private val root: Path) {
         val directory = directory(sessionId)
         Files.createDirectories(directory.resolve("rhmi"))
         val started = ISO.format(request.startedAt)
+        val peer = LinkPeerProfile.classify(request.bluetooth)
         val metadata = SessionMetadata(
             sessionId = sessionId,
             phone = request.phone,
+            headUnit = peer.headUnit,
+            linkProfile = peer.linkProfile,
             bluetooth = request.bluetooth,
             appVersion = request.appVersion,
         )
@@ -118,7 +125,7 @@ class SessionStore(private val root: Path) {
               "schema": "${Schemas.CAPABILITIES}",
               "schemaVersion": ${Schemas.VERSION},
               "evidence": "UNKNOWN",
-              "note": "This version stores raw replies and does not decode the capability map.",
+              "note": "Awaiting _result_rhmi_getCapabilities.",
               "items": []
             }
             """.trimIndent() + "\n",
@@ -169,7 +176,10 @@ class SessionStore(private val root: Path) {
             Files.readString(directory.resolve("metadata.json")),
         )
         val events = readEvents(directory.resolve("events.jsonl"))
-        return StoredSession(manifest, metadata, SessionReports.summarize(manifest, events), events)
+        val capabilities = readCapabilities(directory)
+        val summary = SessionReports.summarize(manifest, events)
+            .copy(capabilityEntries = capabilityEntryCount(capabilities))
+        return StoredSession(manifest, metadata, summary, events, capabilities)
     }
 
     fun location(sessionId: String): Path = directory(sessionId)
@@ -257,7 +267,26 @@ class SessionStore(private val root: Path) {
             )
         }
         val events = runCatching { readEvents(directory.resolve("events.jsonl")) }.getOrDefault(emptyList())
+        val capabilities = readCapabilities(directory)
         return SessionReports.summarize(manifest, events)
+            .copy(capabilityEntries = capabilityEntryCount(capabilities))
+    }
+
+    private fun readCapabilities(directory: Path): CapabilitiesDocument? {
+        val file = directory.resolve("capabilities.json")
+        if (!Files.isRegularFile(file)) {
+            return null
+        }
+        return runCatching {
+            DomainJson.json.decodeFromString<CapabilitiesDocument>(Files.readString(file))
+        }.getOrNull()
+    }
+
+    private fun capabilityEntryCount(document: CapabilitiesDocument?): Int? {
+        if (document == null || document.evidence == "UNKNOWN" || document.items.isEmpty()) {
+            return null
+        }
+        return document.entryCount.takeIf { it > 0 } ?: document.items.size
     }
 
     private fun uniqueId(startedAt: Instant): String {
@@ -384,13 +413,31 @@ class RecordingSession internal constructor(
             nextEvent += 1
             val line = DomainJson.json.encodeToString(record)
             appendLine(directory.resolve("events.jsonl"), line)
-            if (record.name.startsWith("rhmi_") || record.protocol["layer"] == "ETCH" && record.name.startsWith("rhmi")) {
+            if (record.name.contains("rhmi_")) {
                 appendLine(directory.resolve("rhmi/events.jsonl"), line)
             }
             if (record.name.startsWith("cds_")) {
                 appendLine(directory.resolve("cds.jsonl"), line)
             }
             return record
+        }
+    }
+
+    fun readMetadata(): SessionMetadata {
+        synchronized(lock) {
+            return DomainJson.json.decodeFromString(
+                Files.readString(directory.resolve("metadata.json")),
+            )
+        }
+    }
+
+    fun updateCapabilities(document: CapabilitiesDocument) {
+        synchronized(lock) {
+            check(!closed)
+            writeAtomic(
+                directory.resolve("capabilities.json"),
+                DomainJson.pretty.encodeToString(document) + "\n",
+            )
         }
     }
 

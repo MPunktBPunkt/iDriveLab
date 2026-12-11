@@ -72,4 +72,28 @@ class CapturePipelineTest {
         assertFalse(catalogue.contains("hmi.type"))
         assertTrue(Files.readString(recording.directory.resolve("rhmi/events.jsonl")).contains("rhmi_getCapabilities"))
     }
+
+    @Test
+    fun `capabilities result decodes into capabilities json`() {
+        val root = Files.createTempDirectory("idrivelab-capture-cap")
+        val recording = SessionStore(root).create(
+            NewSession(
+                phone = PhoneInfo("test", "test", 0),
+                bluetooth = BluetoothEndpoint("BMW 38304", "00:11:22:33:44:55"),
+                appVersion = "0.3.7",
+                startedAt = Instant.parse("2026-12-11T12:58:12Z"),
+            ),
+        )
+        val body = javaClass.classLoader.getResourceAsStream("capabilities-simulator-5313.bin")!!.readBytes()
+        val payload = etchWrap(body)
+        val frame = BclEncoder.frame(BclCommand.DATA.code, 4, BclConstants.ETCH_PORT, payload)
+        val pipeline = CapturePipeline(recording) { Instant.parse("2026-12-11T12:58:25Z") }
+        pipeline.inbound(frame)
+        pipeline.close("test")
+        val catalogue = Files.readString(recording.directory.resolve("capabilities.json"))
+        assertTrue(catalogue.contains("\"evidence\": \"OBSERVED\""))
+        assertTrue(catalogue.contains("\"linkProfile\": \"idrivesim\""))
+        assertTrue(catalogue.contains("\"entryCount\""))
+        assertFalse(catalogue.contains("\"items\": []"))
+    }
 }

@@ -86,8 +86,11 @@ class OemSecurityBridge(private val context: Context) {
                 ?: error("Security-Modul in $pkg nicht gefunden.")
             val instance = clazz.getDeclaredConstructor().newInstance()
             invokeVoidOn(clazz, instance, "init", "bmw")
-            val handle = invokeIntOn(clazz, instance, "createSecurityContext", context.packageName)
-                ?: error("createSecurityContext für ${context.packageName} fehlgeschlagen.")
+            val handle = createSecurityHandle(clazz, instance, context.packageName)
+                ?: error(
+                    "createSecurityContext für ${context.packageName} fehlgeschlagen " +
+                        "(myBMW-Paket $pkg; OEM erwartet pkg+appName).",
+                )
             oemPackage = pkg
             module = instance
             moduleClass = clazz
@@ -95,6 +98,19 @@ class OemSecurityBridge(private val context: Context) {
             handle
         }
     }
+
+    private fun createSecurityHandle(clazz: Class<*>, instance: Any, clientPackage: String): Int? {
+        val appNames = listOf(clientPackage, "iDriveLab", "lab.idrive.console")
+        for (appName in appNames.distinct()) {
+            val handle = invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, appName)
+            if (handle != null && handle > 0) {
+                return handle
+            }
+        }
+        return invokeIntOn(clazz, instance, "createSecurityContext", clientPackage, clientPackage)
+    }
+
+    fun lastOemPackage(): String? = oemPackage
 
     private fun loadSecurityClass(loader: ClassLoader): Class<*>? {
         val names = listOf(

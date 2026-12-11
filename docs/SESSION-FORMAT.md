@@ -24,7 +24,7 @@ session-<id>/
 
 ## metadata.json
 
-Telefon, Bluetooth-Name, Adresse, Kanal, App-Version. Head-Unit-Modell ist `UNKNOWN`, bis es eine Session belegt. Kein VIN-Feld. Kein Passwortfeld.
+Telefon, Bluetooth-Name, Adresse, Kanal, App-Version. `headUnit` und `linkProfile` klassifizieren den Peer: `idrivesim` (BMW 38304 / Lab-MAC), `vehicle-bmw` (anderer BMW-Name), `unknown`. Kein VIN-Feld. Kein Passwortfeld.
 
 ## packets.bin und packets.jsonl
 
@@ -46,7 +46,7 @@ Eine abgerissene letzte Zeile wird beim Lesen übergangen und bleibt in der Date
 
 ## capabilities.json
 
-In 0.1.0 absichtlich leer: `evidence=UNKNOWN`, `items=[]`. Eine `rhmi_getCapabilities`-Antwort landet in `events.jsonl` und `rhmi/events.jsonl`, nicht als erfundener Katalog.
+Vor der ersten Antwort: `evidence=UNKNOWN`, `items=[]`. Nach `_result_rhmi_getCapabilities`: dekodierte Map in `items`, `entryCount`, `linkProfile` wie in `metadata.json`, `evidence=OBSERVED` (auf der Leitung empfangen). Rohbytes bleiben in `events.jsonl` / `rhmi/events.jsonl`.
 
 ## cds.jsonl
 

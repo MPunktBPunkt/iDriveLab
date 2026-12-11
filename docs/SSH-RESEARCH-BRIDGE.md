@@ -71,7 +71,7 @@ idrive-lab/dist/probe.json           optional, Plugin für Menü/Register
 
 ## App-Status
 
-`Status senden` legt eine Datei `idrive-lab/inbox/status/status-<yyyyMMdd-HHmmssZ>.json` ab. Schema `idrive-lab-app-status`, Version 1. Enthalten sind App-Version, Telefonmodell, Link-Phase, Peer, Auth-Phase, sichtbare myBMW-Pakete, Probe-Metadaten, Server-Host (ohne Passwort), Hinweistext, die letzten LIVE-Zeilen und eine Kurzliste der Sessions. Kein Passwort, kein VIN.
+`Status senden` legt eine Datei `idrive-lab/inbox/status/status-<yyyyMMdd-HHmmssZ>.json` ab. Schema `idrive-lab-app-status`, Version 1. Enthalten sind App-Version, Telefonmodell, Link-Phase, Peer, ACL- und BCL-Hinweis, Auth-Phase, sichtbare myBMW-Pakete, Probe-Metadaten, Server-Host (ohne Passwort), Hinweistext, die letzten LIVE-Zeilen (Telefon-Lokalzeit) und eine Kurzliste der Sessions. Zeitstempel: `capturedAt` UTC plus `capturedAtLocal` und `timeZoneId`. Kein Passwort, kein VIN.
 
 `Senden` kopiert die Session. Symbolische Links werden abgelehnt. Nichts wird von selbst hochgeladen.
 

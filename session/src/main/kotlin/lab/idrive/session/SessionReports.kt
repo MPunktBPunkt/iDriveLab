@@ -46,6 +46,8 @@ data class SessionSummary(
     val etch: String,
     val eventCount: Int,
     val unknownCount: Int,
+    /** Non-null when capabilities.json was decoded for this session. */
+    val capabilityEntries: Int? = null,
 )
 
 object SessionReports {

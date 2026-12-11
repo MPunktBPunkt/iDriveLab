@@ -1,7 +1,12 @@
 package lab.idrive.capture
 
+import lab.idrive.domain.CapabilitiesDocument
+import lab.idrive.domain.CapabilityEntry
 import lab.idrive.domain.Direction
 import lab.idrive.protocol.bcl.BclEncoder
+import lab.idrive.protocol.Evidence
+import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
+import lab.idrive.session.LinkProfiles
 import lab.idrive.protocol.stream.ResearchStreamDecoder
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inlineHex
@@ -9,6 +14,7 @@ import lab.idrive.session.EventNames
 import lab.idrive.session.RecordingSession
 import lab.idrive.session.SessionEventDraft
 import java.time.Instant
+import java.time.format.DateTimeFormatter
 
 /**
  * Turns socket bytes into session events. It does not open Bluetooth and it does not speak SSH.
@@ -140,6 +146,34 @@ class CapturePipeline(
                 ),
             )
             onEvent(saved)
+            maybeStoreCapabilities(item, now)
         }
+    }
+
+    private fun maybeStoreCapabilities(item: lab.idrive.protocol.stream.StreamItem, capturedAt: Instant) {
+        val raw = item.raw ?: return
+        if (item.name != "_result_rhmi_getCapabilities") {
+            return
+        }
+        val decoded = RhmiCapabilitiesDecoder.decodeFromEnvelope(raw) ?: return
+        val entries = decoded.entries.entries
+            .map { (key, value) -> CapabilityEntry(key, value) }
+            .sortedBy { it.key }
+        val meta = recording.readMetadata()
+        val peerNote = when (meta.linkProfile) {
+            LinkProfiles.IDRIVESIM -> "Peer=iDriveSim. Catalogue received on the wire (compare with F20 sessions for sim tuning)."
+            LinkProfiles.VEHICLE_BMW -> "Peer=BMW head unit (observed). Use packets.bin to refine iDriveSim."
+            else -> "Peer not classified. Check metadata.json linkProfile."
+        }
+        recording.updateCapabilities(
+            CapabilitiesDocument(
+                evidence = Evidence.OBSERVED,
+                linkProfile = meta.linkProfile,
+                note = "$peerNote ${decoded.note}",
+                capturedAt = DateTimeFormatter.ISO_INSTANT.format(capturedAt),
+                entryCount = entries.size,
+                items = entries,
+            ),
+        )
     }
 }

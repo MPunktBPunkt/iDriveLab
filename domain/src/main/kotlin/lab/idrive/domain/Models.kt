@@ -58,6 +58,25 @@ data class HeadUnitInfo(
 )
 
 @Serializable
+data class CapabilityEntry(
+    val key: String,
+    val value: String,
+)
+
+@Serializable
+data class CapabilitiesDocument(
+    val schema: String = Schemas.CAPABILITIES,
+    val schemaVersion: Int = Schemas.VERSION,
+    /** `OBSERVED` when this map was received on the wire in this session. */
+    val evidence: String = "UNKNOWN",
+    val linkProfile: String = "unknown",
+    val note: String = "",
+    val capturedAt: String? = null,
+    val entryCount: Int = 0,
+    val items: List<CapabilityEntry> = emptyList(),
+)
+
+@Serializable
 data class SessionEventRecord(
     val seq: Long,
     val timestamp: String,

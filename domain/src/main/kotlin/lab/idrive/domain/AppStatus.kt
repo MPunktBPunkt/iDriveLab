@@ -7,6 +7,8 @@ data class AppStatusReport(
     val schema: String = Schemas.APP_STATUS,
     val version: Int = Schemas.VERSION,
     val capturedAt: String,
+    val capturedAtLocal: String = "",
+    val timeZoneId: String = "",
     val app: AppStatusApp,
     val link: AppStatusLink,
     val probe: AppStatusProbe,
@@ -30,6 +32,8 @@ data class AppStatusApp(
 data class AppStatusLink(
     val phase: String,
     val socketActive: Boolean,
+    val btAclUp: Boolean = false,
+    val bclHandshake: Boolean = false,
     val peerName: String = "",
     val peerAddress: String = "",
     val viaChannel: Boolean = true,
@@ -74,6 +78,7 @@ data class AppStatusSession(
     val etch: String,
     val eventCount: Int,
     val unknownCount: Int,
+    val capabilityEntries: Int? = null,
 )
 
 object AppStatusReports {

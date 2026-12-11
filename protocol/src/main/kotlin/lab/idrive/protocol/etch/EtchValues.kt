@@ -213,7 +213,7 @@ object EtchStringMap {
         if (!expect(data, pos, EtchConstants.TC_NONE) || !expect(data, pos + 1, EtchConstants.TC_NONE)) {
             return null
         }
-        if (pos + 2 != data.size || values.size % 2 != 0) {
+        if (pos + 2 > data.size || values.size % 2 != 0) {
             return null
         }
         val map = linkedMapOf<String, String>()

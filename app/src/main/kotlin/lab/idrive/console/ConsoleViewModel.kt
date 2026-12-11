@@ -54,10 +54,25 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.Instant
+import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-enum class ConsoleTab { LINK, SESSIONS, SERVER }
+enum class ConsoleTab { LINK, SESSIONS, SERVER, SETTINGS }
+
+data class InstalledPackageRow(
+    val packageName: String,
+    val versionName: String,
+)
+
+data class SettingsSnapshot(
+    val appVersion: String = "",
+    val versionCode: Int = 0,
+    val timeZoneId: String = "",
+    val probePresent: Boolean = false,
+    val probeLabel: String = "",
+    val oemPackages: List<InstalledPackageRow> = emptyList(),
+)
 
 enum class LinkPhase { IDLE, CONNECTING, CONNECTED, DISCONNECTING, ENDED, FAULT }
 
@@ -81,6 +96,8 @@ data class ConsoleUiState(
     val scanning: Boolean = false,
     val phase: LinkPhase = LinkPhase.IDLE,
     val peer: LinkPeer? = null,
+    /** Android „verbunden“ (ACL) zum Peer zum Connect-Zeitpunkt; RFCOMM kann trotzdem laufen. */
+    val btAclUp: Boolean = false,
     val lastEvent: String = "",
     val live: List<String> = emptyList(),
     val sessions: List<SessionSummary> = emptyList(),
@@ -93,6 +110,7 @@ data class ConsoleUiState(
     val authPhase: AuthPhase = AuthPhase.IDLE,
     val authDetail: String = "",
     val registers: List<RegisterRow> = defaultRegisters(),
+    val settings: SettingsSnapshot = SettingsSnapshot(),
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -141,8 +159,35 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     fun selectTab(tab: ConsoleTab) {
         uiState.update { it.copy(tab = tab) }
-        if (tab == ConsoleTab.SESSIONS) {
-            viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
+        when (tab) {
+            ConsoleTab.SESSIONS -> viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
+            ConsoleTab.SETTINGS -> refreshSettingsSnapshot()
+            else -> Unit
+        }
+    }
+
+    fun refreshSettingsSnapshot() {
+        val app = getApplication<Application>()
+        val manager = app.packageManager
+        val oem = security.installedOemPackages().map { packageName ->
+            val version = runCatching {
+                @Suppress("DEPRECATION")
+                manager.getPackageInfo(packageName, 0).versionName
+            }.getOrNull().orEmpty().ifBlank { "?" }
+            InstalledPackageRow(packageName, version)
+        }
+        val zone = ZoneId.systemDefault()
+        uiState.update {
+            it.copy(
+                settings = SettingsSnapshot(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    versionCode = BuildConfig.VERSION_CODE,
+                    timeZoneId = zone.id,
+                    probePresent = probeFile.isFile,
+                    probeLabel = probe.label,
+                    oemPackages = oem,
+                ),
+            )
         }
     }
 
@@ -221,6 +266,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         authPhase = AuthPhase.IDLE,
                         authDetail = "",
                         registers = registerRows(),
+                        btAclUp = false,
                     )
                 }
                 val created = store.create(
@@ -241,11 +287,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 recording = created
                 refreshSessions()
                 val aclUp = catalog.aclConnected(device)
+                uiState.update { it.copy(btAclUp = aclUp) }
                 if (!aclUp) {
                     uiState.update {
                         it.copy(
-                            notice = "Bluetooth ist nur gekoppelt, nicht verbunden. " +
-                                "In den System-Einstellungen zuerst verbinden, dann hier erneut Kanal 6.",
+                            notice = "System-Bluetooth: nur gekoppelt (kein ACL „verbunden“). " +
+                                "RFCOMM kann trotzdem gehen; in den Einstellungen ggf. zuerst verbinden.",
                         )
                     }
                 }
@@ -284,6 +331,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         }
                     }
                     maybeFinishSas(event)
+                    if (event.name == "_result_rhmi_getCapabilities") {
+                        val count = event.semantic["capabilityEntries"]
+                        if (count != null) {
+                            viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
+                            uiState.update {
+                                it.copy(notice = "Capabilities dekodiert: $count Merkmale in capabilities.json.")
+                            }
+                        }
+                    }
                 }
                 opened.bluetoothConnected(device.displayName(), address)
                 val socket = if (byChannel) {
@@ -641,8 +697,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val state = uiState.value
         val settings = settings.read()
         val socketActive = linkJob?.isActive == true && link != null
+        val zone = ZoneId.systemDefault()
         val report = AppStatusReport(
             capturedAt = now.toString(),
+            capturedAtLocal = now.atZone(zone).toString(),
+            timeZoneId = zone.id,
             app = AppStatusApp(
                 versionName = BuildConfig.VERSION_NAME,
                 versionCode = BuildConfig.VERSION_CODE,
@@ -653,6 +712,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             link = AppStatusLink(
                 phase = state.phase.name,
                 socketActive = socketActive,
+                btAclUp = state.btAclUp,
+                bclHandshake = state.phase == LinkPhase.CONNECTED,
                 peerName = state.peer?.name.orEmpty(),
                 peerAddress = state.peer?.address.orEmpty(),
                 viaChannel = state.peer?.viaChannel ?: true,
@@ -690,6 +751,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     etch = summary.etch,
                     eventCount = summary.eventCount,
                     unknownCount = summary.unknownCount,
+                    capabilityEntries = summary.capabilityEntries,
                 )
             },
         )
@@ -945,7 +1007,7 @@ private fun menuSentNotice(): String {
 }
 
 fun formatLive(event: SessionEventRecord): String {
-    val clock = event.timestamp.substringAfter('T').removeSuffix("Z").take(12)
+    val clock = lab.idrive.console.ui.EventTime.formatLive(event.timestamp)
     val direction = when (event.direction) {
         Direction.HU_TO_PHONE -> "HU→Phone"
         Direction.PHONE_TO_HU -> "Phone→HU"

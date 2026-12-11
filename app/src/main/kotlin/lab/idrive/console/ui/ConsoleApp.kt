@@ -69,9 +69,11 @@ import lab.idrive.console.AuthPhase
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
 import lab.idrive.console.LinkPeer
+import lab.idrive.console.SettingsSnapshot
 import lab.idrive.console.LinkPhase
 import lab.idrive.console.RegisterRow
 import lab.idrive.console.layerWord
+import lab.idrive.domain.CapabilitiesDocument
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
 
@@ -112,48 +114,56 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                     color = Mist,
                     style = MaterialTheme.typography.bodyMedium,
                 )
-                ConnectionHero(
-                    phase = state.phase,
-                    peer = state.peer,
-                    lastEvent = state.lastEvent,
-                    onDisconnect = model::disconnect,
-                    modifier = Modifier.padding(top = 16.dp),
-                )
                 if (state.notice.isNotBlank()) {
-                    Notice(state.notice, fault = state.phase == LinkPhase.FAULT)
+                    Notice(
+                        state.notice,
+                        fault = state.phase == LinkPhase.FAULT,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
                 }
                 Box(Modifier.weight(1f).padding(top = 12.dp)) {
                     when (state.tab) {
-                        ConsoleTab.LINK -> LinkTab(
-                            phase = state.phase,
-                            peer = state.peer,
-                            scanning = state.scanning,
-                            devices = state.devices,
-                            live = state.live,
-                            authPhase = state.authPhase,
-                            authDetail = state.authDetail,
-                            registers = state.registers,
-                            onAuth = model::startAuth,
-                            onCapabilities = model::fetchCapabilities,
-                            onMenu = model::offerMenu,
-                            onRegisters = model::readRegisters,
-                            onScan = {
-                                if (missingPermissions(context).isEmpty()) {
-                                    model.scan()
-                                } else {
-                                    launcher.launch(missingPermissions(context))
-                                }
-                            },
-                            onBonded = {
-                                if (missingPermissions(context).isEmpty()) {
-                                    model.refreshBonded()
-                                } else {
-                                    launcher.launch(missingPermissions(context))
-                                }
-                            },
-                            onChannel = { model.connect(it, byChannel = true) },
-                            onSpp = { model.connect(it, byChannel = false) },
-                        )
+                        ConsoleTab.LINK -> Column(Modifier.fillMaxSize()) {
+                            ConnectionHero(
+                                phase = state.phase,
+                                peer = state.peer,
+                                btAclUp = state.btAclUp,
+                                lastEvent = state.lastEvent,
+                                onDisconnect = model::disconnect,
+                                modifier = Modifier.padding(bottom = 12.dp),
+                            )
+                            LinkTab(
+                                modifier = Modifier.weight(1f),
+                                phase = state.phase,
+                                peer = state.peer,
+                                scanning = state.scanning,
+                                devices = state.devices,
+                                live = state.live,
+                                authPhase = state.authPhase,
+                                authDetail = state.authDetail,
+                                registers = state.registers,
+                                onAuth = model::startAuth,
+                                onCapabilities = model::fetchCapabilities,
+                                onMenu = model::offerMenu,
+                                onRegisters = model::readRegisters,
+                                onScan = {
+                                    if (missingPermissions(context).isEmpty()) {
+                                        model.scan()
+                                    } else {
+                                        launcher.launch(missingPermissions(context))
+                                    }
+                                },
+                                onBonded = {
+                                    if (missingPermissions(context).isEmpty()) {
+                                        model.refreshBonded()
+                                    } else {
+                                        launcher.launch(missingPermissions(context))
+                                    }
+                                },
+                                onChannel = { model.connect(it, byChannel = true) },
+                                onSpp = { model.connect(it, byChannel = false) },
+                            )
+                        }
                         ConsoleTab.SESSIONS -> SessionTab(
                             open = state.openSession,
                             sessions = state.sessions,
@@ -171,6 +181,10 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             onUpdate = model::fetchUpdate,
                             onProbe = model::fetchProbe,
                             onStatus = model::uploadStatus,
+                        )
+                        ConsoleTab.SETTINGS -> SettingsTab(
+                            snapshot = state.settings,
+                            onRefresh = model::refreshSettingsSnapshot,
                         )
                     }
                 }
@@ -210,6 +224,13 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             label = { Text("Server") },
             colors = colors,
         )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.SETTINGS,
+            onClick = { onSelect(ConsoleTab.SETTINGS) },
+            icon = { NavMark(NavMarkKind.SETTINGS) },
+            label = { Text("Einstellungen") },
+            colors = colors,
+        )
     }
 }
 
@@ -217,13 +238,14 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
 private fun ConnectionHero(
     phase: LinkPhase,
     peer: LinkPeer?,
+    btAclUp: Boolean,
     lastEvent: String,
     onDisconnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val accent = phaseAccent(phase)
     val pulsing = phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED
-    val copy = heroCopy(phase, peer, lastEvent)
+    val copy = heroCopy(phase, peer, btAclUp, lastEvent)
     Box(
         modifier
             .fillMaxWidth()
@@ -262,7 +284,7 @@ private fun ConnectionHero(
     }
 }
 
-private enum class NavMarkKind { LINK, SESSIONS, SERVER }
+private enum class NavMarkKind { LINK, SESSIONS, SERVER, SETTINGS }
 
 @Composable
 private fun NavMark(kind: NavMarkKind) {
@@ -297,15 +319,41 @@ private fun NavMark(kind: NavMarkKind) {
                 )
                 drawCircle(tint, radius = 1.6.dp.toPx(), center = center)
             }
+            NavMarkKind.SETTINGS -> {
+                val cx = center.x
+                val cy = center.y
+                val r = size.minDimension * 0.34f
+                drawCircle(tint, radius = r, center = center, style = stroke)
+                repeat(8) { index ->
+                    val angle = Math.toRadians((index * 45.0) - 90.0)
+                    val inner = r + 1.5.dp.toPx()
+                    val outer = r + 4.dp.toPx()
+                    val sx = cx + (kotlin.math.cos(angle) * inner).toFloat()
+                    val sy = cy + (kotlin.math.sin(angle) * inner).toFloat()
+                    val ex = cx + (kotlin.math.cos(angle) * outer).toFloat()
+                    val ey = cy + (kotlin.math.sin(angle) * outer).toFloat()
+                    drawLine(tint, Offset(sx, sy), Offset(ex, ey), strokeWidth = 1.8.dp.toPx())
+                }
+            }
         }
     }
 }
 
 private data class HeroCopy(val kicker: String, val title: String, val detail: String, val meta: String)
 
-private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, lastEvent: String): HeroCopy {
+private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, btAclUp: Boolean, lastEvent: String): HeroCopy {
     val transport = peer?.let { if (it.viaChannel) "RFCOMM Kanal 6" else "RFCOMM über SPP-UUID" }.orEmpty()
     val who = peer?.let { "${it.name}  ·  ${it.address}" }.orEmpty()
+    val systemBt = when (phase) {
+        LinkPhase.CONNECTING, LinkPhase.CONNECTED, LinkPhase.DISCONNECTING -> {
+            if (btAclUp) {
+                "System-Bluetooth: verbunden (ACL)"
+            } else {
+                "System-Bluetooth: oft nur gekoppelt — bei RFCOMM normal, iDriveLab hat den Socket"
+            }
+        }
+        else -> ""
+    }
     return when (phase) {
         LinkPhase.IDLE -> HeroCopy(
             kicker = "BEREIT",
@@ -316,14 +364,18 @@ private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, lastEvent: String): Hero
         LinkPhase.CONNECTING -> HeroCopy(
             kicker = "VERBINDE",
             title = peer?.name ?: "Head Unit",
-            detail = "RFCOMM oder BCL wird aufgebaut. LIVE erst nach Bytes von der Head Unit.",
-            meta = transport,
+            detail = "Socket offen, LIVE erst nach BCL-HANDSHAKE von der Gegenstelle.",
+            meta = listOf(transport, systemBt).filter { it.isNotBlank() }.joinToString("  ·  "),
         )
         LinkPhase.CONNECTED -> HeroCopy(
             kicker = "LIVE",
-            title = "Mit der Head Unit verbunden",
+            title = "BCL mit Head Unit (HANDSHAKE)",
             detail = who.ifBlank { transport },
-            meta = listOf(transport, lastEvent.takeIf { it.isNotBlank() }?.let { "Letztes Ereignis  $it" })
+            meta = listOf(
+                transport,
+                systemBt,
+                lastEvent.takeIf { it.isNotBlank() }?.let { "Letztes Ereignis  $it" },
+            )
                 .filter { !it.isNullOrBlank() }
                 .joinToString("  ·  "),
         )
@@ -383,12 +435,11 @@ private fun LiveLamp(color: Color, pulsing: Boolean) {
 }
 
 @Composable
-private fun Notice(text: String, fault: Boolean) {
+private fun Notice(text: String, fault: Boolean, modifier: Modifier = Modifier) {
     val tone = if (fault) Fault else Signal
     Text(
         text,
-        modifier = Modifier
-            .padding(top = 10.dp)
+        modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
             .background(tone.copy(alpha = 0.12f))
@@ -400,6 +451,7 @@ private fun Notice(text: String, fault: Boolean) {
 
 @Composable
 private fun LinkTab(
+    modifier: Modifier = Modifier,
     phase: LinkPhase,
     peer: LinkPeer?,
     scanning: Boolean,
@@ -419,7 +471,7 @@ private fun LinkTab(
 ) {
     val linked = phase == LinkPhase.CONNECTED
     LazyColumn(
-        Modifier.fillMaxSize(),
+        modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
@@ -652,7 +704,16 @@ private fun SessionTab(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(session.sessionId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    EventTime.formatSessionStarted(session.startedAt),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+                Text(
+                    EventTime.formatSessionStorageId(session.sessionId),
+                    fontFamily = FontFamily.Monospace,
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall,
+                )
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     LayerPill("BT", session.bluetooth)
                     LayerPill("RFCOMM", session.rfcomm)
@@ -660,7 +721,10 @@ private fun SessionTab(
                     LayerPill("Etch", session.etch)
                 }
                 Text(
-                    "${session.state}   ·   ${session.eventCount} Ereignisse   ·   ${session.unknownCount} unbekannt",
+                    buildString {
+                        append("${session.state}   ·   ${session.eventCount} Ereignisse   ·   ${session.unknownCount} unbekannt")
+                        session.capabilityEntries?.let { append("   ·   Capabilities $it") }
+                    },
                     color = Mist,
                     style = MaterialTheme.typography.bodyMedium,
                 )
@@ -704,7 +768,22 @@ private fun SessionDetail(
             TextButton(onClick = onBack) { Text("Zurück") }
             TextButton(onClick = { onSend(summary.sessionId) }) { Text("Senden") }
         }
-        Text(summary.sessionId, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.titleMedium)
+        Text(
+            EventTime.formatSessionStarted(summary.startedAt),
+            style = MaterialTheme.typography.titleMedium,
+        )
+        Text(
+            EventTime.formatSessionStorageId(summary.sessionId),
+            fontFamily = FontFamily.Monospace,
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        val meta = session.metadata
+        Text(
+            "Peer  ${meta.headUnit.model}  ·  linkProfile=${meta.linkProfile}  ·  ${meta.headUnit.evidence}",
+            color = if (meta.linkProfile == "idrivesim") Mist else Live,
+            style = MaterialTheme.typography.bodyMedium,
+        )
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -715,7 +794,7 @@ private fun SessionDetail(
             LayerPill("BCL", summary.bcl)
             LayerPill("Etch", summary.etch)
         }
-        Text("Capabilities  nicht dekodiert", color = Mist, style = MaterialTheme.typography.bodyMedium)
+        CapabilitiesBlock(session.capabilities)
         if (session.events.size > shown.size) {
             Text("Anzeige: die letzten ${shown.size} von ${session.events.size}", color = Mist, style = MaterialTheme.typography.bodyMedium)
         }
@@ -731,6 +810,109 @@ private fun SessionDetail(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun CapabilitiesBlock(document: CapabilitiesDocument?) {
+    if (document == null || document.evidence == "UNKNOWN" || document.items.isEmpty()) {
+        Text("Capabilities  noch nicht dekodiert", color = Mist, style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(bottom = 8.dp)) {
+        Text(
+            "RHMI-Capabilities  ${document.entryCount} Merkmale",
+            style = MaterialTheme.typography.bodyLarge,
+        )
+        Text(
+            "Quelle  ${document.linkProfile}  ·  Katalog ${document.evidence}",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        document.capturedAt?.let {
+            Text("Erfasst  ${EventTime.formatSessionStarted(it)}", color = Mist, style = MaterialTheme.typography.bodySmall)
+        }
+        val preview = document.items.take(12)
+        preview.forEach { row ->
+            Text(
+                "${row.key}  =  ${row.value}",
+                fontFamily = FontFamily.Monospace,
+                color = Paper.copy(alpha = 0.85f),
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (document.items.size > preview.size) {
+            Text("… ${document.items.size - preview.size} weitere in capabilities.json", color = Mist, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun SettingsTab(
+    snapshot: SettingsSnapshot,
+    onRefresh: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text("Einstellungen", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Versionen und sichtbare Pakete. Session-Zeiten und LIVE nutzen ${snapshot.timeZoneId.ifBlank { "Gerätezeit" }}.",
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+        OutlinedButton(onClick = onRefresh, shape = ControlShape) { Text("Aktualisieren") }
+        SettingsCard("iDriveLab") {
+            Text("Version  ${snapshot.appVersion}  (${snapshot.versionCode})", style = MaterialTheme.typography.bodyLarge)
+            Text("Zeitzone  ${snapshot.timeZoneId}", color = Mist, style = MaterialTheme.typography.bodyMedium)
+        }
+        SettingsCard("Probe (Plugin)") {
+            if (snapshot.probePresent) {
+                val label = snapshot.probeLabel.ifBlank { "ohne Label" }
+                Text("probe.json auf dem Gerät: $label", style = MaterialTheme.typography.bodyMedium)
+            } else {
+                Text("Keine probe.json — eingebaute Menüzeilen und Register.", color = Mist, style = MaterialTheme.typography.bodyMedium)
+            }
+        }
+        SettingsCard("myBMW / Connected (Sichtbarkeit)") {
+            if (snapshot.oemPackages.isEmpty()) {
+                Text("Kein OEM-Paket sichtbar. myBMW installiert?", color = Fault, style = MaterialTheme.typography.bodyMedium)
+            } else {
+                snapshot.oemPackages.forEach { row ->
+                    Text(
+                        row.packageName,
+                        fontFamily = FontFamily.Monospace,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Text("Version  ${row.versionName}", color = Mist, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+        }
+        Text(
+            "SSH- und Update-Aktionen liegen im Tab Server. Die Verbindungskarte nur unter Verbindung.",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+    }
+}
+
+@Composable
+private fun SettingsCard(title: String, content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Text(title, color = Signal, style = MaterialTheme.typography.labelLarge)
+        content()
     }
 }
 
@@ -804,7 +986,7 @@ private fun ServerTab(
 }
 
 private fun eventLine(event: SessionEventRecord): String {
-    val clock = event.timestamp.substringAfter('T').removeSuffix("Z").take(12)
+    val clock = EventTime.formatLive(event.timestamp)
     val hex = event.rawHex?.let { raw ->
         val grouped = raw.chunked(2).take(24).joinToString(" ")
         if (raw.length > 48) "$grouped …" else grouped
