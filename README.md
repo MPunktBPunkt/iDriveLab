@@ -15,7 +15,7 @@ Private Android-Forschungsconsole für einen BMW F20 LCI mit NBT Evo. Die App is
 
 ## Was die App jetzt kann
 
-Stand **0.3.33**. AAIdrive-Vergleich: [docs/AAIDRIVE-DEEP-ANALYSIS.md](docs/AAIDRIVE-DEEP-ANALYSIS.md), Backlog: [docs/AAIDRIVE-PARITY-BACKLOG.md](docs/AAIDRIVE-PARITY-BACKLOG.md). Zwei Transports: **RFCOMM direkt** (Forschung, iDriveSim) und **myBMW-Tunnel** (TCP localhost, rohes Etch wie AAIdrive). Gegen iDriveSim sind Bluetooth, RFCOMM, BCL, Menü-Senden und Registerlesen gesehen. **Anmelden** (beide Wege) baut `sas_certificate` → myBMW-Signatur → `sas_login`; am F20 SAS noch `UNVERIFIED`. Fahrzeug-Checkliste: [docs/F20-FIRST-DRIVE.md](docs/F20-FIRST-DRIVE.md).
+Stand **0.3.34**. AAIdrive-Vergleich: [docs/AAIDRIVE-DEEP-ANALYSIS.md](docs/AAIDRIVE-DEEP-ANALYSIS.md), Backlog: [docs/AAIDRIVE-PARITY-BACKLOG.md](docs/AAIDRIVE-PARITY-BACKLOG.md). Zwei Transports: **RFCOMM direkt** (Forschung, iDriveSim) und **myBMW-Tunnel** (TCP localhost, rohes Etch wie AAIdrive). Gegen iDriveSim sind Bluetooth, RFCOMM, BCL, Menü-Senden und Registerlesen gesehen. **Anmelden** (beide Wege) baut `sas_certificate` → myBMW-Signatur → `sas_login`; am F20 SAS noch `UNVERIFIED`. Fahrzeug-Checkliste: [docs/F20-FIRST-DRIVE.md](docs/F20-FIRST-DRIVE.md).
 
 Die App hat drei Bereiche. **Verbindung**, **Sessions** und **Server**. Oben bleibt auf jedem Bildschirm eine Statuskarte.
 

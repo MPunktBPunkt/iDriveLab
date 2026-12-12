@@ -1,6 +1,6 @@
 # AAIdrive-Parität — Backlog iDriveLab
 
-Stand: **12. Dezember 2026**. Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
+Stand: **12. Dezember 2026** (Implementierung **0.3.34**). Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
 
 Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
@@ -24,9 +24,9 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 |----|---------|--------|---------|
 | P1-1 | `am_create("0", AAIdrive-8-Byte-Blob)` | ✅ | 0.3.33 |
 | P1-2 | `am_addAppEventHandler` vor `am_registerApp` | ✅ | 0.3.33 |
-| P1-3 | `am_registerApp` mit **Int-Map** (Icon, weight, category, …) | ⬜ | Etch-Map-Encoder |
+| P1-3 | `am_registerApp` mit **Int-Map** (Icon, weight, category, …) | ✅ | 0.3.34 `EtchNested.encodeIntKeyedMap` |
 | P1-4 | Optional: zweiter Eintrag „AAIdrive-Style“ App-ID | ⬜ | Probe |
-| P1-5 | `am_onAppEvent` dekodieren / loggen | ⬜ | Events |
+| P1-5 | `am_onAppEvent` dekodieren / loggen | ✅ | 0.3.34 Decoder + UI-Hinweis |
 
 ---
 
@@ -34,10 +34,10 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
 | ID | Aufgabe | Status | Notizen |
 |----|---------|--------|---------|
-| P2-1 | `cds_getPropertyAsync` mit **`ident`** (aus Katalog/Capabilities) | ⬜ | |
-| P2-2 | `cds_addPropertyChangedEventHandler` + Intervalle | ⬜ | wie `CDSConnectionEtch` |
-| P2-3 | Probe / `probe-f20-lab.json` mit `ident` pro Property | ⬜ | Schema v2 |
-| P2-4 | UI: Live-Updates ohne erneutes Tippen | ⬜ | |
+| P2-1 | `cds_getPropertyAsync` mit **`ident`** (aus Katalog/Capabilities) | ✅ | 0.3.34 Kit-Idents + Probe-Override |
+| P2-2 | `cds_addPropertyChangedEventHandler` + Intervalle | ✅ | 0.3.34 default 300 ms |
+| P2-3 | Probe / `probe-f20-lab.json` mit `ident` pro Property | ✅ | `registerIdents` in probe.json |
+| P2-4 | UI: Live-Updates ohne erneutes Tippen | 🚧 | `cds_onPropertyChangedEvent` → Kontext-Tab |
 
 ---
 
@@ -45,10 +45,10 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
 | ID | Aufgabe | Status | Notizen |
 |----|---------|--------|---------|
-| P3-1 | `rhmi_create` + `rhmi_initialize` (Minimal) | ⬜ | |
-| P3-2 | `rhmi_setResource` DESCRIPTION (kleines XML) | ⬜ | |
+| P3-1 | `rhmi_create` + `rhmi_initialize` (Minimal) | ✅ | 0.3.34 Button „RHMI Shell“ |
+| P3-2 | `rhmi_setResource` DESCRIPTION (kleines XML) | ✅ | `assets/lab/rhmi_minimal_description.xml` |
 | P3-3 | TEXTDB / IMAGEDB | ⬜ | ZIP-Assets |
-| P3-4 | Event-Handler + `rhmi_setData` Schleife | ⬜ | Kit portieren oder Dependency |
+| P3-4 | Event-Handler + `rhmi_setData` Schleife | 🚧 | `rhmi_addHmiEventHandler`; kein Kit-Runtime |
 | P3-5 | HU-Vorschau / F20-Nachweis dokumentieren | ⬜ | [F20-RHMI-SUFFICIENCY](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/F20-RHMI-SUFFICIENCY.md) |
 
 ---

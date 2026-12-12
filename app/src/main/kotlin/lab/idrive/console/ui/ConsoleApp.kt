@@ -187,6 +187,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             registers = state.registers,
                             onMenu = model::offerMenu,
                             onRegisters = model::readRegisters,
+                            onRhmiShell = model::installRhmiLab,
                             onTestCertificate = model::testCertificate,
                             onCopyNotice = { text -> model.showNotice(text) },
                         )
@@ -649,6 +650,7 @@ private fun KontextTab(
     registers: List<RegisterRow>,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
+    onRhmiShell: () -> Unit,
     onTestCertificate: () -> Unit,
     onCopyNotice: (String) -> Unit,
 ) {
@@ -685,7 +687,7 @@ private fun KontextTab(
                 onCopyNotice("$label kopiert.")
             },
         )
-        MenuCard(linked, authPhase, registers, onMenu, onRegisters)
+        MenuCard(linked, authPhase, registers, onMenu, onRegisters, onRhmiShell)
     }
 }
 
@@ -958,6 +960,7 @@ private fun MenuCard(
     registers: List<RegisterRow>,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
+    onRhmiShell: () -> Unit,
 ) {
     Column(
         Modifier
@@ -970,7 +973,8 @@ private fun MenuCard(
     ) {
         Text("Menü und Register", style = MaterialTheme.typography.titleMedium)
         Text(
-            "iDriveLab liefert den Menünamen und liest benannte CDS-Register. Am F20 erst nach erfolgreicher Anmeldung senden.",
+            "AM-Register (AAIdrive-Map), CDS mit ident/Subscribe, minimales RHMI (DESCRIPTION). " +
+                "Am F20 erst nach AUTHENTICATED.",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -988,6 +992,14 @@ private fun MenuCard(
             ) {
                 Text("Register lesen")
             }
+        }
+        OutlinedButton(
+            onClick = onRhmiShell,
+            enabled = linked && authPhase == AuthPhase.AUTHENTICATED,
+            shape = ControlShape,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("RHMI Shell (minimal)")
         }
         registers.forEach { row ->
             Column(Modifier.fillMaxWidth().padding(top = 2.dp)) {

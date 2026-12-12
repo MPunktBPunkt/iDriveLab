@@ -48,6 +48,7 @@ import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.RhmiCalls
 import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.stream.StreamMode
 import java.net.InetSocketAddress
@@ -202,8 +203,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var nextMessageId = 1L
     private var amHandle: Int? = null
     private var cdsHandle: Int? = null
+    private var rhmiHandle: Int? = null
     private var wantMenu = false
     private var wantRegisters = false
+    private var wantRhmi = false
     private var wantAuth = false
     private var certWireStrategies: List<CertStrategy> = emptyList()
     private var certWireIndex: Int = 0
@@ -905,8 +908,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             nextMessageId = 1
             amHandle = null
             cdsHandle = null
+            rhmiHandle = null
             wantMenu = false
             wantRegisters = false
+            wantRhmi = false
             wantAuth = false
             certWireStrategies = emptyList()
             certWireIndex = 0
@@ -941,10 +946,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 val target = link
                 viewModelScope.launch(Dispatchers.IO) {
                     if (target != null && writeFrames(target, more)) {
-                        val note = if (event.name == "_result_am_create") {
-                            menuSentNotice()
-                        } else {
-                            "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
+                        val note = when (event.name) {
+                            "_result_am_create" -> menuSentNotice()
+                            "_result_rhmi_create", "_result_rhmi_create_version" ->
+                                "RHMI Shell: DESCRIPTION + initialize + HMI-Handler gesendet (Handle ${rhmiHandle})."
+                            else ->
+                                "CDS-Subscribe und Leseanfragen sind raus. Werte erscheinen bei Änderung."
                         }
                         uiState.update { it.copy(notice = note) }
                     }
@@ -952,6 +959,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             maybeFinishSas(event)
             handleBclSideEffects(event)
+            if (event.name == "am_onAppEvent") {
+                val detail = event.semantic["amEventDetail"].orEmpty()
+                if (detail.isNotBlank()) {
+                    uiState.update { it.copy(notice = "AM-Ereignis: $detail") }
+                }
+            }
             if (event.name == "_result_rhmi_getCapabilities") {
                 val count = event.semantic["capabilityEntries"]
                 if (count != null) {
@@ -1471,6 +1484,40 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         menuSentNotice()
                     },
                 )
+            }
+        }
+    }
+
+    fun installRhmiLab() {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update { it.copy(notice = "RHMI Shell erst bei offener Verbindung.") }
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            uiState.update {
+                it.copy(notice = "RHMI Shell erst nach AUTHENTICATED (Anmelden unter Verbindung).")
+            }
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            synchronized(traffic) {
+                wantRhmi = true
+                rhmiHandle = null
+            }
+            val frame = synchronized(traffic) {
+                RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
+            }
+            if (writeFrames(current, listOf(frame))) {
+                current.capture.labDiag(
+                    linkedMapOf(
+                        "step" to "rhmi_lab_create",
+                        "appId" to RhmiCalls.LAB_APP_ID,
+                    ),
+                )
+                uiState.update {
+                    it.copy(notice = "rhmi_create gesendet — warte auf Handle, dann DESCRIPTION + initialize.")
+                }
             }
         }
     }
@@ -2182,6 +2229,16 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         emptyList()
                     }
                 }
+                "_result_rhmi_create", "_result_rhmi_create_version" -> {
+                    event.semantic["result"]?.toIntOrNull()?.let { rhmiHandle = it }
+                    val handle = rhmiHandle
+                    if (wantRhmi && handle != null) {
+                        wantRhmi = false
+                        rhmiBootstrapFrames(handle)
+                    } else {
+                        emptyList()
+                    }
+                }
                 else -> emptyList()
             }
         }
@@ -2198,9 +2255,43 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun registerFrames(handle: Int): List<ByteArray> {
-        return registerNames().map { name ->
-            MenuCalls.cdsGet(nextMessageId++, handle, name, activeLinkEncoding)
+        val interval = probe.cdsSubscribeIntervalMs ?: 300
+        val frames = ArrayList<ByteArray>()
+        for (name in registerNames()) {
+            val ident = KnownRegisters.identFor(name, probe.registerIdent(name))
+            frames += MenuCalls.cdsAddPropertyChangedEventHandler(
+                nextMessageId++,
+                handle,
+                name,
+                ident = ident,
+                intervalLimitMs = interval,
+                encoding = activeLinkEncoding,
+            )
+            frames += MenuCalls.cdsGet(
+                nextMessageId++,
+                handle,
+                name,
+                ident = ident,
+                encoding = activeLinkEncoding,
+            )
         }
+        return frames
+    }
+
+    private fun rhmiBootstrapFrames(handle: Int): List<ByteArray> {
+        val description = getApplication<Application>().assets
+            .open("lab/rhmi_minimal_description.xml")
+            .use { it.readBytes() }
+        return listOf(
+            RhmiCalls.rhmiSetResourceDescription(
+                nextMessageId++,
+                handle,
+                description,
+                activeLinkEncoding,
+            ),
+            RhmiCalls.rhmiInitialize(nextMessageId++, handle, activeLinkEncoding),
+            RhmiCalls.rhmiAddHmiEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding),
+        )
     }
 
     private fun writeFrames(

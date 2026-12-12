@@ -36,6 +36,7 @@ object EtchFields {
     val ident: UInt = EtchSdbm.hash("ident")
     val deviceId: UInt = EtchSdbm.hash("deviceId")
     val bluetoothAddress: UInt = EtchSdbm.hash("bluetoothAddress")
+    val values: UInt = EtchSdbm.hash("values")
 }
 
 object EtchStruct {
@@ -188,17 +189,50 @@ object MenuCalls {
         encoding,
     )
 
+    /** Minimal PNG (1×1) — sufficient for iDriveSim icon scan / AM wire shape. */
+    val LAB_MULTIMEDIA_ICON_PNG: ByteArray = intArrayOf(
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44, 0x52,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x06, 0x00, 0x00, 0x00, 0x1f, 0x15, 0xc4,
+        0x89, 0x00, 0x00, 0x00, 0x0a, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x00, 0x01, 0x00, 0x00,
+        0x05, 0x00, 0x01, 0x0d, 0x0a, 0x2d, 0xb4, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae,
+        0x42, 0x60, 0x82,
+    ).map { it.toByte() }.toByteArray()
+
+    private fun amRegisterValuesMap(): Map<Int, ByteArray> {
+        val weight = 800 - amNameWeight(APP_NAME)
+        val map = linkedMapOf<Int, ByteArray>(
+            0 to EtchInts.encode(145),
+            1 to EtchStrings.encode(APP_NAME),
+            2 to EtchBytes.encode(LAB_MULTIMEDIA_ICON_PNG),
+            3 to EtchStrings.encode(CATEGORY),
+            4 to EtchNested.encodeBool(true),
+            5 to EtchInts.encode(weight.toLong()),
+            8 to EtchInts.encode(-1),
+        )
+        for (code in 101..123) {
+            map[code] = EtchStrings.encode(APP_NAME)
+        }
+        return map
+    }
+
+    private fun amNameWeight(appName: String): Int {
+        val letters = appName.lowercase().filter { it.isLetter() }
+        if (letters.length < 2) {
+            return 0
+        }
+        var score = minOf(letters[0].code - 'a'.code, 'z'.code - 'a'.code)
+        score = score * 6 + (letters[1].code / 6)
+        return score
+    }
+
     fun amRegister(messageId: Long, amHandle: Int, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("am_registerApp"),
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(amHandle.toLong()),
-                EtchFields.id to EtchStrings.encode(APP_PACKAGE),
-                EtchFields.name to EtchStrings.encode(APP_NAME),
-                EtchFields.category to EtchStrings.encode(CATEGORY),
                 EtchFields.appId to EtchStrings.encode(APP_PACKAGE),
-                EtchFields.appName to EtchStrings.encode(APP_NAME),
+                EtchFields.values to EtchNested.encodeIntKeyedMap(amRegisterValuesMap()),
             ),
         ),
         encoding,
@@ -229,6 +263,7 @@ object MenuCalls {
         messageId: Long,
         cdsHandle: Int,
         propertyName: String,
+        ident: String = KnownRegisters.identFor(propertyName),
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
     ): ByteArray = etchData(
         EtchStruct.encodeTop(
@@ -236,7 +271,29 @@ object MenuCalls {
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(cdsHandle.toLong()),
+                EtchFields.ident to EtchStrings.encode(ident),
                 EtchFields.propertyName to EtchStrings.encode(propertyName),
+            ),
+        ),
+        encoding,
+    )
+
+    fun cdsAddPropertyChangedEventHandler(
+        messageId: Long,
+        cdsHandle: Int,
+        propertyName: String,
+        ident: String = KnownRegisters.identFor(propertyName),
+        intervalLimitMs: Int = 300,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("cds_addPropertyChangedEventHandler"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(cdsHandle.toLong()),
+                EtchFields.ident to EtchStrings.encode(ident),
+                EtchFields.propertyName to EtchStrings.encode(propertyName),
+                EtchNested.fieldHash("intervalLimit") to EtchInts.encode(intervalLimitMs.toLong()),
             ),
         ),
         encoding,
@@ -302,26 +359,35 @@ object SasCalls {
  * `vehicle.VIN` is omitted so a reply cannot put a VIN into the live view.
  */
 object KnownRegisters {
-    data class Register(val name: String, val source: String)
+    data class Register(val name: String, val ident: Int, val source: String)
 
     val READ: List<Register> = listOf(
         Register(
             name = "vehicle.language",
+            ident = 83,
             source = "iDriveSim capabilities.md: AAIdrive startet Musik und den App-Manager nicht ohne diese Eigenschaft.",
         ),
         Register(
             name = "vehicle.country",
+            ident = 82,
             source = "Mitschnitt 10. Dezember 2026: als Abo genannt. Der Wert ist hier nicht hinterlegt.",
         ),
         Register(
             name = "driving.speedActual",
+            ident = 42,
             source = "CDS-Katalogname. Die Beispielkennung 42 ist keine Messung dieser App.",
         ),
         Register(
             name = "sensors.temperatureExterior",
+            ident = 78,
             source = "Im Journal vom 10. Dezember genannt. Kein hinterlegter Wert.",
         ),
     )
+
+    private val identByName = READ.associate { it.name to it.ident.toString() }
+
+    fun identFor(propertyName: String, override: String? = null): String =
+        override?.takeIf { it.isNotBlank() } ?: identByName[propertyName] ?: "0"
 }
 
 private fun u32(value: UInt): ByteArray {

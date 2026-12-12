@@ -14,5 +14,12 @@
     "vehicle.country",
     "driving.speedActual",
     "sensors.temperatureExterior"
-  ]
+  ],
+  "registerIdents": {
+    "vehicle.language": "83",
+    "vehicle.country": "82",
+    "driving.speedActual": "42",
+    "sensors.temperatureExterior": "78"
+  },
+  "cdsSubscribeIntervalMs": 300
 }

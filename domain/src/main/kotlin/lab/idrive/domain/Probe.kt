@@ -10,6 +10,9 @@ data class ProbeFile(
     val minAppVersion: String? = null,
     val lines: List<ProbeLine> = emptyList(),
     val registers: List<String> = emptyList(),
+    /** CDS property name → ident string (AAIdrive / IDriveConnectKit idents). */
+    val registerIdents: Map<String, String> = emptyMap(),
+    val cdsSubscribeIntervalMs: Int? = null,
 )
 
 @Serializable
@@ -28,6 +31,8 @@ data class ProbePlan(
     val minAppVersion: String? = null,
     val lines: List<Pair<Int, String>>,
     val registers: List<String>,
+    val registerIdents: Map<String, String> = emptyMap(),
+    val cdsSubscribeIntervalMs: Int? = null,
 ) {
     companion object {
         val EMPTY = ProbePlan(lines = emptyList(), registers = emptyList())
@@ -54,14 +59,26 @@ data class ProbePlan(
                 require(name != "vehicle.VIN") { "vehicle.VIN is not a probe register" }
                 name
             }
+            file.cdsSubscribeIntervalMs?.let { ms ->
+                require(ms in 50..60_000) { "cdsSubscribeIntervalMs out of range" }
+            }
+            file.registerIdents.forEach { (name, ident) ->
+                require(name.isNotBlank() && name.length <= 80) { "registerIdents key invalid" }
+                require(ident.matches(Regex("\\d+"))) { "registerIdents value must be numeric ident" }
+                require(name != "vehicle.VIN") { "vehicle.VIN is not a probe register" }
+            }
             return ProbePlan(
                 label = file.label?.trim().orEmpty(),
                 minAppVersion = file.minAppVersion?.trim(),
                 lines = lines,
                 registers = registers,
+                registerIdents = file.registerIdents,
+                cdsSubscribeIntervalMs = file.cdsSubscribeIntervalMs,
             )
         }
     }
+
+    fun registerIdent(propertyName: String): String? = registerIdents[propertyName]
 
     fun requireCompatible(appVersion: String) {
         val minimum = minAppVersion ?: return

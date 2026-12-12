@@ -63,6 +63,8 @@ object EtchMethods {
         "_result_rhmi_initialize",
         "rhmi_getState",
         "_result_rhmi_getState",
+        "rhmi_create",
+        "_result_rhmi_create",
         "rhmi_create_version",
         "_result_rhmi_create_version",
         "rhmi_ackActionEvent",

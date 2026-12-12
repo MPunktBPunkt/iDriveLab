@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+    <pluginApp applicationType="Multimedia" text="iDriveLab" applicationWeight="500">
+        <hmiStates>
+            <hmiState id="1" name="Lab">
+                <components>
+                    <label id="10" model="444"/>
+                </components>
+            </hmiState>
+        </hmiStates>
+    </pluginApp>
+</pluginApps>
