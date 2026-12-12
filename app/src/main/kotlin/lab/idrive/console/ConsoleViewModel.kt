@@ -82,6 +82,7 @@ data class SettingsSnapshot(
     val probePresent: Boolean = false,
     val probeLabel: String = "",
     val oemPackages: List<InstalledPackageRow> = emptyList(),
+    val sasSecretsSummary: String = "",
 )
 
 enum class LinkPhase { IDLE, CONNECTING, CONNECTED, DISCONNECTING, ENDED, FAULT }
@@ -139,6 +140,10 @@ data class ConsoleUiState(
     val notice: String = "",
     val authPhase: AuthPhase = AuthPhase.IDLE,
     val authDetail: String = "",
+    /** `idrivesim`, `vehicle-bmw`, `unknown` — gesetzt beim Connect. */
+    val linkProfile: String = LinkProfiles.UNKNOWN,
+    /** Aktives Wire-/OEM-Zertifikat (Strategie, Länge, SHA-Präfix). */
+    val authCredentialLine: String = "",
     val sasMaterial: SasMaterialSnapshot = SasMaterialSnapshot(),
     val registers: List<RegisterRow> = defaultRegisters(),
     val settings: SettingsSnapshot = SettingsSnapshot(),
@@ -398,8 +403,24 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     probePresent = probeFile.isFile,
                     probeLabel = probe.label,
                     oemPackages = oem,
+                    sasSecretsSummary = security.secretsOperatorSummary(),
                 ),
             )
+        }
+    }
+
+    private fun syncAuthCredentialLine() {
+        val strategy = security.activeStrategy
+        val material = uiState.value.sasMaterial
+        val line = when {
+            strategy != null ->
+                "${strategy.strategyId} · ${strategy.certByteLength} B · SHA ${strategy.certSha256Prefix}"
+            material.certByteLength > 0 && material.strategyId.isNotBlank() ->
+                "${material.strategyId} · ${material.certByteLength} B · SHA ${material.certSha256Prefix}"
+            else -> ""
+        }
+        if (line != uiState.value.authCredentialLine) {
+            uiState.update { it.copy(authCredentialLine = line) }
         }
     }
 
@@ -487,6 +508,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         sasMaterial = SasMaterialSnapshot(huChallengeHex = persistedHuChallengeHex),
                         registers = registerRows(),
                         btAclUp = false,
+                        linkProfile = LinkProfiles.UNKNOWN,
+                        authCredentialLine = "",
                     )
                 }
                 finalizeDeskJournalSession("connect_started")
@@ -512,7 +535,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 val peerClass = LinkPeerProfile.classify(
                     BluetoothEndpoint(name = device.displayName(), address = address),
                 )
-                uiState.update { it.copy(btAclUp = aclUp) }
+                uiState.update {
+                    it.copy(btAclUp = aclUp, linkProfile = peerClass.linkProfile)
+                }
                 if (!aclUp) {
                     val hint = if (peerClass.linkProfile == LinkProfiles.IDRIVESIM) {
                         "System-Bluetooth: nur gekoppelt (ACL aus). " +
@@ -664,6 +689,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    @SuppressLint("MissingPermission")
     fun startAuth() {
         val current = link
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
@@ -706,11 +732,32 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }
             val peer = uiState.value.peer
-            val vehicleSweep = peer?.let { endpoint ->
-                LinkPeerProfile.classify(
-                    BluetoothEndpoint(name = endpoint.name, address = endpoint.address),
-                ).linkProfile == LinkProfiles.VEHICLE_BMW
-            } ?: false
+            val profile = uiState.value.linkProfile
+            val vehicleSweep = profile == LinkProfiles.VEHICLE_BMW
+            if (peer != null) {
+                val adapter = catalog.adapter()
+                val refreshedAcl = adapter?.getRemoteDevice(peer.address)?.let { catalog.aclConnected(it) }
+                if (refreshedAcl != null && refreshedAcl != uiState.value.btAclUp) {
+                    uiState.update { it.copy(btAclUp = refreshedAcl) }
+                }
+            }
+            if (vehicleSweep && !uiState.value.btAclUp) {
+                uiState.update {
+                    it.copy(
+                        notice = "F20: Bluetooth-System zeigt „nur gekoppelt“. " +
+                            "Vor Anmelden im System-Bluetooth „verbunden“ prüfen; " +
+                            "AAIdrive nicht parallel am SPP.",
+                    )
+                }
+            }
+            if (profile == LinkProfiles.IDRIVESIM && !uiState.value.btAclUp) {
+                uiState.update {
+                    it.copy(
+                        notice = "iDriveSim: ACL aus — Zertifikat kann hängen bis Host/A2DP verbunden ist " +
+                            "(2. Versuch nach „verbunden“ hat oft funktioniert).",
+                    )
+                }
+            }
             if (vehicleSweep && !security.hasManualBundle()) {
                 val strategies = security.buildVehicleCertStrategies().getOrElse { error ->
                     logSasAuth(
@@ -981,6 +1028,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         logSasMaterialSnapshot("wire_cert_published")
+        syncAuthCredentialLine()
     }
 
     private fun publishSasChallenge(challengeHex: String, fromHu: Boolean = false) {

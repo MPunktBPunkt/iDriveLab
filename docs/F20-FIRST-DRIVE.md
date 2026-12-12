@@ -25,6 +25,8 @@ Was AAIdrive **zusätzlich** mitbringt:
 
 iDriveLab ab **0.3.11**: Status **REJECTED** statt hängendem **CERT_SENT**; **LOCAL** `SAS_AUTH` in `events.jsonl`. Ab **0.3.12**: HU-Fehltext im Decoder, F20-**appName-Sweep** (`cert_probe`), kein zweites „Anmelden“ nach REJECTED ohne Trennen.
 
+Ab **0.3.27** (Feld-Update vor F20-Fahrt): Tab **Verbindung** zeigt `linkProfile` (Sim vs. `vehicle-bmw`), ACL-Status, **F20-Checkliste**, aktive Zertifikatszeile (Strategie/SHA); **`LAB_DIAG` connect_preflight** und vollständiges **`responseHex`** in der Session; Einstellungen → **SAS-Material** (`sas-bundle.p7b`, `sas-app.p7b`, `wire-one-shot`). Desk-/Lab-Stand **C-SAS-006**: OEM-Signatur verifiziert offline — ersetzt **nicht** HU-Akzeptanz am F20 (siehe [lab-results-20261212-135440.md](lab-results-20261212-135440.md)).
+
 Ausführlicher SAS-Befund (Felddaten, Sequenzdiagramm, Root Cause): **[F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md)**.
 
 Optionen für ein echtes F20-Grün:

@@ -61,6 +61,14 @@ class OemSecurityBridge(private val context: Context) {
 
     fun hasWireOneShot(): Boolean = wireOneShotFlag.isFile
 
+    /** Operator hint for Einstellungen / pre-drive (no secrets, filenames only). */
+    fun secretsOperatorSummary(): String = buildList {
+        if (hasManualBundle()) add("sas-bundle.p7b")
+        if (hasExternalAppBundle()) add("sas-app.p7b")
+        if (hasWireOneShot()) add("wire-one-shot")
+        if (File(context.filesDir, "secrets/sas-reference.p7b").isFile) add("sas-reference.p7b")
+    }.joinToString(", ").ifBlank { "nur OEM (keine secrets/* Dateien)" }
+
     /**
      * Vehicle wire order: Kit/high-value strategies first; optional single HU attempt.
      */

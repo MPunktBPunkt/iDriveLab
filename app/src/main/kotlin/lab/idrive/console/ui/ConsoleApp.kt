@@ -143,8 +143,11 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 scanning = state.scanning,
                                 devices = state.devices,
                                 live = state.live,
+                                linkProfile = state.linkProfile,
+                                btAclUp = state.btAclUp,
                                 authPhase = state.authPhase,
                                 authDetail = state.authDetail,
+                                authCredentialLine = state.authCredentialLine,
                                 onAuth = model::startAuth,
                                 onCapabilities = model::fetchCapabilities,
                                 onScan = {
@@ -497,8 +500,11 @@ private fun LinkTab(
     scanning: Boolean,
     devices: List<lab.idrive.console.bluetooth.BtDevice>,
     live: List<String>,
+    linkProfile: String,
+    btAclUp: Boolean,
     authPhase: AuthPhase,
     authDetail: String,
+    authCredentialLine: String,
     onAuth: () -> Unit,
     onCapabilities: () -> Unit,
     onScan: () -> Unit,
@@ -513,7 +519,16 @@ private fun LinkTab(
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
         item {
-            AuthCard(linked, authPhase, authDetail, onAuth, onCapabilities)
+            AuthCard(
+                linked = linked,
+                linkProfile = linkProfile,
+                btAclUp = btAclUp,
+                authPhase = authPhase,
+                authDetail = authDetail,
+                authCredentialLine = authCredentialLine,
+                onAuth = onAuth,
+                onCapabilities = onCapabilities,
+            )
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -798,11 +813,16 @@ private fun SasCopyBlock(
 @Composable
 private fun AuthCard(
     linked: Boolean,
+    linkProfile: String,
+    btAclUp: Boolean,
     authPhase: AuthPhase,
     authDetail: String,
+    authCredentialLine: String,
     onAuth: () -> Unit,
     onCapabilities: () -> Unit,
 ) {
+    val vehicleBmw = linkProfile == "vehicle-bmw"
+    val idriveSim = linkProfile == "idrivesim"
     Column(
         Modifier
             .fillMaxWidth()
@@ -819,6 +839,37 @@ private fun AuthCard(
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
+        if (linked && linkProfile != "unknown") {
+            Text(
+                "Peer-Profil: $linkProfile · ACL ${if (btAclUp) "verbunden" else "nur gekoppelt / aus"}",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (authCredentialLine.isNotBlank()) {
+            Text(
+                "Zertifikat: $authCredentialLine",
+                color = Paper.copy(alpha = 0.92f),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (linked && vehicleBmw && authPhase == AuthPhase.IDLE) {
+            Text(
+                "F20-Checkliste: BT im System „verbunden“, AAIdrive nicht am SPP, myBMW am Auto eingeloggt. " +
+                    "Ohne sas-bundle.p7b: Wire-Sweep (Rate-Limit beachten). " +
+                    "Ein Versuch: files/secrets/wire-one-shot.flag oder sas-app.p7b deployen.",
+                color = Amber,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (linked && idriveSim && !btAclUp && authPhase == AuthPhase.IDLE) {
+            Text(
+                "Sim: Bei hängender Challenge Host-Bridge/A2DP prüfen, trennen, erneut verbinden.",
+                color = Amber,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         Text("Status: ${authPhase.name}", color = outcomeColor(authPhase.name), style = MaterialTheme.typography.labelLarge)
         if (authDetail.isNotBlank()) {
             Text(authDetail, color = Paper.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
@@ -1145,6 +1196,17 @@ private fun SettingsTab(
             } else {
                 Text("Keine probe.json — eingebaute Menüzeilen und Register.", color = Mist, style = MaterialTheme.typography.bodyMedium)
             }
+        }
+        SettingsCard("SAS-Material (Telefon)") {
+            Text(
+                snapshot.sasSecretsSummary.ifBlank { "—" },
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(
+                "Pfade unter Android/data/lab.idrive.console/files/secrets/ — siehe docs/F20-SAS-APP-P7B.md",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
         SettingsCard("myBMW / Connected (Sichtbarkeit)") {
             if (snapshot.oemPackages.isEmpty()) {

@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (Ergänzung Desk-SAS Session `20261212-110642`, App **0.3.25**).  
+Stand: **12. Dezember 2026** (Desk RSA-Verify **C-SAS-006**, iDriveSim SAS `20261212-135440`, App **0.3.27**).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -199,12 +199,12 @@ Laut `nbt-evo-bt-control-plane-closure` und `bmw-sas-auth-field-crypto`:
 
 ## 6. iDriveLab — Implementierung vs. Kit-Pfad
 
-### 6.1 Was iDriveLab heute macht (0.3.25)
+### 6.1 Was iDriveLab heute macht (0.3.27)
 
 | Komponente | Verhalten |
 | --- | --- |
 | Transport | Eigener RFCOMM → BCL Phone bootstrap → OPEN **4004** + Watchdog **5001** |
-| Connect-Diagnose | `LAB_DIAG` `connect_preflight` (`btAclUp`, `linkProfile`, Peer) in jeder Wire-Session |
+| Connect-Diagnose | `LAB_DIAG` `connect_preflight`; UI: Profil, ACL, F20-Checkliste, Zertifikatszeile |
 | OEM | `createPackageContext(…)` → `SecurityModule.init("bmw")` → Reflection |
 | Kontext | `createSecurityContext(lab.idrive.console, appName)` — **appName-Sweep als Material-Selektor REJECTED** (gleiche SHA) |
 | Zertifikat | Priorität: **`sas-bundle.p7b`** → **`sas-app.p7b` Kit-Merge** → OEM-Merge-Strategien → `getCertificates` |
@@ -286,7 +286,7 @@ Für **alle** `appName`-Kandidaten identisch:
 | Phase | Inhalt | Erfolg | iDriveLab Status |
 | --- | --- | --- | --- |
 | **A** | BCL + `sas_certificate` | 16-B-Challenge | **OFFEN** (Fall A) |
-| **B** | `signChallenge` | ~512 B, VERIFY-Formel | **NOT_REACHED** |
+| **B** | `signChallenge` | ~512 B, VERIFY-Formel | **LAB FACT** (C-SAS-006); Wire nach HU-Challenge am Sim **FACT** |
 | **C** | `sas_login` | `_result_sas_login` accepted | **NOT_REACHED** |
 | **D** | RHMI/Capabilities/CDS | Wie B3 Run B | **NOT_REACHED** |
 
@@ -461,7 +461,8 @@ Session `20261212-110642` enthält **kein** `responseHex` (App vor **0.3.26**). 
 | Stufe | Status Dez. 2026 | Evidence |
 | --- | --- | --- |
 | OEM `signChallenge` liefert 512 B (Desk, B3-Challenge) | **LAB FACT** | Session `110642`, `sign_test_local` |
-| Response verifiziert gegen **B3 APP_AUTH**-SPKI + B3-Digestformel | **OFFEN** | Braucht `responseHex` + intaktes B3-Referenz-P7B |
+| Response verifiziert gegen **OEM APP_AUTH**-SPKI + B3-Digestformel | **LAB FACT** | Session `134922`, Skript `verify-sas-sign-response.py`; B3-Challenge-Testvektor |
+| Response verifiziert gegen separates **B3-Wire-P7B**-File | **OFFEN** | `b3-gateb-reference.p7b` auf dem Host noch PKCS#7-parsebar neu deployen |
 | HU akzeptiert iDriveLab-Credential | **OFFEN** | Fall A weiterhin |
 | „Nur APP-Leaf unterscheidet sich“ | **NICHT BEWIESEN** | Leaf-Inventar + CMS/Ketten möglich |
 
@@ -505,17 +506,23 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 | ID | Aussage | Voraussetzung |
 | --- | --- | --- |
-| **C-SAS-006** | Lokale OEM-`signChallenge`-Response verifiziert gegen B3 APP_AUTH + B3-Digest | `verify-sas-sign-response.py` → `rsa_verify_ok=true` |
+| **C-SAS-006** | Lokale OEM-`signChallenge` verifiziert gegen **TouchCommand_Connection** APP_AUTH + B3-Digest | **ERREICHT** 12.12. `134922` (Desk), `135440` (frische Sim-Challenge) |
 | **C-SAS-007** | Kit-APP-Leaf SPKI ≡ B3-APP-Leaf SPKI | Leaf-Inventar nach sauberem B3-P7B |
 | **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | Ein One-Shot-Wire-Lauf |
 
-#### Nächste Operator-Reihenfolge (vereinbart)
+#### Ergebnisse 12.12.2026 (Sessions `134922`, `135029`, `135440`)
 
-1. App **0.3.26** — Desk-Test → `responseHex` in Session.
-2. Offline **RSA-Verify** (Schritt 1).
-3. B3-Referenz-P7B **reparieren/deployen** → Leaf-Matrix B3 vs. Desk vs. `sas-app.p7b`.
-4. Ggf. APP aus **MyBMW-APK** als `sas-app.p7b` → `kit_merge_external_app_p7b`.
-5. **Ein** F20-One-Shot nur mit dokumentiertem Leaf-Match; primäres Gate: Challenge ja/nein.
+- **Desk `134922`:** `responseHex` vollständig; `rsa_verify_ok=true` für B3-Challenge gegen APP_AUTH im `oem_merge_split_get_cert`-Bündel (**C-SAS-006**).
+- **Sim `135029`:** `btAclUp=false` → `sas_certificate` ohne `_result_sas_certificate` (Hänger wie am F20 „wartet auf Challenge“).
+- **Sim `135440`:** `btAclUp=true` → Challenge `8f873bb7…` → Login **accepted**; RSA-Verify **OK** mit `oem_getCertificates` (3252 B).
+- Feldbefund ausführlich: [lab-results-20261212-135440.md](lab-results-20261212-135440.md).
+
+#### Nächste Operator-Reihenfolge (F20)
+
+1. App **0.3.27** — Verbindung: `linkProfile`, ACL, F20-Checkliste in der Anmelde-Karte; Einstellungen zeigt `secrets/*`.
+2. F20-Fahrt: ein Anmeldeversuch (ggf. `wire-one-shot.flag`); Session + Status senden.
+3. B3-Referenz-P7B **reparieren/deployen** → optional Verify auch gegen extrahiertes Feld-P7B.
+4. Bei weiterem Reject: APP-Leaf aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein).
 
 ---
 
