@@ -1,0 +1,157 @@
+{
+  "leaves": [
+    {
+      "bundle": "sas-app-multimedia-bmw.p7b",
+      "index": 0,
+      "cn": "a4a_app_bmwconnected___com_bmwgroup_connected_bmw_usa_00.00.02",
+      "sasCertificateType": "APP",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_app_bmwconnected___com_bmwgroup_connected_bmw_usa_00.00.02",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_android-ca",
+      "serial": "3654",
+      "notBefore": "Jun 18 23:00:00 1970 GMT",
+      "notAfter": "Dec 30 23:00:00 2037 GMT",
+      "spkiSha256": "93803aafba3e7641ec81391aae49ee367bde6afcf98c8edb5778e0aa23efc968",
+      "spkiSha256Prefix": "93803aafba3e7641",
+      "bundleSha256Prefix": "c4fb22bb43d4a705",
+      "bundleBytes": 6278
+    },
+    {
+      "bundle": "sas-app-multimedia-bmw.p7b",
+      "index": 1,
+      "cn": "a4a_root-ca",
+      "sasCertificateType": "UNKNOWN",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "serial": "00",
+      "notBefore": "Jan  1 00:00:00 1970 GMT",
+      "notAfter": "Dec 31 00:00:00 2037 GMT",
+      "spkiSha256": "e0cefad8ee249c997573b4754841d4dcdd51147095bcc34665d85d4a8f033af8",
+      "spkiSha256Prefix": "e0cefad8ee249c99",
+      "bundleSha256Prefix": "c4fb22bb43d4a705",
+      "bundleBytes": 6278
+    },
+    {
+      "bundle": "sas-app-multimedia-bmw.p7b",
+      "index": 2,
+      "cn": "a4a_android-ca",
+      "sasCertificateType": "UNKNOWN",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_android-ca",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "serial": "053f",
+      "notBefore": "Jan  1 00:00:00 1970 GMT",
+      "notAfter": "Dec 31 00:00:00 2037 GMT",
+      "spkiSha256": "ab75bd58adab64e41dabd37e3a70748d35e51136455061a8db8cd360547ed955",
+      "spkiSha256Prefix": "ab75bd58adab64e4",
+      "bundleSha256Prefix": "c4fb22bb43d4a705",
+      "bundleBytes": 6278
+    },
+    {
+      "bundle": "sas-app-basecore-bmw.p7b",
+      "index": 0,
+      "cn": "a4a_app_bmw_one_app___basecore_00.00.14",
+      "sasCertificateType": "APP",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_app_bmw_one_app___basecore_00.00.14",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_android-ca",
+      "serial": "5d11",
+      "notBefore": "Jun 18 23:00:00 1970 GMT",
+      "notAfter": "Dec 30 23:00:00 2037 GMT",
+      "spkiSha256": "5c65d571caa787d8bd277f7c3d15b8a56cc015c7a1e8921eb8758c59b5e57f15",
+      "spkiSha256Prefix": "5c65d571caa787d8",
+      "bundleSha256Prefix": "69a52f2b575e95ac",
+      "bundleBytes": 8200
+    },
+    {
+      "bundle": "sas-app-basecore-bmw.p7b",
+      "index": 1,
+      "cn": "a4a_root-ca",
+      "sasCertificateType": "UNKNOWN",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "serial": "00",
+      "notBefore": "Jan  1 00:00:00 1970 GMT",
+      "notAfter": "Dec 31 00:00:00 2037 GMT",
+      "spkiSha256": "e0cefad8ee249c997573b4754841d4dcdd51147095bcc34665d85d4a8f033af8",
+      "spkiSha256Prefix": "e0cefad8ee249c99",
+      "bundleSha256Prefix": "69a52f2b575e95ac",
+      "bundleBytes": 8200
+    },
+    {
+      "bundle": "sas-app-basecore-bmw.p7b",
+      "index": 2,
+      "cn": "a4a_android-ca",
+      "sasCertificateType": "UNKNOWN",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_android-ca",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca",
+      "serial": "053f",
+      "notBefore": "Jan  1 00:00:00 1970 GMT",
+      "notAfter": "Dec 31 00:00:00 2037 GMT",
+      "spkiSha256": "ab75bd58adab64e41dabd37e3a70748d35e51136455061a8db8cd360547ed955",
+      "spkiSha256Prefix": "ab75bd58adab64e4",
+      "bundleSha256Prefix": "69a52f2b575e95ac",
+      "bundleBytes": 8200
+    },
+    {
+      "bundle": "hex:desk-3244-cert.hex",
+      "index": 0,
+      "cn": "a4a_app_Android_FeatureCertificate_PIA_KML_VOICE_00.00.01",
+      "sasCertificateType": "APP",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_app_Android_FeatureCertificate_PIA_KML_VOICE_00.00.01",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_root-ca-i",
+      "serial": "01bb",
+      "notBefore": "Jun 18 23:00:00 1970 GMT",
+      "notAfter": "Dec 30 23:00:00 2037 GMT",
+      "spkiSha256": "c00b5bac4b136d50a404d58f1bd03e3cbe5d448d959e7c7aa9e95f93284baa98",
+      "spkiSha256Prefix": "c00b5bac4b136d50",
+      "bundleSha256Prefix": "0c476613c33d1683",
+      "bundleBytes": 3244
+    },
+    {
+      "bundle": "hex:desk-3244-cert.hex",
+      "index": 1,
+      "cn": "a4a_app_BMWTouchCommand_Connection_00.00.10",
+      "sasCertificateType": "APP_AUTH",
+      "subject": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_app_BMWTouchCommand_Connection_00.00.10",
+      "issuer": "DC=com, DC=bmwgroup, O=pki, OU=bmw-a4a-pki, CN=a4a_android-ca",
+      "serial": "0aa9",
+      "notBefore": "Oct 31 23:00:00 2014 GMT",
+      "notAfter": "Jul 30 22:00:00 2015 GMT",
+      "spkiSha256": "3291483fe3170ccfdd44422ef7024e838753c1b31c75b4267be3ed13dcc7cf05",
+      "spkiSha256Prefix": "3291483fe3170ccf",
+      "bundleSha256Prefix": "0c476613c33d1683",
+      "bundleBytes": 3244
+    }
+  ],
+  "appAuthSpkiComparison": {
+    "b3ReferenceApp": null,
+    "b3ReferenceAppAuth": null,
+    "bundles": [
+      {
+        "bundle": "hex:desk-3244-cert.hex",
+        "appCn": "a4a_app_Android_FeatureCertificate_PIA_KML_VOICE_00.00.01",
+        "appSpkiPrefix": "c00b5bac4b136d50",
+        "appAuthCn": "a4a_app_BMWTouchCommand_Connection_00.00.10",
+        "appAuthSpkiPrefix": "3291483fe3170ccf",
+        "appSpkiMatchesB3App": false,
+        "appAuthSpkiMatchesB3Auth": false
+      },
+      {
+        "bundle": "sas-app-basecore-bmw.p7b",
+        "appCn": "a4a_app_bmw_one_app___basecore_00.00.14",
+        "appSpkiPrefix": "5c65d571caa787d8",
+        "appAuthCn": null,
+        "appAuthSpkiPrefix": null,
+        "appSpkiMatchesB3App": false,
+        "appAuthSpkiMatchesB3Auth": false
+      },
+      {
+        "bundle": "sas-app-multimedia-bmw.p7b",
+        "appCn": "a4a_app_bmwconnected___com_bmwgroup_connected_bmw_usa_00.00.02",
+        "appSpkiPrefix": "93803aafba3e7641",
+        "appAuthCn": null,
+        "appAuthSpkiPrefix": null,
+        "appSpkiMatchesB3App": false,
+        "appAuthSpkiMatchesB3Auth": false
+      }
+    ]
+  }
+}

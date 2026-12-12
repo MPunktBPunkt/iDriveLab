@@ -452,6 +452,71 @@ MIIDxTCCAq2gAwIBAgICAbswDQYJKoZIhvcNAQELBQAwPzELMAkGA1UEBhMCREUx
 
 *(Rest nur in der Extract-Datei, absichtlich nicht inline in diesem Bericht dupliziert.)*
 
+Session `20261212-110642` enthält **kein** `responseHex` (App vor **0.3.26**). Für Offline-Verify Signatur erneut erfassen (siehe §12.5).
+
+### 12.5 Offline-Analyse (Dez. 2026) — Verify, Leaf-Vergleich, Claim-Level
+
+#### Epistemische Kette (präzise, nach GPT/Mistral-Review)
+
+| Stufe | Status Dez. 2026 | Evidence |
+| --- | --- | --- |
+| OEM `signChallenge` liefert 512 B (Desk, B3-Challenge) | **LAB FACT** | Session `110642`, `sign_test_local` |
+| Response verifiziert gegen **B3 APP_AUTH**-SPKI + B3-Digestformel | **OFFEN** | Braucht `responseHex` + intaktes B3-Referenz-P7B |
+| HU akzeptiert iDriveLab-Credential | **OFFEN** | Fall A weiterhin |
+| „Nur APP-Leaf unterscheidet sich“ | **NICHT BEWIESEN** | Leaf-Inventar + CMS/Ketten möglich |
+
+**Nicht behaupten:** „Phase B geschlossen“ oder „produktionsvalide“ ohne erfolgreichen RSA-Verify gegen das **feldbeobachtete** APP_AUTH-Leaf. Erfolgreicher Verify zeigt nur: *lokaler OEM-Signer passt kryptographisch zum gewählten APP_AUTH-Public-Key und der B3-Formel* — nicht automatisch HU-`sas_login`-Akzeptanz.
+
+#### Skripte (Repo `scripts/`)
+
+| Skript | Zweck |
+| --- | --- |
+| `inventory-sas-leaves.py` | Leaf-für-Leaf: CN, SAS.CertificateType, Validity, **SPKI SHA-256** |
+| `verify-sas-sign-response.py` | RSA-MD5-Verify: Challenge + 512-B-Signatur + Referenz-P7B (APP_AUTH) |
+| `extract-sas-wire-reference.sh` | PKCS#7 aus Session/Bin (**nur Base64-Zeilen**, kein Binary im PEM) |
+
+Beispiel nach Desk-Lauf mit **0.3.26+** (`responseHex` in `sign_test_local` / `sas_material_snapshot`):
+
+```bash
+# Signatur aus events.jsonl oder Snapshot in sig.hex legen (1024 hex chars)
+python3 scripts/verify-sas-sign-response.py \
+  --challenge 0d92ddbdf2dca3b3bdfd1ba935c91af6 \
+  --signature sig.hex \
+  --p7b ~/idrive-lab/dist/b3-gateb-reference.p7b
+
+python3 scripts/inventory-sas-leaves.py --json docs/examples/sas-leaf-inventory-20261212.json
+```
+
+**Hinweis B3-Referenzdatei:** `~/idrive-lab/dist/b3-gateb-reference.p7b` (Stand 12.12.) enthält **Binary-Artefakte** im PEM-Body → OpenSSL kann nicht parsen. Referenz mit `extract-sas-wire-reference.sh` aus sauberer Capture **neu** erzeugen, oder `SAS_CERTIFICATE.der` / Golden-P7B aus technology-audit deployen (`files/secrets/sas-reference.p7b`).
+
+#### Leaf-Inventar (12.12.2026, ohne parsebare B3-Datei)
+
+Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.json) — Desk-Repack (Session `110642`), AAIdrive-Assets `multimedia/bmw`, `basecore/bmw`.
+
+| Bundle | APP (CN / SPKI-Präfix) | APP_AUTH (CN / SPKI-Präfix) |
+| --- | --- | --- |
+| Desk `oem_merge_split_get_cert` | `PIA_KML_VOICE_00.00.01` / `c00b5bac4b136d50` | `BMWTouchCommand_Connection_00.00.10` / `3291483fe3170ccf` |
+| `sas-app-multimedia-bmw.p7b` | `bmwconnected…bmw_usa_00.00.02` / `93803aafba3e7641` | — |
+| `sas-app-basecore-bmw.p7b` | `bmw_one_app___basecore_00.00.14` / `5c65d571caa787d8` | — |
+
+**Befund:** Weder multimedia noch basecore APP-SPki entspricht dem Desk-APP-Leaf (**Fall C** Richtung MyBMW/Connected-APK, nicht noch ein F20-Versuch mit AAIdrive-Assets). APP_AUTH TouchCommand ist im OEM-Bundle vorhanden; offen ist die **Kombination** (APP + APP_AUTH + CMS) und HU-Bindung.
+
+#### Geplante Claim-Einträge (technology-audit)
+
+| ID | Aussage | Voraussetzung |
+| --- | --- | --- |
+| **C-SAS-006** | Lokale OEM-`signChallenge`-Response verifiziert gegen B3 APP_AUTH + B3-Digest | `verify-sas-sign-response.py` → `rsa_verify_ok=true` |
+| **C-SAS-007** | Kit-APP-Leaf SPKI ≡ B3-APP-Leaf SPKI | Leaf-Inventar nach sauberem B3-P7B |
+| **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | Ein One-Shot-Wire-Lauf |
+
+#### Nächste Operator-Reihenfolge (vereinbart)
+
+1. App **0.3.26** — Desk-Test → `responseHex` in Session.
+2. Offline **RSA-Verify** (Schritt 1).
+3. B3-Referenz-P7B **reparieren/deployen** → Leaf-Matrix B3 vs. Desk vs. `sas-app.p7b`.
+4. Ggf. APP aus **MyBMW-APK** als `sas-app.p7b` → `kit_merge_external_app_p7b`.
+5. **Ein** F20-One-Shot nur mit dokumentiertem Leaf-Match; primäres Gate: Challenge ja/nein.
+
 ---
 
 ## 13. Literatur- und Evidence-Index
@@ -466,6 +531,7 @@ MIIDxTCCAq2gAwIBAgICAbswDQYJKoZIhvcNAQELBQAwPzELMAkGA1UEBhMCREUx
 | Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
 | iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*`, Desk `20261212-110642` |
 | Desk-SAS Extract (KI) | `docs/examples/session-20261212-110642-desk-sas-extract.json` |
+| Leaf-Inventar / Offline-Tools | `docs/examples/sas-leaf-inventory-20261212.json`, `scripts/inventory-sas-leaves.py`, `scripts/verify-sas-sign-response.py` |
 | iDriveSim Referenz | iDriveSim `F20-SAS-AUTHENTISIERUNG.md` (B3-Spine) |
 
 ---

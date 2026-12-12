@@ -115,6 +115,9 @@ data class SasMaterialSnapshot(
     val referenceCompare: String = "",
     val signTestB3: String = "",
     val signTestHu: String = "",
+    /** Full 512-B signChallenge response as hex (desk test / offline verify). */
+    val signResponseB3Hex: String = "",
+    val signResponseHuHex: String = "",
 )
 
 data class ConsoleUiState(
@@ -290,27 +293,29 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             uiState.update {
                 it.copy(
                     sasMaterial = it.sasMaterial.copy(
-                        signTestB3 = signB3,
-                        signTestHu = signHu ?: if (huChallengeHex.isBlank()) {
+                        signTestB3 = signB3.summary,
+                        signResponseB3Hex = signB3.responseHex,
+                        signTestHu = signHu?.summary ?: if (huChallengeHex.isBlank()) {
                             "— (keine HU-Challenge gespeichert)"
                         } else {
                             "— (identisch mit B3-Beispiel)"
                         },
+                        signResponseHuHex = signHu?.responseHex.orEmpty(),
                     ),
                 )
             }
 
             val refLine = uiState.value.sasMaterial.referenceCompare
-            val b3Ok = signB3.startsWith("OK ")
-            val huOk = signHu?.startsWith("OK ") == true
+            val b3Ok = signB3.summary.startsWith("OK ")
+            val huOk = signHu?.summary?.startsWith("OK ") == true
             val notice = buildString {
                 append("PKCS#7 ${strategy.certByteLength} B · ${strategy.strategyId}")
                 if (refLine.isNotBlank()) append(" · Ref $refLine")
                 append(". B3-sign: ")
-                append(if (b3Ok) signB3 else "FEHLER ($signB3)")
+                append(if (b3Ok) signB3.summary else "FEHLER (${signB3.summary})")
                 if (huChallengeHex.isNotBlank() && signHu != null) {
                     append(" · HU-sign: ")
-                    append(if (huOk) signHu else "FEHLER ($signHu)")
+                    append(if (huOk) signHu.summary else "FEHLER (${signHu.summary})")
                 }
                 if (!b3Ok) {
                     append(" — Ohne OEM-Signatur kein sinnvoller F20/Sim-Login.")
@@ -321,7 +326,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun runLocalSignTest(challengeHex: String, challengeSource: String): String {
+    private data class LocalSignResult(
+        val summary: String,
+        val responseHex: String = "",
+    )
+
+    private fun runLocalSignTest(challengeHex: String, challengeSource: String): LocalSignResult {
         val challenge = hexToBytes(challengeHex).getOrElse { error ->
             val msg = error.message ?: "Challenge ungültig"
             logSasAuth(
@@ -332,7 +342,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "error" to msg.take(180),
                 ),
             )
-            return "FEHLER: $msg"
+            return LocalSignResult("FEHLER: $msg")
         }
         val signature = security.signChallenge(challenge).getOrElse { error ->
             val msg = error.message ?: error.javaClass.simpleName
@@ -344,8 +354,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "error" to msg.take(180),
                 ) + certDiagnostics(),
             )
-            return "FEHLER: ${msg.take(120)}"
+            return LocalSignResult("FEHLER: ${msg.take(120)}")
         }
+        val responseHex = signature.joinToString("") { byte -> "%02x".format(byte) }
         logSasAuth(
             "sign_test_local",
             mapOf(
@@ -353,10 +364,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 "challengeSource" to challengeSource,
                 "responseByteLength" to signature.size.toString(),
                 "responseSha256Prefix" to lab.idrive.console.security.sha256Prefix(signature),
+                "responseHex" to responseHex,
                 "localOnly" to "true",
             ) + certDiagnostics(),
         )
-        return "OK ${signature.size} B · SHA ${lab.idrive.console.security.sha256Prefix(signature)}…"
+        return LocalSignResult(
+            summary = "OK ${signature.size} B · SHA ${lab.idrive.console.security.sha256Prefix(signature)}…",
+            responseHex = responseHex,
+        )
     }
 
     fun showNotice(message: String) {
@@ -1501,6 +1516,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             "huChallengeHex" to material.huChallengeHex,
             "signTestB3" to material.signTestB3,
             "signTestHu" to material.signTestHu,
+            "signResponseB3Hex" to material.signResponseB3Hex,
+            "signResponseHuHex" to material.signResponseHuHex,
             "referenceCompare" to material.referenceCompare,
             "referenceSha256Prefix" to material.referenceSha256Prefix,
             "certificateError" to material.certificateError,
@@ -1624,6 +1641,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         synchronized(traffic) { wantAuth = false }
                         return@launch
                     }
+                    val responseHex = signature.joinToString("") { byte -> "%02x".format(byte) }
                     logSasAuth(
                         "signed",
                         certDiagnostics() +
@@ -1631,6 +1649,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                                 "responseByteLength" to signature.size.toString(),
                                 "responseSha256Prefix" to
                                     lab.idrive.console.security.sha256Prefix(signature),
+                                "responseHex" to responseHex,
                             ),
                     )
                     val login = synchronized(traffic) {

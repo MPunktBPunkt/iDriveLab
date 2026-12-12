@@ -56,7 +56,8 @@
       "reason": "B3 bundle ~6k PEM merged APP+APP_AUTH; lab OEM PKCS#7 is shorter and different APP leaf (PIA_KML_VOICE)."
     },
     "byteIdenticalToB3Wire": false,
-    "byteIdenticalToOemGetCertificates_3252": true,
-    "interpretation": "Desk session uses oem_merge_split_get_cert (3244 B, SHA 0c476613…): Kit-style repack of APP+APP_AUTH leaves from getCertificates() only. B3 Gate B wire bundle is ~6084 B PEM (SHA 84ed0a04…). Raw OEM getCertificates on this phone is 3252 B (SHA 4b6ac182…) per cert_probes. Challenge hex matches B3 example; signChallenge returned 512 B (OEM OK)."
+    "byteIdenticalToOemGetCertificates_3252": false,
+    "pkcs7ByteRelationship": "repack_of_oem_getCertificates_leaves",
+    "interpretation": "Desk session uses oem_merge_split_get_cert (3244 B, SHA 0c476613…): Kit-style repack of APP+APP_AUTH leaves from getCertificates() only — not byte-identical to raw getCertificates (3252 B, SHA 4b6ac182…). B3 Gate B wire bundle is ~6084 B PEM (SHA 84ed0a04…); compare leaves not bundle SHA. Challenge hex matches B3 example; signChallenge returned 512 B (OEM OK). responseHex missing in this session (pre-0.3.26); re-run desk test for offline RSA verify."
   }
 }
