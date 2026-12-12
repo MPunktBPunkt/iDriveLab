@@ -1,6 +1,9 @@
 package lab.idrive.console.ui
 
 import android.Manifest
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lab.idrive.console.AuthPhase
+import lab.idrive.console.SasMaterialSnapshot
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
 import lab.idrive.console.LinkPeer
@@ -164,9 +168,11 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                         ConsoleTab.KONTEXT -> KontextTab(
                             phase = state.phase,
                             authPhase = state.authPhase,
+                            sasMaterial = state.sasMaterial,
                             registers = state.registers,
                             onMenu = model::offerMenu,
                             onRegisters = model::readRegisters,
+                            onCopyNotice = { text -> model.showNotice(text) },
                         )
                         ConsoleTab.SESSIONS -> SessionTab(
                             open = state.openSession,
@@ -564,10 +570,13 @@ private fun LinkTab(
 private fun KontextTab(
     phase: LinkPhase,
     authPhase: AuthPhase,
+    sasMaterial: SasMaterialSnapshot,
     registers: List<RegisterRow>,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
+    onCopyNotice: (String) -> Unit,
 ) {
+    val context = LocalContext.current
     val linked = phase == LinkPhase.CONNECTED
     Column(
         Modifier
@@ -591,7 +600,129 @@ private fun KontextTab(
                 style = MaterialTheme.typography.bodyMedium,
             )
         }
+        SasMaterialCard(
+            material = sasMaterial,
+            onCopy = { label, text ->
+                copyPlainText(context, label, text)
+                onCopyNotice("$label kopiert.")
+            },
+        )
         MenuCard(linked, authPhase, registers, onMenu, onRegisters)
+    }
+}
+
+private fun copyPlainText(context: Context, label: String, text: String) {
+    val clipboard = context.getSystemService(ClipboardManager::class.java) ?: return
+    clipboard.setPrimaryClip(ClipData.newPlainText(label, text))
+}
+
+@Composable
+private fun SasMaterialCard(
+    material: SasMaterialSnapshot,
+    onCopy: (label: String, text: String) -> Unit,
+) {
+    val hasCert = material.certHex.isNotBlank()
+    val hasChallenge = material.challengeHex.isNotBlank()
+    if (!hasCert && !hasChallenge) {
+        return
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("SAS-Material (Wire)", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Hex des zuletzt gesendeten PKCS#7 und der HU-Challenge — zum Vergleich mit Inbox/Decoder.",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (hasCert) {
+            SasCopyBlock(
+                title = "Zertifikat (sas_certificate)",
+                meta = buildString {
+                    append("${material.certByteLength} B")
+                    if (material.certSha256Prefix.isNotBlank()) {
+                        append(" · SHA-256 ${material.certSha256Prefix}…")
+                    }
+                    if (material.strategyId.isNotBlank()) {
+                        append(" · ${material.strategyId}")
+                    }
+                    if (material.appNameUsed.isNotBlank()) {
+                        append(" · ${material.appNameUsed}")
+                    }
+                },
+                body = material.certHex,
+                previewChars = 120,
+                copyLabel = "SAS-Zertifikat",
+                onCopy = onCopy,
+            )
+            if (material.certificateError.isNotBlank()) {
+                Text(
+                    "HU: ${material.certificateError}",
+                    color = Amber,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        if (hasChallenge) {
+            SasCopyBlock(
+                title = "Challenge (16 Byte)",
+                meta = "${material.challengeHex.length / 2} B",
+                body = material.challengeHex,
+                previewChars = 64,
+                copyLabel = "SAS-Challenge",
+                onCopy = onCopy,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SasCopyBlock(
+    title: String,
+    meta: String,
+    body: String,
+    previewChars: Int,
+    copyLabel: String,
+    onCopy: (label: String, text: String) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelLarge)
+                if (meta.isNotBlank()) {
+                    Text(meta, color = Mist, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            TextButton(onClick = { onCopy(copyLabel, body) }) {
+                Text("Kopieren")
+            }
+        }
+        val preview = if (body.length <= previewChars) {
+            body
+        } else {
+            body.take(previewChars) + "… (${body.length} Hex-Zeichen)"
+        }
+        Text(
+            preview,
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(Color(0xFF0A0E14))
+                .padding(10.dp),
+            fontFamily = FontFamily.Monospace,
+            color = Paper.copy(alpha = 0.92f),
+            style = MaterialTheme.typography.bodySmall,
+        )
     }
 }
 

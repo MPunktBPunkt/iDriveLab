@@ -265,6 +265,19 @@ class MenuAndRegisterTest {
     }
 
     @Test
+    fun `f20 capture sas rate limit exposes hu error text`() {
+        val body = hexToBytes(
+            "03869c6372b803868104fdc295864bbacb4d0286a5c355be678622d75bde9318" +
+                "546f6f206d616e79206c6f67696e20617474656d7074732e" +
+                "8186eda8c9a602866306b468870006625f4c6cdf4981",
+        )
+        val decoded = lab.idrive.protocol.etch.SasCertificateResult.decode(body)
+        assertEquals("rejected", decoded["authOutcome"])
+        assertEquals("Too many login attempts.", decoded["certificateError"])
+        assertNull(decoded["challengeHex"])
+    }
+
+    @Test
     fun `f20 capture sas certificate rejection exposes hu error text`() {
         val body = hexToBytes(
             "03869c6372b803868104fdc295864bbacb4d0286a5c355be688622d75bde9322" +

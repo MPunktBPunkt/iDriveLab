@@ -76,5 +76,8 @@ object SasCertificateResult {
     }
 
     private val CERT_ERROR_PATTERN =
-        Regex("""Certificate[\x20-\x7e]{4,120}""", RegexOption.IGNORE_CASE)
+        Regex(
+            """(Certificate[\x20-\x7e]{4,120}|Too many login attempts\.?)""",
+            RegexOption.IGNORE_CASE,
+        )
 }

@@ -98,6 +98,17 @@ data class RegisterRow(
     val reading: String,
 )
 
+/** Last wire PKCS#7 and HU challenge for inspection in Kontext (copy-friendly hex). */
+data class SasMaterialSnapshot(
+    val challengeHex: String = "",
+    val certHex: String = "",
+    val certSha256Prefix: String = "",
+    val certByteLength: Int = 0,
+    val strategyId: String = "",
+    val appNameUsed: String = "",
+    val certificateError: String = "",
+)
+
 data class ConsoleUiState(
     val tab: ConsoleTab = ConsoleTab.LINK,
     val devices: List<BtDevice> = emptyList(),
@@ -117,6 +128,7 @@ data class ConsoleUiState(
     val notice: String = "",
     val authPhase: AuthPhase = AuthPhase.IDLE,
     val authDetail: String = "",
+    val sasMaterial: SasMaterialSnapshot = SasMaterialSnapshot(),
     val registers: List<RegisterRow> = defaultRegisters(),
     val settings: SettingsSnapshot = SettingsSnapshot(),
 )
@@ -179,6 +191,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             ConsoleTab.SETTINGS -> refreshSettingsSnapshot()
             else -> Unit
         }
+    }
+
+    fun showNotice(message: String) {
+        uiState.update { it.copy(notice = message) }
     }
 
     fun refreshSettingsSnapshot() {
@@ -287,6 +303,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         notice = "",
                         authPhase = AuthPhase.IDLE,
                         authDetail = "",
+                        sasMaterial = SasMaterialSnapshot(),
                         registers = registerRows(),
                         btAclUp = false,
                     )
@@ -659,6 +676,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         synchronized(traffic) {
             wantAuth = true
         }
+        publishWireCert(strategy)
         val frame = SasCalls.sasCertificate(nextMessageId++, strategy.certBytes)
         if (!writeFrames(current, listOf(frame))) {
             finishCertWireCampaignRejected("sas_certificate konnte nicht geschrieben werden.")
@@ -680,6 +698,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         synchronized(traffic) {
             wantAuth = true
         }
+        publishWireCert(cert)
         val frame = SasCalls.sasCertificate(nextMessageId++, cert)
         viewModelScope.launch(Dispatchers.IO) {
             if (!writeFrames(current, listOf(frame))) {
@@ -701,6 +720,53 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     authDetail = "Challenge von der Head Unit wird erwartet…",
                 )
             }
+        }
+    }
+
+    private fun wireCertHex(bytes: ByteArray): String =
+        bytes.joinToString(separator = "") { b -> "%02x".format(b) }
+
+    private fun publishWireCert(strategy: CertStrategy) {
+        uiState.update {
+            it.copy(
+                sasMaterial = it.sasMaterial.copy(
+                    certHex = wireCertHex(strategy.certBytes),
+                    certSha256Prefix = strategy.certSha256Prefix,
+                    certByteLength = strategy.certByteLength,
+                    strategyId = strategy.strategyId,
+                    appNameUsed = strategy.appName,
+                    challengeHex = "",
+                    certificateError = "",
+                ),
+            )
+        }
+    }
+
+    private fun publishWireCert(cert: ByteArray) {
+        val active = security.activeStrategy
+        uiState.update {
+            it.copy(
+                sasMaterial = it.sasMaterial.copy(
+                    certHex = wireCertHex(cert),
+                    certSha256Prefix = active?.certSha256Prefix
+                        ?: lab.idrive.console.security.sha256Prefix(cert),
+                    certByteLength = cert.size,
+                    strategyId = active?.strategyId.orEmpty(),
+                    appNameUsed = active?.appName.orEmpty(),
+                    challengeHex = "",
+                    certificateError = "",
+                ),
+            )
+        }
+    }
+
+    private fun publishSasChallenge(challengeHex: String) {
+        uiState.update { it.copy(sasMaterial = it.sasMaterial.copy(challengeHex = challengeHex)) }
+    }
+
+    private fun publishSasCertError(message: String) {
+        uiState.update {
+            it.copy(sasMaterial = it.sasMaterial.copy(certificateError = message.take(200)))
         }
     }
 
@@ -1194,6 +1260,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         "cert_rejected",
                         mapOf("certificateError" to detail.take(180)) + strategyMeta,
                     )
+                    publishSasCertError(detail)
                     if (certWireActive) {
                         synchronized(traffic) { wantAuth = false }
                         if (detail.contains("too many login", ignoreCase = true)) {
@@ -1206,6 +1273,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         return
                     }
                     synchronized(traffic) { wantAuth = false }
+                    publishSasCertError(detail)
                     uiState.update {
                         it.copy(
                             authPhase = AuthPhase.REJECTED,
@@ -1217,6 +1285,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 certWireActive = false
                 val pending = challengeHex
+                publishSasChallenge(pending)
                 val challengeBytes = hexToBytes(pending).getOrNull()
                 logSasAuth(
                     "challenge_received",
