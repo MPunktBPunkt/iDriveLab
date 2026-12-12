@@ -222,6 +222,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
+            logSasAuth(
+                "sas_test_started",
+                mapOf("localOnly" to "true", "source" to "kontext"),
+            )
             uiState.update {
                 it.copy(notice = "Lokaler SAS-Test: PKCS#7 + signChallenge (ohne HU)…")
             }
@@ -235,6 +239,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 return@launch
             }
+            logSasAuth(
+                "sas_test_cert_ready",
+                strategy.toSemantic() + mapOf("localOnly" to "true"),
+            )
             logLocalCertProbes()
             val b3ChallengeHex = SasWireReference.B3_EXAMPLE_CHALLENGE_HEX
             val huChallengeHex = persistedHuChallengeHex
@@ -265,6 +273,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             logSasAuth("cert_test_local", extra)
 
+            logSasAuth(
+                "sign_test_local_started",
+                mapOf(
+                    "challengeHex" to b3ChallengeHex,
+                    "challengeSource" to SasWireReference.B3_CHALLENGE_SOURCE,
+                    "localOnly" to "true",
+                ),
+            )
             val signB3 = runLocalSignTest(b3ChallengeHex, SasWireReference.B3_CHALLENGE_SOURCE)
             val signHu = if (huChallengeHex.isNotBlank() && !huChallengeHex.equals(b3ChallengeHex, true)) {
                 runLocalSignTest(huChallengeHex, "hu_last_wire")
@@ -478,16 +494,33 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 liveRecording = created
                 refreshSessions()
                 val aclUp = catalog.aclConnected(device)
+                val peerClass = LinkPeerProfile.classify(
+                    BluetoothEndpoint(name = device.displayName(), address = address),
+                )
                 uiState.update { it.copy(btAclUp = aclUp) }
                 if (!aclUp) {
-                    uiState.update {
-                        it.copy(
-                            notice = "System-Bluetooth: nur gekoppelt (kein ACL „verbunden“). " +
-                                "RFCOMM kann trotzdem gehen; in den Einstellungen ggf. zuerst verbinden.",
-                        )
+                    val hint = if (peerClass.linkProfile == LinkProfiles.IDRIVESIM) {
+                        "System-Bluetooth: nur gekoppelt (ACL aus). " +
+                            "iDriveSim antwortet oft erst mit A2DP + „verbunden“ am Host-Bridge; " +
+                            "RFCOMM allein reicht dann nicht (15 s Timeout)."
+                    } else {
+                        "System-Bluetooth: nur gekoppelt (kein ACL „verbunden“). " +
+                            "RFCOMM kann trotzdem gehen; in den Einstellungen ggf. zuerst verbinden."
                     }
+                    uiState.update { it.copy(notice = hint) }
                 }
                 val opened = CapturePipeline(created)
+                opened.labDiag(
+                    linkedMapOf(
+                        "step" to "connect_preflight",
+                        "btAclUp" to aclUp.toString(),
+                        "linkProfile" to peerClass.linkProfile,
+                        "peerName" to device.displayName(),
+                        "peerAddress" to address,
+                        "viaChannel" to byChannel.toString(),
+                        "headUnitEvidence" to peerClass.headUnit.evidence,
+                    ),
+                )
                 opened.onEvent = { event ->
                     val more = followUp(event)
                     uiState.update { state ->
@@ -1704,9 +1737,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun hexToBytes(text: String): Result<ByteArray> = runCatching {
-        val clean = text.trim()
-        require(clean.length == 32 && clean.length % 2 == 0) { "Challenge-Hex ungültig: $text" }
-        ByteArray(clean.length / 2) { index ->
+        var clean = text.trim().replace(" ", "")
+        if (clean.startsWith("0x", ignoreCase = true)) {
+            clean = clean.drop(2)
+        }
+        require(clean.length == 32) {
+            "Challenge-Hex ungültig (${clean.length} Zeichen, erwartet 32): $text"
+        }
+        require(clean.all { it in '0'..'9' || it in 'a'..'f' || it in 'A'..'F' }) {
+            "Challenge-Hex enthält ungültige Zeichen: $text"
+        }
+        ByteArray(16) { index ->
             clean.substring(index * 2, index * 2 + 2).toInt(16).toByte()
         }
     }

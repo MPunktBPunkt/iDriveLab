@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **11. Dezember 2026**.  
+Stand: **12. Dezember 2026** (Ergänzung Desk-SAS Session `20261212-110642`, App **0.3.25**).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -199,19 +199,21 @@ Laut `nbt-evo-bt-control-plane-closure` und `bmw-sas-auth-field-crypto`:
 
 ## 6. iDriveLab — Implementierung vs. Kit-Pfad
 
-### 6.1 Was iDriveLab heute macht (0.3.17)
+### 6.1 Was iDriveLab heute macht (0.3.25)
 
 | Komponente | Verhalten |
 | --- | --- |
 | Transport | Eigener RFCOMM → BCL Phone bootstrap → OPEN **4004** + Watchdog **5001** |
+| Connect-Diagnose | `LAB_DIAG` `connect_preflight` (`btAclUp`, `linkProfile`, Peer) in jeder Wire-Session |
 | OEM | `createPackageContext(…)` → `SecurityModule.init("bmw")` → Reflection |
 | Kontext | `createSecurityContext(lab.idrive.console, appName)` — **appName-Sweep als Material-Selektor REJECTED** (gleiche SHA) |
-| Zertifikat | Priorität: **`sas-app.p7b` + Kit-Merge** → OEM-Merge-Strategien → `getCertificates` zuletzt |
+| Zertifikat | Priorität: **`sas-bundle.p7b`** → **`sas-app.p7b` Kit-Merge** → OEM-Merge-Strategien → `getCertificates` |
+| Desk-Test | Kontext **„SAS testen (lokal)“** → Session `desk-sas-journal` mit `SAS_AUTH` + `certHex` Snapshot |
 | Kit-Override | `files/secrets/sas-app.p7b` (APP aus Connected/AAIdrive) + OEM-Connection-Leaf → `kit_merge_external_app_p7b` |
 | Offline | `cert_probe_validity` (NotBefore/NotAfter), `cert_material_compare` (get vs loadAppCert) |
 | Wire | SHA-Dedup, Stopp bei Rate-Limit; bei `sas-app.p7b` oder `wire-one-shot.flag` **ein** HU-Versuch |
-| Signatur | `signChallenge` erst nach `challenge_received` |
-| Diagnose | `SAS_AUTH` in `events.jsonl`; kein Roh-P7B in Git/Logs |
+| Signatur | `signChallenge` nach `challenge_received` (Wire) oder B3-Referenz-Challenge (Desk) |
+| Diagnose | `SAS_AUTH` / `LAB_DIAG` in `events.jsonl`; Roh-PKCS#7 in Session-Uploads / extract JSON (§12) |
 
 ### 6.2 Abweichungen vom audit-referenzierten Happy Path
 
@@ -333,7 +335,126 @@ Für **alle** `appName`-Kandidaten identisch:
 
 ---
 
-## 12. Literatur- und Evidence-Index
+## 12. iDriveLab — Challenge anfordern und Zertifikat erzeugen (Implementierung)
+
+Dieser Abschnitt beschreibt **genau**, was die App auf dem Telefon tut — für Auswertung durch Dritte (andere KI, Audits) ohne Repo-Lesen. Zwei Pfade: **Wire (HU)** und **Desk (ohne HU)**.
+
+### 12.1 Wire-Pfad: 16-Byte-Challenge von der Head Unit
+
+**Voraussetzung:** Bluetooth-RFCOMM zum Peer (F20 oder iDriveSim), myBMW sichtbar (`de.bmw.connected.mobile20.*`), **kein** paralleler SAS-Login in myBMW auf demselben Socket.
+
+1. **Session starten** — `ConsoleViewModel.connect()` legt eine normale Capture-Session an, schreibt optional `LAB_DIAG` `connect_preflight` (ACL-Status, `linkProfile` aus MAC/Name).
+2. **RFCOMM** — Kanal 6 bevorzugt (oder SPP-Record); `RfcommLink` sendt BCL-`INIT`, dann Phone-Bootstrap (`OPEN` Port **4004**, Watchdog **5001**).
+3. **Zertifikat vorbereiten** — `OemSecurityBridge.prepareCertificate(sweepVehicleAppNames=true)`:
+   - optional: `files/secrets/sas-bundle.p7b` (ganzes Bundle, kein OEM)
+   - sonst: `buildVehicleCertStrategies()` (siehe §12.2), Dedup nach SHA, **Wire-Sweep** eine Variante nach der anderen
+4. **Etch `sas_certificate`** — PKCS#7-Bytes als Body; dekodiert in `events.jsonl` als `sas_certificate` / Antwort `_result_sas_certificate`.
+5. **HU-Antwort auswerten** — `maybeFinishSas()`:
+   - `authOutcome=challenge` und `challengeHex` (32 Hex-Zeichen = 16 B) → `challenge_received`, UI speichert HU-Challenge für Kontext-Re-Tests
+   - sonst `cert_rejected` mit `certificateError` (z. B. *invalid or expired*, *too many login attempts*)
+6. **Signatur** — nur bei echter Challenge: `SecurityModule.signChallenge(handle, challengeBytes)` → 512 B
+7. **Etch `sas_login`** — Signatur an HU; `_result_sas_login` → `hu_login_result`
+
+**Wichtig:** Die Challenge kommt **ausschließlich** von Schritt 5. Ohne HU-Akzeptanz des PKCS#7 gibt es **keinen** gültigen `signChallenge`-Kontext für den F20-Login (Desk-Test nutzt eine **gespeicherte B3-Beispiel-Challenge**, siehe §12.3).
+
+### 12.2 Zertifikat erzeugen (OEM, kein HU)
+
+Implementierung: `OemSecurityBridge` (`app/.../security/OemSecurityBridge.kt`), Hilfen `PemCertMerge`, `CertBundleInventory`.
+
+**Modul laden**
+
+- Sichtbares OEM-Paket (z. B. `de.bmw.connected.mobile20.row`), `SecurityModule.init("bmw")` via Reflection.
+
+**Pro `appName`-Kandidat** (Reihenfolge u. a. `a4a_app_BMWTouchCommand_Connection_00.00.10`, `BMWTouchCommand`, `AndroidAutoIdrive`, …):
+
+1. `createSecurityContext(lab.idrive.console, appName)` → Handle (oder 0 = überspringen).
+2. Auf diesem Handle:
+   - `loadAppCert` (vor/nach `getCertificates`, falls Reflection verfügbar)
+   - `getCertificates()` → Roh-PKCS#7 (**Baseline** in Probes oft **3252 B**, SHA **`4b6ac182355c923d`**)
+3. **Abgeleitete Strategien** (`strategiesForHandle`):
+   | `strategyId` | Bedeutung |
+   | --- | --- |
+   | `oem_getCertificates` | Unverändertes OEM-Bündel |
+   | `oem_merge_split_get_cert` | Kit-ähnliches Repack: APP + APP_AUTH aus `getCertificates` splitten/mergen (**3244 B**, SHA **`0c476613c33d1683`** auf OnePlus Dez. 2026) |
+   | `oem_loadAppCert` | Nur `loadAppCert`, falls Material |
+   | `oem_merge_bmw_cert` / `_rev` | `mergeBMWCert(get, load)` wie Kit-Audit |
+   | `kit_merge_external_app_p7b` | externes `sas-app.p7b` + OEM-Connection |
+4. **Wire-Auswahl** — `selectPreferredStrategy` / Dedup: bevorzugt Kit-Merge, dann `oem_merge_*`, zuletzt rohes `getCertificates`.
+5. **Aktivierung für Signatur** — `activateStrategy` erneuert `createSecurityContext` mit dem gewählten `appName`; `signChallenge` nutzt diesen Handle.
+
+**Desk-Vorbereitung** — `prepareLocalTestCertificate()`:
+
+- wie oben, aber **ohne** `sas_certificate` an die HU;
+- liefert dasselbe bevorzugte `CertStrategy` für UI/Vergleich.
+
+Alles wird als **`SAS_AUTH`** mit `step` in `events.jsonl` geloggt (`cert_probe`, `cert_material_compare`, `cert_prepared`, …).
+
+### 12.3 Desk-Pfad: PKCS#7 + signChallenge ohne Head Unit
+
+**UI:** Tab **Kontext** → **SAS testen (lokal)** (`ConsoleViewModel.testCertificate()`).
+
+1. Öffnet/hält Session **`desk-sas-journal`** (Bluetooth-Platzhalter `00:00:00:00:00:00`) — Events landen in einer **normalen Session** zum Upload.
+2. `SAS_AUTH` `sas_test_started` → `prepareLocalTestCertificate()` → `sas_test_cert_ready`.
+3. `logLocalCertProbes()` — alle `cert_probe`-Zeilen.
+4. Challenge **nicht** von HU: feste B3-Referenz `0d92ddbdf2dca3b3bdfd1ba935c91af6` (`SasWireReference.B3_EXAMPLE_CHALLENGE_HEX`, Quelle Capture `FIELD_B3_GATEB_20261121T112446Z`).
+5. `cert_test_local` + `sign_test_local_started` + `sign_test_local` (512 B) oder `sign_test_local_failed`.
+6. `sas_material_snapshot` mit **`certHex`** (volles PEM als Hex) für Offline-Analyse.
+
+Optional: `files/secrets/sas-reference.p7b` (B3-Golden) → `cert_reference_compare` wenn Datei auf dem Gerät liegt.
+
+### 12.4 Felddaten-Extrakt Session `20261212-110642` (0.3.25, Desk)
+
+| Feld | Wert |
+| --- | --- |
+| Session | `~/idrive-lab/inbox/session-20261212-110642/` |
+| Telefon | OnePlus CPH2581, Android 36 |
+| Gewählte Strategie | `oem_merge_split_get_cert` |
+| `appNameUsed` | `a4a_app_BMWTouchCommand_Connection_00.00.10` |
+| OEM-Paket | `de.bmw.connected.mobile20.row` |
+| PKCS#7 | **3244 B**, SHA-256-Präfix **`0c476613c33d1683`** |
+| B3-Beispiel-Challenge | `0d92ddbdf2dca3b3bdfd1ba935c91af6` |
+| `signChallenge` (Desk) | **512 B**, Response-SHA-Präfix **`804bb130d7b30009`** |
+| `getCertificates` (Probe) | **3252 B**, SHA **`4b6ac182355c923d`** (nicht identisch mit Desk-Zertifikat) |
+| `loadAppCert` | `METHOD_MISS_OR_EMPTY` auf diesem Gerät |
+
+**Vollständige Rohkopie für andere Tools:** [session-20261212-110642-desk-sas-extract.json](examples/session-20261212-110642-desk-sas-extract.json) (enthält `certHex` komplett, Challenge, Signatur-Metadaten, B3-Vergleichstabelle).
+
+#### Vergleich mit B3 Gate B Wire-Mitschnitt
+
+| Größe | B3 Feld (`FIELD_B3_GATEB`) | iDriveLab OEM `getCertificates` | iDriveLab Desk `oem_merge_split_get_cert` |
+| --- | --- | --- | --- |
+| Bytes (PKCS#7 PEM) | **6084** | **3252** | **3244** |
+| SHA-256-Präfix | **`84ed0a045208bc7a`** | **`4b6ac182355c923d`** | **`0c476613c33d1683`** |
+| Challenge (Beispiel) | `0d92ddbdf2dca3b3bdfd1ba935c91af6` | *(nur nach HU-Akzeptanz)* | dieselbe Hex (Desk-Test) |
+| Leaf-CN (B3) | `a4a_app_BMWTouchCommand_Connection_00.00.10` | APP + APP_AUTH in Probes (u. a. PIA_KML_VOICE + TouchCommand) | Repack aus getCertificates |
+
+**Interpretation (Dez. 2026):**
+
+- Desk-Test beweist: OEM **`signChallenge`** funktioniert mit der gewählten Strategie und der **historischen** B3-Challenge — **nicht**, dass der F20 dieses PKCS#7 akzeptiert.
+- Keines der drei Bündel ist byte-identisch: B3-AAIdrive-Wire ≠ kurzes OEM-`getCertificates` ≠ Kit-Repack `oem_merge_split_get_cert`.
+- Referenz-Metadaten: [b3-gateb-sas-wire-reference.json](examples/b3-gateb-sas-wire-reference.json).
+
+#### Challenge (Session, zum Kopieren)
+
+```text
+0d92ddbdf2dca3b3bdfd1ba935c91af6
+```
+
+#### Zertifikat (Session)
+
+Vollständiges PKCS#7 als Hex (6488 Zeichen) — siehe JSON-Extract `oemCertificate.certHex`. PEM beginnt mit:
+
+```text
+-----BEGIN PKCS7-----
+-----BEGIN CERTIFICATE-----
+MIIDxTCCAq2gAwIBAgICAbswDQYJKoZIhvcNAQELBQAwPzELMAkGA1UEBhMCREUx
+```
+
+*(Rest nur in der Extract-Datei, absichtlich nicht inline in diesem Bericht dupliziert.)*
+
+---
+
+## 13. Literatur- und Evidence-Index
 
 | Thema | Wo nachlesen |
 | --- | --- |
@@ -343,7 +464,8 @@ Für **alle** `appName`-Kandidaten identisch:
 | Control Plane CLOSED* | `nbt-evo-bt-control-plane-closure-2026-11-21` |
 | Gap → B3 Experimentdesign | `technology-audit/docs/analysis/F20_CONNECTED_GAP_AUDIT_20261120.md` §7 |
 | Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
-| iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*` |
+| iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*`, Desk `20261212-110642` |
+| Desk-SAS Extract (KI) | `docs/examples/session-20261212-110642-desk-sas-extract.json` |
 | iDriveSim Referenz | iDriveSim `F20-SAS-AUTHENTISIERUNG.md` (B3-Spine) |
 
 ---

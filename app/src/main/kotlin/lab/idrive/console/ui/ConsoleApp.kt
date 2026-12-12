@@ -220,7 +220,7 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             selected = selected == ConsoleTab.LINK,
             onClick = { onSelect(ConsoleTab.LINK) },
             icon = { NavMark(NavMarkKind.LINK) },
-            label = { Text("Verbindung") },
+            label = null,
             colors = colors,
         )
         NavigationBarItem(
@@ -248,7 +248,7 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             selected = selected == ConsoleTab.SETTINGS,
             onClick = { onSelect(ConsoleTab.SETTINGS) },
             icon = { NavMark(NavMarkKind.SETTINGS) },
-            label = { Text("Einstellungen") },
+            label = null,
             colors = colors,
         )
     }

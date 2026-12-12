@@ -12,8 +12,8 @@
     "captureRoot": "~/idrivesim-captures/d4918fa5061e425d8f165e9a1d34c356",
     "wirePkcs7PemBytes": 6084,
     "sha256Prefix": "84ed0a045208bc7a",
-    "exampleChallengeHex": "0d92ddbdf2dca3b3bdfd1ba935c91af62",
-    "exampleChallengeNote": "16 B from B3 capture raw hu-to-phone @67B sas_certificate result (d4918fa…); 31-char copy was missing low nibble of last byte.",
+    "exampleChallengeHex": "0d92ddbdf2dca3b3bdfd1ba935c91af6",
+    "exampleChallengeNote": "16 B from B3 capture (d4918fa… hu-to-phone frame); 32 hex chars — do not append an extra nybble (af62 was wrong).",
     "signerCn": "a4a_app_BMWTouchCommand_Connection_00.00.10"
   },
   "idriveLabOemBaselineDec2026": {

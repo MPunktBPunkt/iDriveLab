@@ -15,6 +15,8 @@ object EventNames {
     const val LINK_FAULT = "LINK_FAULT"
     /** LOCAL auth/OEM diagnostics (not Etch wire). */
     const val SAS_AUTH = "SAS_AUTH"
+    /** LOCAL connect / lab hints (not Etch wire). */
+    const val LAB_DIAG = "LAB_DIAG"
     const val INIT = "INIT"
     const val KNOCK = "KNOCK"
     const val DECODER_FAULT = "DECODER_FAULT"
