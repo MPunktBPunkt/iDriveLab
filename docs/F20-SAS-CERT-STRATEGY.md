@@ -81,9 +81,11 @@ Roh-PKCS#7 und private Schlüssel **nicht** in Logs oder Git.
 
 ## Feld-Checkliste
 
-1. App **0.3.17+**, optional `sas-app.p7b` legen, F20 verbinden, **einmal** Anmelden (Cooldown beachten).
-2. In `events.jsonl`: `cert_probe_validity`, `cert_material_compare`, dann `challenge_received` oder eine saubere HU-Ablehnung.
-3. Kein erneuter appName-Sweep; neues Credential = neues Merge-Ergebnis mit **neuer SHA**, dann ein Wire-Versuch.
+**F20-Discovery (Dez. 2026):** appName-Sweep und wiederholtes OEM-Wire ohne neues Material → **kein** weiterer Standardpfad. Nächster F20-Messpunkt: **Golden-Wire** ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)) nach Offline-Inventar.
+
+1. App **0.3.30+**, F20, **ein** bewusst gewähltes Credential (Golden **oder** ein neues Merge mit neuer SHA).
+2. In `events.jsonl`: `challenge_received` oder saubere HU-Ablehnung / Rate-Limit dokumentieren.
+3. Cooldown nach Reject; kein „zum Testen“-Mehrfach-Login.
 
 **Golden B3-Wire (Diskriminator):** [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md) — `prepare-b3-golden-bundle.sh`, `deploy-sas-bundle.sh` → `files/secrets/sas-bundle.p7b`.
 

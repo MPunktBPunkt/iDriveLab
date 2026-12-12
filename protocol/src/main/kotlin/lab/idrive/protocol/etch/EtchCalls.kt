@@ -6,6 +6,12 @@ import lab.idrive.protocol.bcl.BclEncoder
 import lab.idrive.protocol.indexOfSubsequence
 import lab.idrive.protocol.writeU32
 
+/** Whether Etch calls are wrapped in BCL DATA (RFCOMM) or sent raw on a TCP tunnel. */
+enum class LinkEncoding {
+    BCL_RFCOMM,
+    TCP_ETCH,
+}
+
 /**
  * Field hashes are `EtchSdbm.hash` of the short name, the same function iDriveSim uses.
  * Method hashes stay on [EtchSdbm.bmwRemoting]. Evidence: SIMULATOR, until a phone session
@@ -28,6 +34,8 @@ object EtchFields {
     val propertyName: UInt = EtchSdbm.hash("propertyName")
     val propertyValue: UInt = EtchSdbm.hash("propertyValue")
     val ident: UInt = EtchSdbm.hash("ident")
+    val deviceId: UInt = EtchSdbm.hash("deviceId")
+    val bluetoothAddress: UInt = EtchSdbm.hash("bluetoothAddress")
 }
 
 object EtchStruct {
@@ -118,6 +126,17 @@ object EtchFieldReader {
  * The ident is not sent; the head unit echoes it on `cds_onPropertyChangedEvent`.
  * `vehicle.VIN` is a known name and is not in the read list.
  */
+internal fun wrapEtchWire(encoding: LinkEncoding, etchEnvelope: ByteArray, phoneSrc: Int = MenuCalls.PHONE_SRC): ByteArray =
+    when (encoding) {
+        LinkEncoding.BCL_RFCOMM -> BclEncoder.frame(
+            BclCommand.DATA.code,
+            phoneSrc,
+            BclConstants.ETCH_PORT,
+            etchEnvelope,
+        )
+        LinkEncoding.TCP_ETCH -> etchEnvelope
+    }
+
 object MenuCalls {
     const val PHONE_SRC = 10
     const val APP_NAME = "iDriveLab"
@@ -134,14 +153,42 @@ object MenuCalls {
         447 to "Register",
     )
 
-    fun amCreate(messageId: Long): ByteArray = etchData(
+    /** Connected / AAIdrive `am_create` second argument (`AMAppList.createAm`). */
+    val AM_CREATE_BLUETOOTH_ADDRESS: ByteArray = byteArrayOf(0, 0, 0, 0, 0, 2, 0, 0)
+
+    /** `am_addAppEventHandler` ident — one handler per iDriveLab console session. */
+    const val AM_EVENT_HANDLER_IDENT = "lab.idrive.console.am"
+
+    fun amCreate(messageId: Long, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("am_create"),
-            listOf(EtchFields.messageId to EtchInts.encodeMessageId(messageId)),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.deviceId to EtchStrings.encode("0"),
+                EtchFields.bluetoothAddress to EtchBytes.encode(AM_CREATE_BLUETOOTH_ADDRESS),
+            ),
         ),
+        encoding,
     )
 
-    fun amRegister(messageId: Long, amHandle: Int): ByteArray = etchData(
+    fun amAddAppEventHandler(
+        messageId: Long,
+        amHandle: Int,
+        ident: String = AM_EVENT_HANDLER_IDENT,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("am_addAppEventHandler"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(amHandle.toLong()),
+                EtchFields.ident to EtchStrings.encode(ident),
+            ),
+        ),
+        encoding,
+    )
+
+    fun amRegister(messageId: Long, amHandle: Int, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("am_registerApp"),
             listOf(
@@ -154,9 +201,10 @@ object MenuCalls {
                 EtchFields.appName to EtchStrings.encode(APP_NAME),
             ),
         ),
+        encoding,
     )
 
-    fun setLine(messageId: Long, modelId: Int, text: String): ByteArray = etchData(
+    fun setLine(messageId: Long, modelId: Int, text: String, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("rhmi_setData"),
             listOf(
@@ -166,16 +214,23 @@ object MenuCalls {
                 EtchFields.value to EtchStrings.encode(text),
             ),
         ),
+        encoding,
     )
 
-    fun cdsCreate(messageId: Long): ByteArray = etchData(
+    fun cdsCreate(messageId: Long, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("cds_create"),
             listOf(EtchFields.messageId to EtchInts.encodeMessageId(messageId)),
         ),
+        encoding,
     )
 
-    fun cdsGet(messageId: Long, cdsHandle: Int, propertyName: String): ByteArray = etchData(
+    fun cdsGet(
+        messageId: Long,
+        cdsHandle: Int,
+        propertyName: String,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("cds_getPropertyAsync"),
             listOf(
@@ -184,11 +239,11 @@ object MenuCalls {
                 EtchFields.propertyName to EtchStrings.encode(propertyName),
             ),
         ),
+        encoding,
     )
 
-    private fun etchData(payload: ByteArray): ByteArray {
-        return BclEncoder.frame(BclCommand.DATA.code, PHONE_SRC, BclConstants.ETCH_PORT, payload)
-    }
+    private fun etchData(payload: ByteArray, encoding: LinkEncoding): ByteArray =
+        wrapEtchWire(encoding, payload, PHONE_SRC)
 }
 
 /**
@@ -196,7 +251,11 @@ object MenuCalls {
  * only builds Etch frames. Evidence: SIMULATOR until a phone session matches field bytes.
  */
 object SasCalls {
-    fun sasCertificate(messageId: Long, certificateBundle: ByteArray): ByteArray =
+    fun sasCertificate(
+        messageId: Long,
+        certificateBundle: ByteArray,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray =
         etchData(
             EtchStruct.encodeTop(
                 EtchSdbm.bmwRemoting("sas_certificate"),
@@ -205,9 +264,14 @@ object SasCalls {
                     EtchFields.data to EtchBytes.encode(certificateBundle),
                 ),
             ),
+            encoding,
         )
 
-    fun sasLogin(messageId: Long, signature: ByteArray): ByteArray =
+    fun sasLogin(
+        messageId: Long,
+        signature: ByteArray,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray =
         etchData(
             EtchStruct.encodeTop(
                 EtchSdbm.bmwRemoting("sas_login"),
@@ -216,19 +280,20 @@ object SasCalls {
                     EtchFields.data to EtchBytes.encode(signature),
                 ),
             ),
+            encoding,
         )
 
-    fun rhmiGetCapabilities(messageId: Long): ByteArray =
+    fun rhmiGetCapabilities(messageId: Long, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray =
         etchData(
             EtchStruct.encodeTop(
                 EtchSdbm.bmwRemoting("rhmi_getCapabilities"),
                 listOf(EtchFields.messageId to EtchInts.encodeMessageId(messageId)),
             ),
+            encoding,
         )
 
-    private fun etchData(payload: ByteArray): ByteArray {
-        return BclEncoder.frame(BclCommand.DATA.code, MenuCalls.PHONE_SRC, BclConstants.ETCH_PORT, payload)
-    }
+    private fun etchData(payload: ByteArray, encoding: LinkEncoding): ByteArray =
+        wrapEtchWire(encoding, payload, MenuCalls.PHONE_SRC)
 }
 
 /**

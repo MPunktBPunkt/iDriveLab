@@ -11,6 +11,7 @@ object LayerState {
 object EventNames {
     const val BLUETOOTH_CONNECTED = "BLUETOOTH_CONNECTED"
     const val RFCOMM_OPEN = "RFCOMM_OPEN"
+    const val TCP_TUNNEL_OPEN = "TCP_TUNNEL_OPEN"
     const val RFCOMM_CLOSED = "RFCOMM_CLOSED"
     const val LINK_FAULT = "LINK_FAULT"
     /** LOCAL auth/OEM diagnostics (not Etch wire). */
@@ -64,6 +65,11 @@ object SessionReports {
             when (event.name) {
                 EventNames.BLUETOOTH_CONNECTED -> bluetooth = LayerState.SEEN
                 EventNames.RFCOMM_OPEN -> rfcomm = LayerState.SEEN
+                EventNames.TCP_TUNNEL_OPEN -> {
+                    if (rfcomm != LayerState.SEEN) {
+                        rfcomm = LayerState.NOT_SEEN
+                    }
+                }
                 EventNames.LINK_FAULT -> if (bluetooth == LayerState.NOT_SEEN) bluetooth = LayerState.FAULT
             }
             if (event.name == EventNames.DECODER_FAULT && event.protocol["layer"] == "BCL") {

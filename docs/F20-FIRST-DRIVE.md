@@ -25,7 +25,11 @@ Was AAIdrive **zusätzlich** mitbringt:
 
 iDriveLab ab **0.3.11**: Status **REJECTED** statt hängendem **CERT_SENT**; **LOCAL** `SAS_AUTH` in `events.jsonl`. Ab **0.3.12**: HU-Fehltext im Decoder, F20-**appName-Sweep** (`cert_probe`), kein zweites „Anmelden“ nach REJECTED ohne Trennen.
 
-Ab **0.3.29**: Validity-Warnung nennt B3-Kontext (Expiry allein keine HU-Diagnose). Golden-Wire-Test: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md). Tab **Verbindung**: `linkProfile`, ACL, **F20-Checkliste**, Zertifikatszeile; **`LAB_DIAG` connect_preflight**, **`responseHex`**; Einstellungen → **SAS-Material**. Desk **C-SAS-006** ersetzt **nicht** HU-Akzeptanz ( [lab-results-20261212-135440.md](lab-results-20261212-135440.md) ).
+Ab **0.3.30**: Validity-Warnung gemäß B3/NotAfter-Epistemik. Golden-Wire: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md). Tab **Verbindung**: `linkProfile`, ACL, **F20-Checkliste**, Zertifikatszeile; **`LAB_DIAG` connect_preflight**, **`responseHex`**; Einstellungen → **SAS-Material**. Desk **C-SAS-006** ersetzt **nicht** HU-Akzeptanz ( [lab-results-20261212-135440.md](lab-results-20261212-135440.md) ).
+
+AAIdrive-Parität (Analyse + Backlog): [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md), [AAIDRIVE-PARITY-BACKLOG.md](AAIDRIVE-PARITY-BACKLOG.md).
+
+Ab **0.3.32**: zweiter Transport **myBMW-Tunnel** (wie AAIdrive) — TCP `127.0.0.1:4004–4008`, **rohes Etch**, kein BCL in iDriveLab. **SAS bleibt Pflicht:** Zertifikat und `signChallenge` weiter über myBMW; danach Menü/CDS wie über RFCOMM (`cds_create` / `cds_getPropertyAsync`). Beim Tunnel-Open sendet die App automatisch **`rhmi_getCapabilities`** (Etch-Ping, `LAB_DIAG tunnel_etch_ping`). Gegen **iDriveSim** weiter **RFCOMM direkt** nutzen (kein localhost-Proxy am Telefon). Referenz: iDriveSim [CONNECTED-LOCALHOST-TUNNEL.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/CONNECTED-LOCALHOST-TUNNEL.md).
 
 Ausführlicher SAS-Befund (Felddaten, Sequenzdiagramm, Root Cause): **[F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md)**.
 
@@ -49,7 +53,9 @@ Optionen für ein echtes F20-Grün:
 
 ## Ablauf in der App (Reihenfolge)
 
-1. **Verbindung** — gekoppeltes BMW-Gerät, bevorzugt **Kanal 6** (SPP-UUID als Fallback).
+### Transport RFCOMM (Forschung / iDriveSim)
+
+1. **Verbindung** — Transport **RFCOMM direkt**, gekoppeltes BMW-Gerät, bevorzugt **Kanal 6** (SPP-UUID als Fallback).
 2. Warten bis **Live** / INIT und Handshake in den Ereignissen erscheinen (Handshake-Referenz F20: Version 5, Instanz 14, Puffer `0x4000` — nur Hinweis, kein harter Pass/Fail).
 3. **Anmelden** — sendet `sas_certificate`, wartet auf Challenge, ruft myBMW zum Signieren auf, sendet `sas_login`.
    - Status **AUTHENTICATED** und Hinweis „Head Unit hat sas_login angenommen“.
@@ -59,6 +65,14 @@ Optionen für ein echtes F20-Grün:
 6. **Register lesen** — `cds_create` und die vier benannten Properties (kein VIN-Abruf).
 7. **Trennen** — Session wird abgeschlossen.
 8. **Sessions → Senden** — Debian: `~/idrive-lab/inbox/session-<id>/`.
+
+### Transport myBMW-Tunnel (Car-App wie AAIdrive)
+
+1. **Verbindung** — Transport **myBMW-Tunnel**; myBMW hält RFCOMM/BCL, iDriveLab spricht TCP auf dem angekündigten Port (oft **4007** bei BT, nicht blind nur 4004). **Über Ankündigung** oder **Scan 4004–8**.
+2. Nach **TCP-Tunnel offen** läuft der **Etch-Ping** (`rhmi_getCapabilities`) automatisch; in der Session: `TCP_TUNNEL_OPEN`, kein BCL-`HANDSHAKE`.
+3. **Anmelden** — gleicher SAS-Ablauf wie oben (myBMW-PKI, nicht optional).
+4. Nach **AUTHENTICATED**: **Menü senden** / **Register lesen** — gleiche Etch-Methoden, Encoding `TCP_ETCH`.
+5. Erwartung: innerhalb von **30 s** mindestens **eingehende** Bytes vom Proxy; sonst `LINK_FAULT` (myBMW nicht am Fahrzeug / kein Accessory).
 
 ## Erfolgskriterien für den ersten Ausflug
 

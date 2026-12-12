@@ -12,6 +12,11 @@ import lab.idrive.console.bluetooth.BtDevice
 import lab.idrive.console.bluetooth.LinkPorts
 import lab.idrive.console.bluetooth.RfcommLink
 import lab.idrive.console.bluetooth.RfcommSockets
+import lab.idrive.console.link.LinkTransport
+import lab.idrive.console.link.MyBmwTunnelPorts
+import lab.idrive.console.link.ResearchLink
+import lab.idrive.console.tunnel.CarAccessoryListener
+import lab.idrive.console.tunnel.TcpTunnelLink
 import lab.idrive.console.capture.CaptureForegroundService
 import lab.idrive.console.settings.ResearchServerStore
 import lab.idrive.console.ssh.ApkInstall
@@ -41,8 +46,12 @@ import lab.idrive.console.security.CertStrategy
 import lab.idrive.console.security.OemSecurityBridge
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
+import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.SasCalls
+import lab.idrive.protocol.stream.StreamMode
+import java.net.InetSocketAddress
+import java.net.Socket
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
 import lab.idrive.session.LinkPeerProfile
@@ -89,10 +98,21 @@ enum class LinkPhase { IDLE, CONNECTING, CONNECTED, DISCONNECTING, ENDED, FAULT 
 
 enum class AuthPhase { IDLE, CERT_SENT, SIGNING, AUTHENTICATED, REJECTED }
 
+data class CarAccessorySnapshot(
+    val brand: String = "",
+    val host: String = "",
+    val port: Int = 0,
+    val instanceId: Int = -1,
+) {
+    val attached: Boolean get() = host.isNotBlank() && port > 0
+}
+
 data class LinkPeer(
     val name: String,
     val address: String,
     val viaChannel: Boolean,
+    val transport: LinkTransport = LinkTransport.RFCOMM,
+    val tunnelPort: Int? = null,
 )
 
 data class RegisterRow(
@@ -147,6 +167,10 @@ data class ConsoleUiState(
     val sasMaterial: SasMaterialSnapshot = SasMaterialSnapshot(),
     val registers: List<RegisterRow> = defaultRegisters(),
     val settings: SettingsSnapshot = SettingsSnapshot(),
+    val preferredLinkTransport: LinkTransport = LinkTransport.RFCOMM,
+    val tunnelHost: String = "127.0.0.1",
+    val tunnelPort: String = "4004",
+    val carAccessory: CarAccessorySnapshot = CarAccessorySnapshot(),
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -162,12 +186,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private val sftp = ResearchSftp(File(app.filesDir, "secrets/known_hosts"))
     private val probeFile = File(app.filesDir, "probe.json")
     private val security = OemSecurityBridge(app)
+    private val carAccessory = CarAccessoryListener(app)
     private val uiState = MutableStateFlow(ConsoleUiState())
     val ui: StateFlow<ConsoleUiState> = uiState
 
     private var receiver: BroadcastReceiver? = null
     private var linkJob: Job? = null
-    private var link: RfcommLink? = null
+    private var link: ResearchLink? = null
+    private var activeLinkEncoding = LinkEncoding.BCL_RFCOMM
     private var watchdogJob: Job? = null
     private var liveRecording: lab.idrive.session.RecordingSession? = null
     private val traffic = Any()
@@ -190,6 +216,25 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var transfer: Job? = null
 
     init {
+        carAccessory.start()
+        viewModelScope.launch {
+            carAccessory.announcement.collect { ann ->
+                uiState.update {
+                    it.copy(
+                        carAccessory = if (ann == null) {
+                            CarAccessorySnapshot()
+                        } else {
+                            CarAccessorySnapshot(
+                                brand = ann.brand,
+                                host = ann.host,
+                                port = ann.port,
+                                instanceId = ann.instanceId,
+                            )
+                        },
+                    )
+                }
+            }
+        }
         viewModelScope.launch(Dispatchers.IO) {
             loadProbe()
             reloadSettings()
@@ -383,6 +428,49 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         uiState.update { it.copy(notice = message) }
     }
 
+    fun setPreferredLinkTransport(transport: LinkTransport) {
+        settings.savePreferredLinkTransport(
+            when (transport) {
+                LinkTransport.RFCOMM -> ResearchServerStore.TRANSPORT_RFCOMM
+                LinkTransport.MYBMW_TUNNEL -> ResearchServerStore.TRANSPORT_TUNNEL
+            },
+        )
+        uiState.update { it.copy(preferredLinkTransport = transport) }
+    }
+
+    fun updateTunnelEndpoint(host: String, portText: String) {
+        val port = portText.trim().toIntOrNull() ?: 4004
+        settings.saveTunnel(host, port)
+        uiState.update {
+            it.copy(
+                tunnelHost = host.trim().ifBlank { "127.0.0.1" },
+                tunnelPort = port.toString(),
+            )
+        }
+    }
+
+    fun connectMyBmwTunnelFromAnnouncement() {
+        val snap = uiState.value.carAccessory
+        if (!snap.attached) {
+            uiState.update {
+                it.copy(notice = "Keine myBMW-Ankündigung (Car Accessory). App am Fahrzeug verbunden?")
+            }
+            return
+        }
+        connectMyBmwTunnel(snap.host, snap.port, snap.brand)
+    }
+
+    fun connectMyBmwTunnelManual() {
+        val host = uiState.value.tunnelHost.ifBlank { "127.0.0.1" }
+        val port = uiState.value.tunnelPort.toIntOrNull() ?: 4004
+        connectMyBmwTunnel(host, port, uiState.value.carAccessory.brand.takeIf { it.isNotBlank() })
+    }
+
+    fun scanAndConnectMyBmwTunnel() {
+        val host = uiState.value.tunnelHost.ifBlank { "127.0.0.1" }
+        connectMyBmwTunnelScan(host)
+    }
+
     fun refreshSettingsSnapshot() {
         val app = getApplication<Application>()
         val manager = app.packageManager
@@ -473,19 +561,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         stopScan()
-        synchronized(traffic) {
-            nextMessageId = 1
-            amHandle = null
-            cdsHandle = null
-            wantMenu = false
-            wantRegisters = false
-            wantAuth = false
-            certWireStrategies = emptyList()
-            certWireIndex = 0
-            certWireActive = false
-            bclBootstrapDone = false
-            huHandshakeSeen = false
-        }
+        resetTrafficState()
         watchdogJob?.cancel()
         watchdogJob = null
         security.release()
@@ -499,6 +575,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             name = device.displayName(),
                             address = address,
                             viaChannel = byChannel,
+                            transport = LinkTransport.RFCOMM,
                         ),
                         lastEvent = "",
                         live = emptyList(),
@@ -561,51 +638,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         "headUnitEvidence" to peerClass.headUnit.evidence,
                     ),
                 )
-                opened.onEvent = { event ->
-                    val more = followUp(event)
-                    uiState.update { state ->
-                        val withLive = if (
-                            event.direction == Direction.HU_TO_PHONE &&
-                            state.phase == LinkPhase.CONNECTING &&
-                            event.name == "HANDSHAKE"
-                        ) {
-                            state.copy(phase = LinkPhase.CONNECTED)
-                        } else {
-                            state
-                        }
-                        applyReading(
-                            withLive.copy(
-                                live = (withLive.live + formatLive(event)).takeLast(200),
-                                lastEvent = event.name,
-                            ),
-                            event,
-                        )
-                    }
-                    if (more.isNotEmpty()) {
-                        val target = link
-                        viewModelScope.launch(Dispatchers.IO) {
-                            if (target != null && writeFrames(target, more)) {
-                                val note = if (event.name == "_result_am_create") {
-                                    menuSentNotice()
-                                } else {
-                                    "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
-                                }
-                                uiState.update { it.copy(notice = note) }
-                            }
-                        }
-                    }
-                    maybeFinishSas(event)
-                    handleBclSideEffects(event)
-                    if (event.name == "_result_rhmi_getCapabilities") {
-                        val count = event.semantic["capabilityEntries"]
-                        if (count != null) {
-                            viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
-                            uiState.update {
-                                it.copy(notice = "Capabilities dekodiert: $count Merkmale in capabilities.json.")
-                            }
-                        }
-                    }
-                }
+                wirePipelineEvents(opened)
                 opened.bluetoothConnected(device.displayName(), address)
                 val (socket, channelUsed, socketAlreadyConnected) = if (byChannel) {
                     var connected: Pair<android.bluetooth.BluetoothSocket, Int>? = null
@@ -657,6 +690,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         CaptureForegroundService.start(getApplication())
                     },
                 )
+                activeLinkEncoding = LinkEncoding.BCL_RFCOMM
                 link = current
                 current.run()
                 uiState.update { state ->
@@ -685,6 +719,247 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 runCatching { recording?.close(Instant.now()) }
                 CaptureForegroundService.stop(getApplication())
                 refreshSessions()
+            }
+        }
+    }
+
+    private fun connectMyBmwTunnelScan(host: String) {
+        if (linkJob?.isActive == true) {
+            uiState.update { it.copy(notice = "Es läuft schon eine Verbindung") }
+            return
+        }
+        linkJob = viewModelScope.launch {
+            uiState.update { it.copy(notice = "Scanne Tunnel-Ports ${MyBmwTunnelPorts.PROBE_ORDER.joinToString()} auf $host…") }
+            val found = withContext(Dispatchers.IO) {
+                for (port in MyBmwTunnelPorts.PROBE_ORDER) {
+                    if (probeTcpPort(host, port)) {
+                        return@withContext port
+                    }
+                }
+                null
+            }
+            if (found == null) {
+                uiState.update {
+                    it.copy(
+                        notice = "Kein offener Tunnel-Port auf $host. myBMW muss am Fahrzeug verbunden sein.",
+                    )
+                }
+                return@launch
+            }
+            stopScan()
+            resetTrafficState()
+            watchdogJob?.cancel()
+            watchdogJob = null
+            security.release()
+            runMyBmwTunnelSession(host, found, uiState.value.carAccessory.brand.takeIf { it.isNotBlank() })
+        }
+    }
+
+    private fun probeTcpPort(host: String, port: Int, timeoutMs: Int = 150): Boolean {
+        return try {
+            Socket().use { socket ->
+                socket.connect(InetSocketAddress(host, port), timeoutMs)
+                true
+            }
+        } catch (_: Exception) {
+            false
+        }
+    }
+
+    private fun connectMyBmwTunnel(host: String, port: Int, brandHint: String?) {
+        if (linkJob?.isActive == true) {
+            uiState.update { it.copy(notice = "Es läuft schon eine Verbindung") }
+            return
+        }
+        stopScan()
+        resetTrafficState()
+        watchdogJob?.cancel()
+        watchdogJob = null
+        security.release()
+        linkJob = viewModelScope.launch {
+            runMyBmwTunnelSession(host, port, brandHint)
+        }
+    }
+
+    private suspend fun runMyBmwTunnelSession(host: String, port: Int, brandHint: String?) {
+            var recording: lab.idrive.session.RecordingSession? = null
+            try {
+                val label = buildString {
+                    append("myBMW-Tunnel ")
+                    if (!brandHint.isNullOrBlank()) {
+                        append(brandHint)
+                        append(' ')
+                    }
+                    append("$host:$port")
+                }
+                val linkProfile = when (brandHint?.lowercase()) {
+                    "bmw", "mini", "bmwi" -> LinkProfiles.VEHICLE_BMW
+                    else -> LinkProfiles.UNKNOWN
+                }
+                uiState.update {
+                    it.copy(
+                        phase = LinkPhase.CONNECTING,
+                        peer = LinkPeer(
+                            name = label,
+                            address = "$host:$port",
+                            viaChannel = false,
+                            transport = LinkTransport.MYBMW_TUNNEL,
+                            tunnelPort = port,
+                        ),
+                        lastEvent = "",
+                        live = emptyList(),
+                        notice = "",
+                        authPhase = AuthPhase.IDLE,
+                        authDetail = "",
+                        sasMaterial = SasMaterialSnapshot(huChallengeHex = persistedHuChallengeHex),
+                        registers = registerRows(),
+                        btAclUp = false,
+                        linkProfile = linkProfile,
+                        authCredentialLine = "",
+                    )
+                }
+                finalizeDeskJournalSession("tunnel_connect_started")
+                val created = store.create(
+                    NewSession(
+                        phone = PhoneInfo(
+                            manufacturer = android.os.Build.MANUFACTURER,
+                            model = android.os.Build.MODEL,
+                            sdkInt = android.os.Build.VERSION.SDK_INT,
+                        ),
+                        bluetooth = BluetoothEndpoint(
+                            name = label,
+                            address = "$host:$port",
+                            channel = null,
+                        ),
+                        appVersion = BuildConfig.VERSION_NAME,
+                        startedAt = Instant.now(),
+                    ),
+                )
+                recording = created
+                liveRecording = created
+                refreshSessions()
+                val opened = CapturePipeline(created, StreamMode.TCP_ETCH)
+                wirePipelineEvents(opened)
+                opened.labDiag(
+                    linkedMapOf(
+                        "step" to "tunnel_preflight",
+                        "host" to host,
+                        "port" to port.toString(),
+                        "brandHint" to (brandHint ?: ""),
+                        "linkProfile" to linkProfile,
+                        "transport" to "mybmw_tunnel",
+                    ),
+                )
+                opened.bluetoothConnected(label, "$host:$port")
+                val current = TcpTunnelLink(
+                    host = host,
+                    port = port,
+                    brandHint = brandHint,
+                    pipeline = opened,
+                    onOpen = {
+                        synchronized(traffic) { bclBootstrapDone = true }
+                        uiState.update {
+                            it.copy(
+                                phase = LinkPhase.CONNECTED,
+                                notice = "TCP-Tunnel steht ($host:$port). Etch-Ping läuft …",
+                            )
+                        }
+                        CaptureForegroundService.start(getApplication())
+                        viewModelScope.launch(Dispatchers.IO) { sendTunnelEtchPing() }
+                    },
+                )
+                activeLinkEncoding = LinkEncoding.TCP_ETCH
+                link = current
+                current.run()
+                uiState.update { state ->
+                    if (state.phase == LinkPhase.CONNECTED || state.phase == LinkPhase.DISCONNECTING) {
+                        state.copy(phase = LinkPhase.ENDED)
+                    } else {
+                        state.copy(
+                            phase = LinkPhase.FAULT,
+                            notice = state.notice.ifBlank { "TCP-Tunnel hat sich nicht geöffnet." },
+                        )
+                    }
+                }
+            } catch (cancelled: CancellationException) {
+                uiState.update { it.copy(phase = LinkPhase.ENDED) }
+                throw cancelled
+            } catch (error: Exception) {
+                uiState.update {
+                    it.copy(phase = LinkPhase.FAULT, notice = error.message ?: error.javaClass.simpleName)
+                }
+            } finally {
+                watchdogJob?.cancel()
+                watchdogJob = null
+                link = null
+                liveRecording = null
+                security.release()
+                runCatching { recording?.close(Instant.now()) }
+                CaptureForegroundService.stop(getApplication())
+                refreshSessions()
+            }
+    }
+
+    private fun resetTrafficState() {
+        synchronized(traffic) {
+            nextMessageId = 1
+            amHandle = null
+            cdsHandle = null
+            wantMenu = false
+            wantRegisters = false
+            wantAuth = false
+            certWireStrategies = emptyList()
+            certWireIndex = 0
+            certWireActive = false
+            bclBootstrapDone = false
+            huHandshakeSeen = false
+        }
+    }
+
+    private fun wirePipelineEvents(opened: CapturePipeline) {
+        opened.onEvent = { event ->
+            val more = followUp(event)
+            uiState.update { state ->
+                val withLive = if (
+                    event.direction == Direction.HU_TO_PHONE &&
+                    state.phase == LinkPhase.CONNECTING &&
+                    (event.name == "HANDSHAKE" || event.protocol["layer"] == "ETCH")
+                ) {
+                    state.copy(phase = LinkPhase.CONNECTED)
+                } else {
+                    state
+                }
+                applyReading(
+                    withLive.copy(
+                        live = (withLive.live + formatLive(event)).takeLast(200),
+                        lastEvent = event.name,
+                    ),
+                    event,
+                )
+            }
+            if (more.isNotEmpty()) {
+                val target = link
+                viewModelScope.launch(Dispatchers.IO) {
+                    if (target != null && writeFrames(target, more)) {
+                        val note = if (event.name == "_result_am_create") {
+                            menuSentNotice()
+                        } else {
+                            "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
+                        }
+                        uiState.update { it.copy(notice = note) }
+                    }
+                }
+            }
+            maybeFinishSas(event)
+            handleBclSideEffects(event)
+            if (event.name == "_result_rhmi_getCapabilities") {
+                val count = event.semantic["capabilityEntries"]
+                if (count != null) {
+                    viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
+                    uiState.update {
+                        it.copy(notice = "Capabilities dekodiert: $count Merkmale in capabilities.json.")
+                    }
+                }
             }
         }
     }
@@ -779,9 +1054,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     logSasAuth("cert_validity_warning", validity)
                     uiState.update {
                         it.copy(
-                            notice = "Offline: mindestens ein Leaf mit NotAfter in der Vergangenheit. " +
-                                "HU-Text „invalid/expired“ ist unspezifisch (B3: TouchCommand trotzdem 18/18 Verify). " +
-                                "Siehe cert_probe_validity; Felddiskriminator: docs/F20-SAS-B3-GOLDEN-WIRE.md.",
+                            notice = "Offline: Leaf mit NotAfter in der Vergangenheit. " +
+                                "HU-Text „invalid/expired“ erklärt den Reject nicht allein über NotAfter " +
+                                "(B3: gleiches APP_AUTH-Leaf, Challenge + 18/18 Verify). " +
+                                "HU-Regel unbekannt. Golden-Wire: docs/F20-SAS-B3-GOLDEN-WIRE.md.",
                         )
                     }
                 }
@@ -868,7 +1144,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun beginVehicleCertWireCampaign(current: RfcommLink, strategies: List<CertStrategy>) {
+    private fun beginVehicleCertWireCampaign(current: ResearchLink, strategies: List<CertStrategy>) {
         val (deduped, skippedSameSha) = security.dedupeStrategiesForWire(strategies)
         if (skippedSameSha > 0) {
             logSasAuth(
@@ -881,7 +1157,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             )
         }
         val vehicleBmw = uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW
-        val queue = security.planWireQueue(deduped, vehicleBmwWire = vehicleBmw)
+        val carProberWire = activeLinkEncoding == LinkEncoding.TCP_ETCH
+        val queue = security.planWireQueue(
+            deduped,
+            vehicleBmwWire = vehicleBmw && !carProberWire,
+            carProberWire = carProberWire,
+        )
         if (queue.size < deduped.size) {
             logSasAuth(
                 "cert_wire_one_shot",
@@ -889,8 +1170,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "wireTotalBefore" to deduped.size.toString(),
                     "wireTotalAfter" to queue.size.toString(),
                     "strategyId" to queue.firstOrNull()?.strategyId.orEmpty(),
-                    "reason" to security.wireQueueOneShotReason(vehicleBmw),
+                    "reason" to security.wireQueueOneShotReason(
+                        vehicleBmwWire = vehicleBmw && !carProberWire,
+                        carProberWire = carProberWire,
+                    ),
                     "linkProfile" to uiState.value.linkProfile,
+                    "carProberWire" to carProberWire.toString(),
                 ),
             )
         }
@@ -902,7 +1187,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun sendCertWireProbe(current: RfcommLink) {
+    private suspend fun sendCertWireProbe(current: ResearchLink) {
         val strategies = certWireStrategies
         if (certWireIndex >= strategies.size) {
             finishCertWireCampaignRejected("Alle ${strategies.size} Zertifikatsstrategien von der HU abgelehnt.")
@@ -932,7 +1217,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             wantAuth = true
         }
         publishWireCert(strategy)
-        val frame = SasCalls.sasCertificate(nextMessageId++, strategy.certBytes)
+        val frame = SasCalls.sasCertificate(nextMessageId++, strategy.certBytes, activeLinkEncoding)
         if (!writeFrames(current, listOf(frame))) {
             finishCertWireCampaignRejected("sas_certificate konnte nicht geschrieben werden.")
             return
@@ -949,12 +1234,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun sendSingleSasCertificate(current: RfcommLink, cert: ByteArray) {
+    private fun sendSingleSasCertificate(current: ResearchLink, cert: ByteArray) {
         synchronized(traffic) {
             wantAuth = true
         }
         publishWireCert(cert)
-        val frame = SasCalls.sasCertificate(nextMessageId++, cert)
+        val frame = SasCalls.sasCertificate(nextMessageId++, cert, activeLinkEncoding)
         viewModelScope.launch(Dispatchers.IO) {
             if (!writeFrames(current, listOf(frame))) {
                 uiState.update {
@@ -1102,6 +1387,35 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private suspend fun sendTunnelEtchPing() {
+        val current = link ?: return
+        if (activeLinkEncoding != LinkEncoding.TCP_ETCH) {
+            return
+        }
+        val frame = synchronized(traffic) {
+            SasCalls.rhmiGetCapabilities(nextMessageId++, activeLinkEncoding)
+        }
+        current.capture.labDiag(
+            linkedMapOf(
+                "step" to "tunnel_etch_ping",
+                "method" to "rhmi_getCapabilities",
+            ),
+        )
+        if (writeFrames(current, listOf(frame))) {
+            uiState.update {
+                it.copy(
+                    notice = "TCP-Tunnel offen — rhmi_getCapabilities (Etch-Ping) gesendet. " +
+                        "Kommt Bytes von der HU, ist der Proxy lebendig; Antwort oder Fehler in den Ereignissen. " +
+                        "Zertifikat/Anmelden wie über Bluetooth.",
+                )
+            }
+        } else {
+            uiState.update {
+                it.copy(notice = "TCP-Tunnel offen, aber Etch-Ping konnte nicht geschrieben werden.")
+            }
+        }
+    }
+
     fun fetchCapabilities() {
         val current = link
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
@@ -1110,7 +1424,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch(Dispatchers.IO) {
             val frame = synchronized(traffic) {
-                SasCalls.rhmiGetCapabilities(nextMessageId++)
+                SasCalls.rhmiGetCapabilities(nextMessageId++, activeLinkEncoding)
             }
             if (writeFrames(current, listOf(frame))) {
                 uiState.update {
@@ -1139,7 +1453,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 val handle = amHandle
                 if (handle == null) {
                     wantMenu = true
-                    Outbound(listOf(MenuCalls.amCreate(nextMessageId++)), waiting = true)
+                    Outbound(listOf(MenuCalls.amCreate(nextMessageId++, activeLinkEncoding)), waiting = true)
                 } else {
                     wantMenu = false
                     Outbound(menuFrames(handle), waiting = false)
@@ -1180,7 +1494,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 val handle = cdsHandle
                 if (handle == null) {
                     wantRegisters = true
-                    Outbound(listOf(MenuCalls.cdsCreate(nextMessageId++)), waiting = true)
+                    Outbound(listOf(MenuCalls.cdsCreate(nextMessageId++, activeLinkEncoding)), waiting = true)
                 } else {
                     wantRegisters = false
                     Outbound(registerFrames(handle), waiting = false)
@@ -1495,6 +1809,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     override fun onCleared() {
+        carAccessory.stop()
         stopScan()
         watchdogJob?.cancel()
         link?.close()
@@ -1718,7 +2033,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     )
                     val login = synchronized(traffic) {
                         wantAuth = false
-                        SasCalls.sasLogin(nextMessageId++, signature)
+                        SasCalls.sasLogin(nextMessageId++, signature, activeLinkEncoding)
                     }
                     if (!writeFrames(target, listOf(login))) {
                         uiState.update {
@@ -1778,6 +2093,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun handleBclSideEffects(event: SessionEventRecord) {
+        if (activeLinkEncoding == LinkEncoding.TCP_ETCH) {
+            return
+        }
         if (event.direction == Direction.HU_TO_PHONE && event.name == "HANDSHAKE") {
             val start = synchronized(traffic) {
                 if (huHandshakeSeen) {
@@ -1806,7 +2124,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun startWatchdog(target: RfcommLink) {
+    private fun startWatchdog(target: ResearchLink) {
+        if (activeLinkEncoding == LinkEncoding.TCP_ETCH) {
+            return
+        }
         watchdogJob?.cancel()
         watchdogJob = viewModelScope.launch(Dispatchers.IO) {
             while (isActive) {
@@ -1868,24 +2189,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun menuFrames(handle: Int): List<ByteArray> {
         val frames = ArrayList<ByteArray>()
-        frames += MenuCalls.amRegister(nextMessageId++, handle)
+        frames += MenuCalls.amAddAppEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding)
+        frames += MenuCalls.amRegister(nextMessageId++, handle, activeLinkEncoding)
         for ((model, text) in menuLines()) {
-            frames += MenuCalls.setLine(nextMessageId++, model, text)
+            frames += MenuCalls.setLine(nextMessageId++, model, text, activeLinkEncoding)
         }
         return frames
     }
 
     private fun registerFrames(handle: Int): List<ByteArray> {
         return registerNames().map { name ->
-            MenuCalls.cdsGet(nextMessageId++, handle, name)
+            MenuCalls.cdsGet(nextMessageId++, handle, name, activeLinkEncoding)
         }
     }
 
     private fun writeFrames(
-        target: RfcommLink,
+        target: ResearchLink,
         frames: List<ByteArray>,
         requireBootstrap: Boolean = true,
     ): Boolean {
+        if (activeLinkEncoding == LinkEncoding.TCP_ETCH) {
+            return frames.all { target.send(it) }
+        }
         if (requireBootstrap) {
             val blocked = synchronized(traffic) {
                 !bclBootstrapDone && frames.any { BclPhoneBootstrap.isGatedEtchFrame(it) }
@@ -1949,12 +2274,19 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun reloadSettings() {
         val config = settings.read()
+        val transport = when (settings.readPreferredLinkTransport()) {
+            ResearchServerStore.TRANSPORT_TUNNEL -> LinkTransport.MYBMW_TUNNEL
+            else -> LinkTransport.RFCOMM
+        }
         uiState.update {
             it.copy(
                 host = config.host,
                 port = config.port.toString(),
                 username = config.username,
                 hasPassword = config.hasPassword,
+                preferredLinkTransport = transport,
+                tunnelHost = settings.readTunnelHost(),
+                tunnelPort = settings.readTunnelPort().toString(),
             )
         }
     }

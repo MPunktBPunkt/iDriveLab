@@ -72,7 +72,9 @@ import lab.idrive.console.AuthPhase
 import lab.idrive.console.SasMaterialSnapshot
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
+import lab.idrive.console.CarAccessorySnapshot
 import lab.idrive.console.LinkPeer
+import lab.idrive.console.link.LinkTransport
 import lab.idrive.console.SettingsSnapshot
 import lab.idrive.console.LinkPhase
 import lab.idrive.console.RegisterRow
@@ -166,6 +168,15 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 },
                                 onChannel = { model.connect(it, byChannel = true) },
                                 onSpp = { model.connect(it, byChannel = false) },
+                                preferredTransport = state.preferredLinkTransport,
+                                tunnelHost = state.tunnelHost,
+                                tunnelPort = state.tunnelPort,
+                                carAccessory = state.carAccessory,
+                                onTransport = model::setPreferredLinkTransport,
+                                onTunnelEndpoint = model::updateTunnelEndpoint,
+                                onTunnelAnnouncement = model::connectMyBmwTunnelFromAnnouncement,
+                                onTunnelManual = model::connectMyBmwTunnelManual,
+                                onTunnelScan = model::scanAndConnectMyBmwTunnel,
                             )
                         }
                         ConsoleTab.KONTEXT -> KontextTab(
@@ -385,7 +396,13 @@ private fun NavMark(kind: NavMarkKind) {
 private data class HeroCopy(val kicker: String, val title: String, val detail: String, val meta: String)
 
 private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, btAclUp: Boolean, lastEvent: String): HeroCopy {
-    val transport = peer?.let { if (it.viaChannel) "RFCOMM Kanal 6" else "RFCOMM über SPP-UUID" }.orEmpty()
+    val transport = peer?.let {
+        when (it.transport) {
+            LinkTransport.MYBMW_TUNNEL -> "TCP Etch-Tunnel  ${it.address}"
+            LinkTransport.RFCOMM -> if (it.viaChannel) "RFCOMM Kanal 6" else "RFCOMM über SPP-UUID"
+        }
+    }.orEmpty()
+    val tunnel = peer?.transport == LinkTransport.MYBMW_TUNNEL
     val who = peer?.let { "${it.name}  ·  ${it.address}" }.orEmpty()
     val systemBt = when (phase) {
         LinkPhase.CONNECTING, LinkPhase.CONNECTED, LinkPhase.DISCONNECTING -> {
@@ -401,18 +418,22 @@ private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, btAclUp: Boolean, lastEv
         LinkPhase.IDLE -> HeroCopy(
             kicker = "BEREIT",
             title = "Keine Verbindung",
-            detail = "Wähle eine Head Unit und öffne RFCOMM.",
+            detail = "RFCOMM direkt oder myBMW-Tunnel (127.0.0.1) wählen.",
             meta = "",
         )
         LinkPhase.CONNECTING -> HeroCopy(
             kicker = "VERBINDE",
             title = peer?.name ?: "Head Unit",
-            detail = "Socket offen, LIVE erst nach BCL-HANDSHAKE von der Gegenstelle.",
-            meta = listOf(transport, systemBt).filter { it.isNotBlank() }.joinToString("  ·  "),
+            detail = if (tunnel) {
+                "TCP zum myBMW-Proxy — kein BCL-INIT in iDriveLab."
+            } else {
+                "Socket offen, LIVE erst nach BCL-HANDSHAKE von der Gegenstelle."
+            },
+            meta = listOf(transport, if (tunnel) "" else systemBt).filter { it.isNotBlank() }.joinToString("  ·  "),
         )
         LinkPhase.CONNECTED -> HeroCopy(
             kicker = "LIVE",
-            title = "BCL mit Head Unit (HANDSHAKE)",
+            title = if (tunnel) "Etch über myBMW-Tunnel" else "BCL mit Head Unit (HANDSHAKE)",
             detail = who.ifBlank { transport },
             meta = listOf(
                 transport,
@@ -437,7 +458,9 @@ private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, btAclUp: Boolean, lastEv
         LinkPhase.FAULT -> HeroCopy(
             kicker = "FEHLER",
             title = "Nicht verbunden",
-            detail = who.ifBlank { "RFCOMM ist nicht zustande gekommen." },
+            detail = who.ifBlank {
+                if (tunnel) "TCP-Tunnel ist nicht zustande gekommen." else "RFCOMM ist nicht zustande gekommen."
+            },
             meta = transport,
         )
     }
@@ -511,8 +534,18 @@ private fun LinkTab(
     onBonded: () -> Unit,
     onChannel: (String) -> Unit,
     onSpp: (String) -> Unit,
+    preferredTransport: LinkTransport,
+    tunnelHost: String,
+    tunnelPort: String,
+    carAccessory: CarAccessorySnapshot,
+    onTransport: (LinkTransport) -> Unit,
+    onTunnelEndpoint: (String, String) -> Unit,
+    onTunnelAnnouncement: () -> Unit,
+    onTunnelManual: () -> Unit,
+    onTunnelScan: () -> Unit,
 ) {
     val linked = phase == LinkPhase.CONNECTED
+    val idle = phase == LinkPhase.IDLE || phase == LinkPhase.ENDED || phase == LinkPhase.FAULT
     LazyColumn(
         modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -531,38 +564,62 @@ private fun LinkTab(
             )
         }
         item {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(
-                    onClick = onBonded,
-                    shape = ControlShape,
-                    colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
-                ) { Text("Gekoppelt") }
-                OutlinedButton(onClick = onScan, shape = ControlShape) {
-                    Text(if (scanning) "Suche läuft" else "Suchen")
-                }
-            }
+            TransportPicker(
+                selected = preferredTransport,
+                enabled = idle,
+                onSelect = onTransport,
+            )
         }
-        if (devices.isEmpty()) {
+        if (preferredTransport == LinkTransport.MYBMW_TUNNEL) {
             item {
-                Text(
-                    "Noch keine Geräte. Zeige die gekoppelten Einträge oder starte eine Suche.",
-                    color = Mist,
-                    style = MaterialTheme.typography.bodyMedium,
+                TunnelCard(
+                    host = tunnelHost,
+                    port = tunnelPort,
+                    accessory = carAccessory,
+                    busy = !idle,
+                    onEndpoint = onTunnelEndpoint,
+                    onAnnouncement = onTunnelAnnouncement,
+                    onManual = onTunnelManual,
+                    onScan = onTunnelScan,
                 )
             }
         }
-        items(devices, key = { it.address }) { device ->
-            val active = peer?.address == device.address &&
-                (phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED || phase == LinkPhase.DISCONNECTING)
-            DeviceCard(device, active, onChannel, onSpp)
-        }
-        item {
-            Text(
-                "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: hier Anmelden; Menü und Register im Tab Kontext.",
-                color = Mist,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.padding(top = 6.dp),
-            )
+        if (preferredTransport == LinkTransport.RFCOMM) {
+            item {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = onBonded,
+                        shape = ControlShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+                    ) { Text("Gekoppelt") }
+                    OutlinedButton(onClick = onScan, shape = ControlShape) {
+                        Text(if (scanning) "Suche läuft" else "Suchen")
+                    }
+                }
+            }
+            if (devices.isEmpty()) {
+                item {
+                    Text(
+                        "Noch keine Geräte. Zeige die gekoppelten Einträge oder starte eine Suche.",
+                        color = Mist,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            items(devices, key = { it.address }) { device ->
+                val active = peer?.address == device.address &&
+                    peer.transport == LinkTransport.RFCOMM &&
+                    (phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED || phase == LinkPhase.DISCONNECTING)
+                DeviceCard(device, active, onChannel, onSpp)
+            }
+            item {
+                Text(
+                    "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: hier Anmelden; Menü und Register im Tab Kontext.",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(top = 6.dp),
+                )
+            }
         }
         if (live.isNotEmpty()) {
             item { Text("Ereignisse", style = MaterialTheme.typography.titleMedium) }
@@ -956,6 +1013,128 @@ private fun outcomeColor(outcome: String): Color = when (outcome) {
     "PLACEHOLDER", "NO_RESPONSE", "CERT_SENT", "SIGNING", "IDLE" -> Amber
     "REJECTED", "INVALID" -> Fault
     else -> Mist
+}
+
+@Composable
+private fun TransportPicker(
+    selected: LinkTransport,
+    enabled: Boolean,
+    onSelect: (LinkTransport) -> Unit,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Transport", style = MaterialTheme.typography.titleMedium)
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val rfcomm = selected == LinkTransport.RFCOMM
+            val tunnel = selected == LinkTransport.MYBMW_TUNNEL
+            Button(
+                onClick = { onSelect(LinkTransport.RFCOMM) },
+                enabled = enabled && !rfcomm,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (rfcomm) Signal else Panel,
+                    contentColor = if (rfcomm) Color(0xFF062044) else Paper,
+                ),
+            ) { Text("RFCOMM direkt") }
+            Button(
+                onClick = { onSelect(LinkTransport.MYBMW_TUNNEL) },
+                enabled = enabled && !tunnel,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (tunnel) Signal else Panel,
+                    contentColor = if (tunnel) Color(0xFF062044) else Paper,
+                ),
+            ) { Text("myBMW-Tunnel") }
+        }
+        Text(
+            if (selected == LinkTransport.MYBMW_TUNNEL) {
+                "Etch über TCP zu 127.0.0.1 — myBMW hält Bluetooth; iDriveLab nutzt den localhost-Proxy (AAIdrive-Weg)."
+            } else {
+                "Eigener Bluetooth-Socket mit BCL-Mitschnitt (Forschungsmodus)."
+            },
+            color = Mist,
+            style = MaterialTheme.typography.bodyMedium,
+        )
+    }
+}
+
+@Composable
+private fun TunnelCard(
+    host: String,
+    port: String,
+    accessory: CarAccessorySnapshot,
+    busy: Boolean,
+    onEndpoint: (String, String) -> Unit,
+    onAnnouncement: () -> Unit,
+    onManual: () -> Unit,
+    onScan: () -> Unit,
+) {
+    var hostDraft by remember(host) { mutableStateOf(host) }
+    var portDraft by remember(port) { mutableStateOf(port) }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Panel)
+            .border(1.dp, Line, RoundedCornerShape(18.dp))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("myBMW / Connected Tunnel", style = MaterialTheme.typography.titleMedium)
+        if (accessory.attached) {
+            Text(
+                "Ankündigung: ${accessory.brand}  inst ${accessory.instanceId}  @ ${accessory.host}:${accessory.port}",
+                color = Live,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        } else {
+            Text(
+                "Noch keine Car-Accessory-Ankündigung. myBMW am Fahrzeug verbinden (nicht nur Konto).",
+                color = Mist,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedTextField(
+                value = hostDraft,
+                onValueChange = { hostDraft = it },
+                label = { Text("Host") },
+                singleLine = true,
+                modifier = Modifier.weight(1f),
+                enabled = !busy,
+            )
+            OutlinedTextField(
+                value = portDraft,
+                onValueChange = { portDraft = it.filter { ch -> ch.isDigit() }.take(5) },
+                label = { Text("Port") },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                modifier = Modifier.weight(0.45f),
+                enabled = !busy,
+            )
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(
+                onClick = {
+                    onEndpoint(hostDraft, portDraft)
+                },
+                enabled = !busy,
+            ) { Text("Speichern") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onAnnouncement,
+                enabled = !busy && accessory.attached,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+            ) { Text("Über Ankündigung") }
+            OutlinedButton(onClick = onManual, enabled = !busy, shape = ControlShape) {
+                Text("Host:Port")
+            }
+            OutlinedButton(onClick = onScan, enabled = !busy, shape = ControlShape) {
+                Text("Scan 4004–8")
+            }
+        }
+    }
 }
 
 @Composable

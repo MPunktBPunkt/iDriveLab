@@ -77,6 +77,7 @@ class OemSecurityBridge(private val context: Context) {
     fun planWireQueue(
         deduped: List<CertStrategy>,
         vehicleBmwWire: Boolean = false,
+        carProberWire: Boolean = false,
     ): List<CertStrategy> {
         val sorted = deduped.sortedWith(
             compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }),
@@ -89,6 +90,10 @@ class OemSecurityBridge(private val context: Context) {
         }
         val pick = when {
             kitExternal != null -> kitExternal
+            carProberWire ->
+                sorted.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
+                    ?: sorted.firstOrNull { it.strategyId.startsWith("oem_merge") }
+                    ?: sorted.firstOrNull()
             vehicleBmwWire ->
                 sorted.firstOrNull { it.strategyId == "oem_getCertificates" }
                     ?: sorted.firstOrNull()
@@ -99,7 +104,11 @@ class OemSecurityBridge(private val context: Context) {
         return listOfNotNull(pick)
     }
 
-    fun wireQueueOneShotReason(vehicleBmwWire: Boolean): String = when {
+    fun wireQueueOneShotReason(
+        vehicleBmwWire: Boolean,
+        carProberWire: Boolean = false,
+    ): String = when {
+        carProberWire -> "mybmw_tunnel_car_prober_priority"
         hasWireOneShot() -> "wire-one-shot.flag"
         hasExternalAppBundle() -> "sas-app.p7b_present"
         vehicleBmwWire && !File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile ->

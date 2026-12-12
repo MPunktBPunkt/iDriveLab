@@ -32,12 +32,36 @@ data class StreamItem(
  * Port 4004 routing follows the iDriveSim note that HU Etch DATA uses the pair
  * involving 4004. Evidence: SIMULATOR.
  */
-class ResearchStreamDecoder {
+class ResearchStreamDecoder(
+    private val mode: StreamMode = StreamMode.BCL_RFCOMM,
+) {
     private val bcl = BclDecoder()
     private val etch = EtchReassembler()
     private var reportedFault = false
+    private var reportedEtchFault = false
 
-    fun feed(chunk: ByteArray): List<StreamItem> {
+    fun feed(chunk: ByteArray): List<StreamItem> = when (mode) {
+        StreamMode.BCL_RFCOMM -> feedBcl(chunk)
+        StreamMode.TCP_ETCH -> feedTcpEtch(chunk)
+    }
+
+    private fun feedTcpEtch(chunk: ByteArray): List<StreamItem> {
+        val items = etchItems(etch.feed(chunk)).toMutableList()
+        if (etch.fault != null && !reportedEtchFault) {
+            reportedEtchFault = true
+            items += StreamItem(
+                name = "DECODER_FAULT",
+                raw = etch.pendingBytes(),
+                protocol = mapOf("layer" to "ETCH"),
+                semantic = mapOf("fault" to (etch.fault ?: "ETCH fault")),
+                evidence = Evidence.OBSERVED,
+                unknown = true,
+            )
+        }
+        return items
+    }
+
+    private fun feedBcl(chunk: ByteArray): List<StreamItem> {
         val feed = bcl.feed(chunk)
         val items = mutableListOf<StreamItem>()
         for (event in feed.events) {

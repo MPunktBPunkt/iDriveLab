@@ -34,6 +34,24 @@ class ResearchServerStore(context: Context) {
         )
     }
 
+    fun readTunnelHost(): String = preferences.getString(KEY_TUNNEL_HOST, DEFAULT_TUNNEL_HOST) ?: DEFAULT_TUNNEL_HOST
+
+    fun readTunnelPort(): Int = preferences.getInt(KEY_TUNNEL_PORT, DEFAULT_TUNNEL_PORT)
+
+    fun readPreferredLinkTransport(): String =
+        preferences.getString(KEY_LINK_TRANSPORT, TRANSPORT_RFCOMM) ?: TRANSPORT_RFCOMM
+
+    fun saveTunnel(host: String, port: Int) {
+        preferences.edit()
+            .putString(KEY_TUNNEL_HOST, host.trim().ifBlank { DEFAULT_TUNNEL_HOST })
+            .putInt(KEY_TUNNEL_PORT, port.coerceIn(1, 65535))
+            .apply()
+    }
+
+    fun savePreferredLinkTransport(transport: String) {
+        preferences.edit().putString(KEY_LINK_TRANSPORT, transport).apply()
+    }
+
     fun save(host: String, port: Int, username: String, password: CharArray?) {
         preferences.edit()
             .putString(KEY_HOST, host.trim())
@@ -98,8 +116,10 @@ class ResearchServerStore(context: Context) {
         return generator.generateKey()
     }
 
-    private companion object {
-        const val PREFS = "research-server"
+    companion object {
+        const val TRANSPORT_RFCOMM = "rfcomm"
+        const val TRANSPORT_TUNNEL = "mybmw_tunnel"
+        private const val PREFS = "research-server"
         const val KEY_HOST = "host"
         const val KEY_PORT = "port"
         const val KEY_USER = "username"
@@ -107,5 +127,10 @@ class ResearchServerStore(context: Context) {
         const val ANDROID_KEYSTORE = "AndroidKeyStore"
         const val TRANSFORMATION = "AES/GCM/NoPadding"
         const val GCM_IV_LENGTH = 12
+        const val KEY_TUNNEL_HOST = "tunnel_host"
+        const val KEY_TUNNEL_PORT = "tunnel_port"
+        const val KEY_LINK_TRANSPORT = "link_transport"
+        const val DEFAULT_TUNNEL_HOST = "127.0.0.1"
+        const val DEFAULT_TUNNEL_PORT = 4004
     }
 }

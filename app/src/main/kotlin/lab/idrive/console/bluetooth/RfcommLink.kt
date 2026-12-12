@@ -5,6 +5,7 @@ import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothSocket
 import lab.idrive.capture.CapturePipeline
+import lab.idrive.console.link.ResearchLink
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -26,14 +27,14 @@ class RfcommLink(
     private val onOpen: () -> Unit,
     /** When true, [BluetoothSocket.connect] was already called (e.g. channel failover). */
     private val socketAlreadyConnected: Boolean = false,
-) {
-    val capture: CapturePipeline get() = pipeline
+) : ResearchLink {
+    override val capture: CapturePipeline get() = pipeline
 
-    fun close() {
+    override fun close() {
         runCatching { socket.close() }
     }
 
-    fun send(bytes: ByteArray): Boolean {
+    override fun send(bytes: ByteArray): Boolean {
         if (!socket.isConnected) {
             return false
         }

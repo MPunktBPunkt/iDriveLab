@@ -10,6 +10,7 @@ import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
 import lab.idrive.session.LinkProfiles
 import lab.idrive.protocol.stream.ResearchStreamDecoder
 import lab.idrive.protocol.stream.StreamItem
+import lab.idrive.protocol.stream.StreamMode
 import lab.idrive.protocol.stream.inlineHex
 import lab.idrive.session.EventNames
 import lab.idrive.session.RecordingSession
@@ -23,10 +24,11 @@ import java.time.format.DateTimeFormatter
  */
 class CapturePipeline(
     private val recording: RecordingSession,
+    streamMode: StreamMode = StreamMode.BCL_RFCOMM,
     private val clock: () -> Instant = { Instant.now() },
 ) {
-    private val fromHeadUnit = ResearchStreamDecoder()
-    private val toHeadUnit = ResearchStreamDecoder()
+    private val fromHeadUnit = ResearchStreamDecoder(streamMode)
+    private val toHeadUnit = ResearchStreamDecoder(streamMode)
     private val gate = Any()
     private var closed = false
 
@@ -66,6 +68,31 @@ class CapturePipeline(
                     semantic = mapOf(
                         "note" to "RFCOMM socket opened. Kanal-Failover 6→10 erfolgt beim Verbinden per Kanal.",
                     ),
+                    evidence = "OBSERVED",
+                    unknown = false,
+                ),
+            ),
+        )
+    }
+
+    fun tcpTunnelOpen(host: String, port: Int, brand: String? = null) = synchronized(gate) {
+        record(
+            direction = Direction.LOCAL,
+            bytes = null,
+            items = listOf(
+                StreamItem(
+                    name = EventNames.TCP_TUNNEL_OPEN,
+                    raw = null,
+                    protocol = mapOf("host" to host, "port" to port.toString()),
+                    semantic = buildMap {
+                        put(
+                            "note",
+                            "TCP Etch tunnel (myBMW/Connected localhost proxy). Kein BCL-INIT in iDriveLab.",
+                        )
+                        if (!brand.isNullOrBlank()) {
+                            put("brand", brand)
+                        }
+                    },
                     evidence = "OBSERVED",
                     unknown = false,
                 ),

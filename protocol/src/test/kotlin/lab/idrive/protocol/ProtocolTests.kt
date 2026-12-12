@@ -335,8 +335,31 @@ class MenuAndRegisterTest {
             MenuCalls.LINES.map { (model, text) -> MenuCalls.setLine(id++, model, text) }
         val methods = frames.map { typeOf(it) }
         assertEquals(
-            listOf("am_create", "am_registerApp", "rhmi_setData", "rhmi_setData", "rhmi_setData", "rhmi_setData"),
+            listOf(
+                "am_create",
+                "am_registerApp",
+                "rhmi_setData",
+                "rhmi_setData",
+                "rhmi_setData",
+                "rhmi_setData",
+            ),
             methods,
+        )
+        val withHandler = listOf(MenuCalls.amCreate(id++)) +
+            listOf(MenuCalls.amAddAppEventHandler(id++, 10)) +
+            listOf(MenuCalls.amRegister(id++, 10)) +
+            MenuCalls.LINES.map { (model, text) -> MenuCalls.setLine(id++, model, text) }
+        assertEquals(
+            listOf(
+                "am_create",
+                "am_addAppEventHandler",
+                "am_registerApp",
+                "rhmi_setData",
+                "rhmi_setData",
+                "rhmi_setData",
+                "rhmi_setData",
+            ),
+            withHandler.map { typeOf(it) },
         )
         val register = String(frames[1], Charsets.ISO_8859_1)
         assertTrue(register.contains(MenuCalls.APP_NAME))

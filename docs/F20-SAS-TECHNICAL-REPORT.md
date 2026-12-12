@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.29** Golden-Wire-Operatorpfad + Validity-Hinweis).  
+Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.30** Epistemik Golden-Wire / NotAfter-Formulierung).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -254,7 +254,7 @@ Für **alle** `appName`-Kandidaten identisch:
 **Interpretation:**
 
 - **`certificateCount=2` + APP_AUTH=`BMWTouchCommand_Connection`** widerlegt die einfache Hypothese „iDriveLab hat überhaupt kein APP_AUTH-Material“. Die Frage ist jetzt: **Warum akzeptiert der F20 dieses konkrete APP/APP_AUTH-Bündel nicht?**
-- Plausible Ursachen (**HYPOTHESIS**, nicht bewiesen): falsche APP/APP_AUTH-Kombination; CMS/PKCS#7-Form ≠ Kit-Merge; Credential-Bindung an `lab.idrive.console`/Session; HU-Fehlertext *invalid or expired* kann auch Kette/Kontext meinen — **`cert_probe_validity`** prüft NotAfter offline.
+- Plausible Ursachen (**HYPOTHESIS**, nicht bewiesen): **effektive PKCS#7-Credential-Konstruktion** (APP + APP_AUTH + CMS/Ketten/CRL/Reihenfolge, nicht nur APP-CN); Abweichung vom feldbewährten B3-Bündel; Credential-Bindung an Session/Kontext. HU-Text *invalid or expired* ist **unspezifisch** — NotAfter allein erklärt den Reject nicht (B3: gleiches APP_AUTH-Leaf, Challenge + 18/18 VERIFY); die konkrete HU-Validierung bleibt **UNKNOWN**.
 - **Unbewiesen:** dass `getCertificates()`-Output „ungemergt“ im Kit-Sinn ist (könnte OEM-intern bereits konstruiert sein).
 - **appName-Sweep:** experimentell **REJECTED** — 7× gleiche SHA, danach Rate-Limit (`174846`); `175625` unter Cooldown kein sauberer Datenpunkt.
 - **Kit-Merge** (inkl. externes `sas-app.p7b`) am F20: **noch nicht** erfolgreich (keine Challenge).
@@ -329,7 +329,7 @@ Für **alle** `appName`-Kandidaten identisch:
 | `appName`-Sweep ändert OEM-Bundle-SHA | **REJECTED** (0.3.15 Inbox) |
 | APP_AUTH-Leaf fehlt in OEM-Bundle | **REJECTED** (TouchCommand_Connection in Inbox) |
 | Kit-Merge liefert F20-Challenge | **HYPOTHESIS** (ungetestet am F20) |
-| Leaf tatsächlich abgelaufen (NotAfter) | **UNKNOWN** (HU-Text allein reicht nicht) |
+| Leaf tatsächlich abgelaufen (NotAfter) als **alleinige** HU-Ursache | **REJECTED** (B3 mit gleichem APP_AUTH-Leaf); HU-Regelwerk insgesamt **UNKNOWN** |
 | `signChallenge` ist aktueller Blocker | **REJECTED** (keine Challenge) |
 | myBMW ist protokollpflichtig | **REJECTED**; Implementierungsträger **FACT** |
 
@@ -375,7 +375,7 @@ Implementierung: `OemSecurityBridge` (`app/.../security/OemSecurityBridge.kt`), 
    | `strategyId` | Bedeutung |
    | --- | --- |
    | `oem_getCertificates` | Unverändertes OEM-Bündel |
-   | `oem_merge_split_get_cert` | Kit-ähnliches Repack: APP + APP_AUTH aus `getCertificates` splitten/mergen (**3244 B**, SHA **`0c476613c33d1683`** auf OnePlus Dez. 2026) |
+   | `oem_merge_split_get_cert` | **iDriveLab-Implementierung:** APP + APP_AUTH aus OEM-`getCertificates` splitten/neu mergen (**3244 B**, SHA **`0c476613c33d1683`**) — **nicht** identisch mit produktivem IDriveConnectKit-`mergeBMWCert` / B3-Wire (~6084 B, `84ed0a04…`) |
    | `oem_loadAppCert` | Nur `loadAppCert`, falls Material |
    | `oem_merge_bmw_cert` / `_rev` | `mergeBMWCert(get, load)` wie Kit-Audit |
    | `kit_merge_external_app_p7b` | externes `sas-app.p7b` + OEM-Connection |
@@ -490,7 +490,7 @@ python3 scripts/verify-sas-sign-response.py \
 python3 scripts/inventory-sas-leaves.py --json docs/examples/sas-leaf-inventory-20261212.json
 ```
 
-**B3 Golden-Wire (Felddiskriminator):** Wenn die HU das B3-PKCS#7 (`SHA 84ed0a04…`, ~6 k PEM) akzeptiert, OEM-3252 aber nicht, liegt der Blocker bei **OEM-Merge/APP-Leaf**, nicht bei pauschalem „Expiry“. TouchCommand-`NotAfter` 2015 allein erklärt **nicht** den HU-Reject (B3: 18/18 RSA gegen dasselbe APP_AUTH-Leaf). Operator: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md).
+**B3 Golden-Wire (Felddiskriminator):** Vergleich B3 (`84ed0a04…`) vs. OEM-3252 (`4b6ac182…`) am gleichen F20-Pfad. **Challenge bei Golden** → starkes Indiz, dass Phase-A-Mechanik und dieses Credential zusammenpassen; **primärer** Forschungsgegenstand wird die **Differenz der PKCS#7-Konstruktion** (CMS, Ketten, Leaves), nicht erneuter OEM-Sweep. **Golden auch rejected** → Credential-/Deploy-Annahmen neu bewerten. HU-Text *invalid or expired*: siehe Formulierung in [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md). Operator-Pflicht: Offline-Inventar **vor** Wire.
 
 **Hinweis B3-Referenzdatei:** Rohextrakt aus `d4918fa…phone-to-hu.bin` kann **BCL-Binary** im PEM mischen → OpenSSL fail. `prepare-b3-golden-bundle.sh` bevorzugt `FIELD_B3_GATEB/forensic/SAS_CERTIFICATE.{p7b,der}`; sonst blockweise Extraktion mit OpenSSL-Check in `extract-sas-wire-reference.sh`.
 
@@ -504,7 +504,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | `sas-app-multimedia-bmw.p7b` | `bmwconnected…bmw_usa_00.00.02` / `93803aafba3e7641` | — |
 | `sas-app-basecore-bmw.p7b` | `bmw_one_app___basecore_00.00.14` / `5c65d571caa787d8` | — |
 
-**Befund:** Weder multimedia noch basecore APP-SPki entspricht dem Desk-APP-Leaf (**Fall C** Richtung MyBMW/Connected-APK, nicht noch ein F20-Versuch mit AAIdrive-Assets). APP_AUTH TouchCommand ist im OEM-Bundle vorhanden; offen ist die **Kombination** (APP + APP_AUTH + CMS) und HU-Bindung.
+**Befund:** Unterschiede B3 vs. OEM vs. `oem_merge_split_get_cert` betreffen **nicht nur** den APP-Leaf (Containergröße, CMS, Encoding, Ketten/CRLs). Multimedia/basecore APP-SPKI ≠ Desk-APP-Leaf (**Fall C**). APP_AUTH TouchCommand im OEM-Bundle vorhanden; offen bleibt die **gesamte effektive Credential-Konstruktion** und HU-Kontext.
 
 #### Geplante Claim-Einträge (technology-audit)
 
@@ -537,10 +537,13 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 #### Nächste Operator-Reihenfolge (F20)
 
-1. Wire-Policy **0.3.28** bestätigt (`150536`) — weiter **ein** Wire (`oem_getCertificates`); kein `wire-multi-sweep.flag` ohne Grund.
-2. **Cooldown** nach jedem Reject; kein erneuter Login-Versuch „zum Testen“.
-3. **Golden-Wire** (ein Versuch nach Cooldown): `prepare-b3-golden-bundle.sh` → `deploy-sas-bundle.sh` → Anmelden → Inbox ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)).
-4. Parallel offline: **APP-Leaf / `sas-app.p7b`** aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein; kein appName-Sweep).
+**Strategie:** Kein weiterer normaler OEM-/appName-Sweep zur „Treffer-Jagd“ — kontrolliertes **Credential-Differenz**-Experiment (Negativwissen dokumentiert).
+
+1. Offline: Golden parsebar + `inventory-sas-leaves.py` (Golden, OEM-3252, Repack, `sas-app.p7b`); SPKI-Vergleich APP_AUTH / APP.
+2. **Ein** Golden-Wire nach Cooldown: `prepare-b3-golden-bundle.sh` → `deploy-sas-bundle.sh` → Anmelden → Inbox ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)).
+3. Entscheidungsbaum: Challenge → Differential-PKCS#7; gleicher Reject → Credential-/Feld-Annahme prüfen; Rate-Limit/Hang → keine inhaltliche Wertung.
+4. Bei Golden-Challenge: vollständiger Snapshot (P7B/Challenge/Signatur/Verify/Login), **danach** gezielte CMS-Analyse — nicht sofort weiterer F20-Trial.
+5. Parallel desk: MyBMW-**APP**-Leaf vs. B3 (nicht multimedia/basecore allein).
 
 ---
 
