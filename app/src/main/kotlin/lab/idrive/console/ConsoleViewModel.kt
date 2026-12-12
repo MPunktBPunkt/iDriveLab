@@ -175,6 +175,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var certWireIndex: Int = 0
     private var certWireActive: Boolean = false
     private var persistedHuChallengeHex: String = ""
+    private var deskJournalRecording: lab.idrive.session.RecordingSession? = null
+    private var deskJournalCapture: CapturePipeline? = null
+    private val sasJournalLock = Any()
     private var probe = ProbePlan.EMPTY
     private var transfer: Job? = null
 
@@ -297,6 +300,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     append(" — Ohne OEM-Signatur kein sinnvoller F20/Sim-Login.")
                 }
             }
+            logSasMaterialSnapshot("cert_test_local")
             uiState.update { it.copy(notice = notice) }
         }
     }
@@ -454,6 +458,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         btAclUp = false,
                     )
                 }
+                finalizeDeskJournalSession("connect_started")
                 val created = store.create(
                     NewSession(
                         phone = PhoneInfo(
@@ -927,6 +932,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }
+        logSasMaterialSnapshot("wire_cert_published")
     }
 
     private fun publishSasChallenge(challengeHex: String, fromHu: Boolean = false) {
@@ -1387,6 +1393,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         watchdogJob?.cancel()
         link?.close()
         linkJob?.cancel()
+        finalizeDeskJournalSession("viewmodel_cleared")
         security.release()
         CaptureForegroundService.stop(getApplication())
         super.onCleared()
@@ -1399,7 +1406,76 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         if (!semantic.containsKey("step")) {
             semantic["step"] = step
         }
-        link?.capture?.sasAuth(semantic)
+        runCatching { sasAuthCapture().sasAuth(semantic) }
+    }
+
+    private fun sasAuthCapture(): CapturePipeline {
+        link?.capture?.let { return it }
+        synchronized(sasJournalLock) {
+            deskJournalCapture?.let { return it }
+            deskJournalRecording?.let { existing ->
+                return CapturePipeline(existing).also { deskJournalCapture = it }
+            }
+            val created = store.create(
+                NewSession(
+                    phone = PhoneInfo(
+                        manufacturer = android.os.Build.MANUFACTURER,
+                        model = android.os.Build.MODEL,
+                        sdkInt = android.os.Build.VERSION.SDK_INT,
+                    ),
+                    bluetooth = BluetoothEndpoint(
+                        name = "desk-sas-journal",
+                        address = "00:00:00:00:00:00",
+                    ),
+                    appVersion = BuildConfig.VERSION_NAME,
+                    startedAt = Instant.now(),
+                ),
+            )
+            deskJournalRecording = created
+            val pipeline = CapturePipeline(created)
+            deskJournalCapture = pipeline
+            pipeline.bluetoothConnected("desk-sas-journal", "00:00:00:00:00:00")
+            pipeline.sasAuth(
+                mapOf(
+                    "step" to "desk_journal_opened",
+                    "note" to "LOCAL SAS_AUTH without RFCOMM; upload this session to analyze desk tests.",
+                ),
+            )
+            viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
+            return pipeline
+        }
+    }
+
+    private fun finalizeDeskJournalSession(reason: String) {
+        synchronized(sasJournalLock) {
+            deskJournalCapture?.close(reason)
+            deskJournalCapture = null
+            deskJournalRecording?.close(Instant.now())
+            deskJournalRecording = null
+        }
+    }
+
+    private fun logSasMaterialSnapshot(trigger: String) {
+        val material = uiState.value.sasMaterial
+        val fields = linkedMapOf(
+            "trigger" to trigger,
+            "certHex" to material.certHex,
+            "certByteLength" to material.certByteLength.takeIf { it > 0 }?.toString().orEmpty(),
+            "certSha256Prefix" to material.certSha256Prefix,
+            "strategyId" to material.strategyId,
+            "appNameUsed" to material.appNameUsed,
+            "challengeHex" to material.challengeHex,
+            "huChallengeHex" to material.huChallengeHex,
+            "signTestB3" to material.signTestB3,
+            "signTestHu" to material.signTestHu,
+            "referenceCompare" to material.referenceCompare,
+            "referenceSha256Prefix" to material.referenceSha256Prefix,
+            "certificateError" to material.certificateError,
+        ).filterValues { it.isNotBlank() }
+        if (fields.size <= 1) {
+            return
+        }
+        logSasAuth("sas_material_snapshot", fields)
     }
 
     private fun certDiagnostics(): Map<String, String> {
@@ -1472,6 +1548,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 certWireActive = false
                 val pending = challengeHex
                 publishSasChallenge(pending, fromHu = true)
+                logSasMaterialSnapshot("hu_challenge_received")
                 val challengeBytes = hexToBytes(pending).getOrNull()
                 logSasAuth(
                     "challenge_received",
