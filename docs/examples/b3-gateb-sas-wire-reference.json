@@ -1,0 +1,25 @@
+{
+  "schema": "idrivelab-sas-wire-reference",
+  "evidenceId": "FIELD_B3_GATEB_20261121T112446Z",
+  "note": "Golden wire PKCS#7 from AAIdrive/MyBMW path (not lab.idrive.console OEM-only). Challenge is HU-random per login — compare certs only.",
+  "extract": {
+    "script": "scripts/extract-sas-wire-reference.sh",
+    "defaultOutput": "~/idrive-lab/dist/b3-gateb-reference.p7b",
+    "phonePath": "files/secrets/sas-reference.p7b"
+  },
+  "measuredFromCapture": {
+    "captureRunId": "d4918fa5061e425d8f165e9a1d34c356",
+    "captureRoot": "~/idrivesim-captures/d4918fa5061e425d8f165e9a1d34c356",
+    "wirePkcs7PemBytes": 6084,
+    "sha256Prefix": "84ed0a045208bc7a",
+    "exampleChallengeHex": "0d92ddbdf2dca3b3bdfd1ba935c91af",
+    "signerCn": "a4a_app_BMWTouchCommand_Connection_00.00.10"
+  },
+  "idriveLabOemBaselineDec2026": {
+    "strategy": "oem_getCertificates",
+    "certByteLength": 3252,
+    "sha256Prefix": "4b6ac182355c923d",
+    "expectedMatchB3": false,
+    "reason": "B3 bundle ~6k PEM merged APP+APP_AUTH; lab OEM PKCS#7 is shorter and different APP leaf (PIA_KML_VOICE)."
+  }
+}

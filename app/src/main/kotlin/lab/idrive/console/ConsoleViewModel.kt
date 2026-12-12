@@ -35,6 +35,8 @@ import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
 import lab.idrive.domain.ProbePlan
+import lab.idrive.console.security.CertReferenceCompare
+import lab.idrive.console.security.SasWireReference
 import lab.idrive.console.security.CertStrategy
 import lab.idrive.console.security.OemSecurityBridge
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
@@ -101,12 +103,18 @@ data class RegisterRow(
 /** Last wire PKCS#7 and HU challenge for inspection in Kontext (copy-friendly hex). */
 data class SasMaterialSnapshot(
     val challengeHex: String = "",
+    /** Last 16-byte challenge from the HU (kept across reconnect for Kontext sign re-test). */
+    val huChallengeHex: String = "",
     val certHex: String = "",
     val certSha256Prefix: String = "",
     val certByteLength: Int = 0,
     val strategyId: String = "",
     val appNameUsed: String = "",
     val certificateError: String = "",
+    val referenceSha256Prefix: String = "",
+    val referenceCompare: String = "",
+    val signTestB3: String = "",
+    val signTestHu: String = "",
 )
 
 data class ConsoleUiState(
@@ -166,6 +174,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var certWireStrategies: List<CertStrategy> = emptyList()
     private var certWireIndex: Int = 0
     private var certWireActive: Boolean = false
+    private var persistedHuChallengeHex: String = ""
     private var probe = ProbePlan.EMPTY
     private var transfer: Job? = null
 
@@ -188,9 +197,146 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         uiState.update { it.copy(tab = tab) }
         when (tab) {
             ConsoleTab.SESSIONS -> viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
-            ConsoleTab.SETTINGS -> refreshSettingsSnapshot()
+            ConsoleTab.KONTEXT,
+            ConsoleTab.SETTINGS,
+            -> refreshSettingsSnapshot()
             else -> Unit
         }
+    }
+
+    fun sasCertTestEnabled(): Boolean = security.installedOemPackages().isNotEmpty()
+
+    fun testCertificate() {
+        if (!sasCertTestEnabled()) {
+            showNotice(
+                "SAS-Test braucht sichtbare myBMW-App (signChallenge läuft nur über OEM).",
+            )
+            return
+        }
+        val auth = uiState.value.authPhase
+        if (certWireActive || auth == AuthPhase.CERT_SENT || auth == AuthPhase.SIGNING) {
+            showNotice("Anmeldung läuft — SAS-Test kurz warten oder abbrechen.")
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            uiState.update {
+                it.copy(notice = "Lokaler SAS-Test: PKCS#7 + signChallenge (ohne HU)…")
+            }
+            val strategy = security.prepareLocalTestCertificate().getOrElse { error ->
+                logSasAuth(
+                    "cert_test_local_failed",
+                    mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
+                )
+                uiState.update {
+                    it.copy(notice = error.message ?: "SAS-Test: Zertifikat fehlgeschlagen")
+                }
+                return@launch
+            }
+            logLocalCertProbes()
+            val b3ChallengeHex = SasWireReference.B3_EXAMPLE_CHALLENGE_HEX
+            val huChallengeHex = persistedHuChallengeHex
+            mergeSasMaterialFromCert(
+                cert = strategy.certBytes,
+                certSha256Prefix = strategy.certSha256Prefix,
+                certByteLength = strategy.certByteLength,
+                strategyId = strategy.strategyId,
+                appNameUsed = strategy.appName,
+            )
+            publishSasChallenge(b3ChallengeHex, fromHu = false)
+            publishHuChallengeSnapshot(huChallengeHex)
+            val extra = linkedMapOf(
+                "challengeHex" to b3ChallengeHex,
+                "challengeSource" to SasWireReference.B3_CHALLENGE_SOURCE,
+                "localOnly" to "true",
+            )
+            if (huChallengeHex.isNotBlank()) {
+                extra["huChallengeHex"] = huChallengeHex
+            }
+            extra.putAll(strategy.toSemantic())
+            extra.putAll(certDiagnostics())
+            val reference = CertReferenceCompare.referenceBytes(getApplication<Application>().filesDir)
+            if (reference != null) {
+                val refMeta = CertReferenceCompare.compare(strategy.certBytes, reference)
+                logSasAuth("cert_reference_compare", refMeta)
+                extra.putAll(refMeta)
+            }
+            logSasAuth("cert_test_local", extra)
+
+            val signB3 = runLocalSignTest(b3ChallengeHex, SasWireReference.B3_CHALLENGE_SOURCE)
+            val signHu = if (huChallengeHex.isNotBlank() && !huChallengeHex.equals(b3ChallengeHex, true)) {
+                runLocalSignTest(huChallengeHex, "hu_last_wire")
+            } else {
+                null
+            }
+            uiState.update {
+                it.copy(
+                    sasMaterial = it.sasMaterial.copy(
+                        signTestB3 = signB3,
+                        signTestHu = signHu ?: if (huChallengeHex.isBlank()) {
+                            "— (keine HU-Challenge gespeichert)"
+                        } else {
+                            "— (identisch mit B3-Beispiel)"
+                        },
+                    ),
+                )
+            }
+
+            val refLine = uiState.value.sasMaterial.referenceCompare
+            val b3Ok = signB3.startsWith("OK ")
+            val huOk = signHu?.startsWith("OK ") == true
+            val notice = buildString {
+                append("PKCS#7 ${strategy.certByteLength} B · ${strategy.strategyId}")
+                if (refLine.isNotBlank()) append(" · Ref $refLine")
+                append(". B3-sign: ")
+                append(if (b3Ok) signB3 else "FEHLER ($signB3)")
+                if (huChallengeHex.isNotBlank() && signHu != null) {
+                    append(" · HU-sign: ")
+                    append(if (huOk) signHu else "FEHLER ($signHu)")
+                }
+                if (!b3Ok) {
+                    append(" — Ohne OEM-Signatur kein sinnvoller F20/Sim-Login.")
+                }
+            }
+            uiState.update { it.copy(notice = notice) }
+        }
+    }
+
+    private fun runLocalSignTest(challengeHex: String, challengeSource: String): String {
+        val challenge = hexToBytes(challengeHex).getOrElse { error ->
+            val msg = error.message ?: "Challenge ungültig"
+            logSasAuth(
+                "sign_test_local_failed",
+                mapOf(
+                    "challengeSource" to challengeSource,
+                    "challengeHex" to challengeHex,
+                    "error" to msg.take(180),
+                ),
+            )
+            return "FEHLER: $msg"
+        }
+        val signature = security.signChallenge(challenge).getOrElse { error ->
+            val msg = error.message ?: error.javaClass.simpleName
+            logSasAuth(
+                "sign_test_local_failed",
+                mapOf(
+                    "challengeSource" to challengeSource,
+                    "challengeHex" to challengeHex,
+                    "error" to msg.take(180),
+                ) + certDiagnostics(),
+            )
+            return "FEHLER: ${msg.take(120)}"
+        }
+        logSasAuth(
+            "sign_test_local",
+            mapOf(
+                "challengeHex" to challengeHex,
+                "challengeSource" to challengeSource,
+                "responseByteLength" to signature.size.toString(),
+                "responseSha256Prefix" to lab.idrive.console.security.sha256Prefix(signature),
+                "localOnly" to "true",
+            ) + certDiagnostics(),
+        )
+        return "OK ${signature.size} B · SHA ${lab.idrive.console.security.sha256Prefix(signature)}…"
     }
 
     fun showNotice(message: String) {
@@ -303,7 +449,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         notice = "",
                         authPhase = AuthPhase.IDLE,
                         authDetail = "",
-                        sasMaterial = SasMaterialSnapshot(),
+                        sasMaterial = SasMaterialSnapshot(huChallengeHex = persistedHuChallengeHex),
                         registers = registerRows(),
                         btAclUp = false,
                     )
@@ -727,41 +873,81 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         bytes.joinToString(separator = "") { b -> "%02x".format(b) }
 
     private fun publishWireCert(strategy: CertStrategy) {
-        uiState.update {
-            it.copy(
-                sasMaterial = it.sasMaterial.copy(
-                    certHex = wireCertHex(strategy.certBytes),
-                    certSha256Prefix = strategy.certSha256Prefix,
-                    certByteLength = strategy.certByteLength,
-                    strategyId = strategy.strategyId,
-                    appNameUsed = strategy.appName,
-                    challengeHex = "",
-                    certificateError = "",
-                ),
-            )
-        }
+        mergeSasMaterialFromCert(
+            cert = strategy.certBytes,
+            certSha256Prefix = strategy.certSha256Prefix,
+            certByteLength = strategy.certByteLength,
+            strategyId = strategy.strategyId,
+            appNameUsed = strategy.appName,
+        )
     }
 
     private fun publishWireCert(cert: ByteArray) {
         val active = security.activeStrategy
+        mergeSasMaterialFromCert(
+            cert = cert,
+            certSha256Prefix = active?.certSha256Prefix
+                ?: lab.idrive.console.security.sha256Prefix(cert),
+            certByteLength = cert.size,
+            strategyId = active?.strategyId.orEmpty(),
+            appNameUsed = active?.appName.orEmpty(),
+        )
+    }
+
+    private fun mergeSasMaterialFromCert(
+        cert: ByteArray,
+        certSha256Prefix: String,
+        certByteLength: Int,
+        strategyId: String,
+        appNameUsed: String,
+    ) {
+        val reference = CertReferenceCompare.referenceBytes(getApplication<Application>().filesDir)
+        val refMeta = reference?.let { CertReferenceCompare.compare(cert, it) }
+        if (refMeta != null) {
+            logSasAuth("cert_reference_compare", refMeta)
+        }
         uiState.update {
             it.copy(
                 sasMaterial = it.sasMaterial.copy(
                     certHex = wireCertHex(cert),
-                    certSha256Prefix = active?.certSha256Prefix
-                        ?: lab.idrive.console.security.sha256Prefix(cert),
-                    certByteLength = cert.size,
-                    strategyId = active?.strategyId.orEmpty(),
-                    appNameUsed = active?.appName.orEmpty(),
+                    certSha256Prefix = certSha256Prefix,
+                    certByteLength = certByteLength,
+                    strategyId = strategyId,
+                    appNameUsed = appNameUsed,
                     challengeHex = "",
                     certificateError = "",
+                    signTestB3 = "",
+                    signTestHu = "",
+                    referenceSha256Prefix = refMeta?.get("referenceSha256Prefix").orEmpty(),
+                    referenceCompare = when {
+                        refMeta == null -> ""
+                        refMeta["byteIdentical"] == "true" -> "BYTE_IDENTICAL"
+                        else -> refMeta["materialRelationship"].orEmpty()
+                    },
                 ),
             )
         }
     }
 
-    private fun publishSasChallenge(challengeHex: String) {
-        uiState.update { it.copy(sasMaterial = it.sasMaterial.copy(challengeHex = challengeHex)) }
+    private fun publishSasChallenge(challengeHex: String, fromHu: Boolean = false) {
+        if (fromHu) {
+            persistedHuChallengeHex = challengeHex
+        }
+        uiState.update {
+            it.copy(
+                sasMaterial = it.sasMaterial.copy(
+                    challengeHex = challengeHex,
+                    huChallengeHex = if (fromHu) challengeHex else it.sasMaterial.huChallengeHex,
+                ),
+            )
+        }
+    }
+
+    private fun publishHuChallengeSnapshot(huChallengeHex: String) {
+        if (huChallengeHex.isBlank()) return
+        uiState.update {
+            it.copy(sasMaterial = it.sasMaterial.copy(huChallengeHex = huChallengeHex))
+        }
     }
 
     private fun publishSasCertError(message: String) {
@@ -1285,7 +1471,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 certWireActive = false
                 val pending = challengeHex
-                publishSasChallenge(pending)
+                publishSasChallenge(pending, fromHu = true)
                 val challengeBytes = hexToBytes(pending).getOrNull()
                 logSasAuth(
                     "challenge_received",

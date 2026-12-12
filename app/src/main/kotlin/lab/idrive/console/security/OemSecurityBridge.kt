@@ -93,6 +93,33 @@ class OemSecurityBridge(private val context: Context) {
         return found.toList()
     }
 
+    /**
+     * Preferred OEM PKCS#7 for display/compare — no [sas_certificate] write to the HU.
+     */
+    fun prepareLocalTestCertificate(): Result<CertStrategy> {
+        val clientPackage = context.packageName
+        if (bundleFile.isFile && bundleFile.length() > 0) {
+            val bytes = bundleFile.readBytes()
+            val strategy = CertStrategy("sas-bundle.p7b", clientPackage, 0, bytes)
+            activeStrategy = strategy
+            lastDiagnostics = SasOemDiagnostics(
+                certSource = "sas-bundle.p7b",
+                certByteLength = bytes.size,
+                certSha256Prefix = sha256Prefix(bytes),
+                clientPackage = clientPackage,
+            )
+            return Result.success(strategy)
+        }
+        if (installedOemPackages().isEmpty()) {
+            return Result.failure(IllegalStateException("Keine myBMW-App in der Paket-Sichtbarkeit."))
+        }
+        return buildVehicleCertStrategies().mapCatching { strategies ->
+            val pick = selectPreferredStrategy(strategies) ?: error("Keine SAS-Zertifikatsstrategie nach OEM-Sweep.")
+            activateStrategy(pick)
+            pick
+        }
+    }
+
     fun prepareCertificate(sweepVehicleAppNames: Boolean = false): Result<ByteArray> {
         val clientPackage = context.packageName
         lastCertProbes = emptyList()

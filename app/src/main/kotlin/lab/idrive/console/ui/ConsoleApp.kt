@@ -169,9 +169,11 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             phase = state.phase,
                             authPhase = state.authPhase,
                             sasMaterial = state.sasMaterial,
+                            sasCertTestEnabled = model.sasCertTestEnabled(),
                             registers = state.registers,
                             onMenu = model::offerMenu,
                             onRegisters = model::readRegisters,
+                            onTestCertificate = model::testCertificate,
                             onCopyNotice = { text -> model.showNotice(text) },
                         )
                         ConsoleTab.SESSIONS -> SessionTab(
@@ -571,9 +573,11 @@ private fun KontextTab(
     phase: LinkPhase,
     authPhase: AuthPhase,
     sasMaterial: SasMaterialSnapshot,
+    sasCertTestEnabled: Boolean,
     registers: List<RegisterRow>,
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
+    onTestCertificate: () -> Unit,
     onCopyNotice: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -602,6 +606,8 @@ private fun KontextTab(
         }
         SasMaterialCard(
             material = sasMaterial,
+            testEnabled = sasCertTestEnabled,
+            onTestCertificate = onTestCertificate,
             onCopy = { label, text ->
                 copyPlainText(context, label, text)
                 onCopyNotice("$label kopiert.")
@@ -619,13 +625,12 @@ private fun copyPlainText(context: Context, label: String, text: String) {
 @Composable
 private fun SasMaterialCard(
     material: SasMaterialSnapshot,
+    testEnabled: Boolean,
+    onTestCertificate: () -> Unit,
     onCopy: (label: String, text: String) -> Unit,
 ) {
     val hasCert = material.certHex.isNotBlank()
     val hasChallenge = material.challengeHex.isNotBlank()
-    if (!hasCert && !hasChallenge) {
-        return
-    }
     Column(
         Modifier
             .fillMaxWidth()
@@ -637,10 +642,34 @@ private fun SasMaterialCard(
     ) {
         Text("SAS-Material (Wire)", style = MaterialTheme.typography.titleMedium)
         Text(
-            "Hex des zuletzt gesendeten PKCS#7 und der HU-Challenge — zum Vergleich mit Inbox/Decoder.",
+            "Vor dem Auto: PKCS#7 erzeugen und signChallenge am Handy prüfen (B3-Referenz-Challenge). " +
+                "Nach kurzem Sim/F20-Lauf mit HU-Challenge wird dieselbe Challenge erneut signiert. " +
+                "Optional sas-reference.p7b zum PKCS#7-Vergleich.",
             color = Mist,
             style = MaterialTheme.typography.bodySmall,
         )
+        OutlinedButton(
+            onClick = onTestCertificate,
+            enabled = testEnabled,
+            shape = ControlShape,
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text("SAS testen (lokal)")
+        }
+        if (!testEnabled) {
+            Text(
+                "myBMW nicht sichtbar — signChallenge deaktiviert.",
+                color = Amber,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        if (!hasCert && !hasChallenge && material.signTestB3.isBlank()) {
+            Text(
+                "Noch kein Material — hier „SAS testen“ oder einmal am Sim anmelden (Challenge speichern).",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
         if (hasCert) {
             SasCopyBlock(
                 title = "Zertifikat (sas_certificate)",
@@ -668,16 +697,56 @@ private fun SasMaterialCard(
                     style = MaterialTheme.typography.bodySmall,
                 )
             }
+            if (material.referenceCompare.isNotBlank()) {
+                val refColor = if (material.referenceCompare == "BYTE_IDENTICAL") Signal else Amber
+                Text(
+                    buildString {
+                        append("Referenz sas-reference.p7b: ")
+                        append(material.referenceCompare)
+                        if (material.referenceSha256Prefix.isNotBlank()) {
+                            append(" (Ref SHA ${material.referenceSha256Prefix}…)")
+                        }
+                    },
+                    color = refColor,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+        if (material.huChallengeHex.isNotBlank() && material.huChallengeHex != material.challengeHex) {
+            SasCopyBlock(
+                title = "Challenge HU (gespeichert)",
+                meta = "${material.huChallengeHex.length / 2} B",
+                body = material.huChallengeHex,
+                previewChars = 64,
+                copyLabel = "SAS-HU-Challenge",
+                onCopy = onCopy,
+            )
         }
         if (hasChallenge) {
             SasCopyBlock(
-                title = "Challenge (16 Byte)",
+                title = if (material.challengeHex == material.huChallengeHex) {
+                    "Challenge (16 Byte, HU)"
+                } else {
+                    "Challenge (Anzeige / B3-Test)"
+                },
                 meta = "${material.challengeHex.length / 2} B",
                 body = material.challengeHex,
                 previewChars = 64,
                 copyLabel = "SAS-Challenge",
                 onCopy = onCopy,
             )
+        }
+        if (material.signTestB3.isNotBlank()) {
+            val b3Color = if (material.signTestB3.startsWith("OK ")) Signal else Fault
+            Text("signChallenge B3: ${material.signTestB3}", color = b3Color, style = MaterialTheme.typography.bodySmall)
+        }
+        if (material.signTestHu.isNotBlank()) {
+            val huColor = when {
+                material.signTestHu.startsWith("OK ") -> Signal
+                material.signTestHu.startsWith("—") -> Mist
+                else -> Fault
+            }
+            Text("signChallenge HU: ${material.signTestHu}", color = huColor, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
