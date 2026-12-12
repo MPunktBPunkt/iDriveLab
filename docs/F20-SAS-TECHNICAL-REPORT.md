@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (F20 Feldlauf `142710`, App **0.3.28** Wire-Policy).  
+Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.28** Wire-Policy verifiziert).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -508,7 +508,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | --- | --- | --- |
 | **C-SAS-006** | Lokale OEM-`signChallenge` verifiziert gegen **TouchCommand_Connection** APP_AUTH + B3-Digest | **ERREICHT** 12.12. `134922` (Desk), `135440` (frische Sim-Challenge) |
 | **C-SAS-007** | Kit-APP-Leaf SPKI ≡ B3-APP-Leaf SPKI | Leaf-Inventar nach sauberem B3-P7B |
-| **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | Ein One-Shot-Wire-Lauf |
+| **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | **OFFEN** — `150536`: One-Shot `oem_getCertificates` weiter **Fall A** |
 
 #### Ergebnisse 12.12.2026 (Sessions `134922`, `135029`, `135440`)
 
@@ -523,12 +523,20 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 - Offline **EXPIRED** auf TouchCommand-Leaf (2015); Sim akzeptiert `4b6ac182` dasselbe Tag → **Fall A** unverändert.
 - Detail: [lab-results-20261212-142710.md](lab-results-20261212-142710.md).
 
+#### F20 Feldlauf `20261212-150536` (0.3.28)
+
+- **vehicle-bmw**, ACL ok, Kanal 10: nach Dedup **`cert_wire_one_shot`** → nur **`oem_getCertificates`** (3252 B, SHA `4b6ac182355c923d`); `cert_validity_warning` (TouchCommand EXPIRED).
+- HU: *Certificate is invalid or expired.* — **keine** 16-Byte-Challenge, kein `sas_login`; `cert_wire_exhausted` ohne zweiten Probe (kein Rate-Limit wie bei `142710`).
+- **Challenge:** `null` am Wire; Desk/B3-Referenz `0d92ddbdf2dca3b3bdfd1ba935c91af6` nur für offline C-SAS-006, nicht HU-issued.
+- Vollständiges Wire-**`certHex`:** [session-20261212-150536-f20-sas-extract.json](examples/session-20261212-150536-f20-sas-extract.json).
+- Detail: [lab-results-20261212-150536.md](lab-results-20261212-150536.md).
+
 #### Nächste Operator-Reihenfolge (F20)
 
-1. App **0.3.28** — F20 default **ein** Wire (`oem_getCertificates`); Validity-Hinweis vor Anmeldung.
-2. Cooldown nach `142710`; dann ein Anmelden → Session + Status senden; kein `wire-multi-sweep.flag` ohne Grund.
+1. Wire-Policy **0.3.28** bestätigt (`150536`) — weiter **ein** Wire (`oem_getCertificates`); kein `wire-multi-sweep.flag` ohne Grund.
+2. **Cooldown** nach jedem Reject; kein erneuter Login-Versuch „zum Testen“.
 3. B3-Referenz-P7B **reparieren/deployen** → optional Verify auch gegen extrahiertes Feld-P7B.
-4. Bei weiterem Reject: APP-Leaf aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein).
+4. Nächster Hebel: **APP-Leaf / `sas-app.p7b`** aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein; nicht appName-Sweep).
 
 ---
 
@@ -544,6 +552,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
 | iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*`, Desk `20261212-110642` |
 | Desk-SAS Extract (KI) | `docs/examples/session-20261212-110642-desk-sas-extract.json` |
+| F20 Wire Extract `150536` | `docs/examples/session-20261212-150536-f20-sas-extract.json` |
 | Leaf-Inventar / Offline-Tools | `docs/examples/sas-leaf-inventory-20261212.json`, `scripts/inventory-sas-leaves.py`, `scripts/verify-sas-sign-response.py` |
 | iDriveSim Referenz | iDriveSim `F20-SAS-AUTHENTISIERUNG.md` (B3-Spine) |
 

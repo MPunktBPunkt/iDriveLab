@@ -77,7 +77,7 @@ Roh-PKCS#7 und private Schlüssel **nicht** in Logs oder Git.
 | `files/secrets/sas-app.p7b` | APP-P7B (z. B. aus AAIdrive/Connected) → Kit-Merge mit OEM-Connection |
 | `files/secrets/wire-one-shot.flag` | Leere Flag-Datei → nur **eine** Wire-Strategie pro Anmelden |
 | *(ab 0.3.28)* `vehicle-bmw` ohne Flag | Standard **ein** Versuch, bevorzugt `oem_getCertificates` (Sim-Parität) |
-| `files/secrets/wire-multi-sweep.flag` | Explizit mehrere SHA-Probes am F20 (Rate-Limit-Risiko, vgl. Session `142710`) |
+| `files/secrets/wire-multi-sweep.flag` | Explizit mehrere SHA-Probes am F20 (Rate-Limit-Risiko, vgl. `142710`; default one-shot bestätigt in `150536`) |
 
 ## Feld-Checkliste
 
