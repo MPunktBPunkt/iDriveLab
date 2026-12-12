@@ -19,3 +19,4 @@ captures/
 secrets.properties
 *.btsnoop
 session-*/
+__pycache__/
