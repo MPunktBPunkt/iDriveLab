@@ -779,9 +779,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     logSasAuth("cert_validity_warning", validity)
                     uiState.update {
                         it.copy(
-                            notice = "Offline: mindestens ein Leaf mit NotAfter in der Vergangenheit " +
-                                "(TouchCommand oft 2015 — HU-Text „invalid/expired“ plausibel). " +
-                                "Siehe cert_probe_validity in der Session.",
+                            notice = "Offline: mindestens ein Leaf mit NotAfter in der Vergangenheit. " +
+                                "HU-Text „invalid/expired“ ist unspezifisch (B3: TouchCommand trotzdem 18/18 Verify). " +
+                                "Siehe cert_probe_validity; Felddiskriminator: docs/F20-SAS-B3-GOLDEN-WIRE.md.",
                         )
                     }
                 }

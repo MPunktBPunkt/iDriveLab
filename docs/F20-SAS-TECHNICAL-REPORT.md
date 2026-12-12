@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.28** Wire-Policy verifiziert).  
+Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.29** Golden-Wire-Operatorpfad + Validity-Hinweis).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -474,7 +474,9 @@ Session `20261212-110642` enthält **kein** `responseHex` (App vor **0.3.26**). 
 | --- | --- |
 | `inventory-sas-leaves.py` | Leaf-für-Leaf: CN, SAS.CertificateType, Validity, **SPKI SHA-256** |
 | `verify-sas-sign-response.py` | RSA-MD5-Verify: Challenge + 512-B-Signatur + Referenz-P7B (APP_AUTH) |
-| `extract-sas-wire-reference.sh` | PKCS#7 aus Session/Bin (**nur Base64-Zeilen**, kein Binary im PEM) |
+| `extract-sas-wire-reference.sh` | PKCS#7 aus Session/Bin/Forensic DER; validierte PEM-Blöcke |
+| `prepare-b3-golden-bundle.sh` | B3-Golden → `~/idrive-lab/dist/sas-bundle-golden.p7b` |
+| `deploy-sas-bundle.sh` | `sas-bundle.p7b` / `sas-reference.p7b` auf Lab-Telefon |
 
 Beispiel nach Desk-Lauf mit **0.3.26+** (`responseHex` in `sign_test_local` / `sas_material_snapshot`):
 
@@ -488,7 +490,9 @@ python3 scripts/verify-sas-sign-response.py \
 python3 scripts/inventory-sas-leaves.py --json docs/examples/sas-leaf-inventory-20261212.json
 ```
 
-**Hinweis B3-Referenzdatei:** `~/idrive-lab/dist/b3-gateb-reference.p7b` (Stand 12.12.) enthält **Binary-Artefakte** im PEM-Body → OpenSSL kann nicht parsen. Referenz mit `extract-sas-wire-reference.sh` aus sauberer Capture **neu** erzeugen, oder `SAS_CERTIFICATE.der` / Golden-P7B aus technology-audit deployen (`files/secrets/sas-reference.p7b`).
+**B3 Golden-Wire (Felddiskriminator):** Wenn die HU das B3-PKCS#7 (`SHA 84ed0a04…`, ~6 k PEM) akzeptiert, OEM-3252 aber nicht, liegt der Blocker bei **OEM-Merge/APP-Leaf**, nicht bei pauschalem „Expiry“. TouchCommand-`NotAfter` 2015 allein erklärt **nicht** den HU-Reject (B3: 18/18 RSA gegen dasselbe APP_AUTH-Leaf). Operator: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md).
+
+**Hinweis B3-Referenzdatei:** Rohextrakt aus `d4918fa…phone-to-hu.bin` kann **BCL-Binary** im PEM mischen → OpenSSL fail. `prepare-b3-golden-bundle.sh` bevorzugt `FIELD_B3_GATEB/forensic/SAS_CERTIFICATE.{p7b,der}`; sonst blockweise Extraktion mit OpenSSL-Check in `extract-sas-wire-reference.sh`.
 
 #### Leaf-Inventar (12.12.2026, ohne parsebare B3-Datei)
 
@@ -535,8 +539,8 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 1. Wire-Policy **0.3.28** bestätigt (`150536`) — weiter **ein** Wire (`oem_getCertificates`); kein `wire-multi-sweep.flag` ohne Grund.
 2. **Cooldown** nach jedem Reject; kein erneuter Login-Versuch „zum Testen“.
-3. B3-Referenz-P7B **reparieren/deployen** → optional Verify auch gegen extrahiertes Feld-P7B.
-4. Nächster Hebel: **APP-Leaf / `sas-app.p7b`** aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein; nicht appName-Sweep).
+3. **Golden-Wire** (ein Versuch nach Cooldown): `prepare-b3-golden-bundle.sh` → `deploy-sas-bundle.sh` → Anmelden → Inbox ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)).
+4. Parallel offline: **APP-Leaf / `sas-app.p7b`** aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein; kein appName-Sweep).
 
 ---
 

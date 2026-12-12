@@ -85,4 +85,6 @@ Roh-PKCS#7 und private Schlüssel **nicht** in Logs oder Git.
 2. In `events.jsonl`: `cert_probe_validity`, `cert_material_compare`, dann `challenge_received` oder eine saubere HU-Ablehnung.
 3. Kein erneuter appName-Sweep; neues Credential = neues Merge-Ergebnis mit **neuer SHA**, dann ein Wire-Versuch.
 
+**Golden B3-Wire (Diskriminator):** [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md) — `prepare-b3-golden-bundle.sh`, `deploy-sas-bundle.sh` → `files/secrets/sas-bundle.p7b`.
+
 Siehe auch [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md) (Extraktion & `adb`), [F20-SAS-OBSERVED.md](F20-SAS-OBSERVED.md) und [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md).
