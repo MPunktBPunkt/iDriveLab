@@ -79,7 +79,7 @@ class CapturePipelineTest {
         val recording = SessionStore(root).create(
             NewSession(
                 phone = PhoneInfo("test", "test", 0),
-                bluetooth = BluetoothEndpoint("BMW 38304", "00:11:22:33:44:55"),
+                bluetooth = BluetoothEndpoint("BMW 38304", "00:1A:7D:DA:71:02"),
                 appVersion = "0.3.7",
                 startedAt = Instant.parse("2026-12-11T12:58:12Z"),
             ),
