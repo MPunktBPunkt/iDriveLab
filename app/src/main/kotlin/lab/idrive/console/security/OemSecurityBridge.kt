@@ -66,25 +66,45 @@ class OemSecurityBridge(private val context: Context) {
         if (hasManualBundle()) add("sas-bundle.p7b")
         if (hasExternalAppBundle()) add("sas-app.p7b")
         if (hasWireOneShot()) add("wire-one-shot")
+        if (File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile) add("wire-multi-sweep")
         if (File(context.filesDir, "secrets/sas-reference.p7b").isFile) add("sas-reference.p7b")
-    }.joinToString(", ").ifBlank { "nur OEM (keine secrets/* Dateien)" }
+    }.joinToString(", ").ifBlank { "nur OEM (F20: 1 Wire-Versuch standard)" }
 
     /**
-     * Vehicle wire order: Kit/high-value strategies first; optional single HU attempt.
+     * Vehicle wire order: Kit first; on F20 default **one** HU attempt (rate-limit safe).
+     * [vehicleBmwWire] prefers `oem_getCertificates` (Sim parity) over Kit-repack probes.
      */
-    fun planWireQueue(deduped: List<CertStrategy>): List<CertStrategy> {
+    fun planWireQueue(
+        deduped: List<CertStrategy>,
+        vehicleBmwWire: Boolean = false,
+    ): List<CertStrategy> {
         val sorted = deduped.sortedWith(
             compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }),
         )
         val kitExternal = sorted.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
-        val oneShot = hasWireOneShot() || kitExternal != null
+        val multiSweepFlag = File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile
+        val oneShot = hasWireOneShot() || kitExternal != null || (vehicleBmwWire && !multiSweepFlag)
         if (!oneShot) {
             return sorted
         }
-        val pick = kitExternal
-            ?: sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
-            ?: sorted.firstOrNull()
+        val pick = when {
+            kitExternal != null -> kitExternal
+            vehicleBmwWire ->
+                sorted.firstOrNull { it.strategyId == "oem_getCertificates" }
+                    ?: sorted.firstOrNull()
+            else ->
+                sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
+                    ?: sorted.firstOrNull()
+        }
         return listOfNotNull(pick)
+    }
+
+    fun wireQueueOneShotReason(vehicleBmwWire: Boolean): String = when {
+        hasWireOneShot() -> "wire-one-shot.flag"
+        hasExternalAppBundle() -> "sas-app.p7b_present"
+        vehicleBmwWire && !File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile ->
+            "vehicle_bmw_default_one_shot"
+        else -> "priority_pick"
     }
 
     fun installedOemPackages(): List<String> {

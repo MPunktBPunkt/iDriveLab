@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (Desk RSA-Verify **C-SAS-006**, iDriveSim SAS `20261212-135440`, App **0.3.27**).  
+Stand: **12. Dezember 2026** (F20 Feldlauf `142710`, App **0.3.28** Wire-Policy).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -211,7 +211,7 @@ Laut `nbt-evo-bt-control-plane-closure` und `bmw-sas-auth-field-crypto`:
 | Desk-Test | Kontext **„SAS testen (lokal)“** → Session `desk-sas-journal` mit `SAS_AUTH` + `certHex` Snapshot |
 | Kit-Override | `files/secrets/sas-app.p7b` (APP aus Connected/AAIdrive) + OEM-Connection-Leaf → `kit_merge_external_app_p7b` |
 | Offline | `cert_probe_validity` (NotBefore/NotAfter), `cert_material_compare` (get vs loadAppCert) |
-| Wire | SHA-Dedup, Stopp bei Rate-Limit; bei `sas-app.p7b` oder `wire-one-shot.flag` **ein** HU-Versuch |
+| Wire | F20: default **ein** HU-Versuch (`oem_getCertificates`); `wire-multi-sweep.flag` für Mehrfach-SHA |
 | Signatur | `signChallenge` nach `challenge_received` (Wire) oder B3-Referenz-Challenge (Desk) |
 | Diagnose | `SAS_AUTH` / `LAB_DIAG` in `events.jsonl`; Roh-PKCS#7 in Session-Uploads / extract JSON (§12) |
 
@@ -517,10 +517,16 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 - **Sim `135440`:** `btAclUp=true` → Challenge `8f873bb7…` → Login **accepted**; RSA-Verify **OK** mit `oem_getCertificates` (3252 B).
 - Feldbefund ausführlich: [lab-results-20261212-135440.md](lab-results-20261212-135440.md).
 
+#### F20 Feldlauf `20261212-142710` (0.3.27)
+
+- **vehicle-bmw**, ACL ok, Kanal 10: Sweep Probe 1 `oem_merge_split_get_cert` → *invalid or expired*; Probe 2 `oem_getCertificates` → *too many login attempts* (Rate-Limit nach Doppelversuch).
+- Offline **EXPIRED** auf TouchCommand-Leaf (2015); Sim akzeptiert `4b6ac182` dasselbe Tag → **Fall A** unverändert.
+- Detail: [lab-results-20261212-142710.md](lab-results-20261212-142710.md).
+
 #### Nächste Operator-Reihenfolge (F20)
 
-1. App **0.3.27** — Verbindung: `linkProfile`, ACL, F20-Checkliste in der Anmelde-Karte; Einstellungen zeigt `secrets/*`.
-2. F20-Fahrt: ein Anmeldeversuch (ggf. `wire-one-shot.flag`); Session + Status senden.
+1. App **0.3.28** — F20 default **ein** Wire (`oem_getCertificates`); Validity-Hinweis vor Anmeldung.
+2. Cooldown nach `142710`; dann ein Anmelden → Session + Status senden; kein `wire-multi-sweep.flag` ohne Grund.
 3. B3-Referenz-P7B **reparieren/deployen** → optional Verify auch gegen extrahiertes Feld-P7B.
 4. Bei weiterem Reject: APP-Leaf aus **MyBMW-APK** vs. B3-Leaf (nicht multimedia/basecore allein).
 

@@ -856,9 +856,10 @@ private fun AuthCard(
         }
         if (linked && vehicleBmw && authPhase == AuthPhase.IDLE) {
             Text(
-                "F20-Checkliste: BT im System „verbunden“, AAIdrive nicht am SPP, myBMW am Auto eingeloggt. " +
-                    "Ohne sas-bundle.p7b: Wire-Sweep (Rate-Limit beachten). " +
-                    "Ein Versuch: files/secrets/wire-one-shot.flag oder sas-app.p7b deployen.",
+                "F20-Checkliste: BT „verbunden“, AAIdrive nicht am SPP, myBMW eingeloggt. " +
+                    "Standard: **ein** sas_certificate (oem_getCertificates, wie Sim). " +
+                    "Mehrere Probes: files/secrets/wire-multi-sweep.flag (Rate-Limit!). " +
+                    "Kit-Test: sas-app.p7b oder sas-bundle.p7b.",
                 color = Amber,
                 style = MaterialTheme.typography.bodySmall,
             )

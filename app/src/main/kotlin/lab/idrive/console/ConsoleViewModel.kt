@@ -774,6 +774,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     return@launch
                 }
                 logLocalCertProbes()
+                val validity = security.lastGetCertificatesValidity
+                if (validity["anyLeafExpired"] == "true") {
+                    logSasAuth("cert_validity_warning", validity)
+                    uiState.update {
+                        it.copy(
+                            notice = "Offline: mindestens ein Leaf mit NotAfter in der Vergangenheit " +
+                                "(TouchCommand oft 2015 — HU-Text „invalid/expired“ plausibel). " +
+                                "Siehe cert_probe_validity in der Session.",
+                        )
+                    }
+                }
                 beginVehicleCertWireCampaign(current, strategies)
             } else {
                 val cert = security.prepareCertificate(sweepVehicleAppNames = false).getOrElse { error ->
@@ -869,7 +880,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 ),
             )
         }
-        val queue = security.planWireQueue(deduped)
+        val vehicleBmw = uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW
+        val queue = security.planWireQueue(deduped, vehicleBmwWire = vehicleBmw)
         if (queue.size < deduped.size) {
             logSasAuth(
                 "cert_wire_one_shot",
@@ -877,11 +889,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "wireTotalBefore" to deduped.size.toString(),
                     "wireTotalAfter" to queue.size.toString(),
                     "strategyId" to queue.firstOrNull()?.strategyId.orEmpty(),
-                    "reason" to when {
-                        security.hasWireOneShot() -> "wire-one-shot.flag"
-                        security.hasExternalAppBundle() -> "sas-app.p7b_present"
-                        else -> "priority_pick"
-                    },
+                    "reason" to security.wireQueueOneShotReason(vehicleBmw),
+                    "linkProfile" to uiState.value.linkProfile,
                 ),
             )
         }
@@ -1084,7 +1093,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         certWireIndex++
         viewModelScope.launch(Dispatchers.IO) {
-            delay(350)
+            val delayMs = if (uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW) 2_500L else 350L
+            delay(delayMs)
             if (!certWireActive) {
                 return@launch
             }
@@ -1623,10 +1633,16 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     publishSasCertError(detail)
                     if (certWireActive) {
                         synchronized(traffic) { wantAuth = false }
-                        if (detail.contains("too many login", ignoreCase = true)) {
-                            finishCertWireCampaignRejected(
-                                "HU Rate-Limit — Sweep gestoppt (nicht erneut senden). $detail",
-                            )
+                        val rateLimited = detail.contains("too many login", ignoreCase = true)
+                        val invalidCert = detail.contains("invalid or expired", ignoreCase = true)
+                        val vehicleBmw = uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW
+                        if (rateLimited || invalidCert || vehicleBmw) {
+                            val reason = when {
+                                rateLimited -> "HU Rate-Limit — Sweep gestoppt."
+                                invalidCert -> "Zertifikat abgelehnt — kein zweiter Wire-Versuch (Cooldown)."
+                                else -> "F20: ein Wire-Versuch pro Anmelden."
+                            }
+                            finishCertWireCampaignRejected("$reason $detail")
                         } else {
                             scheduleNextCertWireProbe()
                         }
