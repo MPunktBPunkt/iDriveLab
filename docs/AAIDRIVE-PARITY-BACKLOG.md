@@ -1,6 +1,6 @@
 # AAIdrive-Parität — Backlog iDriveLab
 
-Stand: **12. Dezember 2026** (Implementierung **0.3.34**). Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
+Stand: **13. Dezember 2026** (Implementierung **0.3.35**). Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
 
 Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
@@ -13,7 +13,7 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 | P0-1 | myBMW-Tunnel (`TCP_ETCH`) in iDriveLab | ✅ | 0.3.31+ |
 | P0-2 | Etch-Ping beim Tunnel-Open | ✅ | 0.3.32 `tunnel_etch_ping` |
 | P0-3 | Wire-Queue **CarProber-Priorität** am Tunnel (Kit-Merge vor `oem_getCertificates`) | ✅ | 0.3.33 |
-| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-bundle.p7b` / B3-Golden / `sas-app.p7b` + Merge) | ⬜ | Mensch + Inbox |
+| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-app.p7b` Kit-Merge + Tunnel) | 🚧 | [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md); App 0.3.35 erzwingt Pfad |
 | P0-5 | Nach `AUTHENTICATED`: Capabilities in Session + UI-Hinweis (`entryCount`) | ⬜ | Decoder vorhanden |
 
 ---

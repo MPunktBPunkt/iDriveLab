@@ -1047,7 +1047,43 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             if (vehicleSweep && !security.hasManualBundle()) {
-                val strategies = security.buildVehicleCertStrategies().getOrElse { error ->
+                if (!security.hasExternalAppBundle()) {
+                    val msg =
+                        "F20 SAS: files/secrets/sas-app.p7b fehlt. " +
+                            "Host: deploy-sas-app-p7b.sh (Kit-APP aus Connected). " +
+                            "Transport: myBMW-Tunnel (MyBMW hält BT). " +
+                            "Kein rohes getCertificates() mehr als Feldpfad."
+                    logSasAuth("cert_prepare_failed", mapOf("error" to "missing_sas_app_p7b"))
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = msg,
+                            notice = msg,
+                        )
+                    }
+                    return@launch
+                }
+                if (activeLinkEncoding != LinkEncoding.TCP_ETCH) {
+                    val hint =
+                        "F20 SAS: myBMW-Tunnel wählen (127.0.0.1:400x). " +
+                            "Direktes RFCOMM + Kit-Merge ist gesperrt — MyBMW muss den BT-Pfad halten."
+                    logSasAuth(
+                        "cert_field_transport_blocked",
+                        mapOf(
+                            "encoding" to activeLinkEncoding.name,
+                            "required" to LinkEncoding.TCP_ETCH.name,
+                        ),
+                    )
+                    uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = hint,
+                            notice = hint,
+                        )
+                    }
+                    return@launch
+                }
+                val strategies = security.buildVehicleCertStrategies(fieldSingleContext = true).getOrElse { error ->
                     logSasAuth(
                         "cert_prepare_failed",
                         mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
@@ -1171,11 +1207,20 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         val vehicleBmw = uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW
         val carProberWire = activeLinkEncoding == LinkEncoding.TCP_ETCH
+        val fieldKitMandatory = vehicleBmw && security.hasExternalAppBundle()
         val queue = security.planWireQueue(
             deduped,
             vehicleBmwWire = vehicleBmw && !carProberWire,
             carProberWire = carProberWire,
+            fieldKitMandatory = fieldKitMandatory,
         )
+        if (queue.isEmpty()) {
+            finishCertWireCampaignRejected(
+                "Keine Kit-Merge-Strategie (kit_merge_external_app_p7b). " +
+                    "sas-app.p7b und OEM-Connection prüfen — kein Fallback auf getCertificates().",
+            )
+            return
+        }
         if (queue.size < deduped.size) {
             logSasAuth(
                 "cert_wire_one_shot",
@@ -1186,9 +1231,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "reason" to security.wireQueueOneShotReason(
                         vehicleBmwWire = vehicleBmw && !carProberWire,
                         carProberWire = carProberWire,
+                        fieldKitMandatory = fieldKitMandatory,
                     ),
                     "linkProfile" to uiState.value.linkProfile,
                     "carProberWire" to carProberWire.toString(),
+                    "fieldKitMandatory" to fieldKitMandatory.toString(),
                 ),
             )
         }

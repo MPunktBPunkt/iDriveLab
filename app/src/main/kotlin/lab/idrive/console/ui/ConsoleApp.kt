@@ -915,10 +915,10 @@ private fun AuthCard(
         }
         if (linked && vehicleBmw && authPhase == AuthPhase.IDLE) {
             Text(
-                "F20-Checkliste: BT „verbunden“, AAIdrive nicht am SPP, myBMW eingeloggt. " +
-                    "Standard: **ein** sas_certificate (oem_getCertificates, wie Sim). " +
-                    "Mehrere Probes: files/secrets/wire-multi-sweep.flag (Rate-Limit!). " +
-                    "Kit-Test: sas-app.p7b oder sas-bundle.p7b.",
+                "F20 SAS: myBMW-Tunnel (4004–4008), MyBMW hält BT zum Auto. " +
+                    "files/secrets/sas-app.p7b + **ein** kit_merge_external_app_p7b (AAIdrive/Kit-Parität). " +
+                    "Kein rohes getCertificates(). Ausnahme: sas-bundle.p7b (Golden). " +
+                    "Offline: docs/F20-SAS-AAIDRIVE-WIRE-PLAN.md.",
                 color = Amber,
                 style = MaterialTheme.typography.bodySmall,
             )

@@ -124,6 +124,59 @@ def _date_line(dates: str, key: str) -> str:
     return ""
 
 
+def _x509_subject(pem_block: bytes) -> str:
+    with tempfile.NamedTemporaryFile(mode="wb", suffix=".pem", delete=False) as f:
+        f.write(pem_block)
+        path = f.name
+    try:
+        return _openssl(["openssl", "x509", "-in", path, "-noout", "-subject"])
+    finally:
+        Path(path).unlink(missing_ok=True)
+
+
+def _cert_der(pem_block: bytes) -> bytes:
+    with tempfile.NamedTemporaryFile(mode="wb", suffix=".pem", delete=False) as f:
+        f.write(pem_block)
+        path = f.name
+    try:
+        return subprocess.check_output(["openssl", "x509", "-in", path, "-outform", "DER"])
+    finally:
+        Path(path).unlink(missing_ok=True)
+
+
+def merge_bmw_cert(app_pem: bytes, bmw_pem: bytes) -> bytes | None:
+    """Port of PemCertMerge.mergeBmwCert — APP without a4a_root-ca + BMW connection leaves."""
+    app_blocks = split_pem_certificates(app_pem)
+    bmw_blocks = split_pem_certificates(bmw_pem)
+    app_filtered = [b for b in app_blocks if "a4a_root-ca" not in _x509_subject(b)]
+    connection = [b for b in bmw_blocks if "connection" in _x509_subject(b).lower()]
+    if not connection:
+        return None
+    seen: set[bytes] = set()
+    merged_blocks: list[bytes] = []
+    for block in app_filtered + connection:
+        der = _cert_der(block)
+        if der in seen:
+            continue
+        seen.add(der)
+        merged_blocks.append(block)
+    return _encode_pkcs7_pem(merged_blocks)
+
+
+def _encode_pkcs7_pem(cert_blocks: list[bytes]) -> bytes:
+    import base64
+
+    lines = ["-----BEGIN PKCS7-----"]
+    for block in cert_blocks:
+        lines.append("-----BEGIN CERTIFICATE-----")
+        der = _cert_der(block)
+        b64 = base64.encodebytes(der).decode("ascii").strip()
+        lines.append(b64)
+        lines.append("-----END CERTIFICATE-----")
+    lines.append("-----END PKCS7-----")
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
 def _sas_certificate_type(x509_text: str) -> str:
     match = re.search(r"SAS\.CertificateType[=:\s]+([A-Za-z0-9_]+)", x509_text)
     if match:

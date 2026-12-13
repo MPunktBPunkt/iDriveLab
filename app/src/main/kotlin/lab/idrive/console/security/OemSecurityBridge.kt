@@ -68,16 +68,17 @@ class OemSecurityBridge(private val context: Context) {
         if (hasWireOneShot()) add("wire-one-shot")
         if (File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile) add("wire-multi-sweep")
         if (File(context.filesDir, "secrets/sas-reference.p7b").isFile) add("sas-reference.p7b")
-    }.joinToString(", ").ifBlank { "nur OEM (F20: 1 Wire-Versuch standard)" }
+    }.joinToString(", ").ifBlank { "F20: sas-app.p7b + myBMW-Tunnel + Kit-Merge" }
 
     /**
-     * Vehicle wire order: Kit first; on F20 default **one** HU attempt (rate-limit safe).
-     * [vehicleBmwWire] prefers `oem_getCertificates` (Sim parity) over Kit-repack probes.
+     * Vehicle wire order: Kit-merge first (AAIdrive/Kit parity); F20 default **one** HU attempt.
+     * Raw `oem_getCertificates` is Sim-only — not the preferred F20 wire path when Kit merge exists.
      */
     fun planWireQueue(
         deduped: List<CertStrategy>,
         vehicleBmwWire: Boolean = false,
         carProberWire: Boolean = false,
+        fieldKitMandatory: Boolean = false,
     ): List<CertStrategy> {
         val sorted = deduped.sortedWith(
             compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }),
@@ -88,15 +89,17 @@ class OemSecurityBridge(private val context: Context) {
         if (!oneShot) {
             return sorted
         }
+        val kitPreferred = carProberWire || vehicleBmwWire
         val pick = when {
             kitExternal != null -> kitExternal
-            carProberWire ->
-                sorted.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
-                    ?: sorted.firstOrNull { it.strategyId.startsWith("oem_merge") }
-                    ?: sorted.firstOrNull()
-            vehicleBmwWire ->
-                sorted.firstOrNull { it.strategyId == "oem_getCertificates" }
-                    ?: sorted.firstOrNull()
+            kitPreferred ->
+                sorted.firstOrNull { it.strategyId.startsWith("oem_merge") }
+                    ?: if (fieldKitMandatory || hasExternalAppBundle()) {
+                        null
+                    } else {
+                        sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
+                            ?: sorted.firstOrNull()
+                    }
             else ->
                 sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
                     ?: sorted.firstOrNull()
@@ -107,12 +110,14 @@ class OemSecurityBridge(private val context: Context) {
     fun wireQueueOneShotReason(
         vehicleBmwWire: Boolean,
         carProberWire: Boolean = false,
+        fieldKitMandatory: Boolean = false,
     ): String = when {
-        carProberWire -> "mybmw_tunnel_car_prober_priority"
+        carProberWire -> "mybmw_tunnel_kit_one_shot"
+        fieldKitMandatory && hasExternalAppBundle() -> "vehicle_bmw_kit_merge_one_shot"
         hasWireOneShot() -> "wire-one-shot.flag"
         hasExternalAppBundle() -> "sas-app.p7b_present"
         vehicleBmwWire && !File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile ->
-            "vehicle_bmw_default_one_shot"
+            "vehicle_bmw_kit_priority_one_shot"
         else -> "priority_pick"
     }
 
@@ -200,7 +205,7 @@ class OemSecurityBridge(private val context: Context) {
      * Enumerates Kit-audit certificate paths per appName: getCertificates, loadAppCert, mergeBMWCert.
      * Does not contact the HU; wire proof remains a 16-byte challenge per strategy.
      */
-    fun buildVehicleCertStrategies(): Result<List<CertStrategy>> {
+    fun buildVehicleCertStrategies(fieldSingleContext: Boolean = false): Result<List<CertStrategy>> {
         val clientPackage = context.packageName
         return runCatching {
             ensureModuleLoaded(clientPackage).getOrThrow()
@@ -209,10 +214,14 @@ class OemSecurityBridge(private val context: Context) {
             lastLoadAppCertOrderNote = ""
             val strategies = mutableListOf<CertStrategy>()
             val attempts = mutableListOf<String>()
-            val appNames = VEHICLE_APP_NAME_ORDER
-                .plus(APP_NAME_CANDIDATES)
-                .plus(clientPackage)
-                .distinct()
+            val appNames = if (fieldSingleContext) {
+                listOf(clientPackage)
+            } else {
+                VEHICLE_APP_NAME_ORDER
+                    .plus(APP_NAME_CANDIDATES)
+                    .plus(clientPackage)
+                    .distinct()
+            }
             val clazz = moduleClass ?: error("Security-Modul nicht geladen.")
             val instance = module ?: error("Security-Modul nicht geladen.")
             for (appName in appNames) {
