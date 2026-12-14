@@ -10,6 +10,7 @@ import lab.idrive.capture.CapturePipeline
 import lab.idrive.console.bluetooth.BluetoothCatalog
 import lab.idrive.console.labagent.LabAgentClient
 import lab.idrive.console.bluetooth.BtDevice
+import lab.idrive.console.bluetooth.LabRfcommPreflight
 import lab.idrive.console.bluetooth.LinkPorts
 import lab.idrive.console.bluetooth.RfcommLink
 import lab.idrive.console.bluetooth.RfcommSockets
@@ -176,6 +177,10 @@ data class ConsoleUiState(
     /** Lab Agent (`lab.mobile.agent`) auf 127.0.0.1:18765 — siehe mobile/android-lab/AGENT-APK.md */
     val labAgentLine: String = "",
     val labAgentOk: Boolean = false,
+    /** Runtime BLUETOOTH_CONNECT/SCAN (Android 12+). Without this, bonded list stays empty. */
+    val bluetoothPermissionsOk: Boolean = false,
+    /** SPP competitor apps + optional Agent RFCOMM probe summary for the Link tab. */
+    val rfcommPreflightLine: String = "",
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -242,10 +247,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
         }
+        refreshBondedIfPermitted()
         viewModelScope.launch(Dispatchers.IO) {
             loadProbe()
             reloadSettings()
             refreshSessions()
+            refreshLinkPreflight()
             uiState.update { state ->
                 if (state.registers.all { it.reading.isEmpty() }) {
                     state.copy(registers = registerRows())
@@ -259,11 +266,68 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     fun selectTab(tab: ConsoleTab) {
         uiState.update { it.copy(tab = tab) }
         when (tab) {
+            ConsoleTab.LINK -> {
+                refreshBondedIfPermitted()
+                refreshLabAgent()
+                refreshLinkPreflight()
+            }
             ConsoleTab.SESSIONS -> viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
             ConsoleTab.KONTEXT,
             ConsoleTab.SETTINGS,
             -> refreshSettingsSnapshot()
             else -> Unit
+        }
+    }
+
+    fun onBluetoothPermissionsResult(granted: Boolean) {
+        uiState.update { it.copy(bluetoothPermissionsOk = granted) }
+        if (granted) {
+            refreshBonded()
+            refreshLinkPreflight()
+        } else {
+            uiState.update { it.copy(devices = emptyList(), rfcommPreflightLine = "") }
+        }
+    }
+
+    fun refreshBondedIfPermitted() {
+        val app = getApplication<Application>()
+        val ok = LabRfcommPreflight.hasBluetoothRuntimePermissions(app)
+        uiState.update { it.copy(bluetoothPermissionsOk = ok) }
+        if (ok) {
+            refreshBonded()
+        } else {
+            uiState.update { it.copy(devices = emptyList()) }
+        }
+    }
+
+    fun refreshLinkPreflight(peerAddress: String? = null) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val app = getApplication<Application>()
+            if (!LabRfcommPreflight.hasBluetoothRuntimePermissions(app)) {
+                uiState.update {
+                    it.copy(rfcommPreflightLine = "Bluetooth-Berechtigung fehlt — gekoppelte Geräte werden nicht geladen.")
+                }
+                return@launch
+            }
+            val competitors = LabRfcommPreflight.competitorPackagesRunning(app)
+            val conflict = LabRfcommPreflight.sppConflictMessage(competitors)
+            val address = peerAddress ?: LabAgentClient.HU_MAC_BMW_38304
+            val probeLine = if (uiState.value.preferredLinkTransport == LinkTransport.RFCOMM) {
+                LabAgentClient.rfcommProbe(address).fold(
+                    onSuccess = { it },
+                    onFailure = { e -> "RFCOMM-Probe: ${e.message ?: "fehlgeschlagen"}" },
+                )
+            } else {
+                ""
+            }
+            val simHint = if (LabRfcommPreflight.isIdriveSimHu(address)) {
+                "iDriveSim CSR: Host-Bridge/A2DP auf .108; ACL „verbunden“ hilft bei Stub-Antwort."
+            } else {
+                ""
+            }
+            val line = listOfNotNull(conflict, probeLine.takeIf { it.isNotBlank() }, simHint.takeIf { it.isNotBlank() })
+                .joinToString(" · ")
+            uiState.update { it.copy(rfcommPreflightLine = line) }
         }
     }
 
@@ -627,6 +691,25 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         linkJob = viewModelScope.launch {
             var recording: lab.idrive.session.RecordingSession? = null
             try {
+                CaptureForegroundService.start(getApplication())
+                val competitors = LabRfcommPreflight.competitorPackagesRunning(getApplication())
+                LabRfcommPreflight.sppConflictMessage(competitors)?.let { warning ->
+                    uiState.update { state ->
+                        state.copy(notice = warning)
+                    }
+                }
+                if (byChannel) {
+                    withContext(Dispatchers.IO) {
+                        LabAgentClient.rfcommProbe(address).onFailure { err ->
+                            uiState.update { state ->
+                                val extra = "RFCOMM-Probe vor Connect: ${err.message ?: err}"
+                                state.copy(
+                                    notice = if (state.notice.isBlank()) extra else "${state.notice} $extra",
+                                )
+                            }
+                        }
+                    }
+                }
                 uiState.update {
                     it.copy(
                         phase = LinkPhase.CONNECTING,

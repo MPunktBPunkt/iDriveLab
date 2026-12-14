@@ -31,19 +31,22 @@ esac
 
 [[ -f "$SRC" ]] || { echo "Missing source file: $SRC" >&2; usage; exit 1; }
 
-if ! adb get-state >/dev/null 2>&1; then
+ADB=(adb)
+if [[ -n "${ADB_SERIAL:-}" ]]; then
+  ADB=(adb -s "$ADB_SERIAL")
+fi
+if ! "${ADB[@]}" get-state >/dev/null 2>&1; then
   echo "No adb device ready. Connect the lab phone (USB debugging)." >&2
   exit 2
 fi
 
-adb push "$SRC" "/data/local/tmp/${REMOTE_NAME}"
-adb shell run-as "$PKG" mkdir -p files/secrets
-adb shell run-as "$PKG" cp "/data/local/tmp/${REMOTE_NAME}" "files/secrets/${REMOTE_NAME}"
-
+"${ADB[@]}" push "$SRC" "/data/local/tmp/${REMOTE_NAME}"
+"${ADB[@]}" shell run-as "$PKG" sh -c "mkdir -p files/secrets && cp /data/local/tmp/${REMOTE_NAME} files/secrets/${REMOTE_NAME}"
 if [[ "$DEST" == "bundle" && "$WIRE_ONE_SHOT" == "1" ]]; then
-  adb shell run-as "$PKG" sh -c ': > files/secrets/wire-one-shot.flag'
+  "${ADB[@]}" shell run-as "$PKG" sh -c 'mkdir -p files/secrets && : > files/secrets/wire-one-shot.flag'
   echo "Created wire-one-shot.flag (one HU cert attempt per Anmelden)." >&2
 fi
 
+"${ADB[@]}" shell run-as "$PKG" ls -la files/secrets/
+
 echo "Deployed $(basename "$SRC") to $PKG files/secrets/${REMOTE_NAME}" >&2
-adb shell run-as "$PKG" ls -la files/secrets/

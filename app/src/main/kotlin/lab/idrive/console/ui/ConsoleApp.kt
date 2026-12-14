@@ -94,14 +94,31 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { granted ->
-        if (granted.values.all { it }) {
-            model.refreshBonded()
+        val ok = granted.values.all { it }
+        model.onBluetoothPermissionsResult(ok)
+        if (ok) {
             model.refreshLabAgent()
         }
     }
     LaunchedEffect(state.tab) {
         if (state.tab == ConsoleTab.LINK) {
-            model.refreshLabAgent()
+            val missing = missingPermissions(context)
+            if (missing.isEmpty()) {
+                model.onBluetoothPermissionsResult(true)
+                model.refreshLabAgent()
+                model.refreshLinkPreflight()
+            } else {
+                launcher.launch(missing)
+            }
+        }
+    }
+    val keepAwake = state.phase == LinkPhase.CONNECTING || state.phase == LinkPhase.CONNECTED
+    LaunchedEffect(keepAwake) {
+        val window = (context as? android.app.Activity)?.window ?: return@LaunchedEffect
+        if (keepAwake) {
+            window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        } else {
+            window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         }
     }
     LabTheme {
@@ -169,9 +186,16 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onBonded = {
                                     if (missingPermissions(context).isEmpty()) {
                                         model.refreshBonded()
+                                        model.refreshLinkPreflight()
                                     } else {
                                         launcher.launch(missingPermissions(context))
                                     }
+                                },
+                                onLinkPreflightRefresh = model::refreshLinkPreflight,
+                                bluetoothPermissionsOk = state.bluetoothPermissionsOk,
+                                rfcommPreflightLine = state.rfcommPreflightLine,
+                                onRequestBluetoothPermissions = {
+                                    launcher.launch(missingPermissions(context))
                                 },
                                 labAgentLine = state.labAgentLine,
                                 labAgentOk = state.labAgentOk,
@@ -585,6 +609,10 @@ private fun LinkTab(
     onCapabilities: () -> Unit,
     onScan: () -> Unit,
     onBonded: () -> Unit,
+    bluetoothPermissionsOk: Boolean,
+    rfcommPreflightLine: String,
+    onRequestBluetoothPermissions: () -> Unit,
+    onLinkPreflightRefresh: () -> Unit,
     labAgentLine: String,
     labAgentOk: Boolean,
     onLabAgentRefresh: () -> Unit,
@@ -621,6 +649,29 @@ private fun LinkTab(
                 onCapabilities = onCapabilities,
             )
         }
+        if (!bluetoothPermissionsOk) {
+            item {
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .background(Color(0xFF2A1E10), CardShape)
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("Bluetooth-Berechtigung", color = Amber, style = MaterialTheme.typography.titleSmall)
+                    Text(
+                        "Ohne Geräte in der Nähe / Verbinden bleibt die Liste „Gekoppelt“ leer (7T-Lab-Befund).",
+                        color = Mist,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                    Button(
+                        onClick = onRequestBluetoothPermissions,
+                        shape = ControlShape,
+                        colors = ButtonDefaults.buttonColors(containerColor = Amber, contentColor = Ink),
+                    ) { Text("Berechtigung erteilen") }
+                }
+            }
+        }
         item {
             TransportPicker(
                 selected = preferredTransport,
@@ -643,6 +694,16 @@ private fun LinkTab(
             }
         }
         if (preferredTransport == LinkTransport.RFCOMM) {
+            if (rfcommPreflightLine.isNotBlank()) {
+                item {
+                    Notice(
+                        rfcommPreflightLine,
+                        fault = rfcommPreflightLine.contains("Konflikt", ignoreCase = true) ||
+                            rfcommPreflightLine.contains("fehlgeschlagen", ignoreCase = true),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
             item {
                 LabAgentCard(
                     ok = labAgentOk,
@@ -662,6 +723,9 @@ private fun LinkTab(
                     ) { Text("Gekoppelt") }
                     OutlinedButton(onClick = onScan, shape = ControlShape) {
                         Text(if (scanning) "Suche läuft" else "Suchen")
+                    }
+                    OutlinedButton(onClick = onLinkPreflightRefresh, shape = ControlShape) {
+                        Text("Preflight")
                     }
                 }
             }
