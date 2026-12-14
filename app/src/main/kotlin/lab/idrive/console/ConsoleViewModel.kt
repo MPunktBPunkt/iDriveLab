@@ -116,6 +116,8 @@ data class LinkPeer(
     val viaChannel: Boolean,
     val transport: LinkTransport = LinkTransport.RFCOMM,
     val tunnelPort: Int? = null,
+    /** Set after RFCOMM connect (primary 6, fallback 10). */
+    val rfcommChannel: Int? = null,
 )
 
 data class RegisterRow(
@@ -181,6 +183,8 @@ data class ConsoleUiState(
     val bluetoothPermissionsOk: Boolean = false,
     /** SPP competitor apps + optional Agent RFCOMM probe summary for the Link tab. */
     val rfcommPreflightLine: String = "",
+    /** Scan 127.0.0.1:4004–4008 when idle (AAIdrive CarProber pattern). */
+    val autoMyBmwTunnelConnect: Boolean = true,
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -226,6 +230,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private val sasJournalLock = Any()
     private var probe = ProbePlan.EMPTY
     private var transfer: Job? = null
+    private var tunnelAutoJob: Job? = null
 
     init {
         carAccessory.start()
@@ -245,6 +250,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         },
                     )
                 }
+                if (ann != null) {
+                    maybeAutoConnectMyBmwTunnel(ann.host, ann.port, ann.brand, fromAnnouncement = true)
+                }
             }
         }
         refreshBondedIfPermitted()
@@ -253,6 +261,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             reloadSettings()
             refreshSessions()
             refreshLinkPreflight()
+            restartTunnelAutoWatcher()
             uiState.update { state ->
                 if (state.registers.all { it.reading.isEmpty() }) {
                     state.copy(registers = registerRows())
@@ -507,6 +516,74 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             },
         )
         uiState.update { it.copy(preferredLinkTransport = transport) }
+        restartTunnelAutoWatcher()
+    }
+
+    fun setAutoMyBmwTunnelConnect(enabled: Boolean) {
+        settings.saveAutoMyBmwTunnelConnect(enabled)
+        uiState.update { it.copy(autoMyBmwTunnelConnect = enabled) }
+        restartTunnelAutoWatcher()
+    }
+
+    private fun canAutoTunnelConnect(): Boolean {
+        if (!uiState.value.autoMyBmwTunnelConnect) {
+            return false
+        }
+        if (uiState.value.preferredLinkTransport != LinkTransport.MYBMW_TUNNEL) {
+            return false
+        }
+        return when (uiState.value.phase) {
+            LinkPhase.IDLE, LinkPhase.ENDED, LinkPhase.FAULT -> linkJob?.isActive != true
+            else -> false
+        }
+    }
+
+    private fun maybeAutoConnectMyBmwTunnel(
+        host: String,
+        port: Int,
+        brand: String?,
+        fromAnnouncement: Boolean,
+    ) {
+        if (!canAutoTunnelConnect()) {
+            return
+        }
+        connectMyBmwTunnel(host, port, brand)
+        if (fromAnnouncement) {
+            uiState.update {
+                it.copy(notice = "Auto-Tunnel: myBMW-Ankündigung → $host:$port")
+            }
+        }
+    }
+
+    private fun restartTunnelAutoWatcher() {
+        tunnelAutoJob?.cancel()
+        tunnelAutoJob = null
+        if (!settings.readAutoMyBmwTunnelConnect()) {
+            return
+        }
+        if (uiState.value.preferredLinkTransport != LinkTransport.MYBMW_TUNNEL) {
+            return
+        }
+        tunnelAutoJob = viewModelScope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(2_000)
+                if (!canAutoTunnelConnect()) {
+                    continue
+                }
+                val snap = uiState.value.carAccessory
+                if (snap.attached) {
+                    maybeAutoConnectMyBmwTunnel(snap.host, snap.port, snap.brand.takeIf { it.isNotBlank() }, false)
+                    continue
+                }
+                val host = uiState.value.tunnelHost.ifBlank { "127.0.0.1" }
+                val found = withContext(Dispatchers.IO) {
+                    MyBmwTunnelPorts.PROBE_ORDER.firstOrNull { probeTcpPort(host, it) }
+                }
+                if (found != null) {
+                    maybeAutoConnectMyBmwTunnel(host, found, uiState.value.carAccessory.brand.takeIf { it.isNotBlank() }, false)
+                }
+            }
+        }
     }
 
     fun updateTunnelEndpoint(host: String, portText: String) {
@@ -811,6 +888,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     Triple(pair.first, pair.second, true)
                 } else {
                     Triple(RfcommSockets.openSppRecord(device), null, false)
+                }
+                uiState.update { state ->
+                    val peer = state.peer ?: return@update state
+                    state.copy(peer = peer.copy(rfcommChannel = channelUsed))
                 }
                 val current = RfcommLink(
                     adapter = adapter,
@@ -2577,8 +2658,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 preferredLinkTransport = transport,
                 tunnelHost = settings.readTunnelHost(),
                 tunnelPort = settings.readTunnelPort().toString(),
+                autoMyBmwTunnelConnect = settings.readAutoMyBmwTunnelConnect(),
             )
         }
+        restartTunnelAutoWatcher()
     }
 
     private fun refreshSessions() {

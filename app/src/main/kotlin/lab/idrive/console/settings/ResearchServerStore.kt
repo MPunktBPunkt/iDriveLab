@@ -41,6 +41,14 @@ class ResearchServerStore(context: Context) {
     fun readPreferredLinkTransport(): String =
         preferences.getString(KEY_LINK_TRANSPORT, TRANSPORT_RFCOMM) ?: TRANSPORT_RFCOMM
 
+    /** AAIdrive-like background connect to 127.0.0.1:400x when myBMW holds BT. */
+    fun readAutoMyBmwTunnelConnect(): Boolean =
+        preferences.getBoolean(KEY_AUTO_MYBMW_TUNNEL, true)
+
+    fun saveAutoMyBmwTunnelConnect(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_AUTO_MYBMW_TUNNEL, enabled).apply()
+    }
+
     fun saveTunnel(host: String, port: Int) {
         preferences.edit()
             .putString(KEY_TUNNEL_HOST, host.trim().ifBlank { DEFAULT_TUNNEL_HOST })
@@ -130,6 +138,7 @@ class ResearchServerStore(context: Context) {
         const val KEY_TUNNEL_HOST = "tunnel_host"
         const val KEY_TUNNEL_PORT = "tunnel_port"
         const val KEY_LINK_TRANSPORT = "link_transport"
+        const val KEY_AUTO_MYBMW_TUNNEL = "auto_mybmw_tunnel"
         const val DEFAULT_TUNNEL_HOST = "127.0.0.1"
         const val DEFAULT_TUNNEL_PORT = 4004
     }

@@ -43,6 +43,7 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -213,6 +214,8 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onTunnelAnnouncement = model::connectMyBmwTunnelFromAnnouncement,
                                 onTunnelManual = model::connectMyBmwTunnelManual,
                                 onTunnelScan = model::scanAndConnectMyBmwTunnel,
+                                autoMyBmwTunnelConnect = state.autoMyBmwTunnelConnect,
+                                onAutoMyBmwTunnelConnect = model::setAutoMyBmwTunnelConnect,
                             )
                         }
                         ConsoleTab.KONTEXT -> KontextTab(
@@ -437,7 +440,11 @@ private fun heroCopy(phase: LinkPhase, peer: LinkPeer?, btAclUp: Boolean, lastEv
     val transport = peer?.let {
         when (it.transport) {
             LinkTransport.MYBMW_TUNNEL -> "TCP Etch-Tunnel  ${it.address}"
-            LinkTransport.RFCOMM -> if (it.viaChannel) "RFCOMM Kanal 6" else "RFCOMM über SPP-UUID"
+            LinkTransport.RFCOMM -> when {
+                !it.viaChannel -> "RFCOMM über SPP-UUID"
+                it.rfcommChannel != null -> "RFCOMM Kanal ${it.rfcommChannel}"
+                else -> "RFCOMM Kanal (6, sonst 10)"
+            }
         }
     }.orEmpty()
     val tunnel = peer?.transport == LinkTransport.MYBMW_TUNNEL
@@ -629,6 +636,8 @@ private fun LinkTab(
     onTunnelAnnouncement: () -> Unit,
     onTunnelManual: () -> Unit,
     onTunnelScan: () -> Unit,
+    autoMyBmwTunnelConnect: Boolean,
+    onAutoMyBmwTunnelConnect: (Boolean) -> Unit,
 ) {
     val linked = phase == LinkPhase.CONNECTED
     val idle = phase == LinkPhase.IDLE || phase == LinkPhase.ENDED || phase == LinkPhase.FAULT
@@ -686,6 +695,8 @@ private fun LinkTab(
                     port = tunnelPort,
                     accessory = carAccessory,
                     busy = !idle,
+                    autoConnect = autoMyBmwTunnelConnect,
+                    onAutoConnect = onAutoMyBmwTunnelConnect,
                     onEndpoint = onTunnelEndpoint,
                     onAnnouncement = onTunnelAnnouncement,
                     onManual = onTunnelManual,
@@ -746,7 +757,8 @@ private fun LinkTab(
             }
             item {
                 Text(
-                    "Nach dem Connect geht nur das INIT-Magic 12 34 56 78 raus. Am F20: hier Anmelden; Menü und Register im Tab Kontext.",
+                    "Nach dem Connect: BCL INIT (12 34 56 78). Kanal-Button nutzt zuerst 6, bei Fehler automatisch 10 (F20/ältere HU). " +
+                        "AAIdrive am Auto nutzt kein eigenes RFCOMM — dort myBMW-Tunnel wählen.",
                     color = Mist,
                     style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier.padding(top = 6.dp),
@@ -1025,7 +1037,7 @@ private fun AuthCard(
         Text("Anmeldung (SAS)", style = MaterialTheme.typography.titleMedium)
         Text(
             "Wie bei AAIdrive signiert myBMW die Challenge. iDriveLab hält keinen Schlüssel. " +
-                "myBMW muss installiert und am Auto eingeloggt sein. AAIdrive darf den SPP-Kanal nicht halten.",
+                "Am Fahrzeug: myBMW-Tunnel (myBMW hält BT) oder RFCOMM direkt (Labor/Sim — then myBMW-App beenden).",
             color = Mist,
             style = MaterialTheme.typography.bodyMedium,
         )
@@ -1206,6 +1218,8 @@ private fun TunnelCard(
     port: String,
     accessory: CarAccessorySnapshot,
     busy: Boolean,
+    autoConnect: Boolean,
+    onAutoConnect: (Boolean) -> Unit,
     onEndpoint: (String, String) -> Unit,
     onAnnouncement: () -> Unit,
     onManual: () -> Unit,
@@ -1223,6 +1237,25 @@ private fun TunnelCard(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Text("myBMW / Connected Tunnel", style = MaterialTheme.typography.titleMedium)
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto verbinden", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Wie AAIdrive CarProber: Ankündigung oder Scan 4004–4008 auf 127.0.0.1.",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = autoConnect,
+                onCheckedChange = onAutoConnect,
+                enabled = !busy,
+            )
+        }
         if (accessory.attached) {
             Text(
                 "Ankündigung: ${accessory.brand}  inst ${accessory.instanceId}  @ ${accessory.host}:${accessory.port}",
