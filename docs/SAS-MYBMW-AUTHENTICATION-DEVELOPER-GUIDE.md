@@ -4,7 +4,7 @@ Stand: **14. Dezember 2026**. Ziel: den **Security Access Service (SAS)** so bes
 
 **Epistemik:** Ablauf und APIs sind aus **IDriveConnectKit**, **AAIdrive `CarProber`**, **iDriveLab-Feldsessions** und **technology-audit** abgeleitet. Die HU akzeptiert nur bestimmte **Wire-Bündel** — falsches PKCS#7 wird mit Text/Exception beantwortet, **ohne** Challenge.
 
-**Siehe auch:** [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md), [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
+**Siehe auch:** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md), [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md), [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
 
 ---
 

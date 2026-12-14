@@ -537,13 +537,9 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 #### Nächste Operator-Reihenfolge (F20)
 
-**Strategie:** Kein weiterer normaler OEM-/appName-Sweep zur „Treffer-Jagd“ — kontrolliertes **Credential-Differenz**-Experiment (Negativwissen dokumentiert).
+**Primär (Dec 2026):** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) — **0.3.38**, smartthings `sas-app.p7b`, myBMW-Tunnel, **ein** `kit_merge_external_app_p7b`-Versuch; Ziel Claim **C-SAS-008-B**.
 
-1. Offline: Golden parsebar + `inventory-sas-leaves.py` (Golden, OEM-3252, Repack, `sas-app.p7b`); SPKI-Vergleich APP_AUTH / APP.
-2. **Ein** Golden-Wire nach Cooldown: `prepare-b3-golden-bundle.sh` → `deploy-sas-bundle.sh` → Anmelden → Inbox ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)).
-3. Entscheidungsbaum: Challenge → Differential-PKCS#7; gleicher Reject → Credential-/Feld-Annahme prüfen; Rate-Limit/Hang → keine inhaltliche Wertung.
-4. Bei Golden-Challenge: vollständiger Snapshot (P7B/Challenge/Signatur/Verify/Login), **danach** gezielte CMS-Analyse — nicht sofort weiterer F20-Trial.
-5. Parallel desk: MyBMW-**APP**-Leaf vs. B3 (nicht multimedia/basecore allein).
+**Strategie:** Kein OEM-/appName-Sweep zur „Treffer-Jagd“. Bei **Fall A** nach korrektem Kit-Merge: optional **ein** Golden-Wire-Diskriminator ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)), SPKI-Matrix (`inventory-sas-leaves.py`), dann Credential-/Paket-Hypothese — nicht blind weiteres `getCertificates` am F20.
 
 ---
 
@@ -557,6 +553,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | Control Plane CLOSED* | `nbt-evo-bt-control-plane-closure-2026-11-21` |
 | Gap → B3 Experimentdesign | `technology-audit/docs/analysis/F20_CONNECTED_GAP_AUDIT_20261120.md` §7 |
 | Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
+| **Nächste F20-Anmeldung (Operator)** | [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) |
 | iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*`, Desk `20261212-110642` |
 | Dec 2026 F20 SAS + Tunnel + RHMI wire audits | [A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap), [A-2026-187](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/mybmw-tunnel-sas-transport-2026-12), [A-2026-188](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-imagedata-wire-2026-12) |
 | Desk-SAS Extract (KI) | `docs/examples/session-20261212-110642-desk-sas-extract.json` |

@@ -1,6 +1,8 @@
 # F20 SAS — AAIdrive/Kit-Wire-Plan (P0-4)
 
-Stand: **13. Dezember 2026** · App ab **0.3.35**
+Stand: **14. Dezember 2026** · App ab **0.3.38**
+
+**Operator-Checkliste F20:** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) (schließt [C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)).
 
 **These:** Der F20 lehnt nicht „fehlendes APP_AUTH“ ab, sondern ein **anders konstruiertes PKCS#7** als AAIdrive (`CertMangling.mergeBMWCert` auf Connected-APP-P7B + BMW-Connection). Transport (RFCOMM vs. myBMW-Tunnel) ist sekundär; **Tunnel + Kit-Merge** ist der vorgesehene Feldpfad.
 
@@ -61,8 +63,9 @@ Referenzdaten: [examples/sas-leaf-inventory-20261212.json](examples/sas-leaf-inv
 Deploy Telefon:
 
 ```bash
-# APP-P7B + wire-one-shot
-./scripts/deploy-sas-app-p7b.sh ~/idrive-lab/dist/sas-app-multimedia-bmw.p7b
+# Default F20/AAIdrive-Parität: smartthings APP (6177 B) + wire-one-shot
+./scripts/prepare-sas-app-smartthings.sh ~/idrive-lab/dist/AAIdrive-labdbg-debug.apk
+./scripts/deploy-sas-app-p7b.sh
 ```
 
 Golden-Ausnahme (Diskriminator, nicht Dauerbetrieb):
@@ -97,6 +100,7 @@ Session **Senden** → `analyze_idrivelab_session.py` / `status-*Z.json`.
 
 ## Querverweise
 
+- [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) — **nächste F20-Fahrt**
 - [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md)
 - [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md)
 - [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)
