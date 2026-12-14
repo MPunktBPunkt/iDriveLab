@@ -127,6 +127,8 @@ Dokumentation iDriveLab: [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md).
 
 ## 6. SAS — Voraussetzung für jede Remoting-App
 
+Ausführlich (Challenge, myBMW-Signatur, F20-Wire): [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md).
+
 Etch-IDL (`IDriveConnectKit/idriveconnectkit-etch/BMWRemoting.etch`):
 
 ```text
