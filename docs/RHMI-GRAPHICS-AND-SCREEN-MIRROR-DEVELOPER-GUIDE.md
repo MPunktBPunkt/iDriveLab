@@ -4,7 +4,7 @@ Stand: **14. Dezember 2026**. Ziel: genug Detail, um **ohne AAIdrive-Quellcode-L
 
 **Scope:** öffentlich dokumentiertes Protokoll (Etch/BMWRemoting), Feldbeweise, Referenzimplementierungen (AAIdrive, IDriveConnectKit). **Kein** offizieller BMW-API-Vertrag; HU-Verhalten kann je nach I-Step / Marke abweichen.
 
-**Siehe auch:** [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), Forensik [DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md](https://github.com/MPunktBPunkt/bt-analyzer/blob/main/docs/analysis/DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md) (externes Repo).
+**Siehe auch:** [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), Forensik [DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md](https://github.com/MPunktBPunkt/bt-analyzer/blob/main/docs/analysis/DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md), Audit [A-2026-188](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-imagedata-wire-2026-12).
 
 ---
 

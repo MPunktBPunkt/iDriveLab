@@ -512,7 +512,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | --- | --- | --- |
 | **C-SAS-006** | Lokale OEM-`signChallenge` verifiziert gegen **TouchCommand_Connection** APP_AUTH + B3-Digest | **ERREICHT** 12.12. `134922` (Desk), `135440` (frische Sim-Challenge) |
 | **C-SAS-007** | Kit-APP-Leaf SPKI ≡ B3-APP-Leaf SPKI | Leaf-Inventar nach sauberem B3-P7B |
-| **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | **OFFEN** — `150536`: One-Shot `oem_getCertificates` weiter **Fall A** |
+| **C-SAS-008** | F20 liefert Challenge für bewusst abgestimmtes Merge | **TEIL** — AAIdrive 6774 B Wire **FACT** 14.12. ([A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap)); iDriveLab `kit_merge` am F20 **OPEN** (`C-SAS-008-B`) |
 
 #### Ergebnisse 12.12.2026 (Sessions `134922`, `135029`, `135440`)
 
@@ -558,6 +558,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 | Gap → B3 Experimentdesign | `technology-audit/docs/analysis/F20_CONNECTED_GAP_AUDIT_20261120.md` §7 |
 | Post-B3 Status | `F20_BT_CONTROL_PLANE_CLOSURE_20261121.md` |
 | iDriveLab Felddaten | `F20-SAS-OBSERVED.md`, Inbox `session-20261211-17*`, Desk `20261212-110642` |
+| Dec 2026 F20 SAS + Tunnel + RHMI wire audits | [A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap), [A-2026-187](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/mybmw-tunnel-sas-transport-2026-12), [A-2026-188](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-imagedata-wire-2026-12) |
 | Desk-SAS Extract (KI) | `docs/examples/session-20261212-110642-desk-sas-extract.json` |
 | F20 Wire Extract `150536` | `docs/examples/session-20261212-150536-f20-sas-extract.json` |
 | Leaf-Inventar / Offline-Tools | `docs/examples/sas-leaf-inventory-20261212.json`, `scripts/inventory-sas-leaves.py`, `scripts/verify-sas-sign-response.py` |

@@ -377,7 +377,7 @@ AAIdrive labdbg: `sas-wire/` + `remoting-journal.jsonl` nach SFTP ([F20-Feldberi
 | Challenge-Decode | `iDriveLab/protocol/.../SasCertificateResult.kt` |
 | OEM-Bridge | `iDriveLab/app/.../OemSecurityBridge.kt` |
 | Deploy APP-P7B | `scripts/deploy-sas-app-p7b.sh`, `prepare-sas-app-smartthings.sh` |
-| Audits | [idriveconnectkit-securityaccess-2026-11-19](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectkit-securityaccess-2026-11-19), [bmw-sas-auth-field-crypto-2026-11-21](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-sas-auth-field-crypto-2026-11-21) |
+| Audits | [idriveconnectkit-securityaccess-2026-11-19](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectkit-securityaccess-2026-11-19), [bmw-sas-auth-field-crypto-2026-11-21](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-sas-auth-field-crypto-2026-11-21), **Dec 2026:** [A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap), [A-2026-187](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/mybmw-tunnel-sas-transport-2026-12) |
 
 ---
 
