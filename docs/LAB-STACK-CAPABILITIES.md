@@ -81,6 +81,8 @@ Build: `~/idrive-lab/dist/iDriveLab-debug.apk` oder App **Update holen**.
 
 Build/publish: AAIdrive-Repo `scripts/publish-lab-apk.sh` auf DebianCursor.
 
+**Download (WLAN / VPN zum Research-Host):** [Lab-Index](http://192.168.178.187:8765/) · [AAIdrive-labdbg-debug.apk](http://192.168.178.187:8765/AAIdrive-labdbg-debug.apk) (`python3 -m http.server 8765` in `~/idrive-lab/dist`).
+
 ---
 
 ## 5. ADB (WLAN/USB)
