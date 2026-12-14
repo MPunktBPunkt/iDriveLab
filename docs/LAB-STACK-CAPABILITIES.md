@@ -69,6 +69,20 @@ Build: `~/idrive-lab/dist/iDriveLab-debug.apk` oder App **Update holen**.
 
 ---
 
+## 4b. AAIdrive labdbg (Phone)
+
+| Bereich | Möglichkeit |
+|---------|-------------|
+| **Paket** | `me.hufman.androidautoidrive.labdbg` (Debug-Build, `SAS_WIRE_DEBUG`) — **nicht parallel** zur Play-Store-AAIdrive (`INSTALL_FAILED_DUPLICATE_PERMISSION` wegen `io.bimmergestalt.permission.CDS_*`) |
+| **OEM-SAS** | `SAS_USE_RELEASE_OEM_PACKAGE` → SecurityContext wie Release (`me.hufman.androidautoidrive`) |
+| **SAS-Mitschnitt** | Nach HU-Verbindung: `files/lab/sas-wire/` (`last-wire-bundle.p7b`, Journal, Challenge/Sign) |
+| **SSH** | Support → **Research-Host (SSH)** — **SAS-Diagnose senden** → `~/idrive-lab/inbox/aaidrive-sas-<stamp>/` |
+| **Update** | **Lab-Update holen** → `idrive-lab/dist/AAIdrive-labdbg-debug.apk` |
+
+Build/publish: AAIdrive-Repo `scripts/publish-lab-apk.sh` auf DebianCursor.
+
+---
+
 ## 5. ADB (WLAN/USB)
 
 | Möglichkeit | Beispiel |
