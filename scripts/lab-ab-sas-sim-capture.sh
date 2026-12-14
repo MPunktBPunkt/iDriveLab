@@ -35,9 +35,55 @@ snap_ports() {
 
 capture_logcat() {
   local tag="$1"
-  adb -s "$DEV" logcat -d -t 800 >"$OUT/logcat-$tag.txt" 2>&1 || true
+  adb -s "$DEV" logcat -d -t 1200 >"$OUT/logcat-$tag.txt" 2>&1 || true
   rg -i 'sas_|signChallenge|SecurityModule|createSecurityContext|CarAccessory|400[4-8]|BMWTouchCommand|sas_certificate|SecurityAccess|libaudio' \
     "$OUT/logcat-$tag.txt" 2>/dev/null | tail -120 >"$OUT/logcat-$tag-sas-filter.txt" || true
+  rg 'AaidriveLabRemoting|AaidriveSasWire|rhmi_|am_create|am_register|av_connection|frame_sent' \
+    "$OUT/logcat-$tag.txt" 2>/dev/null | tail -200 >"$OUT/logcat-$tag-lab-filter.txt" || true
+}
+
+install_lab_apks() {
+  local aaidrive="${HOME}/idrive-lab/dist/AAIdrive-labdbg-debug.apk"
+  local idrive="${HOME}/idrive-lab/dist/iDriveLab-debug.apk"
+  if [[ -f "$aaidrive" ]]; then
+    adb -s "$DEV" install -r "$aaidrive" | tee -a "$OUT/run.log" || log "WARN: AAIdrive install failed"
+  fi
+  if [[ -f "$idrive" ]]; then
+    adb -s "$DEV" install -r "$idrive" | tee -a "$OUT/run.log" || log "WARN: iDriveLab install skipped (downgrade? use phone Update holen)"
+  fi
+}
+
+pull_aaidrive_lab() {
+  local suffix="$1"
+  adb -s "$DEV" shell run-as me.hufman.androidautoidrive.labdbg ls -laR files/lab 2>/dev/null \
+    >"$OUT/aaidrive-lab-ls-$suffix.txt" || true
+  mkdir -p "$OUT/aaidrive-lab-$suffix"
+  local paths=(
+    manifest.json
+    remoting-journal.jsonl
+    screen-mirror-journal.jsonl
+    sas-wire/manifest.json
+    sas-wire/sas-wire-journal.jsonl
+    sas-wire/last-wire-bundle.p7b
+    sas-wire/last-challenge.bin
+    sas-wire/last-sign-response.bin
+    rhmi/capabilities-latest.json
+    rhmi/capabilities-latest.meta.json
+    rhmi/capabilities-carprober.json
+    rhmi/resources-index.jsonl
+  )
+  for rel in "${paths[@]}"; do
+    local dest="$OUT/aaidrive-lab-$suffix/$rel"
+    mkdir -p "$(dirname "$dest")"
+    adb -s "$DEV" shell run-as me.hufman.androidautoidrive.labdbg cat "files/lab/$rel" 2>/dev/null \
+      >"$dest" || true
+  done
+  adb -s "$DEV" shell run-as me.hufman.androidautoidrive.labdbg ls files/lab/rhmi 2>/dev/null \
+    | tr -d '\r' | while read -r name; do
+      [[ "$name" == resource-* ]] || continue
+      adb -s "$DEV" shell run-as me.hufman.androidautoidrive.labdbg cat "files/lab/rhmi/$name" 2>/dev/null \
+        >"$OUT/aaidrive-lab-$suffix/rhmi/$name" || true
+    done
 }
 
 ui_dump() {
@@ -128,6 +174,7 @@ pull_idrive_session() {
 
 log "OUT=$OUT"
 unlock
+install_lab_apks
 adb -s "$DEV" forward tcp:18765 tcp:18765 2>/dev/null || true
 curl -sf http://127.0.0.1:18765/api/bt/rfcomm-probe \
   -H 'Content-Type: application/json' \
@@ -142,13 +189,16 @@ echo "sas_bundle_sha256=$(sas_bundle_sha)" | tee -a "$OUT/idrivelab-sas-material
 log "=== Experiment A: AAIdrive labdbg ==="
 adb -s "$DEV" shell am force-stop lab.idrive.console
 adb -s "$DEV" logcat -c
-adb -s "$DEV" shell monkey -p me.hufman.androidautoidrive.labdbg -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+adb -s "$DEV" shell monkey -p de.bmw.connected.mobile20.row -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
+sleep 8
+adb -s "$DEV" shell monkey -p me.hufman.androidautoidrive.labdbg -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
 sleep 6
 snap_ports "aaidrive-idle"
 ui_dump "ui-aaidrive-start"
 sleep 25
 snap_ports "aaidrive-after-wait"
 capture_logcat "aaidrive"
+pull_aaidrive_lab "a"
 adb -s "$DEV" shell dumpsys package me.hufman.androidautoidrive.labdbg 2>/dev/null | head -3 >>"$OUT/aaidrive-package.txt" || true
 
 # --- Experiment B: iDriveLab RFCOMM + Anmelden ---
