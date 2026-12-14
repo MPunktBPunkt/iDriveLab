@@ -66,6 +66,14 @@ Session: `desk-sas-journal`; **Senden** nach `~/idrive-lab/inbox/` für Auswertu
 
 ---
 
+## Schritt 1b — A/B AAIdrive vs iDriveLab (7T + Sim, beobachten)
+
+Gleiches Handy, gleiche **myBMW**-Version, gleiche CSR **BMW 38304** — **Apps unverändert**. AAIdrive nutzt typisch den **myBMW-Tunnel**; iDriveLab den **RFCOMM-direkt**-Pfad zum selben Sim. Messpunkt bleibt **`_result_sas_certificate` (16 B)**.
+
+Skript: `./scripts/lab-ab-sas-sim-capture.sh` (`LAB_DEVICE_PIN`, `ONEPLUS_ADB_PORT`). Vor iDriveLab-RFCOMM: **myBMW force-stop** (SPP ch6). Ergebnisbericht: [lab-results-20261214-ab-sim-7t.md](lab-results-20261214-ab-sim-7t.md).
+
+---
+
 ## Schritt 2 — Sim-Wire: volle SAS-Kette (Phase A+B am Stub)
 
 1. **Verbindung** → Transport **RFCOMM direkt**, Profil **iDriveSim** (nicht `vehicle-bmw`).
