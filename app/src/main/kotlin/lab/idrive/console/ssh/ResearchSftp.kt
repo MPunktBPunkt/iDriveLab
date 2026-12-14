@@ -101,6 +101,7 @@ object LabPaths {
     const val STATUS = "$INBOX/status"
     const val DIST = "$ROOT/dist"
     const val APK = "$DIST/iDriveLab-debug.apk"
+    const val AAIDRIVE_LAB_APK = "$DIST/AAIdrive-labdbg-debug.apk"
     const val PROBE = "$DIST/probe.json"
     const val PROBE_F20_LAB = "$DIST/probe-f20-lab.json"
 

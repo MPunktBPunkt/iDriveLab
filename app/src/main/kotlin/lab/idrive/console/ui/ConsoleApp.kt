@@ -47,6 +47,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,6 +96,12 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
     ) { granted ->
         if (granted.values.all { it }) {
             model.refreshBonded()
+            model.refreshLabAgent()
+        }
+    }
+    LaunchedEffect(state.tab) {
+        if (state.tab == ConsoleTab.LINK) {
+            model.refreshLabAgent()
         }
     }
     LabTheme {
@@ -166,6 +173,11 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                         launcher.launch(missingPermissions(context))
                                     }
                                 },
+                                labAgentLine = state.labAgentLine,
+                                labAgentOk = state.labAgentOk,
+                                onLabAgentRefresh = model::refreshLabAgent,
+                                onLabAgentBondBmw = model::labAgentBondBmw,
+                                onLabAgentRfcommProbe = model::labAgentRfcommProbe,
                                 onChannel = { model.connect(it, byChannel = true) },
                                 onSpp = { model.connect(it, byChannel = false) },
                                 preferredTransport = state.preferredLinkTransport,
@@ -210,6 +222,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             snapshot = state.settings,
                             onRefresh = model::refreshSettingsSnapshot,
                             onUpdate = model::fetchUpdate,
+                            onAaidriveLabUpdate = model::fetchAaidriveLabUpdate,
                             onStatus = model::uploadStatus,
                             onProbe = model::fetchProbe,
                             onProbeF20 = model::fetchProbeF20Lab,
@@ -517,6 +530,45 @@ private fun Notice(text: String, fault: Boolean, modifier: Modifier = Modifier) 
 }
 
 @Composable
+private fun LabAgentCard(
+    ok: Boolean,
+    line: String,
+    enabled: Boolean,
+    onRefresh: () -> Unit,
+    onBondBmw: () -> Unit,
+    onRfcommProbe: () -> Unit,
+) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .background(PanelRaised, CardShape)
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Text("Lab Agent", color = Signal, style = MaterialTheme.typography.titleSmall)
+        Text(
+            if (line.isNotBlank()) line else "lab.mobile.agent nicht erreichbar — APK installieren, Dienst starten, Bedienungshilfe für Kopplung.",
+            color = if (ok) Live else Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = onRefresh, enabled = enabled, shape = ControlShape) {
+                Text("Status")
+            }
+            Button(
+                onClick = onBondBmw,
+                enabled = enabled && ok,
+                shape = ControlShape,
+                colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+            ) { Text("BMW koppeln") }
+            OutlinedButton(onClick = onRfcommProbe, enabled = enabled && ok, shape = ControlShape) {
+                Text("RFCOMM ch6")
+            }
+        }
+    }
+}
+
+@Composable
 private fun LinkTab(
     modifier: Modifier = Modifier,
     phase: LinkPhase,
@@ -533,6 +585,11 @@ private fun LinkTab(
     onCapabilities: () -> Unit,
     onScan: () -> Unit,
     onBonded: () -> Unit,
+    labAgentLine: String,
+    labAgentOk: Boolean,
+    onLabAgentRefresh: () -> Unit,
+    onLabAgentBondBmw: () -> Unit,
+    onLabAgentRfcommProbe: () -> Unit,
     onChannel: (String) -> Unit,
     onSpp: (String) -> Unit,
     preferredTransport: LinkTransport,
@@ -586,6 +643,16 @@ private fun LinkTab(
             }
         }
         if (preferredTransport == LinkTransport.RFCOMM) {
+            item {
+                LabAgentCard(
+                    ok = labAgentOk,
+                    line = labAgentLine,
+                    enabled = idle,
+                    onRefresh = onLabAgentRefresh,
+                    onBondBmw = onLabAgentBondBmw,
+                    onRfcommProbe = onLabAgentRfcommProbe,
+                )
+            }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
@@ -1359,6 +1426,7 @@ private fun SettingsTab(
     snapshot: SettingsSnapshot,
     onRefresh: () -> Unit,
     onUpdate: () -> Unit,
+    onAaidriveLabUpdate: () -> Unit,
     onStatus: () -> Unit,
     onProbe: () -> Unit,
     onProbeF20: () -> Unit,
@@ -1430,6 +1498,14 @@ private fun SettingsTab(
             }
             Text(
                 "Update holen — lädt iDriveLab-debug.apk von idrive-lab/dist und startet den Installer.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onAaidriveLabUpdate, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+                Text("AAIdrive Lab holen")
+            }
+            Text(
+                "AAIdrive Lab holen — idrive-lab/dist/AAIdrive-labdbg-debug.apk (parallele SAS-Debug-App).",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )

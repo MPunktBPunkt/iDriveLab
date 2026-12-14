@@ -8,6 +8,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import lab.idrive.capture.CapturePipeline
 import lab.idrive.console.bluetooth.BluetoothCatalog
+import lab.idrive.console.labagent.LabAgentClient
 import lab.idrive.console.bluetooth.BtDevice
 import lab.idrive.console.bluetooth.LinkPorts
 import lab.idrive.console.bluetooth.RfcommLink
@@ -172,6 +173,9 @@ data class ConsoleUiState(
     val tunnelHost: String = "127.0.0.1",
     val tunnelPort: String = "4004",
     val carAccessory: CarAccessorySnapshot = CarAccessorySnapshot(),
+    /** Lab Agent (`lab.mobile.agent`) auf 127.0.0.1:18765 — siehe mobile/android-lab/AGENT-APK.md */
+    val labAgentLine: String = "",
+    val labAgentOk: Boolean = false,
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -512,6 +516,58 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         if (line != uiState.value.authCredentialLine) {
             uiState.update { it.copy(authCredentialLine = line) }
+        }
+    }
+
+    fun refreshLabAgent() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val snap = LabAgentClient.health()
+            uiState.update {
+                it.copy(
+                    labAgentOk = snap.reachable,
+                    labAgentLine = if (snap.reachable) {
+                        "Lab Agent ${snap.version} · ${snap.detail}"
+                    } else {
+                        snap.detail
+                    },
+                )
+            }
+        }
+    }
+
+    fun labAgentBondBmw() {
+        viewModelScope.launch(Dispatchers.IO) {
+            uiState.update { it.copy(notice = "Lab Agent: Kopplung BMW…") }
+            val result = LabAgentClient.bondBmw()
+            repeat(8) {
+                LabAgentClient.confirmPairing()
+                kotlinx.coroutines.delay(1000)
+            }
+            refreshBonded()
+            refreshLabAgent()
+            uiState.update {
+                it.copy(
+                    notice = result.fold(
+                        onSuccess = { ok -> "Lab Agent bond-bmw: $ok" },
+                        onFailure = { e -> "Lab Agent: ${e.message}" },
+                    ),
+                )
+            }
+        }
+    }
+
+    fun labAgentRfcommProbe() {
+        viewModelScope.launch(Dispatchers.IO) {
+            val address = uiState.value.peer?.address ?: LabAgentClient.HU_MAC_BMW_38304
+            val result = LabAgentClient.rfcommProbe(address)
+            uiState.update {
+                it.copy(
+                    notice = result.fold(
+                        onSuccess = { msg -> "Lab Agent RFCOMM: $msg" },
+                        onFailure = { e -> "Lab Agent RFCOMM: ${e.message}" },
+                    ),
+                )
+            }
         }
     }
 
@@ -1679,6 +1735,19 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         } catch (error: com.jcraft.jsch.SftpException) {
             if (error.missingFile()) {
                 return@transfer "Auf dem Server liegt keine iDriveLab-debug.apk in idrive-lab/dist."
+            }
+            throw error
+        }
+        ApkInstall.start(getApplication(), destination)
+    }
+
+    fun fetchAaidriveLabUpdate() = transfer { channel ->
+        val destination = File(getApplication<Application>().cacheDir, "updates/AAIdrive-labdbg-debug.apk")
+        try {
+            channel.fetch(LabPaths.AAIDRIVE_LAB_APK, destination)
+        } catch (error: com.jcraft.jsch.SftpException) {
+            if (error.missingFile()) {
+                return@transfer "Auf dem Server fehlt ${LabPaths.AAIDRIVE_LAB_APK}. Am Host: AAIdrive/scripts/publish-lab-apk.sh"
             }
             throw error
         }
