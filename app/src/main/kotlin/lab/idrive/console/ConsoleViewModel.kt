@@ -1000,6 +1000,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         watchdogJob = null
         security.release()
         linkJob = viewModelScope.launch {
+            val portOpen = withContext(Dispatchers.IO) { probeTcpPort(host, port) }
+            LabRfcommPreflight.myBmwTunnelBlockReason(getApplication(), host, port, portOpen)?.let { block ->
+                uiState.update { it.copy(notice = block) }
+                return@launch
+            }
+            LabRfcommPreflight.myBmwTunnelSoftHint(getApplication())?.let { hint ->
+                uiState.update { it.copy(notice = hint) }
+            }
             runMyBmwTunnelSession(host, port, brandHint)
         }
     }
@@ -1191,6 +1199,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
                     uiState.update {
                         it.copy(notice = "Capabilities dekodiert: $count Merkmale in capabilities.json.")
+                    }
+                } else if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+                    uiState.update {
+                        it.copy(
+                            notice = "Etch-Ping: HU antwortete auf rhmi_getCapabilities, aber noch keine " +
+                                "Capability-Map (z. B. „param handle is invalid“ — **normal vor Anmelden/SAS**). " +
+                                "Tunnel ist lebendig → **Anmelden** (Zertifikat wie AAIdrive).",
+                        )
                     }
                 }
             }
@@ -1685,8 +1701,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             uiState.update {
                 it.copy(
                     notice = "TCP-Tunnel offen — rhmi_getCapabilities (Etch-Ping) gesendet. " +
-                        "Kommt Bytes von der HU, ist der Proxy lebendig; Antwort oder Fehler in den Ereignissen. " +
-                        "Zertifikat/Anmelden wie über Bluetooth.",
+                        "HU-Antwort ohne Capability-Map vor Anmelden ist erwartbar (z. B. param handle invalid). " +
+                        "Als Nächstes **Anmelden** (sas-app.p7b smartthings + Kit-Merge).",
                 )
             }
         } else {

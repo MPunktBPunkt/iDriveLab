@@ -27,7 +27,8 @@ AAIdrive bündelt viele dieser Dateien aus Connected/MyBMW-APKs beim **Build** (
 Extrahierte Kandidaten (aus AAIdrive 1.4.4 nomap, **nicht** im Git):
 
 ```text
-~/idrive-lab/dist/sas-app.p7b                 → Kopie multimedia/bmw (Default)
+~/idrive-lab/dist/sas-app-smartthings.p7b     → **Default F20/AAIdrive wire** (smartthings APP)
+~/idrive-lab/dist/sas-app.p7b                 → Kopie von smartthings (nach `prepare-sas-app-smartthings.sh`)
 ~/idrive-lab/dist/sas-app-multimedia-bmw.p7b
 ~/idrive-lab/dist/sas-app-basecore-bmw.p7b
 ```
@@ -35,6 +36,9 @@ Extrahierte Kandidaten (aus AAIdrive 1.4.4 nomap, **nicht** im Git):
 Extraktion selbst:
 
 ```bash
+# F20/AAIdrive-Parität (smartthings APP-P7B):
+./scripts/prepare-sas-app-smartthings.sh ~/idrive-lab/dist/AAIdrive-labdbg-debug.apk
+
 ./scripts/extract-sas-app-p7b.sh /pfad/zur.apk assets/carapplications/multimedia/rhmi/bmw/multimedia.p7b
 ```
 

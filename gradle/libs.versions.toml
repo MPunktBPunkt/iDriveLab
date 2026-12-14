@@ -10,6 +10,7 @@ jsch = "0.2.23"
 serialization = "1.13.0"
 junitJupiter = "5.11.4"
 junitPlatform = "1.11.4"
+bouncycastle = "1.46"
 compileSdk = "37"
 compileSdkMinor = "2"
 minSdk = "26"
@@ -31,6 +32,7 @@ jsch = { module = "com.github.mwiede:jsch", version.ref = "jsch" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "serialization" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter", version.ref = "junitJupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher", version.ref = "junitPlatform" }
+bouncycastle-bcmail = { module = "org.bouncycastle:bcmail-jdk16", version.ref = "bouncycastle" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

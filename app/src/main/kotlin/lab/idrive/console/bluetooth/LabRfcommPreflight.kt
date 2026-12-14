@@ -1,6 +1,7 @@
 package lab.idrive.console.bluetooth
 
 import lab.idrive.console.labagent.LabAgentClient
+import lab.idrive.console.link.MyBmwTunnelPorts
 import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
@@ -60,4 +61,36 @@ object LabRfcommPreflight {
 
     fun isIdriveSimHu(address: String): Boolean =
         address.equals(LabAgentClient.HU_MAC_BMW_38304, ignoreCase = true)
+
+    fun isMyBmwInstalled(context: Context): Boolean {
+        return runCatching {
+            context.packageManager.getPackageInfo(MYBMW_PACKAGE, 0)
+            true
+        }.getOrDefault(false)
+    }
+
+    /** Blocks connect when myBMW missing or no localhost proxy port is open. */
+    fun myBmwTunnelBlockReason(
+        context: Context,
+        host: String,
+        port: Int,
+        portReachable: Boolean,
+    ): String? {
+        if (!isMyBmwInstalled(context)) {
+            return "myBMW/Connected fehlt ($MYBMW_PACKAGE) — Tunnel und signChallenge brauchen die App."
+        }
+        if (!portReachable) {
+            val ports = MyBmwTunnelPorts.PROBE_ORDER.joinToString()
+            return "Kein Tunnel auf $host:$port. myBMW am Fahrzeug verbunden? Ports $ports scannen."
+        }
+        return null
+    }
+
+    fun myBmwTunnelSoftHint(context: Context): String? {
+        val running = competitorPackagesRunning(context)
+        if (MYBMW_PACKAGE !in running) {
+            return "myBMW-Prozess nicht in der Vordergrundliste — wenn Connected trotzdem proxyt, Tunnel kann gehen."
+        }
+        return null
+    }
 }
