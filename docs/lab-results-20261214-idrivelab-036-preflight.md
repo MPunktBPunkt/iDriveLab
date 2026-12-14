@@ -24,16 +24,21 @@
 
 **Hinweis:** Auf dem Research-Host fehlt lokal `sdk.dir` — Debug-APK-Build über **GitHub Actions** `workflow_dispatch` → Artefakt `iDriveLab-debug`.
 
-## Geräte-Smoke (nach APK-Install)
+## Geräte-Smoke (7T, 2026-12-14 ~12:18 CET)
 
-Operator-Checkliste nach Deploy:
+| Check | Ergebnis |
+|-------|----------|
+| CI `Android` workflow_dispatch **49273082984** | APK gebaut, Artefakt `iDriveLab-debug` |
+| Install **0.3.36** auf 7T | `uninstall` + install (neue Signatur vs. alte 0.3.35) |
+| UI **Verbindung** | Preflight-Zeile sichtbar: `RFCOMM ch6 OK (79 ms) · iDriveSim CSR: Host-Bridge/A2DP…` |
+| `BLUETOOTH_CONNECT` | **granted** (Dialog beim ersten Tab-Open) |
+| `./scripts/lab-verify-b3-sas-stack.sh` | **OK** nach `force-stop` myBMW (RFCOMM ~80 ms) |
+| `deploy-sas-bundle.sh` | `sas-bundle.p7b` + `wire-one-shot.flag` (Fix: `run-as touch`, kein `sh -c`) |
 
-1. `adb install -r iDriveLab-debug.apk` (signaturgleich debug)
-2. App starten → Tab **Verbindung** → BT-Dialog sollte erscheinen
-3. **Preflight** zeigt RFCOMM-Probe (nach myBMW-Stop: OK)
-4. **Gekoppelt** listet **BMW 38304**
-5. `./scripts/lab-verify-b3-sas-stack.sh` mit `ONEPLUS_ADB_PORT`
-6. `ADB_SERIAL=… ./scripts/deploy-sas-bundle.sh` → `wire-one-shot.flag` vorhanden
+Operator-Checkliste für Wire:
+
+1. myBMW/AAIdrive stoppen vor RFCOMM
+2. **Verbindung** → **Preflight** grün → **Gekoppelt** / **Kanal 6** → **Anmelden**
 
 ## Offen (bewusst nicht in 0.3.36)
 

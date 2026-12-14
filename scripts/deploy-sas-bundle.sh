@@ -41,9 +41,10 @@ if ! "${ADB[@]}" get-state >/dev/null 2>&1; then
 fi
 
 "${ADB[@]}" push "$SRC" "/data/local/tmp/${REMOTE_NAME}"
-"${ADB[@]}" shell run-as "$PKG" sh -c "mkdir -p files/secrets && cp /data/local/tmp/${REMOTE_NAME} files/secrets/${REMOTE_NAME}"
+"${ADB[@]}" shell run-as "$PKG" mkdir -p files/secrets
+"${ADB[@]}" shell run-as "$PKG" cp "/data/local/tmp/${REMOTE_NAME}" "files/secrets/${REMOTE_NAME}"
 if [[ "$DEST" == "bundle" && "$WIRE_ONE_SHOT" == "1" ]]; then
-  "${ADB[@]}" shell run-as "$PKG" sh -c 'mkdir -p files/secrets && : > files/secrets/wire-one-shot.flag'
+  "${ADB[@]}" shell run-as "$PKG" touch files/secrets/wire-one-shot.flag
   echo "Created wire-one-shot.flag (one HU cert attempt per Anmelden)." >&2
 fi
 
