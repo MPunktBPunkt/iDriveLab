@@ -181,7 +181,7 @@ Priorität aus den **beobachteten** Daten — Umsetzung bewusst in einem Folgesc
 
 ### P1 — AAIdrive Lab
 
-5. **Screen-Mirror-Feldtest:** Lab-APK als **`gmapNonalyticsFullDebug`** (oder mapbox) bauen/publizieren; erneut fahren; `screen-mirror-journal.jsonl` muss `frame_sent` enthalten.
+5. **Screen-Mirror-Feldtest:** Lab-APK als **`gmapNonalyticsFullDebug`** (oder mapbox) bauen/publizieren; erneut fahren; `screen-mirror-journal.jsonl` muss `frame_sent` enthalten. Entwickler-Doku: [RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md](RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md).
 6. **Journal-Rotation beim Upload:** Nach SFTP `remoting-journal.jsonl` rotieren oder Session-Stamp in Manifest, damit Inbox-Sessions nicht kumulieren.
 
 ### P2 — Parallele Apps
