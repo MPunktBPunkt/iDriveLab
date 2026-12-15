@@ -537,7 +537,13 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 #### Nächste Operator-Reihenfolge (F20)
 
-**Primär (Dec 2026):** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) — **0.3.38**, smartthings `sas-app.p7b`, myBMW-Tunnel, **ein** `kit_merge_external_app_p7b`-Versuch; Ziel Claim **C-SAS-008-B**.
+**Primär (Dec 2026):** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) — **0.3.40+**, smartthings `sas-app.p7b`, myBMW-Tunnel, **ein** `kit_merge_external_app_p7b`-Versuch; Ziel Claim **C-SAS-008-B**.
+
+#### F20 Feldfahrt `2026-12-15` (0.3.39 → 0.3.40)
+
+- **AAIdrive** (Inbox `aaidrive-lab-20261215-072251`): erneut **6774 B** Merge + SAS-Login über **:4007** (Referenz OK).
+- **iDriveLab 0.3.39:** **kein** `sas_certificate` in Inbox — Blocker **FGS** (`session-20261215-072341`) und **auto RHMI-Ping** ohne SAS (072343/072435). Narrativ: [lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md).
+- **C-SAS-008-B:** weiter **OPEN**; Code-Fix **0.3.40** (FGS-safe, kein Ping vor Anmelden bei `vehicle-bmw`).
 
 **Strategie:** Kein OEM-/appName-Sweep zur „Treffer-Jagd“. Bei **Fall A** nach korrektem Kit-Merge: optional **ein** Golden-Wire-Diskriminator ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)), SPKI-Matrix (`inventory-sas-leaves.py`), dann Credential-/Paket-Hypothese — nicht blind weiteres `getCertificates` am F20.
 

@@ -1,6 +1,6 @@
 # F20 — iDriveLab-Anmeldung: Feldplan (Operator)
 
-Stand: **15. Dezember 2026** · Ziel-App **0.3.39+** (`versionCode` 42)
+Stand: **15. Dezember 2026** · Ziel-App **0.3.40+** (`versionCode` 43)
 
 **Zweck:** Ein dokumentierter, wiederholbarer Ablauf für **eine** gekühlte F20-Session, um Claim **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)** zu schließen: `lab.idrive.console` mit `kit_merge_external_app_p7b` (smartthings-APP) liefert am F20 eine **16-Byte-SAS-Challenge** und vollständiges `sas_login`.
 
@@ -15,7 +15,8 @@ Stand: **15. Dezember 2026** · Ziel-App **0.3.39+** (`versionCode` 42)
 | **AAIdrive labdbg** am gleichen F20 (38304) | **FACT:** smartthings APP **6177 B** → Merge-Wire **6774 B** → Challenge **16 B** → Login **512 B** über myBMW **`127.0.0.1:4007`** ([A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap), Inbox `aaidrive-lab-20261214-150421`) |
 | **iDriveLab 0.3.35** am Feldtag | Versuch 1: **RFCOMM** ohne `sas-app.p7b` → `missing_sas_app_p7b`. Versuch 2: **Tunnel** + `rhmi_getCapabilities` **vor** SAS → `param handle is invalid` (erwartbar) |
 | **iDriveLab 0.3.38** | Default **smartthings** `sas-app.p7b`, CMS-Merge, F20-SAS nur über **myBMW-Tunnel**, Tunnel-Preflight — **7T-Desk** OK, **kein F20-Login** gemessen ([lab-results-20261214-idrivelab-038-p0p2-7t.md](lab-results-20261214-idrivelab-038-p0p2-7t.md)) |
-| **Offen** | **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml):** gleiches Wire-Material + korrekter Transport, aber Paket **`lab.idrive.console`** — am F20 **noch nicht** ausgeführt |
+| **iDriveLab 0.3.39** am F20 (15.12.) | **Kein SAS:** Session **072341** FGS `startForegroundService` blockiert; **072343/072435** nur Tunnel-Ping → *invalid handle* — **kein** `kit_merge` ([lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md)). AAIdrive **07:19Z** am selben Tag: **6774 B** + Challenge OK. |
+| **Offen** | **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml):** erneut mit **0.3.40** (FGS-safe, kein RHMI-Ping vor Anmelden) |
 
 **Einschätzung:** Die Blocker vom 14.12. waren **Betrieb** (Material fehlend, falscher Transport, Ping ohne Auth). Ob die HU dieselbe PKCS#7-Klasse für **`lab.idrive.console`** akzeptiert, ist **ein Feldexperiment** — nicht durch Sim/7T vorhersagbar. AAIdrive-Grün **überträgt** sich nicht automatisch ([SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md) §9.3).
 

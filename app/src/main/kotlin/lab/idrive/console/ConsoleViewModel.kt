@@ -1015,6 +1015,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private suspend fun runMyBmwTunnelSession(host: String, port: Int, brandHint: String?) {
             var recording: lab.idrive.session.RecordingSession? = null
             try {
+                val fgsOk = CaptureForegroundService.startSafely(getApplication())
+                if (!fgsOk) {
+                    uiState.update {
+                        it.copy(
+                            notice = "Hintergrund-Dienst blockiert (Android). iDriveLab im Vordergrund lassen " +
+                                "und Verbinden erneut tippen.",
+                        )
+                    }
+                }
                 val label = buildString {
                     append("myBMW-Tunnel ")
                     if (!brandHint.isNullOrBlank()) {
@@ -1089,14 +1098,21 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     pipeline = opened,
                     onOpen = {
                         synchronized(traffic) { bclBootstrapDone = true }
+                        CaptureForegroundService.startSafely(getApplication())
+                        val skipPreflightPing = linkProfile == LinkProfiles.VEHICLE_BMW
                         uiState.update {
                             it.copy(
                                 phase = LinkPhase.CONNECTED,
-                                notice = "TCP-Tunnel steht ($host:$port). Etch-Ping läuft …",
+                                notice = if (skipPreflightPing) {
+                                    "TCP-Tunnel steht ($host:$port). Jetzt **Anmelden** — kein RHMI-Ping vor SAS."
+                                } else {
+                                    "TCP-Tunnel steht ($host:$port). Etch-Ping läuft …"
+                                },
                             )
                         }
-                        CaptureForegroundService.start(getApplication())
-                        viewModelScope.launch(Dispatchers.IO) { sendTunnelEtchPing() }
+                        if (!skipPreflightPing) {
+                            viewModelScope.launch(Dispatchers.IO) { sendTunnelEtchPing() }
+                        }
                     },
                 )
                 activeLinkEncoding = LinkEncoding.TCP_ETCH
@@ -1248,6 +1264,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
+            try {
             uiState.update {
                 it.copy(
                     authPhase = AuthPhase.CERT_SENT,
@@ -1367,6 +1384,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 logSasAuth("cert_prepared", certDiagnostics())
                 sendSingleSasCertificate(current, cert)
+            }
+            } catch (error: Throwable) {
+                val detail = (error.message ?: error.javaClass.simpleName).take(200)
+                logSasAuth("cert_prepare_failed", mapOf("error" to detail, "fatal" to "true"))
+                uiState.update {
+                    it.copy(
+                        authPhase = AuthPhase.REJECTED,
+                        authDetail = detail,
+                        notice = "Anmeldung abgebrochen: $detail",
+                    )
+                }
             }
         }
     }

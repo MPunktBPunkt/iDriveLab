@@ -42,10 +42,21 @@ class CaptureForegroundService : Service() {
         private const val NOTIFICATION_ID = 7
 
         fun start(context: Context) {
-            ContextCompat.startForegroundService(
-                context,
-                Intent(context, CaptureForegroundService::class.java),
-            )
+            startSafely(context)
+        }
+
+        /** Returns false when Android blocks FGS (app in background on API 31+). */
+        fun startSafely(context: Context): Boolean {
+            return try {
+                ContextCompat.startForegroundService(
+                    context,
+                    Intent(context, CaptureForegroundService::class.java),
+                )
+                true
+            } catch (error: Exception) {
+                android.util.Log.w("CaptureForegroundService", "start blocked: ${error.message}")
+                false
+            }
         }
 
         fun stop(context: Context) {
