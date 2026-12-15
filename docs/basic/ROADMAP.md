@@ -1,0 +1,83 @@
+# Roadmap — von iDriveLab zu Basic & Baukasten
+
+Zeitschätzungen sind **grober Aufwand**, keine Termine. Jede Phase soll mergebar sein; iDriveLab bleibt auf `main` nutzbar.
+
+## Phase 0 — Planung (jetzt)
+
+- [x] Ist-Analyse Wiederverwendbarkeit ([CONNECTION-REUSE.md](CONNECTION-REUSE.md))
+- [x] Soll-Module ([MODULE-GRAPH.md](MODULE-GRAPH.md))
+- [ ] API-Review: welche `ConsoleViewModel`-Methoden gehören in runtime vs lab (Checkliste im Issue/Doc)
+- [ ] Entscheidung: ein Repo / zwei Apps (`:app-basic`) vs später separates Repo
+
+## Phase 1 — Runtime extrahieren (Foundation)
+
+**Ziel:** Link öffnen/schließen + Bytes durch Pipeline ohne Compose.
+
+| Task | Ergebnis |
+|------|----------|
+| Neues Modul `:idrive-runtime` (Android library) | `ResearchLink`, Transports, Threading/FGS-Hooks |
+| `LinkCoordinator` mit `StateFlow<LinkSnapshot>` | Tests mit Fake-Link |
+| `ConsoleViewModel` delegiert connect/disconnect | Verhalten 0.4.2 unverändert |
+| Unit/Instrumented: RFCOMM + Tunnel Smoke | grün in CI |
+
+**Exit:** Zwei Zeilen Pseudocode außerhalb ViewModel können `connect(tunnel)` aufrufen.
+
+## Phase 2 — Auth-Modul
+
+**Ziel:** SAS als injizierbare Komponente.
+
+| Task | Ergebnis |
+|------|----------|
+| `:idrive-auth-sas` mit `OemSecurityBridge` | ViewModel ruft `SasController.authenticate()` |
+| Events: cert sent, challenge, login result | UI nur Subscriber |
+| F20-Policies (one-shot, kit merge) konfigurierbar | Lab behält erweiterte sweep-UI in `:feature-research` |
+
+**Exit:** Basic-App kann authentifizieren ohne cert-debug-Screens.
+
+## Phase 3 — `:app-basic` MVP
+
+**Ziel:** zweite Application im Repo.
+
+| Screen | Funktion |
+|--------|----------|
+| Verbindung | Tunnel/RFCOMM, Statuszeile |
+| Nach AUTH | Eine CDS-Property (Speed) oder nur `rhmi_getCapabilities` |
+| Optional | Session-Aufzeichnung an/aus |
+
+Kein SFTP, kein Auto-HU-Menü, kein cert inventory.
+
+**Exit:** Feldtest: Basic verbindet + SAS wie Lab; eine Zahl auf dem Screen.
+
+## Phase 4 — Feature-Module
+
+| Modul | Inhalt |
+|-------|--------|
+| `:feature-cds` | aus Lab-Tab **Daten** extrahiert |
+| `:feature-rhmi` | AM + RHMI bootstrap |
+| `:feature-research` | Rest Labor (Host, Intents, SAS-Debug) |
+
+iDriveLab = `runtime + auth + cds + rhmi + research + ui-kit`.
+
+**Exit:** Neue Idee „nur RHMI-Galerie“ = `app-rhmi-demo` mit `runtime + auth + rhmi`.
+
+## Phase 5 — Baukasten-Doku & Stabilität
+
+- Öffentliche KDoc für `IdriveConnection` / Feature-Entry-Points
+- Versionierung runtime API (semver light)
+- Beispiel: `samples/basic-speed/` im Repo
+
+## Risiken
+
+| Risiko | Mitigation |
+|--------|------------|
+| ViewModel-Refactor Regression F20 | Jede Phase: Inbox-Session-Vergleich (`events.jsonl` sas_/cds_) |
+| Zwei Apps, ein Keystore/Package-Conflict | `applicationId` `lab.idrive.basic` vs `lab.idrive.console` |
+| FGS / myBMW-Lifecycle | Runtime-Modul dokumentiert gleiche Constraints wie [LAB-TRANSPORT-TUNNEL.md](../LAB-TRANSPORT-TUNNEL.md) |
+
+## Offene Entscheidungen
+
+1. **Basic** als Store-taugliches Branding oder nur intern `lab.idrive.basic`?
+2. Session-Pflicht: Basic always-on recording vs opt-in?
+3. RHMI in Basic MVP oder erst Phase 4?
+
+Diese Punkte können in `VISION.md` ergänzt werden, sobald Martin Priorität setzt.

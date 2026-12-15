@@ -51,6 +51,12 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 |----------|--------|
 | [INFRA-SSH-BRIDGE.md](INFRA-SSH-BRIDGE.md) | SFTP Inbox/Dist, Job-Bridge (geplant) |
 
+## iDrive Basic (Planung)
+
+Modulare Basis-App und Baukasten — noch **nicht** als eigenes Modul implementiert:
+
+- [`basic/`](basic/) — Vision, Wiederverwendbarkeit Verbindung, Soll-Module, Roadmap
+
 ## Archiv & Beispiele
 
 - [`archive/`](archive/) — z. B. `F20-SAS-TECHNICAL-REPORT.md`, Paritäts-Backlogs (Versionen darin können veralten)
