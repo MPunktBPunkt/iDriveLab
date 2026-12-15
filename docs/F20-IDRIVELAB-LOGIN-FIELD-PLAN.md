@@ -143,16 +143,84 @@ In `events.jsonl` / SAS-Auth-Log (Auszug):
 
 Feldnarrativ: [lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md).
 
-Host-Auswertung (falls vorhanden):
+Host-Auswertung nach **gepaartem** Upload:
 
 ```bash
-# Beispiel — Skriptnamen im Repo prüfen
-python3 scripts/analyze_idrivelab_session.py ~/idrive-lab/inbox/session-YYYYMMDD-HHMMSS/
+# Paar explizit (empfohlen nach Feldfahrt)
+./scripts/compare-aaidrive-idrivelab-inbox.sh \
+  --aaidrive ~/idrive-lab/inbox/aaidrive-lab-YYYYMMDD-HHMMSS \
+  --idrivelab ~/idrive-lab/inbox/session-YYYYMMDD-HHMMSS \
+  -o ~/idrive-lab/inbox/diff-f20-YYYYMMDD.md
+
+# oder letztes Paar desselben Tages
+./scripts/compare-aaidrive-idrivelab-inbox.sh --latest-pair -o ~/idrive-lab/inbox/diff-f20-latest.md
 ```
+
+Struktur der Tabelle entspricht [lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md) §5.
 
 ---
 
-## 7. Bewusst nicht in dieser Session
+## 7. Inbox-Paar: AAIdrive (Referenz) + iDriveLab
+
+**Prinzip:** AAIdrive ist der **akzeptierte Goldpfad** (myBMW-Tunnel + Kit-Merge). Jede F20-Messung liefert **zwei** Uploads mit ähnlichem Zeitstempel — erst AAIdrive, dann iDriveLab (oder umgekehrt, aber **beide** in derselben Fahrt / nach Cooldown getrennt).
+
+### 7.1 Reihenfolge im Auto
+
+| # | App | Aktion | Inbox-Ziel |
+| --- | --- | --- | --- |
+| 1 | **AAIdrive labdbg** | Fahrzeug über **myBMW** verbinden, SAS/RHMI laufen lassen (Referenz) | — |
+| 2 | AAIdrive | **Support → Lab-Update holen (SSH) → Lab-Diagnose senden** | `~/idrive-lab/inbox/aaidrive-lab-YYYYMMDD-HHMMSS/` |
+| 3 | **iDriveLab** | Profil **vehicle-bmw**, Tunnel **CONNECTED**, **Anmelden** (§4), **Senden** | `~/idrive-lab/inbox/session-YYYYMMDD-HHMMSS/` |
+| 4 | Host | `./scripts/compare-aaidrive-idrivelab-inbox.sh` (§6) | `diff-f20-*.md` |
+
+**Nicht parallel:** kein iDriveLab-**RFCOMM** während AAIdrive/myBMW dieselbe F20-SPP-Session braucht.
+
+### 7.2 Pflicht-Artefakte AAIdrive (Referenz vollständig?)
+
+Nach **Lab-Diagnose senden** muss im Ordner mindestens:
+
+| Pfad | Erwartung (F20-SAS OK) | Sim / leer |
+| --- | --- | --- |
+| `sas-wire/bundle-appRaw_bmw.p7b` | **6177 B** (smartthings-APP) | oft fehlend |
+| `sas-wire/bundle-bmwSide_bmw.p7b` | **3252 B** (OEM-Connection) | — |
+| `sas-wire/bundle-mergedWire_bmw.p7b` | **6774 B** — **Gold-Wire** | — |
+| `sas-wire/last-challenge.bin` | **16 B** | — |
+| `sas-wire/last-sign-response.bin` | **512 B** | — |
+| `sas-wire/sas-wire-journal.jsonl` | `carprober` + `challenge` + `sign_response` | oft nur `context` |
+| `remoting-journal.jsonl` | `sas_certificate` (6774), `sas_login` | oft fehlend |
+| `rhmi/capabilities-latest.json` | nach Login (z. B. 176 Keys F20) | optional |
+
+**Goldanker für Auswertung:** Phase **`carprober`**, Bundle **`mergedWire_bmw`** (nicht `music_app`/8001 B, außer RHMI-Vergleich).
+
+Material fürs Lab: `bundle-appRaw_bmw.p7b` → `prepare-sas-app-smartthings.sh` → iDriveLab `deploy-sas-app-p7b.sh` ([F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md)).
+
+### 7.3 Pflicht-Artefakte iDriveLab (Vergleich zu AAIdrive)
+
+| Pfad / Event | Erfolg C-SAS-008-B |
+| --- | --- |
+| `metadata.json` → `linkProfile` | **`vehicle-bmw`** |
+| `events.jsonl` → Transport | **`TCP_TUNNEL_OPEN`** (nicht RFCOMM-only) |
+| `SAS_AUTH` Strategie | **`kit_merge_external_app_p7b`** |
+| Wire-Größe / SHA | ~**6774 B**, SHA nähe AAIdrive `mergedWire_bmw` |
+| `challenge_received` | **16** Byte Hex |
+| `packets.bin` | Etch nach OPEN (nicht nur BCL) |
+| `manifest.json` → `state` | `complete` (nicht `partial` ohne SAS-Versuch) |
+
+### 7.4 Diff sofort nach Upload
+
+```bash
+AA=~/idrive-lab/inbox/aaidrive-lab-20261214-150421   # Beispiel
+IL=~/idrive-lab/inbox/session-20261214-151452        # Beispiel
+./scripts/compare-aaidrive-idrivelab-inbox.sh --aaidrive "$AA" --idrivelab "$IL"
+```
+
+Die Tabelle **„Vergleich (Struktur Feldtag 14.12.2026)“** plus **Pflichtfelder-Check** ersetzt eine manuelle Erstauswertung; für den Bericht kann `-o docs/lab-results-…md` gesetzt werden.
+
+Log-Tiefe / Sim-Grenzen: [lab-results-20261215-sim-aaidrive-log-depth.md](lab-results-20261215-sim-aaidrive-log-depth.md).
+
+---
+
+## 8. Bewusst nicht in dieser Session
 
 - appName-Sweeps und blindes `oem_getCertificates` am F20 ([F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md) §D)
 - RFCOMM + Tunnel parallel
@@ -161,7 +229,7 @@ python3 scripts/analyze_idrivelab_session.py ~/idrive-lab/inbox/session-YYYYMMDD
 
 ---
 
-## 8. Querverweise
+## 9. Querverweise
 
 | Thema | Dokument |
 | --- | --- |

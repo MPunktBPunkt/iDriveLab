@@ -42,13 +42,19 @@
 
 ### Gemeinsame Auswertung nach deinem Feldtest
 
-1. Paarweise: `aaidrive-lab-<stamp>/sas-wire/` vs iDriveLab `SAS_AUTH` + gesendetes PKCS#7 in `packets.bin`
-2. AAIdrive `remoting-journal` SAS-Zeilen vs iDriveLab `events.jsonl` (`challengeHex`, `certificateError`)
-3. Optional: `technology-audit` Campaign [A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap) Claims aktualisieren wenn **C-SAS-008-B** geschlossen
+```bash
+./scripts/compare-aaidrive-idrivelab-inbox.sh \
+  --aaidrive ~/idrive-lab/inbox/aaidrive-lab-<stamp> \
+  --idrivelab ~/idrive-lab/inbox/session-<stamp> \
+  -o ~/idrive-lab/inbox/diff-f20-<stamp>.md
+```
+
+Checkliste und Pflichtfelder: [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) §7.
 
 ---
 
 ## Skripte
 
+- `./scripts/compare-aaidrive-idrivelab-inbox.sh` — Diff-Tabelle (Struktur Feldtag 14.12.2026)
 - `./scripts/lab-aaidrive-sim-diagnose-upload.sh` — Sim-Versuch + iDriveLab-Referenz (UI; `LAB_DEVICE_PIN` für Entsperren)
 - `./scripts/ingest-phone-lab-inbox.sh <stamp> [session-id]` — Host-Ingest wenn SFTP von adb aus nachgezogen werden soll
