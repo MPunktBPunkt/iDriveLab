@@ -31,6 +31,7 @@ Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f2
 | [DEVELOPER-PROTOCOL.md](DEVELOPER-PROTOCOL.md) | BCL/Etch, Erkennung vs. Feldbeleg |
 | [DEVELOPER-SESSION-FORMAT.md](DEVELOPER-SESSION-FORMAT.md) | Inbox-Dateien, `events.jsonl`, `cds.jsonl` |
 | [DEVELOPER-CDS.md](DEVELOPER-CDS.md) | CDS-Aufrufe, Outcomes, Subscribe |
+| [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) | Property-Namen (AAIdrive-Screens ↔ Probe ↔ Feldnachweis) |
 | [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md) | AM, RHMI-Shell, Lab-Menü auf der HU |
 | [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
 | [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
