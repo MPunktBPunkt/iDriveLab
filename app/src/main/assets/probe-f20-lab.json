@@ -1,0 +1,16 @@
+{
+  "schema": "idrive-lab-probe",
+  "version": 1,
+  "label": "F20 CDS vollständig (IDriveConnectKit / AAIdrive)",
+  "minAppVersion": "0.4.3",
+  "cdsUseFullCatalog": true,
+  "cdsSubscribeIntervalMs": 1000,
+  "registerIdents": {},
+  "registers": [],
+  "lines": [
+    { "modelId": 444, "text": "iDriveLab" },
+    { "modelId": 445, "text": "Logo" },
+    { "modelId": 446, "text": "Values" },
+    { "modelId": 447, "text": "Control" }
+  ]
+}

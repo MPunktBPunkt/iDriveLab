@@ -1747,7 +1747,7 @@ private fun SettingsTab(
                 Text("F20-Labor-Probe holen")
             }
             Text(
-                "F20-Labor-Probe holen — lädt probe-f20-lab.json (bis 48 CDS-Namen, cdsSubscribeIntervalMs) für den F20-Kernlauf.",
+                "F20-Labor-Probe holen — lädt probe-f20-lab.json (voller Kit/AAIdrive CDS-Katalog, gestaffeltes Subscribe).",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )

@@ -1,0 +1,2649 @@
+{
+  "schema": "idrive-lab-cds-catalog",
+  "version": 1,
+  "label": "IDriveConnectKit CDSProperty (generated)",
+  "source": "IDriveConnectKit CDSProperty.kt — same idents as AAIdrive",
+  "generatedNote": "Regenerate: python3 scripts/sync-cds-catalog-from-kit.py",
+  "properties": [
+    {
+      "propertyName": "api.carcloud",
+      "ident": "118",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "api.startJSApp",
+      "ident": "119",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "atm.atmSettings",
+      "ident": "688",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "cds.apiRegistry",
+      "ident": "117",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.ACCompressor",
+      "ident": "1",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.ACMode",
+      "ident": "3",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.ACSystemTemperatures",
+      "ident": "4",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.airConditionerCompressor",
+      "ident": "97",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.armRestHeating",
+      "ident": "512",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.driverSettings",
+      "ident": "5",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.fondSettings",
+      "ident": "506",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.passengerSettings",
+      "ident": "6",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.residualHeat",
+      "ident": "7",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatAutoClimateDR",
+      "ident": "508",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatAutoClimateDRR",
+      "ident": "510",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatAutoClimatePS",
+      "ident": "509",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatAutoClimatePSR",
+      "ident": "511",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatClimate",
+      "ident": "502",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatClimateDRR",
+      "ident": "504",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatClimatePSR",
+      "ident": "505",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatClimatePassenger",
+      "ident": "503",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatHeatDRR",
+      "ident": "500",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatHeatDriver",
+      "ident": "8",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatHeatPSR",
+      "ident": "501",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.seatHeatPassenger",
+      "ident": "9",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "climate.ventilation",
+      "ident": "507",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.ambientColour",
+      "ident": "530",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.ambientLight",
+      "ident": "529",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.bodyTraining",
+      "ident": "531",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.bodyTrainingStatus",
+      "ident": "532",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.scentGenerator",
+      "ident": "528",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatControlDRR",
+      "ident": "522",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatControlPS",
+      "ident": "521",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatControlPSR",
+      "ident": "523",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatControlRR",
+      "ident": "525",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatLumbarRL",
+      "ident": "526",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatLumbarRR",
+      "ident": "527",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatMassageRL",
+      "ident": "524",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "comfort.seatMemory",
+      "ident": "533",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.atmId",
+      "ident": "558",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.call",
+      "ident": "545",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callAvailability",
+      "ident": "555",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callDuration0",
+      "ident": "551",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callDuration1",
+      "ident": "552",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callInfo0",
+      "ident": "553",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callInfo1",
+      "ident": "554",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callStatus0",
+      "ident": "547",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.callStatus1",
+      "ident": "548",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.contactDetail",
+      "ident": "541",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.contactList",
+      "ident": "540",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.contactPicture",
+      "ident": "542",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.contactServiceProvider",
+      "ident": "543",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.controlCall",
+      "ident": "544",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.controlPhone",
+      "ident": "549",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.currentCallInfo",
+      "ident": "10",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.gsmSIAStatus",
+      "ident": "556",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.infoPlus",
+      "ident": "557",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.lastCallInfo",
+      "ident": "11",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.phone",
+      "ident": "550",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "communication.phoneStatus",
+      "ident": "546",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.convertibleTop",
+      "ident": "12",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.cruiseControl",
+      "ident": "13",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.defrostRear",
+      "ident": "15",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.headlights",
+      "ident": "16",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.lights",
+      "ident": "18",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.shadowingRoof",
+      "ident": "582",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.startStopLEDs",
+      "ident": "98",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.startStopStatus",
+      "ident": "20",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.sunblind",
+      "ident": "583",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.sunroof",
+      "ident": "21",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.sunroof2",
+      "ident": "580",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.tcProxy",
+      "ident": "581",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.turnSignal",
+      "ident": "22",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.windowDriverFront",
+      "ident": "23",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.windowDriverRear",
+      "ident": "24",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.windowPassengerFront",
+      "ident": "25",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.windowPassengerRear",
+      "ident": "26",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "controls.windshieldWiper",
+      "ident": "27",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.DSCActive",
+      "ident": "35",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.FDRControl",
+      "ident": "100",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.SOCHoldState",
+      "ident": "90",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.acceleration",
+      "ident": "28",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.acceleratorPedal",
+      "ident": "29",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.averageConsumption",
+      "ident": "30",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.averageSpeed",
+      "ident": "31",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.brakeContact",
+      "ident": "32",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.clutchPedal",
+      "ident": "34",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.displayRangeElectricVehicle",
+      "ident": "92",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.drivingStyle",
+      "ident": "110",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.ecoRange",
+      "ident": "99",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.ecoRangeWon",
+      "ident": "96",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.ecoTip",
+      "ident": "36",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.electricalPowerDistribution",
+      "ident": "91",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.envLearning",
+      "ident": "606",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.gear",
+      "ident": "37",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"gear\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.keyNumber",
+      "ident": "101",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.keyPosition",
+      "ident": "38",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.laneBoundaries",
+      "ident": "603",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.laneBoundariesLoFrq",
+      "ident": "602",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.laneChange",
+      "ident": "604",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.mode",
+      "ident": "45",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"mode\":4}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.mode35up",
+      "ident": "590",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.odometer",
+      "ident": "39",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"odometer\":144466}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.orInfo",
+      "ident": "598",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.orNPITextMessage",
+      "ident": "597",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.parkingBrake",
+      "ident": "40",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"parkingBrake\":-1}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.rsConfigStatus",
+      "ident": "596",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.shiftIndicator",
+      "ident": "41",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"shiftIndicator\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.signRecognitionFrontCamera",
+      "ident": "605",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.sliActualSpeedLimitInfo",
+      "ident": "601",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.sliNextSpeedLimitRecognition",
+      "ident": "600",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.sliTextMessage",
+      "ident": "599",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.speedActual",
+      "ident": "42",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"speedActual\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.speedDisplayed",
+      "ident": "43",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"speedDisplayed\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.steeringWheel",
+      "ident": "44",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"steeringWheel\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "driving.trafficSignInfo1",
+      "ident": "591",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.trafficSignInfo2",
+      "ident": "592",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.trafficSignInfo3",
+      "ident": "593",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.trafficSignInfo4",
+      "ident": "594",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "driving.trafficSignInfoVisibility",
+      "ident": "595",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "engine.RPMSpeed",
+      "ident": "50",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"RPMSpeed\":831}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "engine.consumption",
+      "ident": "46",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "engine.electricVehicleMode",
+      "ident": "89",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "engine.info",
+      "ident": "47",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"numberOfGears\":6,\"numberOfCylinders\":4,\"fuelType\":6,\"gearboxType\":0,\"displacement\":2000}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "engine.rangeCalc",
+      "ident": "88",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "engine.status",
+      "ident": "51",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "engine.temperature",
+      "ident": "52",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"engine\":68,\"oil\":67}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "engine.torque",
+      "ident": "53",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.descriptionCurrentSource",
+      "ident": "620",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.blurayMemory",
+      "ident": "660",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.chapterList",
+      "ident": "652",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.colorButtonColorList",
+      "ident": "658",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.controlCurrentSource",
+      "ident": "656",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.controlPlayback",
+      "ident": "650",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.coverArt",
+      "ident": "646",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.language",
+      "ident": "654",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.mediabrowsing",
+      "ident": "661",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.pipSuppress",
+      "ident": "659",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.playList",
+      "ident": "648",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.random",
+      "ident": "657",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.statusCurrentSource",
+      "ident": "647",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.statusMetaInfo",
+      "ident": "651",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.statusPlayback",
+      "ident": "649",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.subtitle",
+      "ident": "653",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.drive.videoAngle",
+      "ident": "655",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.browsingCapabilities",
+      "ident": "644",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.controlPlayback",
+      "ident": "640",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.coverArt",
+      "ident": "636",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.mediabrowsing",
+      "ident": "638",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.playList",
+      "ident": "642",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.playingCapabilities",
+      "ident": "645",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.random",
+      "ident": "643",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.statusCurrentSource",
+      "ident": "637",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.statusMetaInfo",
+      "ident": "641",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.md.statusPlayback",
+      "ident": "639",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.mediabrowsing",
+      "ident": "623",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.multimedia",
+      "ident": "54",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.radioFrequency",
+      "ident": "55",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.radioStation",
+      "ident": "56",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.rhmi.coverArt",
+      "ident": "633",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.rhmi.providerLogo",
+      "ident": "634",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.rhmi.statusCurrentSource",
+      "ident": "632",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.rhmi.statusMetaInfo",
+      "ident": "635",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.statusAllowedSources",
+      "ident": "622",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.statusAvailableSources",
+      "ident": "621",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.coverArt",
+      "ident": "629",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.epgEvent",
+      "ident": "630",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.info",
+      "ident": "627",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.playList",
+      "ident": "628",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.signalQuality",
+      "ident": "631",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.statusCurrentSource",
+      "ident": "624",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.statusMetaInfo",
+      "ident": "626",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.tuner.statusPlayback",
+      "ident": "625",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.controlCurrentSource",
+      "ident": "668",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.epgEvent",
+      "ident": "669",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.language",
+      "ident": "667",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.playList",
+      "ident": "664",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.signalQuality",
+      "ident": "670",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.stationScan",
+      "ident": "672",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.statusCurrentSource",
+      "ident": "662",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.statusMetaInfo",
+      "ident": "665",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.statusPlayback",
+      "ident": "663",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.subtitle",
+      "ident": "666",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "entertainment.video.teletext",
+      "ident": "671",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.displayControl",
+      "ident": "682",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.graphicalContext",
+      "ident": "114",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"visibleContext\":20,\"focusIndex\":884,\"listIndex\":1,\"widgetType\":\"LT_Button_1Row_1CheckLeft_1IconLeft\",\"menuTitle\":\"Media/Radio\",\"appType\":\"1\",\"shiftDirections\":\"L\",\"scrollDirectio",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "hmi.httpTransfer",
+      "ident": "683",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.iDrive",
+      "ident": "95",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"iDrive\":5}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "hmi.seeAllInfo",
+      "ident": "685",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.spellerInput",
+      "ident": "681",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.statistic",
+      "ident": "684",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.tts",
+      "ident": "113",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "hmi.videolock",
+      "ident": "680",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "mmi.rseAccess",
+      "ident": "686",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.GPSExtendedInfo",
+      "ident": "61",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.GPSPosition",
+      "ident": "62",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"latitude\":47.940803,\"longitude\":10.30222,\"altitude\":657,\"heading\":180.0,\"speed\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "navigation.currentPositionCountry",
+      "ident": "704",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.currentPositionDetailedInfo",
+      "ident": "57",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.finalDestination",
+      "ident": "59",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.finalDestinationDetailedInfo",
+      "ident": "60",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.getCABUrl",
+      "ident": "705",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.guidanceStatus",
+      "ident": "63",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"guidanceStatus\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "navigation.infoToFinalDestination",
+      "ident": "102",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.infoToNextDestination",
+      "ident": "65",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.mapFeature",
+      "ident": "701",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.naviguidanceinfo",
+      "ident": "718",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.nextDestination",
+      "ident": "66",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.nextDestinationDetailedInfo",
+      "ident": "67",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineAppInformation",
+      "ident": "716",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.CountryInformation",
+      "ident": "712",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.IntermodalInformation",
+      "ident": "709",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.IntermodalRouteChange",
+      "ident": "710",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.IntermodalRouteInfo",
+      "ident": "711",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.OnlineSearch",
+      "ident": "708",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.POIEnrichment",
+      "ident": "706",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.PictureOnDestination",
+      "ident": "707",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.RouteInfoUploadBrowser",
+      "ident": "713",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.onlineStartUseCase.TripChoiceHMI",
+      "ident": "714",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.poiCategorySearch",
+      "ident": "717",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.requestJourneys",
+      "ident": "715",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.routeElapsedInfo",
+      "ident": "112",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.showDestination",
+      "ident": "703",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.triplist",
+      "ident": "702",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation.units",
+      "ident": "103",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "navigation_GPSRawData",
+      "ident": "700",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "rhmi.lumValues",
+      "ident": "687",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.PDCRangeFront",
+      "ident": "72",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.PDCRangeFront2",
+      "ident": "115",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.PDCRangeRear",
+      "ident": "73",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.PDCRangeRear2",
+      "ident": "116",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.PDCStatus",
+      "ident": "74",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.SOCBatteryHybrid",
+      "ident": "93",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.battery",
+      "ident": "68",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"battery\":38}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.batteryTemp",
+      "ident": "94",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.childSafetyLock",
+      "ident": "731",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.doors",
+      "ident": "70",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"doors\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.fuel",
+      "ident": "71",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"range\":187,\"reserve\":0,\"tanklevel\":11}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.lid",
+      "ident": "104",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.seatOccupiedDriver",
+      "ident": "105",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.seatOccupiedPassenger",
+      "ident": "76",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.seatOccupiedRearLeft",
+      "ident": "106",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.seatOccupiedRearRight",
+      "ident": "107",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.seatbelt",
+      "ident": "77",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"seatbelt\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.temperatureExterior",
+      "ident": "78",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"temperatureExterior\":5.0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.temperatureInterior",
+      "ident": "79",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"temperatureInterior\":20.8}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "sensors.tirePressureWarning",
+      "ident": "730",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "sensors.trunk",
+      "ident": "81",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"trunk\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "specialvehicle.menucontrol",
+      "ident": "725",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.country",
+      "ident": "82",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"country\":4}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.dayNightChangeOver",
+      "ident": "740",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.fasStatus",
+      "ident": "746",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.fastCharging",
+      "ident": "748",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.interactionDetection",
+      "ident": "741",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.language",
+      "ident": "83",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"language\":1}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.partType",
+      "ident": "747",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.partialNetworkRequest",
+      "ident": "743",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    },
+    {
+      "propertyName": "vehicle.powerStateHeadUnit",
+      "ident": "742",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"powerStateHeadUnit\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.statePWF",
+      "ident": "744",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"statePWF\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.systemTime",
+      "ident": "108",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"systemTime\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.time",
+      "ident": "109",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"time\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.type",
+      "ident": "84",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"type\":15}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.unitSpeed",
+      "ident": "85",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "{\"unitSpeed\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.units",
+      "ident": "86",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": true,
+      "measuredExample": "{\"units\":0}",
+      "measuredSource": "session-20261212-135440",
+      "measuredOutcome": "RESPONSE"
+    },
+    {
+      "propertyName": "vehicle.userTimeZone",
+      "ident": "745",
+      "etchGet": "cds_getPropertyAsync",
+      "etchSubscribe": "cds_addPropertyChangedEventHandler",
+      "aaidriveCarInfoUi": false,
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN"
+    }
+  ]
+}

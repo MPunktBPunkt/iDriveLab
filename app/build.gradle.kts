@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.console"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 54
-        versionName = "0.4.2"
+        versionCode = 55
+        versionName = "0.4.3"
     }
 
     val labKeystore = file("${System.getProperty("user.home")}/.idrivelab/debug.keystore")
@@ -89,9 +89,10 @@ tasks.register<Copy>("publishLabDist") {
         rename { "iDriveLab-debug.apk" }
     }
     from(rootProject.layout.projectDirectory.file("docs/examples/probe-f20-lab.json"))
+    from(rootProject.layout.projectDirectory.file("docs/examples/cds-property-catalog.json"))
     into(distDir)
     doLast {
-        logger.lifecycle("Published to ${distDir.absolutePath} (APK + probe-f20-lab.json)")
+        logger.lifecycle("Published to ${distDir.absolutePath} (APK + probe + cds-property-catalog.json)")
     }
 }
 

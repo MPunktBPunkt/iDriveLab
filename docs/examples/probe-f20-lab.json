@@ -1,64 +1,16 @@
 {
   "schema": "idrive-lab-probe",
   "version": 1,
-  "label": "F20 Lab Kern (32 CDS)",
-  "minAppVersion": "0.3.0",
+  "label": "F20 CDS vollständig (IDriveConnectKit / AAIdrive)",
+  "minAppVersion": "0.4.3",
+  "cdsUseFullCatalog": true,
   "cdsSubscribeIntervalMs": 1000,
-  "registerIdents": {
-    "vehicle.language": "83",
-    "vehicle.country": "82",
-    "driving.speedActual": "42",
-    "sensors.temperatureExterior": "78"
-  },
+  "registerIdents": {},
+  "registers": [],
   "lines": [
-    {
-      "modelId": 444,
-      "text": "iDriveLab"
-    },
-    {
-      "modelId": 445,
-      "text": "Logo"
-    },
-    {
-      "modelId": 446,
-      "text": "Values"
-    },
-    {
-      "modelId": 447,
-      "text": "Control"
-    }
-  ],
-  "registers": [
-    "vehicle.language",
-    "vehicle.country",
-    "vehicle.type",
-    "vehicle.unitSpeed",
-    "vehicle.units",
-    "vehicle.systemTime",
-    "vehicle.time",
-    "vehicle.statePWF",
-    "vehicle.powerStateHeadUnit",
-    "driving.speedActual",
-    "driving.speedDisplayed",
-    "driving.mode",
-    "driving.odometer",
-    "driving.gear",
-    "driving.parkingBrake",
-    "driving.shiftIndicator",
-    "driving.steeringWheel",
-    "sensors.temperatureExterior",
-    "sensors.temperatureInterior",
-    "sensors.fuel",
-    "sensors.doors",
-    "sensors.battery",
-    "sensors.trunk",
-    "sensors.seatbelt",
-    "engine.RPMSpeed",
-    "engine.info",
-    "engine.temperature",
-    "navigation.guidanceStatus",
-    "navigation.GPSPosition",
-    "hmi.iDrive",
-    "hmi.graphicalContext"
+    { "modelId": 444, "text": "iDriveLab" },
+    { "modelId": 445, "text": "Logo" },
+    { "modelId": 446, "text": "Values" },
+    { "modelId": 447, "text": "Control" }
   ]
 }

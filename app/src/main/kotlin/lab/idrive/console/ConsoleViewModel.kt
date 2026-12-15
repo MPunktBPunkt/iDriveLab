@@ -71,6 +71,7 @@ import lab.idrive.session.SessionSummary
 import lab.idrive.session.StoredSession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -241,6 +242,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var rhmiHandle: Int? = null
     private var wantMenu = false
     private var wantRegisters = false
+    private var pendingRegisterSubscribeHandle: Int? = null
     private var wantRhmi = false
     private var wantAuth = false
     private var pendingLoginResponse = false
@@ -1423,6 +1425,24 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun wirePipelineEvents(opened: CapturePipeline) {
         opened.onEvent = { event ->
             val more = followUp(event)
+            val subscribeHandle = synchronized(traffic) {
+                pendingRegisterSubscribeHandle.also { pendingRegisterSubscribeHandle = null }
+            }
+            if (subscribeHandle != null) {
+                val target = link
+                if (target != null) {
+                    viewModelScope.launch(Dispatchers.IO) {
+                        val count = registerNames().size
+                        if (writeRegisterSubscriptionsBatched(target, subscribeHandle)) {
+                            uiState.update {
+                                it.copy(
+                                    notice = "CDS-Subscribe für $count Properties (Kit-Katalog) ist raus — Werte unter Tab Daten.",
+                                )
+                            }
+                        }
+                    }
+                }
+            }
             var becameConnected = false
             uiState.update { state ->
                 val withLive = if (
@@ -2198,21 +2218,27 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     Outbound(listOf(MenuCalls.cdsCreate(nextMessageId++, activeLinkEncoding)), waiting = true)
                 } else {
                     wantRegisters = false
-                    Outbound(registerFrames(handle), waiting = false)
+                    Outbound(emptyList(), waiting = false)
                 }
             }
-            if (!writeFrames(current, outbound.frames)) {
-                uiState.update { it.copy(notice = "Die Registeranfrage konnte nicht geschrieben werden.") }
-                return@launch
-            }
-            uiState.update {
-                it.copy(
-                    notice = if (outbound.waiting) {
-                        "cds_create ist gesendet. Die Abfrage wartet auf den Handle in _result_cds_create."
-                    } else {
-                        "Die Registeranfragen sind raus. Werte stehen hier, sobald die Head Unit sie schickt."
-                    },
-                )
+            if (outbound.waiting) {
+                if (!writeFrames(current, outbound.frames)) {
+                    uiState.update { it.copy(notice = "Die Registeranfrage konnte nicht geschrieben werden.") }
+                } else {
+                    uiState.update {
+                        it.copy(notice = "cds_create ist gesendet. Die Abfrage wartet auf den Handle in _result_cds_create.")
+                    }
+                }
+            } else {
+                val handle = cdsHandle ?: return@launch
+                val count = registerNames().size
+                if (writeRegisterSubscriptionsBatched(current, handle)) {
+                    uiState.update {
+                        it.copy(notice = "CDS-Subscribe für $count Properties (Kit-Katalog) ist raus — Werte unter Tab Daten.")
+                    }
+                } else {
+                    uiState.update { it.copy(notice = "Die Registeranfragen konnten nicht vollständig geschrieben werden.") }
+                }
             }
         }
     }
@@ -2392,7 +2418,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         } catch (error: com.jcraft.jsch.SftpException) {
             temporary.delete()
             if (error.missingFile()) {
-                return@transfer "Keine probe-f20-lab.json auf dem Server. Max. 32 CDS-Namen pro Probe; Katalog: docs/examples/probe-f20-lab-catalog.json."
+                return@transfer "Keine probe-f20-lab.json auf dem Server. Katalog: docs/examples/cds-property-catalog.json (264 Kit-Properties)."
             }
             throw error
         }
@@ -2420,7 +2446,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         refreshSettingsSnapshot()
         val title = plan.label.ifBlank { "F20-Labor" }
-        "$title geladen: ${plan.registers.size} CDS-Register (ohne VIN)."
+        "$title geladen: ${plan.registers.size} CDS-Properties (Kit/AAIdrive, ohne VIN)."
     }
 
     private fun transfer(block: (com.jcraft.jsch.ChannelSftp) -> String) {
@@ -2525,7 +2551,20 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return AppStatusReports.encode(report)
     }
 
+    private fun ensureBundledProbe() {
+        if (probeFile.isFile) {
+            return
+        }
+        runCatching {
+            getApplication<Application>().assets.open("probe-f20-lab.json").use { input ->
+                probeFile.parentFile?.mkdirs()
+                probeFile.outputStream().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+
     private fun loadProbe() {
+        ensureBundledProbe()
         probe = if (!probeFile.isFile) {
             ProbePlan.EMPTY
         } else {
@@ -2957,10 +2996,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     val handle = cdsHandle
                     if (wantRegisters && handle != null) {
                         wantRegisters = false
-                        registerFrames(handle)
-                    } else {
-                        emptyList()
+                        pendingRegisterSubscribeHandle = handle
                     }
+                    emptyList()
                 }
                 "_result_rhmi_create", "_result_rhmi_create_version" -> {
                     event.semantic["result"]?.toIntOrNull()?.let { rhmiHandle = it }
@@ -3013,10 +3051,26 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return frames
     }
 
-    private fun registerFrames(handle: Int): List<ByteArray> {
+    private suspend fun writeRegisterSubscriptionsBatched(target: ResearchLink, handle: Int): Boolean {
+        val names = registerNames()
+        val chunkSize = 48
+        var ok = true
+        names.chunked(chunkSize).forEachIndexed { index, batch ->
+            if (index > 0) {
+                delay(80)
+            }
+            val frames = synchronized(traffic) { registerFramesForNames(handle, batch) }
+            if (frames.isNotEmpty() && !writeFrames(target, frames)) {
+                ok = false
+            }
+        }
+        return ok
+    }
+
+    private fun registerFramesForNames(handle: Int, names: List<String>): List<ByteArray> {
         val interval = probe.cdsSubscribeIntervalMs ?: 300
-        val frames = ArrayList<ByteArray>()
-        for (name in registerNames()) {
+        val frames = ArrayList<ByteArray>(names.size * 2)
+        for (name in names) {
             val ident = KnownRegisters.identFor(name, probe.registerIdent(name))
             frames += MenuCalls.cdsAddPropertyChangedEventHandler(
                 nextMessageId++,

@@ -1,5 +1,7 @@
 package lab.idrive.protocol.etch
 
+import lab.idrive.domain.CdsPropertyCatalog
+
 import lab.idrive.protocol.bcl.BclCommand
 import lab.idrive.protocol.bcl.BclConstants
 import lab.idrive.protocol.bcl.BclEncoder
@@ -364,33 +366,16 @@ object SasCalls {
 object KnownRegisters {
     data class Register(val name: String, val ident: Int, val source: String)
 
+    /** Fallback when no probe.json — four core F20 fields. */
     val READ: List<Register> = listOf(
-        Register(
-            name = "vehicle.language",
-            ident = 83,
-            source = "iDriveSim capabilities.md: AAIdrive startet Musik und den App-Manager nicht ohne diese Eigenschaft.",
-        ),
-        Register(
-            name = "vehicle.country",
-            ident = 82,
-            source = "Mitschnitt 10. Dezember 2026: als Abo genannt. Der Wert ist hier nicht hinterlegt.",
-        ),
-        Register(
-            name = "driving.speedActual",
-            ident = 42,
-            source = "CDS-Katalogname. Die Beispielkennung 42 ist keine Messung dieser App.",
-        ),
-        Register(
-            name = "sensors.temperatureExterior",
-            ident = 78,
-            source = "Im Journal vom 10. Dezember genannt. Kein hinterlegter Wert.",
-        ),
+        Register("vehicle.language", 83, "IDriveConnectKit CDSProperty"),
+        Register("vehicle.country", 82, "IDriveConnectKit CDSProperty"),
+        Register("driving.speedActual", 42, "IDriveConnectKit CDSProperty"),
+        Register("sensors.temperatureExterior", 78, "IDriveConnectKit CDSProperty"),
     )
 
-    private val identByName = READ.associate { it.name to it.ident.toString() }
-
     fun identFor(propertyName: String, override: String? = null): String =
-        override?.takeIf { it.isNotBlank() } ?: identByName[propertyName] ?: "0"
+        CdsPropertyCatalog.identFor(propertyName, override)
 }
 
 private fun u32(value: UInt): ByteArray {

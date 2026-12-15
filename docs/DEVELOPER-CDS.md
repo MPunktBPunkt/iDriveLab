@@ -30,7 +30,8 @@ Am F20 (Session `153319`, Dez 2026): viele **PLACEHOLDER**, vier Kern-Properties
 ## Property-Liste
 
 - **Register lesen** / **Auto-Daten** nutzen Namen aus `probe.json` (Labor: `docs/examples/probe-f20-lab.json`, Server: `~/idrive-lab/dist/probe-f20-lab.json`).
-- Max. **48** Namen pro Lauf in der F20-Laborprobe; Katalog mit hunderten Einträgen: `probe-f20-lab-catalog.json` — nur Teilmengen mit korrektem `ident` liefern zuverlässig Werte.
+- F20-Labor-Probe (`cdsUseFullCatalog: true`): **264** Properties aus `cds-property-catalog.json` (IDriveConnectKit `CDSProperty.kt`, gleiche Idents wie AAIdrive). Subscribe in Blöcken à **48** Etch-Paare.
+- Matrix mit Keys, Idents und Beispiel/OPEN: [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) (generiert via `scripts/sync-cds-catalog-from-kit.py`).
 - Defaults in der App: language **83**, country **82**, speed **42**, exterior temp **78**. **VIN** ist bewusst ausgeschlossen.
 
 ## Manuelle UI

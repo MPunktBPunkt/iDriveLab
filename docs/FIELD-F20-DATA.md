@@ -1,6 +1,6 @@
 # Feld — F20 Daten & HU nach SAS
 
-Stand: **15. Dezember 2026** · App **0.4.2**
+Stand: **15. Dezember 2026** · App **0.4.3**
 
 Nach **AUTHENTICATED** am myBMW-Tunnel liest iDriveLab **CDS** und optional **RHMI Capabilities**; optional erscheint ein **HU-Lab-Menü**.
 
@@ -16,7 +16,7 @@ Viele CDS-Slots liefern **PLACEHOLDER**, bis `ident` in der Probe stimmt — sie
 
 ## CDS-`ident`
 
-HU erwartet numerischen **`ident`** pro Property. Bekannte Defaults: language **83**, country **82**, speed **42**, exterior temp **78**. Erweiterung über `registerIdents` in **`probe-f20-lab.json`** (Server: `~/idrive-lab/dist/`). Katalog: `docs/examples/probe-f20-lab-catalog.json`. **VIN** ausgeschlossen.
+HU erwartet numerischen **`ident`** pro Property — vollständige Liste wie **AAIdrive** aus `IDriveConnectKit/CDSProperty.kt`: `docs/examples/cds-property-catalog.json` (in App + `~/idrive-lab/dist/`). Labor-Probe **`probe-f20-lab.json`** setzt `cdsUseFullCatalog: true` (264 Keys, ohne **VIN**). Matrix: [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md).
 
 ## Operator-Ablauf
 

@@ -16,6 +16,7 @@ java {
 }
 
 dependencies {
+    api(project(":domain"))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

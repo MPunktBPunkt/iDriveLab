@@ -12,6 +12,8 @@ data class ProbeFile(
     val registers: List<String> = emptyList(),
     /** CDS property name → ident string (AAIdrive / IDriveConnectKit idents). */
     val registerIdents: Map<String, String> = emptyMap(),
+    /** Expand empty registers/idents from bundled [CdsPropertyCatalog] (Kit / AAIdrive). */
+    val cdsUseFullCatalog: Boolean = false,
     val cdsSubscribeIntervalMs: Int? = null,
 )
 
@@ -48,21 +50,33 @@ data class ProbePlan(
                 require(version.matches(Regex("\\d+(\\.\\d+){0,2}"))) { "minAppVersion must look like 0.3.1" }
             }
             require(file.lines.size <= 32) { "too many probe lines" }
-            require(file.registers.size <= 48) { "too many probe registers" }
+            require(file.registers.size <= 320 || file.cdsUseFullCatalog) { "too many probe registers" }
             val lines = file.lines.map { line ->
                 require(line.modelId in 1..65535) { "modelId out of range" }
                 require(line.text.isNotBlank() && line.text.length <= 200) { "probe line text is empty or too long" }
                 line.modelId to line.text
             }
-            val registers = file.registers.map { name ->
+            val catalogRegisters = if (file.cdsUseFullCatalog && file.registers.isEmpty()) {
+                CdsPropertyCatalog.probeRegisterNames()
+            } else {
+                emptyList()
+            }
+            val catalogIdents = if (file.cdsUseFullCatalog && file.registerIdents.isEmpty()) {
+                CdsPropertyCatalog.probeRegisterIdents()
+            } else {
+                emptyMap()
+            }
+            val registers = (if (file.registers.isNotEmpty()) file.registers else catalogRegisters).map { name ->
                 require(name.isNotBlank() && name.length <= 80) { "probe register name is empty or too long" }
                 require(name != "vehicle.VIN") { "vehicle.VIN is not a probe register" }
                 name
             }
+            require(registers.size <= 320) { "too many probe registers after catalog expansion" }
             file.cdsSubscribeIntervalMs?.let { ms ->
                 require(ms in 50..60_000) { "cdsSubscribeIntervalMs out of range" }
             }
-            file.registerIdents.forEach { (name, ident) ->
+            val mergedIdents = if (file.registerIdents.isNotEmpty()) file.registerIdents else catalogIdents
+            mergedIdents.forEach { (name, ident) ->
                 require(name.isNotBlank() && name.length <= 80) { "registerIdents key invalid" }
                 require(ident.matches(Regex("\\d+"))) { "registerIdents value must be numeric ident" }
                 require(name != "vehicle.VIN") { "vehicle.VIN is not a probe register" }
@@ -72,7 +86,7 @@ data class ProbePlan(
                 minAppVersion = file.minAppVersion?.trim(),
                 lines = lines,
                 registers = registers,
-                registerIdents = file.registerIdents,
+                registerIdents = mergedIdents,
                 cdsSubscribeIntervalMs = file.cdsSubscribeIntervalMs,
             )
         }
