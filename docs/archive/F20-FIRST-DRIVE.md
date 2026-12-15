@@ -25,7 +25,7 @@ Was AAIdrive **zusätzlich** mitbringt:
 
 iDriveLab ab **0.3.11**: Status **REJECTED** statt hängendem **CERT_SENT**; **LOCAL** `SAS_AUTH` in `events.jsonl`. Ab **0.3.12**: HU-Fehltext im Decoder, F20-**appName-Sweep** (`cert_probe`), kein zweites „Anmelden“ nach REJECTED ohne Trennen.
 
-Ab **0.3.30**: Validity-Warnung gemäß B3/NotAfter-Epistemik. Golden-Wire: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md). Tab **Verbindung**: `linkProfile`, ACL, **F20-Checkliste**, Zertifikatszeile; **`LAB_DIAG` connect_preflight**, **`responseHex`**; Einstellungen → **SAS-Material**. Desk **C-SAS-006** ersetzt **nicht** HU-Akzeptanz ( [lab-results-20261212-135440.md](lab-results-20261212-135440.md) ).
+Ab **0.3.30**: Validity-Warnung gemäß B3/NotAfter-Epistemik. Golden-Wire: [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md). Tab **Verbindung**: `linkProfile`, ACL, **F20-Checkliste**, Zertifikatszeile; **`LAB_DIAG` connect_preflight**, **`responseHex`**; Einstellungen → **SAS-Material**. Desk **C-SAS-006** ersetzt **nicht** HU-Akzeptanz ( [lab-results-20261212-135440.md](../lab-results/lab-results-20261212-135440.md) ).
 
 AAIdrive-Parität (Analyse + Backlog): [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md), [AAIDRIVE-PARITY-BACKLOG.md](AAIDRIVE-PARITY-BACKLOG.md).
 
@@ -74,7 +74,7 @@ Optionen für ein echtes F20-Grün:
 4. Nach **AUTHENTICATED**: **Auto-Daten (CDS)** (**0.3.48+**) oder manuell **Register lesen** / **Menü senden** — siehe [F20-CDS-DATA.md](F20-CDS-DATA.md). HU-Eintrag „iDriveLab“ ≠ AAIdrive-Musik-RHMI.
 5. Erwartung: innerhalb von **30 s** mindestens **eingehende** Bytes vom Proxy; sonst `LINK_FAULT` (myBMW nicht am Fahrzeug / kein Accessory).
 
-**Referenz-Erfolg 15.12.2026:** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, **0.3.46**).
+**Referenz-Erfolg 15.12.2026:** [lab-results-20261215-f20-idrivelab-046-authenticated.md](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, **0.3.46**).
 
 ## Erfolgskriterien für den ersten Ausflug
 

@@ -27,4 +27,4 @@
 
 1. `./scripts/lab-verify-b3-sas-stack.sh` (Port setzen: `ONEPLUS_ADB_PORT=38547`).
 2. Sim-Wire abschließen: **Verbindung** → RFCOMM → Kanal 6 → **Anmelden** → **Senden**.
-3. Doku: [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md), [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md).
+3. Doku: [LAB-B3-SAS-VERIFICATION.md](../archive/LAB-B3-SAS-VERIFICATION.md), [LAB-STACK-CAPABILITIES.md](../archive/LAB-STACK-CAPABILITIES.md).

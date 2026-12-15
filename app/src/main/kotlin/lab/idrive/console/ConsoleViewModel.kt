@@ -17,6 +17,8 @@ import lab.idrive.console.bluetooth.RfcommSockets
 import lab.idrive.console.link.LinkTransport
 import lab.idrive.console.link.MyBmwTunnelPorts
 import lab.idrive.console.link.ResearchLink
+import lab.idrive.console.lab.LabRhmiIds
+import lab.idrive.console.lab.LabRhmiMenu
 import lab.idrive.console.tunnel.CarAccessoryListener
 import lab.idrive.console.tunnel.TcpTunnelLink
 import lab.idrive.console.capture.CaptureForegroundService
@@ -48,6 +50,8 @@ import lab.idrive.console.security.SasWireReference
 import lab.idrive.console.security.CertStrategy
 import lab.idrive.console.security.OemSecurityBridge
 import lab.idrive.console.security.WireQueuePlanner
+import lab.idrive.console.ui.appendChartPoint
+import lab.idrive.console.ui.extractChartSample
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.LinkEncoding
@@ -82,7 +86,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 
-enum class ConsoleTab { LINK, KONTEXT, SESSIONS, SERVER, SETTINGS }
+enum class ConsoleTab { LAB, DATA, SESSIONS, HOST }
 
 data class InstalledPackageRow(
     val packageName: String,
@@ -148,8 +152,13 @@ data class SasMaterialSnapshot(
     val signResponseHuHex: String = "",
 )
 
+private val defaultChartPins = setOf(
+    "driving.speedActual",
+    "sensors.temperatureExterior",
+)
+
 data class ConsoleUiState(
-    val tab: ConsoleTab = ConsoleTab.LINK,
+    val tab: ConsoleTab = ConsoleTab.LAB,
     val devices: List<BtDevice> = emptyList(),
     val scanning: Boolean = false,
     val phase: LinkPhase = LinkPhase.IDLE,
@@ -193,6 +202,11 @@ data class ConsoleUiState(
     val autoAuthOnRfcommConnect: Boolean = false,
     /** Nach AUTHENTICATED: Capabilities + CDS-Subscribe (F20-Labor). */
     val autoLiveDataAfterAuth: Boolean = true,
+    /** Nach AUTHENTICATED: iDriveLab in HU-App-Liste + RHMI-Lab-Menü. */
+    val autoRegisterHuMenu: Boolean = true,
+    /** CDS-Sparklines — Keys sind propertyName. */
+    val chartPinned: Set<String> = defaultChartPins,
+    val chartHistory: Map<String, List<Float>> = emptyMap(),
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -244,6 +258,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var autoAuthJob: Job? = null
     private var autoLiveDataJob: Job? = null
     private var autoLiveDataStarted = false
+    private var autoHuMenuStarted = false
+    private var wantLabRhmiSurface = false
+    private var labRhmiReady = false
+    private var labLogoPng: ByteArray? = null
+    private var lastHuValuesPushMs = 0L
     private var labCommandsBinding: lab.idrive.console.lab.LabCommands? = null
 
     init {
@@ -291,16 +310,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     fun selectTab(tab: ConsoleTab) {
         uiState.update { it.copy(tab = tab) }
         when (tab) {
-            ConsoleTab.LINK -> {
+            ConsoleTab.LAB -> {
                 refreshBondedIfPermitted()
                 refreshLabAgent()
                 refreshLinkPreflight()
             }
             ConsoleTab.SESSIONS -> viewModelScope.launch(Dispatchers.IO) { refreshSessions() }
-            ConsoleTab.KONTEXT,
-            ConsoleTab.SETTINGS,
-            -> refreshSettingsSnapshot()
+            ConsoleTab.HOST -> refreshSettingsSnapshot()
             else -> Unit
+        }
+    }
+
+    fun toggleChartPin(name: String) {
+        if (name.isBlank()) {
+            return
+        }
+        uiState.update { state ->
+            val nextPins = if (name in state.chartPinned) {
+                state.chartPinned - name
+            } else {
+                state.chartPinned + name
+            }
+            state.copy(chartPinned = nextPins)
         }
     }
 
@@ -556,6 +587,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         uiState.update { it.copy(autoLiveDataAfterAuth = enabled) }
     }
 
+    fun setAutoRegisterHuMenu(enabled: Boolean) {
+        settings.saveAutoRegisterHuMenu(enabled)
+        uiState.update { it.copy(autoRegisterHuMenu = enabled) }
+    }
+
     fun bindLabCommandBridge() {
         if (labCommandsBinding != null) {
             return
@@ -658,7 +694,75 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             if (uiState.value.authPhase == AuthPhase.AUTHENTICATED) {
                 readRegisters()
             }
+            scheduleAutoHuMenuIfEnabled(trigger)
         }
+    }
+
+    private fun scheduleAutoHuMenuIfEnabled(trigger: String) {
+        if (!settings.readAutoRegisterHuMenu()) {
+            return
+        }
+        if (autoHuMenuStarted) {
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            return
+        }
+        if (uiState.value.phase != LinkPhase.CONNECTED) {
+            return
+        }
+        autoHuMenuStarted = true
+        viewModelScope.launch {
+            kotlinx.coroutines.delay(1_500)
+            if (uiState.value.authPhase != AuthPhase.AUTHENTICATED ||
+                uiState.value.phase != LinkPhase.CONNECTED
+            ) {
+                return@launch
+            }
+            registerHuLabSurface(trigger)
+        }
+    }
+
+    private fun registerHuLabSurface(trigger: String) {
+        val current = link
+        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            return
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            labLogoPng = labLogoPng ?: loadLabLogoPng()
+            wantLabRhmiSurface = true
+            val outbound = synchronized(traffic) {
+                val frames = ArrayList<ByteArray>()
+                if (amHandle == null) {
+                    wantMenu = true
+                    frames += MenuCalls.amCreate(nextMessageId++, activeLinkEncoding)
+                } else {
+                    frames += menuFrames(amHandle!!)
+                }
+                if (rhmiHandle == null) {
+                    wantRhmi = true
+                    frames += RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
+                } else if (!labRhmiReady) {
+                    frames += labRhmiContentFrames(rhmiHandle!!)
+                    labRhmiReady = true
+                }
+                frames
+            }
+            if (outbound.isNotEmpty() && writeFrames(current, outbound)) {
+                uiState.update {
+                    it.copy(
+                        notice = "Auto-HU-Menü ($trigger): iDriveLab registrieren (AM + RHMI)…",
+                    )
+                }
+            }
+        }
+    }
+
+    private fun loadLabLogoPng(): ByteArray {
+        return getApplication<Application>().assets.open(LabRhmiMenu.LOGO_ASSET).use { it.readBytes() }
     }
 
     private fun canAutoTunnelConnect(): Boolean {
@@ -939,6 +1043,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         authDetail = "",
                         sasMaterial = SasMaterialSnapshot(huChallengeHex = persistedHuChallengeHex),
                         registers = registerRows(),
+                        chartHistory = emptyMap(),
                         btAclUp = false,
                         linkProfile = LinkProfiles.UNKNOWN,
                         authCredentialLine = "",
@@ -1186,6 +1291,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         authDetail = "",
                         sasMaterial = SasMaterialSnapshot(huChallengeHex = persistedHuChallengeHex),
                         registers = registerRows(),
+                        chartHistory = emptyMap(),
                         btAclUp = false,
                         linkProfile = linkProfile,
                         authCredentialLine = "",
@@ -1288,6 +1394,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         autoLiveDataJob?.cancel()
         autoLiveDataJob = null
         autoLiveDataStarted = false
+        autoHuMenuStarted = false
+        labRhmiReady = false
+        wantLabRhmiSurface = false
         synchronized(traffic) {
             nextMessageId = 1
             amHandle = null
@@ -1339,7 +1448,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         val note = when (event.name) {
                             "_result_am_create" -> menuSentNotice()
                             "_result_rhmi_create", "_result_rhmi_create_version" ->
-                                "RHMI Shell: DESCRIPTION + initialize + HMI-Handler gesendet (Handle ${rhmiHandle})."
+                                "RHMI-Lab-Menü: DESCRIPTION + initialize (Handle ${rhmiHandle})."
+                            "_result_rhmi_initialize" ->
+                                "RHMI-Lab-Menü aktiv — Logo, Values, Control auf der HU."
                             else ->
                                 "CDS-Subscribe und Leseanfragen sind raus. Werte erscheinen bei Änderung."
                         }
@@ -1354,6 +1465,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 if (detail.isNotBlank()) {
                     uiState.update { it.copy(notice = "AM-Ereignis: $detail") }
                 }
+                refreshHuLabSurfaceIfReady("am_onAppEvent")
+            }
+            if (event.name == "rhmi_onActionEvent") {
+                handleRhmiActionEvent(event.semantic["actionId"]?.toIntOrNull())
             }
             if (event.name == "_result_rhmi_getCapabilities") {
                 val count = event.semantic["capabilityEntries"]
@@ -1523,7 +1638,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             notice = "Offline: Leaf mit NotAfter in der Vergangenheit. " +
                                 "HU-Text „invalid/expired“ erklärt den Reject nicht allein über NotAfter " +
                                 "(B3: gleiches APP_AUTH-Leaf, Challenge + 18/18 Verify). " +
-                                "HU-Regel unbekannt. Golden-Wire: docs/F20-SAS-B3-GOLDEN-WIRE.md.",
+                                "HU-Regel unbekannt. Golden-Wire: docs/archive/F20-SAS-B3-GOLDEN-WIRE.md.",
                         )
                     }
                 }
@@ -2014,8 +2129,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
+            labLogoPng = labLogoPng ?: loadLabLogoPng()
             synchronized(traffic) {
                 wantRhmi = true
+                wantLabRhmiSurface = true
+                labRhmiReady = false
                 rhmiHandle = null
             }
             val frame = synchronized(traffic) {
@@ -2161,7 +2279,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         ApkInstall.start(app, destination)
         refreshSettingsSnapshot()
         "APK-Installer gestartet (Server: idrive-lab/dist/iDriveLab-debug.apk). " +
-            "Danach in Einstellungen die Versionszeile prüfen (Ziel: 0.3.48+). $sasNote"
+            "Danach unter Host die Versionszeile prüfen (Ziel: 0.4.0+). $sasNote"
     }
 
     private fun pullAndInstallSasAppP7b(channel: com.jcraft.jsch.ChannelSftp): String {
@@ -2396,7 +2514,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun menuLines(): List<Pair<Int, String>> = probe.lines.ifEmpty { MenuCalls.LINES }
+    private fun menuLines(): List<Pair<Int, String>> {
+        return when {
+            probe.lines.isNotEmpty() -> probe.lines
+            wantLabRhmiSurface -> LabRhmiMenu.AM_LINES
+            else -> MenuCalls.LINES
+        }
+    }
 
     private fun registerNames(): List<String> {
         return probe.registers.ifEmpty { KnownRegisters.READ.map { it.name } }
@@ -2818,9 +2942,18 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 "_result_rhmi_create", "_result_rhmi_create_version" -> {
                     event.semantic["result"]?.toIntOrNull()?.let { rhmiHandle = it }
                     val handle = rhmiHandle
-                    if (wantRhmi && handle != null) {
+                    if ((wantRhmi || wantLabRhmiSurface) && handle != null) {
                         wantRhmi = false
                         rhmiBootstrapFrames(handle)
+                    } else {
+                        emptyList()
+                    }
+                }
+                "_result_rhmi_initialize" -> {
+                    val handle = rhmiHandle
+                    if (handle != null && wantLabRhmiSurface) {
+                        labRhmiReady = true
+                        labRhmiContentFrames(handle)
                     } else {
                         emptyList()
                     }
@@ -2865,10 +2998,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun rhmiBootstrapFrames(handle: Int): List<ByteArray> {
-        val description = getApplication<Application>().assets
-            .open("lab/rhmi_minimal_description.xml")
-            .use { it.readBytes() }
-        return listOf(
+        val asset = if (wantLabRhmiSurface) {
+            LabRhmiMenu.DESCRIPTION_ASSET
+        } else {
+            "lab/rhmi_minimal_description.xml"
+        }
+        val description = getApplication<Application>().assets.open(asset).use { it.readBytes() }
+        val frames = mutableListOf(
             RhmiCalls.rhmiSetResourceDescription(
                 nextMessageId++,
                 handle,
@@ -2878,6 +3014,132 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             RhmiCalls.rhmiInitialize(nextMessageId++, handle, activeLinkEncoding),
             RhmiCalls.rhmiAddHmiEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding),
         )
+        if (wantLabRhmiSurface) {
+            frames += RhmiCalls.rhmiAddActionEventHandler(
+                nextMessageId++,
+                handle,
+                encoding = activeLinkEncoding,
+            )
+        }
+        return frames
+    }
+
+    private fun labRhmiContentFrames(handle: Int): List<ByteArray> {
+        val logo = labLogoPng ?: loadLabLogoPng().also { labLogoPng = it }
+        return LabRhmiMenu.initialContentFrames(
+            handle,
+            logo,
+            uiState.value.registers,
+            nextId = { synchronized(traffic) { nextMessageId++ } },
+            encoding = activeLinkEncoding,
+        )
+    }
+
+    private fun refreshHuLabSurfaceIfReady(trigger: String) {
+        if (!labRhmiReady) {
+            return
+        }
+        val handle = rhmiHandle ?: return
+        val target = link ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            val frames = labRhmiContentFrames(handle)
+            if (frames.isNotEmpty() && writeFrames(target, frames)) {
+                uiState.update {
+                    it.copy(notice = "HU-Lab-Menü aktualisiert ($trigger).")
+                }
+            }
+        }
+    }
+
+    private fun handleRhmiActionEvent(actionId: Int?) {
+        val id = actionId ?: return
+        val handle = rhmiHandle ?: return
+        val target = link ?: return
+        viewModelScope.launch(Dispatchers.IO) {
+            val frames = ArrayList<ByteArray>()
+            frames += RhmiCalls.rhmiAckActionEvent(
+                synchronized(traffic) { nextMessageId++ },
+                handle,
+                id,
+                success = true,
+                encoding = activeLinkEncoding,
+            )
+            val notice = when (id) {
+                LabRhmiIds.ACTION_RA_LOGO -> {
+                    labLogoPng?.let { png ->
+                        frames += RhmiCalls.rhmiSetDataImage(
+                            synchronized(traffic) { nextMessageId++ },
+                            handle,
+                            LabRhmiIds.MODEL_LOGO_IMAGE,
+                            png,
+                            activeLinkEncoding,
+                        )
+                    }
+                    "HU → Logo (Vollbild)"
+                }
+                LabRhmiIds.ACTION_RA_VALUES -> {
+                    frames += huLiveValueFrames(handle)
+                    "HU → Live Values"
+                }
+                LabRhmiIds.ACTION_RA_FIXED -> "HU → Festwerte"
+                LabRhmiIds.ACTION_RA_CONTROL -> "HU → Control"
+                LabRhmiIds.ACTION_RA_CTRL_A -> {
+                    frames += RhmiCalls.rhmiSetDataString(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.MODEL_CTRL_REPLY,
+                        "Ping empfangen — iDriveLab ${BuildConfig.VERSION_NAME}",
+                        activeLinkEncoding,
+                    )
+                    "Control: Ping App — Rückmeldung gesendet"
+                }
+                LabRhmiIds.ACTION_RA_CTRL_B -> {
+                    frames += RhmiCalls.rhmiSetDataString(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.MODEL_CTRL_REPLY,
+                        "Lab OK — Antwort auf dem HU-Display.",
+                        activeLinkEncoding,
+                    )
+                    "Control: Lab OK — Rückmeldung gesendet"
+                }
+                else -> "HU rhmi_onActionEvent actionId=$id"
+            }
+            if (writeFrames(target, frames)) {
+                uiState.update { it.copy(notice = notice) }
+            }
+        }
+    }
+
+    private fun huLiveValueFrames(handle: Int): List<ByteArray> {
+        val lines = LabRhmiMenu.formatValuesBlock(uiState.value.registers)
+        val out = ArrayList<ByteArray>(lines.size)
+        for ((model, text) in lines) {
+            out += RhmiCalls.rhmiSetDataString(
+                synchronized(traffic) { nextMessageId++ },
+                handle,
+                model,
+                text,
+                activeLinkEncoding,
+            )
+        }
+        return out
+    }
+
+    private fun maybePushHuLiveValues() {
+        if (!labRhmiReady) {
+            return
+        }
+        val handle = rhmiHandle ?: return
+        val target = link ?: return
+        val now = System.currentTimeMillis()
+        if (now - lastHuValuesPushMs < 900) {
+            return
+        }
+        lastHuValuesPushMs = now
+        viewModelScope.launch(Dispatchers.IO) {
+            writeFrames(target, huLiveValueFrames(handle))
+        }
     }
 
     private fun writeFrames(
@@ -2907,6 +3169,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return state
         }
         val name = event.semantic["propertyName"] ?: return state
+        var valueForChart: String? = null
         val registers = state.registers.map { row ->
             if (row.name != name) {
                 row
@@ -2916,10 +3179,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     if (ident == "0") {
                         row.copy(outcome = CdsOutcome.PLACEHOLDER, reading = "ident 0")
                     } else {
-                        row.copy(
-                            outcome = CdsOutcome.RESPONSE,
-                            reading = event.semantic["propertyValue"].orEmpty(),
-                        )
+                        val reading = event.semantic["propertyValue"].orEmpty()
+                        valueForChart = reading
+                        row.copy(outcome = CdsOutcome.RESPONSE, reading = reading)
                     }
                 }
                 "_result_cds_getPropertyAsync" -> {
@@ -2932,7 +3194,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 else -> row
             }
         }
-        return state.copy(registers = registers)
+        var chartHistory = state.chartHistory
+        valueForChart?.let { raw ->
+            extractChartSample(raw)?.let { sample ->
+                chartHistory = appendChartPoint(chartHistory, name, sample)
+            }
+        }
+        val next = state.copy(registers = registers, chartHistory = chartHistory)
+        if (valueForChart != null) {
+            maybePushHuLiveValues()
+        }
+        return next
     }
 
     private fun stopScan() {
@@ -2968,6 +3240,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 autoAuthOnTunnelConnect = settings.readAutoAuthOnTunnelConnect(),
                 autoAuthOnRfcommConnect = settings.readAutoAuthOnRfcommConnect(),
                 autoLiveDataAfterAuth = settings.readAutoLiveDataAfterAuth(),
+                autoRegisterHuMenu = settings.readAutoRegisterHuMenu(),
             )
         }
         restartTunnelAutoWatcher()

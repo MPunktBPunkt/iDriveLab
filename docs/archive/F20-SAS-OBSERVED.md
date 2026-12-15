@@ -286,6 +286,6 @@ Eines von:
 | 20261211-151529 … 152346 | 0.3.10 | F20 | Zertifikat abgelehnt |
 | 20261211-153600 | 0.3.11 | F20 | `SAS_AUTH` + abgelehnt |
 | 20261211-153600+ | 0.3.12 | F20 | Zertifikats-Sweep + HU-Text im Decoder (erwartet) |
-| 20261215-134131 | 0.3.46 | F20 Tunnel 4007 | **Kit-Merge 6774 B**, Challenge + Login **accepted** — [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) |
+| 20261215-134131 | 0.3.46 | F20 Tunnel 4007 | **Kit-Merge 6774 B**, Challenge + Login **accepted** — [lab-results-20261215-f20-idrivelab-046-authenticated.md](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) |
 
-Lab-Report Simulator: [lab-results-20261211-143009.md](lab-results-20261211-143009.md).
+Lab-Report Simulator: [lab-results-20261211-143009.md](../lab-results/lab-results-20261211-143009.md).

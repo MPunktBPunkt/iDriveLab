@@ -313,7 +313,7 @@ Siehe AAIdrive `AMAppList.kt`, iDriveLab-Parität [AAIDRIVE-PARITY-BACKLOG.md](A
 
 | Symptom | Typische Ursache |
 | --- | --- |
-| `param handle is invalid` auf `rhmi_getCapabilities` | Tunnel offen, aber **kein** gültiges RHMI/SAS (Ping vor Login) — [F20-Feldbericht](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md). |
+| `param handle is invalid` auf `rhmi_getCapabilities` | Tunnel offen, aber **kein** gültiges RHMI/SAS (Ping vor Login) — [F20-Feldbericht](lab-results/lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md). |
 | `_result_rhmi_setData` → `ServiceException` | Falsches **modelId**, falscher **Typ**, ImageID=0, State nicht fokussiert, DESCRIPTION passt nicht zur HU. |
 | Kein Bild trotz `setData` | **Focus/State** nicht gesetzt; falsche WIDTH/HEIGHT; Modell nicht an sichtbare **Image**-Komponente gebunden. |
 | Kein Journal `screen_mirror` | Falsche APK (**nomap** ohne MapAppService) oder keine Frames gesendet. |

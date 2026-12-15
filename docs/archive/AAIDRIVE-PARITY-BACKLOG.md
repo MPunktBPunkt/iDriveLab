@@ -13,7 +13,7 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 | P0-1 | myBMW-Tunnel (`TCP_ETCH`) in iDriveLab | ✅ | 0.3.31+ |
 | P0-2 | Etch-Ping beim Tunnel-Open | ✅ | 0.3.32 `tunnel_etch_ping` |
 | P0-3 | Wire-Queue **CarProber-Priorität** am Tunnel (Kit-Merge vor `oem_getCertificates`) | ✅ | 0.3.33 |
-| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-app.p7b` Kit-Merge + Tunnel) | ✅ | **0.3.46** `session-20261215-134131` **AUTHENTICATED** ([Bericht](lab-results-20261215-f20-idrivelab-046-authenticated.md)); Connection-`appName` |
+| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-app.p7b` Kit-Merge + Tunnel) | ✅ | **0.3.46** `session-20261215-134131` **AUTHENTICATED** ([Bericht](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md)); Connection-`appName` |
 | P0-5 | Nach `AUTHENTICATED`: Capabilities in Session + UI-Hinweis (`entryCount`) | ⬜ | Decoder vorhanden |
 
 ---

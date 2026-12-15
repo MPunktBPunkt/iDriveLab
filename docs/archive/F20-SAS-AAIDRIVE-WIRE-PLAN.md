@@ -1,6 +1,6 @@
 # F20 SAS — AAIdrive/Kit-Wire-Plan (P0-4)
 
-Stand: **15. Dezember 2026** · App ab **0.3.38** · F20-Erfolg **0.3.46** ([Lab-Bericht](lab-results-20261215-f20-idrivelab-046-authenticated.md))
+Stand: **15. Dezember 2026** · App ab **0.3.38** · F20-Erfolg **0.3.46** ([Lab-Bericht](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md))
 
 **Operator-Checkliste F20:** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) (schließt [C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)).
 

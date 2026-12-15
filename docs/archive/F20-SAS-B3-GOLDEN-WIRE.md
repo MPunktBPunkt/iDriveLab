@@ -24,7 +24,7 @@ TouchCommand APP_AUTH hat offline `NotAfter` in der Vergangenheit (2015), währe
 
 **Nicht behaupten:** „F20 lehnt ab, weil abgelaufen“ **oder** „F20 ignoriert Ablauf.“
 
-Referenz: [b3-gateb-sas-wire-reference.json](examples/b3-gateb-sas-wire-reference.json), Feldbefund OEM one-shot [lab-results-20261212-150536.md](lab-results-20261212-150536.md).
+Referenz: [b3-gateb-sas-wire-reference.json](../examples/b3-gateb-sas-wire-reference.json), Feldbefund OEM one-shot [lab-results-20261212-150536.md](../lab-results/lab-results-20261212-150536.md).
 
 ## Offline **vor** dem F20-Test (Pflicht)
 

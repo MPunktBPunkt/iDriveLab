@@ -1,6 +1,6 @@
 # F20 — Fahrzeugdaten auslesen (CDS / Capabilities)
 
-Stand: **15. Dezember 2026** · App **0.3.48+**
+Stand: **15. Dezember 2026** · App **0.4.0+** (Kurven unter Tab **Daten**)
 
 Nach **AUTHENTICATED** am myBMW-Tunnel kann iDriveLab Fahrzeug- und HU-Daten über **CDS** (Car Data Service) und **RHMI Capabilities** lesen.
 
@@ -39,6 +39,6 @@ Manuell: Tab **Kontext** → **Register abfragen** (erneut subscribe) oder **Cap
 
 ## Verweise
 
-- [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md)
+- [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md)
 - Sessions `151750` / `151938` (CDS-Live nach SAS, 15.12. Nachmittag)
-- [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md)
+- [archive/F20-FIRST-DRIVE.md](archive/F20-FIRST-DRIVE.md)

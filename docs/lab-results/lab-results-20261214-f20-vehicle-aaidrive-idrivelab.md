@@ -218,7 +218,7 @@ rg 'tunnel_|rhmi_getCapabilities|invalid' ~/idrive-lab/inbox/session-20261214-15
 
 ## Verweise
 
-- [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md)
-- [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md)
+- [LAB-STACK-CAPABILITIES.md](../archive/LAB-STACK-CAPABILITIES.md)
+- [F20-FIRST-DRIVE.md](../archive/F20-FIRST-DRIVE.md)
 - [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md)
 - AAIdrive Lab-Diagnose: `LabDiagnosticsCapture`, SFTP `idrive-lab/inbox/aaidrive-lab-*`

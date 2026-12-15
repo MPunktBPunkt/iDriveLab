@@ -73,6 +73,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
+import lab.idrive.console.BuildConfig
 import lab.idrive.console.AuthPhase
 import lab.idrive.console.SasMaterialSnapshot
 import lab.idrive.console.ConsoleTab
@@ -85,6 +86,7 @@ import lab.idrive.console.LinkPhase
 import lab.idrive.console.RegisterRow
 import lab.idrive.console.layerWord
 import lab.idrive.domain.CapabilitiesDocument
+import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.SessionEventRecord
 import lab.idrive.session.LayerState
 
@@ -109,7 +111,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
         }
     }
     LaunchedEffect(state.tab) {
-        if (state.tab == ConsoleTab.LINK) {
+        if (state.tab == ConsoleTab.LAB) {
             val missing = missingPermissions(context)
             if (missing.isEmpty()) {
                 model.onBluetoothPermissionsResult(true)
@@ -142,16 +144,23 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                     .padding(padding)
                     .padding(horizontal = 16.dp),
             ) {
-                Text(
-                    "iDriveLab",
-                    modifier = Modifier.padding(top = 12.dp),
-                    style = MaterialTheme.typography.titleLarge,
-                )
-                Text(
-                    "Forschungsconsole",
-                    color = Mist,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column {
+                        Text("iDriveLab", style = MaterialTheme.typography.titleLarge)
+                        Text("F20 Forschungslabor", color = Mist, style = MaterialTheme.typography.bodySmall)
+                    }
+                    Text(
+                        BuildConfig.VERSION_NAME,
+                        color = Signal,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
                 if (state.notice.isNotBlank()) {
                     Notice(
                         state.notice,
@@ -161,14 +170,14 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                 }
                 Box(Modifier.weight(1f).padding(top = 12.dp)) {
                     when (state.tab) {
-                        ConsoleTab.LINK -> Column(Modifier.fillMaxSize()) {
-                            ConnectionHero(
+                        ConsoleTab.LAB -> Column(Modifier.fillMaxSize()) {
+                            LabStatusBeacon(
                                 phase = state.phase,
+                                authPhase = state.authPhase,
                                 peer = state.peer,
-                                btAclUp = state.btAclUp,
                                 lastEvent = state.lastEvent,
                                 onDisconnect = model::disconnect,
-                                modifier = Modifier.padding(bottom = 12.dp),
+                                modifier = Modifier.padding(bottom = 10.dp),
                             )
                             LinkTab(
                                 modifier = Modifier.weight(1f),
@@ -229,11 +238,16 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onAutoAuthOnRfcommConnect = model::setAutoAuthOnRfcommConnect,
                                 autoLiveDataAfterAuth = state.autoLiveDataAfterAuth,
                                 onAutoLiveDataAfterAuth = model::setAutoLiveDataAfterAuth,
+                                autoRegisterHuMenu = state.autoRegisterHuMenu,
+                                onAutoRegisterHuMenu = model::setAutoRegisterHuMenu,
                             )
                         }
-                        ConsoleTab.KONTEXT -> KontextTab(
+                        ConsoleTab.DATA -> DataTab(
                             phase = state.phase,
                             authPhase = state.authPhase,
+                            live = state.live,
+                            chartPinned = state.chartPinned,
+                            chartHistory = state.chartHistory,
                             sasMaterial = state.sasMaterial,
                             sasCertTestEnabled = model.sasCertTestEnabled(),
                             registers = state.registers,
@@ -241,6 +255,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             onRegisters = model::readRegisters,
                             onRhmiShell = model::installRhmiLab,
                             onTestCertificate = model::testCertificate,
+                            onToggleChartPin = model::toggleChartPin,
                             onCopyNotice = { text -> model.showNotice(text) },
                         )
                         ConsoleTab.SESSIONS -> SessionTab(
@@ -250,15 +265,13 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             onBack = model::closeSession,
                             onSend = model::uploadSession,
                         )
-                        ConsoleTab.SERVER -> ServerTab(
+                        ConsoleTab.HOST -> HostTab(
                             host = state.host,
                             port = state.port,
                             username = state.username,
                             hasPassword = state.hasPassword,
                             onSave = model::saveServer,
                             onTest = model::testServer,
-                        )
-                        ConsoleTab.SETTINGS -> SettingsTab(
                             snapshot = state.settings,
                             onRefresh = model::refreshSettingsSnapshot,
                             onUpdate = model::fetchUpdate,
@@ -286,38 +299,31 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             indicatorColor = Color(0xFF1A3358),
         )
         NavigationBarItem(
-            selected = selected == ConsoleTab.LINK,
-            onClick = { onSelect(ConsoleTab.LINK) },
-            icon = { NavMark(NavMarkKind.LINK) },
-            label = null,
+            selected = selected == ConsoleTab.LAB,
+            onClick = { onSelect(ConsoleTab.LAB) },
+            icon = { NavMark(NavMarkKind.LAB) },
+            label = { Text("Lab") },
             colors = colors,
         )
         NavigationBarItem(
-            selected = selected == ConsoleTab.KONTEXT,
-            onClick = { onSelect(ConsoleTab.KONTEXT) },
-            icon = { NavMark(NavMarkKind.KONTEXT) },
-            label = { Text("Kontext") },
+            selected = selected == ConsoleTab.DATA,
+            onClick = { onSelect(ConsoleTab.DATA) },
+            icon = { NavMark(NavMarkKind.DATA) },
+            label = { Text("Daten") },
             colors = colors,
         )
         NavigationBarItem(
             selected = selected == ConsoleTab.SESSIONS,
             onClick = { onSelect(ConsoleTab.SESSIONS) },
             icon = { NavMark(NavMarkKind.SESSIONS) },
-            label = { Text("Sessions") },
+            label = { Text("Aufnahmen") },
             colors = colors,
         )
         NavigationBarItem(
-            selected = selected == ConsoleTab.SERVER,
-            onClick = { onSelect(ConsoleTab.SERVER) },
-            icon = { NavMark(NavMarkKind.SERVER) },
-            label = { Text("Server") },
-            colors = colors,
-        )
-        NavigationBarItem(
-            selected = selected == ConsoleTab.SETTINGS,
-            onClick = { onSelect(ConsoleTab.SETTINGS) },
-            icon = { NavMark(NavMarkKind.SETTINGS) },
-            label = null,
+            selected = selected == ConsoleTab.HOST,
+            onClick = { onSelect(ConsoleTab.HOST) },
+            icon = { NavMark(NavMarkKind.HOST) },
+            label = { Text("Host") },
             colors = colors,
         )
     }
@@ -373,7 +379,7 @@ private fun ConnectionHero(
     }
 }
 
-private enum class NavMarkKind { LINK, KONTEXT, SESSIONS, SERVER, SETTINGS }
+private enum class NavMarkKind { LAB, DATA, SESSIONS, HOST }
 
 @Composable
 private fun NavMark(kind: NavMarkKind) {
@@ -381,11 +387,11 @@ private fun NavMark(kind: NavMarkKind) {
     Canvas(Modifier.size(22.dp)) {
         val stroke = Stroke(width = 1.6.dp.toPx())
         when (kind) {
-            NavMarkKind.LINK -> {
+            NavMarkKind.LAB -> {
                 drawCircle(tint, radius = size.minDimension * 0.36f, style = stroke)
                 drawCircle(tint, radius = size.minDimension * 0.12f)
             }
-            NavMarkKind.KONTEXT -> {
+            NavMarkKind.DATA -> {
                 val gap = 4.dp.toPx()
                 val bar = 2.dp.toPx()
                 repeat(2) { index ->
@@ -418,7 +424,7 @@ private fun NavMark(kind: NavMarkKind) {
                     )
                 }
             }
-            NavMarkKind.SERVER -> {
+            NavMarkKind.HOST -> {
                 drawRoundRect(
                     tint,
                     topLeft = Offset(size.width * 0.22f, size.height * 0.22f),
@@ -427,22 +433,6 @@ private fun NavMark(kind: NavMarkKind) {
                     style = stroke,
                 )
                 drawCircle(tint, radius = 1.6.dp.toPx(), center = center)
-            }
-            NavMarkKind.SETTINGS -> {
-                val cx = center.x
-                val cy = center.y
-                val r = size.minDimension * 0.34f
-                drawCircle(tint, radius = r, center = center, style = stroke)
-                repeat(8) { index ->
-                    val angle = Math.toRadians((index * 45.0) - 90.0)
-                    val inner = r + 1.5.dp.toPx()
-                    val outer = r + 4.dp.toPx()
-                    val sx = cx + (kotlin.math.cos(angle) * inner).toFloat()
-                    val sy = cy + (kotlin.math.sin(angle) * inner).toFloat()
-                    val ex = cx + (kotlin.math.cos(angle) * outer).toFloat()
-                    val ey = cy + (kotlin.math.sin(angle) * outer).toFloat()
-                    drawLine(tint, Offset(sx, sy), Offset(ex, ey), strokeWidth = 1.8.dp.toPx())
-                }
             }
         }
     }
@@ -658,6 +648,8 @@ private fun LinkTab(
     onAutoAuthOnRfcommConnect: (Boolean) -> Unit,
     autoLiveDataAfterAuth: Boolean,
     onAutoLiveDataAfterAuth: (Boolean) -> Unit,
+    autoRegisterHuMenu: Boolean,
+    onAutoRegisterHuMenu: (Boolean) -> Unit,
 ) {
     val linked = phase == LinkPhase.CONNECTED
     val idle = phase == LinkPhase.IDLE || phase == LinkPhase.ENDED || phase == LinkPhase.FAULT
@@ -667,13 +659,9 @@ private fun LinkTab(
         contentPadding = PaddingValues(bottom = 20.dp),
     ) {
         item {
-            AuthCard(
+            CompactAuthRow(
                 linked = linked,
-                linkProfile = linkProfile,
-                btAclUp = btAclUp,
                 authPhase = authPhase,
-                authDetail = authDetail,
-                authCredentialLine = authCredentialLine,
                 onAuth = onAuth,
                 onCapabilities = onCapabilities,
             )
@@ -721,6 +709,8 @@ private fun LinkTab(
                     onAutoAuthOnConnect = onAutoAuthOnTunnelConnect,
                     autoLiveDataAfterAuth = autoLiveDataAfterAuth,
                     onAutoLiveDataAfterAuth = onAutoLiveDataAfterAuth,
+                    autoRegisterHuMenu = autoRegisterHuMenu,
+                    onAutoRegisterHuMenu = onAutoRegisterHuMenu,
                     onEndpoint = onTunnelEndpoint,
                     onAnnouncement = onTunnelAnnouncement,
                     onManual = onTunnelManual,
@@ -800,19 +790,58 @@ private fun LinkTab(
                     (phase == LinkPhase.CONNECTING || phase == LinkPhase.CONNECTED || phase == LinkPhase.DISCONNECTING)
                 DeviceCard(device, active, onChannel, onSpp)
             }
-            item {
-                Text(
-                    "Nach dem Connect: BCL INIT (12 34 56 78). Kanal-Button nutzt zuerst 6, bei Fehler automatisch 10 (F20/ältere HU). " +
-                        "AAIdrive am Auto nutzt kein eigenes RFCOMM — dort myBMW-Tunnel wählen.",
-                    color = Mist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    modifier = Modifier.padding(top = 6.dp),
-                )
-            }
         }
+    }
+}
+
+@Composable
+private fun DataTab(
+    phase: LinkPhase,
+    authPhase: AuthPhase,
+    live: List<String>,
+    chartPinned: Set<String>,
+    chartHistory: Map<String, List<Float>>,
+    sasMaterial: SasMaterialSnapshot,
+    sasCertTestEnabled: Boolean,
+    registers: List<RegisterRow>,
+    onMenu: () -> Unit,
+    onRegisters: () -> Unit,
+    onRhmiShell: () -> Unit,
+    onTestCertificate: () -> Unit,
+    onToggleChartPin: (String) -> Unit,
+    onCopyNotice: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val linked = phase == LinkPhase.CONNECTED
+    var showSas by remember { mutableStateOf(false) }
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        if (!linked || authPhase != AuthPhase.AUTHENTICATED) {
+            Text(
+                if (!linked) {
+                    "Zuerst unter Lab verbinden."
+                } else {
+                    "SAS: ${authPhase.name} — unter Lab warten oder Anmelden."
+                },
+                color = Amber,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
+        MetricChartGrid(
+            pinned = chartPinned,
+            history = chartHistory,
+            registers = registers,
+            onTogglePin = onToggleChartPin,
+        )
+        MenuCard(linked, authPhase, registers, onMenu, onRegisters, onRhmiShell, showAllRegisters = false)
         if (live.isNotEmpty()) {
-            item { Text("Ereignisse", style = MaterialTheme.typography.titleMedium) }
-            items(live) { line ->
+            Text("Protokoll (kurz)", style = MaterialTheme.typography.titleMedium)
+            live.takeLast(8).forEach { line ->
                 Text(
                     line,
                     modifier = Modifier
@@ -822,60 +851,24 @@ private fun LinkTab(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     fontFamily = FontFamily.Monospace,
                     color = Paper.copy(alpha = 0.9f),
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodySmall,
                 )
             }
         }
-    }
-}
-
-@Composable
-private fun KontextTab(
-    phase: LinkPhase,
-    authPhase: AuthPhase,
-    sasMaterial: SasMaterialSnapshot,
-    sasCertTestEnabled: Boolean,
-    registers: List<RegisterRow>,
-    onMenu: () -> Unit,
-    onRegisters: () -> Unit,
-    onRhmiShell: () -> Unit,
-    onTestCertificate: () -> Unit,
-    onCopyNotice: (String) -> Unit,
-) {
-    val context = LocalContext.current
-    val linked = phase == LinkPhase.CONNECTED
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Text("Kontext", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "App-Kontext an die Head Unit (Menü) und Fahrzeug-CDS lesen. Nach AUTHENTICATED unter Verbindung — dann hier Menü senden oder Register abfragen.",
-            color = Mist,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        if (!linked) {
-            Text("Noch nicht verbunden — zuerst unter Verbindung koppeln und verbinden.", color = Amber, style = MaterialTheme.typography.bodyMedium)
-        } else if (authPhase != AuthPhase.AUTHENTICATED) {
-            Text(
-                "Anmeldung: ${authPhase.name} — am F20 zuerst unter Verbindung Anmelden.",
-                color = Amber,
-                style = MaterialTheme.typography.bodyMedium,
+        TextButton(onClick = { showSas = !showSas }) {
+            Text(if (showSas) "SAS-Debug ausblenden" else "SAS-Debug anzeigen")
+        }
+        if (showSas) {
+            SasMaterialCard(
+                material = sasMaterial,
+                testEnabled = sasCertTestEnabled,
+                onTestCertificate = onTestCertificate,
+                onCopy = { label, text ->
+                    copyPlainText(context, label, text)
+                    onCopyNotice("$label kopiert.")
+                },
             )
         }
-        SasMaterialCard(
-            material = sasMaterial,
-            testEnabled = sasCertTestEnabled,
-            onTestCertificate = onTestCertificate,
-            onCopy = { label, text ->
-                copyPlainText(context, label, text)
-                onCopyNotice("$label kopiert.")
-            },
-        )
-        MenuCard(linked, authPhase, registers, onMenu, onRegisters, onRhmiShell)
     }
 }
 
@@ -1058,70 +1051,22 @@ private fun SasCopyBlock(
 }
 
 @Composable
-private fun AuthCard(
+private fun CompactAuthRow(
     linked: Boolean,
-    linkProfile: String,
-    btAclUp: Boolean,
     authPhase: AuthPhase,
-    authDetail: String,
-    authCredentialLine: String,
     onAuth: () -> Unit,
     onCapabilities: () -> Unit,
 ) {
-    val vehicleBmw = linkProfile == "vehicle-bmw"
-    val idriveSim = linkProfile == "idrivesim"
-    Column(
+    Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(18.dp))
+            .clip(RoundedCornerShape(14.dp))
             .background(Panel)
-            .border(1.dp, Line, RoundedCornerShape(18.dp))
-            .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+            .padding(10.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Anmeldung (SAS)", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Wie bei AAIdrive signiert myBMW die Challenge. iDriveLab hält keinen Schlüssel. " +
-                "Am Fahrzeug: myBMW-Tunnel (myBMW hält BT) oder RFCOMM direkt (Labor/Sim — then myBMW-App beenden).",
-            color = Mist,
-            style = MaterialTheme.typography.bodyMedium,
-        )
-        if (linked && linkProfile != "unknown") {
-            Text(
-                "Peer-Profil: $linkProfile · ACL ${if (btAclUp) "verbunden" else "nur gekoppelt / aus"}",
-                color = Mist,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        if (authCredentialLine.isNotBlank()) {
-            Text(
-                "Zertifikat: $authCredentialLine",
-                color = Paper.copy(alpha = 0.92f),
-                fontFamily = FontFamily.Monospace,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        if (linked && vehicleBmw && authPhase == AuthPhase.IDLE) {
-            Text(
-                "F20 SAS: myBMW-Tunnel (4004–4008), MyBMW hält BT zum Auto. " +
-                    "files/secrets/sas-app.p7b + **ein** kit_merge_external_app_p7b (AAIdrive/Kit-Parität). " +
-                    "Kein rohes getCertificates(). Ausnahme: sas-bundle.p7b (Golden). " +
-                    "Offline: docs/F20-SAS-AAIDRIVE-WIRE-PLAN.md.",
-                color = Amber,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        if (linked && idriveSim && !btAclUp && authPhase == AuthPhase.IDLE) {
-            Text(
-                "Sim: Bei hängender Challenge Host-Bridge/A2DP prüfen, trennen, erneut verbinden.",
-                color = Amber,
-                style = MaterialTheme.typography.bodySmall,
-            )
-        }
-        Text("Status: ${authPhase.name}", color = outcomeColor(authPhase.name), style = MaterialTheme.typography.labelLarge)
-        if (authDetail.isNotBlank()) {
-            Text(authDetail, color = Paper.copy(alpha = 0.9f), style = MaterialTheme.typography.bodyMedium)
-        }
+        Text("SAS ${authPhase.name}", color = outcomeColor(authPhase.name), style = MaterialTheme.typography.labelLarge)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onAuth,
@@ -1138,7 +1083,7 @@ private fun AuthCard(
                 onClick = onCapabilities,
                 enabled = linked && authPhase == AuthPhase.AUTHENTICATED,
                 shape = ControlShape,
-            ) { Text("Capabilities") }
+            ) { Text("Caps") }
         }
     }
 }
@@ -1151,6 +1096,7 @@ private fun MenuCard(
     onMenu: () -> Unit,
     onRegisters: () -> Unit,
     onRhmiShell: () -> Unit,
+    showAllRegisters: Boolean = true,
 ) {
     Column(
         Modifier
@@ -1161,13 +1107,7 @@ private fun MenuCard(
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text("Menü und Register", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "AM-Register (AAIdrive-Map), CDS mit ident/Subscribe, minimales RHMI (DESCRIPTION). " +
-                "Am F20 erst nach AUTHENTICATED.",
-            color = Mist,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        Text("RHMI & CDS", style = MaterialTheme.typography.titleMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = onMenu,
@@ -1191,21 +1131,32 @@ private fun MenuCard(
         ) {
             Text("RHMI Shell (minimal)")
         }
-        registers.forEach { row ->
-            Column(Modifier.fillMaxWidth().padding(top = 2.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(row.name, style = MaterialTheme.typography.bodyMedium)
-                    Text(row.outcome, color = outcomeColor(row.outcome), style = MaterialTheme.typography.labelMedium)
-                }
-                if (row.reading.isNotBlank()) {
-                    Text(
-                        row.reading,
-                        color = Paper.copy(alpha = 0.86f),
-                        fontFamily = FontFamily.Monospace,
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                }
+        if (showAllRegisters) {
+            registers.forEach { row ->
+                RegisterLine(row)
             }
+        } else {
+            registers.filter { it.reading.isNotBlank() || it.outcome == CdsOutcome.RESPONSE }
+                .take(12)
+                .forEach { row -> RegisterLine(row) }
+        }
+    }
+}
+
+@Composable
+private fun RegisterLine(row: RegisterRow) {
+    Column(Modifier.fillMaxWidth().padding(top = 2.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(row.name, style = MaterialTheme.typography.bodyMedium)
+            Text(row.outcome, color = outcomeColor(row.outcome), style = MaterialTheme.typography.labelMedium)
+        }
+        if (row.reading.isNotBlank()) {
+            Text(
+                row.reading,
+                color = Paper.copy(alpha = 0.86f),
+                fontFamily = FontFamily.Monospace,
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }
@@ -1271,6 +1222,8 @@ private fun TunnelCard(
     onAutoAuthOnConnect: (Boolean) -> Unit,
     autoLiveDataAfterAuth: Boolean,
     onAutoLiveDataAfterAuth: (Boolean) -> Unit,
+    autoRegisterHuMenu: Boolean,
+    onAutoRegisterHuMenu: (Boolean) -> Unit,
     onEndpoint: (String, String) -> Unit,
     onAnnouncement: () -> Unit,
     onManual: () -> Unit,
@@ -1342,6 +1295,25 @@ private fun TunnelCard(
             Switch(
                 checked = autoLiveDataAfterAuth,
                 onCheckedChange = onAutoLiveDataAfterAuth,
+                enabled = !busy,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto-HU-Menü", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Nach AUTHENTICATED: iDriveLab in der Medienliste + RHMI (Logo, Values, Control).",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = autoRegisterHuMenu,
+                onCheckedChange = onAutoRegisterHuMenu,
                 enabled = !busy,
             )
         }
@@ -1608,7 +1580,13 @@ private fun CapabilitiesBlock(document: CapabilitiesDocument?) {
 }
 
 @Composable
-private fun SettingsTab(
+private fun HostTab(
+    host: String,
+    port: String,
+    username: String,
+    hasPassword: Boolean,
+    onSave: (String, String, String, CharArray) -> Unit,
+    onTest: () -> Unit,
     snapshot: SettingsSnapshot,
     onRefresh: () -> Unit,
     onUpdate: () -> Unit,
@@ -1623,14 +1601,65 @@ private fun SettingsTab(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Text("Research-Host", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "SSH für Inbox, Dist und Probes. Update-Workflow bleibt wie zuvor.",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        ServerTab(
+            host = host,
+            port = port,
+            username = username,
+            hasPassword = hasPassword,
+            onSave = onSave,
+            onTest = onTest,
+            embedded = true,
+        )
+        HorizontalDivider(color = Line)
+        SettingsTab(
+            snapshot = snapshot,
+            onRefresh = onRefresh,
+            onUpdate = onUpdate,
+            onFetchSasApp = onFetchSasApp,
+            onAaidriveLabUpdate = onAaidriveLabUpdate,
+            onStatus = onStatus,
+            onProbe = onProbe,
+            onProbeF20 = onProbeF20,
+            embedded = true,
+        )
+    }
+}
+
+@Composable
+private fun SettingsTab(
+    snapshot: SettingsSnapshot,
+    onRefresh: () -> Unit,
+    onUpdate: () -> Unit,
+    onFetchSasApp: () -> Unit,
+    onAaidriveLabUpdate: () -> Unit,
+    onStatus: () -> Unit,
+    onProbe: () -> Unit,
+    onProbeF20: () -> Unit,
+    embedded: Boolean = false,
+) {
+    Column(
+        Modifier
+            .then(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
+            .then(if (!embedded) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .padding(bottom = if (embedded) 0.dp else 24.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text("Einstellungen", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Versionen und sichtbare Pakete. Session-Zeiten und LIVE nutzen ${snapshot.timeZoneId.ifBlank { "Gerätezeit" }}.",
-            color = Mist,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        if (!embedded) {
+            Text("Einstellungen", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Versionen und sichtbare Pakete. Session-Zeiten nutzen ${snapshot.timeZoneId.ifBlank { "Gerätezeit" }}.",
+                color = Mist,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         OutlinedButton(onClick = onRefresh, shape = ControlShape) { Text("Aktualisieren") }
         SettingsCard("iDriveLab") {
             Text("Version  ${snapshot.appVersion}  (${snapshot.versionCode})", style = MaterialTheme.typography.bodyLarge)
@@ -1672,12 +1701,14 @@ private fun SettingsTab(
                 }
             }
         }
-        SettingsCard("Research-Host") {
-            Text(
-                "SSH-Zugang speichern unter Server. Aktionen hier laden oder senden per SFTP ins Home des SSH-Kontos.",
-                color = Mist,
-                style = MaterialTheme.typography.bodyMedium,
-            )
+        SettingsCard(if (embedded) "Dist & Probes" else "Research-Host") {
+            if (!embedded) {
+                Text(
+                    "SSH-Zugang speichern unter Server. Aktionen laden oder senden per SFTP.",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onUpdate, shape = ControlShape, modifier = Modifier.weight(1f)) {
                     Text("Update holen")
@@ -1721,11 +1752,13 @@ private fun SettingsTab(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
-        Text(
-            "Die Verbindungskarte nur unter Verbindung. Sessions senden unter Sitzungen.",
-            color = Mist,
-            style = MaterialTheme.typography.bodySmall,
-        )
+        if (!embedded) {
+            Text(
+                "Verbindung unter Lab. Sessions senden unter Aufnahmen.",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
     }
 }
 
@@ -1753,6 +1786,7 @@ private fun ServerTab(
     hasPassword: Boolean,
     onSave: (String, String, String, CharArray) -> Unit,
     onTest: () -> Unit,
+    embedded: Boolean = false,
 ) {
     var hostText by remember(host) { mutableStateOf(host) }
     var portText by remember(port) { mutableStateOf(port) }
@@ -1760,17 +1794,19 @@ private fun ServerTab(
     var passwordText by remember { mutableStateOf("") }
     Column(
         Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(bottom = 24.dp),
+            .then(if (embedded) Modifier.fillMaxWidth() else Modifier.fillMaxSize())
+            .then(if (!embedded) Modifier.verticalScroll(rememberScrollState()) else Modifier)
+            .padding(bottom = if (embedded) 0.dp else 24.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
-        Text(
-            "Die Aufnahme bleibt auf dem Telefon, bis eine Session unter Sitzungen gesendet wird — dann liegt sie unter idrive-lab/inbox im Home dieses Kontos. Update, Status und Probes sind unter Einstellungen.",
-            color = Mist,
-            style = MaterialTheme.typography.bodyMedium,
-        )
+        if (!embedded) {
+            Text("Debian Research Server", style = MaterialTheme.typography.titleMedium)
+            Text(
+                "Sessions liegen unter idrive-lab/inbox nach Senden aus Aufnahmen.",
+                color = Mist,
+                style = MaterialTheme.typography.bodyMedium,
+            )
+        }
         OutlinedTextField(hostText, { hostText = it }, label = { Text("Host / IP") }, modifier = Modifier.fillMaxWidth(), shape = ControlShape)
         OutlinedTextField(
             portText,

@@ -70,7 +70,7 @@ Session: `desk-sas-journal`; **Senden** nach `~/idrive-lab/inbox/` für Auswertu
 
 Gleiches Handy, gleiche **myBMW**-Version, gleiche CSR **BMW 38304** — **Apps unverändert**. AAIdrive nutzt typisch den **myBMW-Tunnel**; iDriveLab den **RFCOMM-direkt**-Pfad zum selben Sim. Messpunkt bleibt **`_result_sas_certificate` (16 B)**.
 
-Skript: `./scripts/lab-ab-sas-sim-capture.sh` (`LAB_DEVICE_PIN`, `ONEPLUS_ADB_PORT`). Vor iDriveLab-RFCOMM: **myBMW force-stop** (SPP ch6). Ergebnisbericht: [lab-results-20261214-ab-sim-7t.md](lab-results-20261214-ab-sim-7t.md).
+Skript: `./scripts/lab-ab-sas-sim-capture.sh` (`LAB_DEVICE_PIN`, `ONEPLUS_ADB_PORT`). Vor iDriveLab-RFCOMM: **myBMW force-stop** (SPP ch6). Ergebnisbericht: [lab-results-20261214-ab-sim-7t.md](../lab-results/lab-results-20261214-ab-sim-7t.md).
 
 ---
 
@@ -83,9 +83,9 @@ Skript: `./scripts/lab-ab-sas-sim-capture.sh` (`LAB_DEVICE_PIN`, `ONEPLUS_ADB_PO
 
 **Erfolg:** `events.jsonl` → `challenge_received` → `signed` / `responseHex` → `_result_sas_login` **accepted**.
 
-**Referenz-Sim mit OEM-3252 B:** [lab-results-20261212-135440.md](lab-results-20261212-135440.md). **Golden-Bundle** am Sim ist der B3-Diskriminator gegenüber F20 (Sim akzeptiert oft Material, das F20 in Fall A ablehnt).
+**Referenz-Sim mit OEM-3252 B:** [lab-results-20261212-135440.md](../lab-results/lab-results-20261212-135440.md). **Golden-Bundle** am Sim ist der B3-Diskriminator gegenüber F20 (Sim akzeptiert oft Material, das F20 in Fall A ablehnt).
 
-Operator bei `packets.bin` leer: [lab-results-20261212-222437.md](lab-results-20261212-222437.md), iDriveSim [RECOMMENDATION-IDRIVELAB-SIM-CONNECT.md](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/RECOMMENDATION-IDRIVELAB-SIM-CONNECT.md).
+Operator bei `packets.bin` leer: [lab-results-20261212-222437.md](../lab-results/lab-results-20261212-222437.md), iDriveSim [RECOMMENDATION-IDRIVELAB-SIM-CONNECT.md](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/RECOMMENDATION-IDRIVELAB-SIM-CONNECT.md).
 
 ---
 
@@ -104,5 +104,5 @@ Operator bei `packets.bin` leer: [lab-results-20261212-222437.md](lab-results-20
 
 ## Ergebnisbericht
 
-- **2026-12-14 (7T):** [lab-results-20261214-b3-sas-7t.md](lab-results-20261214-b3-sas-7t.md)
+- **2026-12-14 (7T):** [lab-results-20261214-b3-sas-7t.md](../lab-results/lab-results-20261214-b3-sas-7t.md)
 - **Gesamtarchitektur:** [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md)

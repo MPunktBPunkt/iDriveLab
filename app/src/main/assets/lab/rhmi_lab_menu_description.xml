@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+    <pluginApp applicationType="Multimedia" text="iDriveLab" applicationWeight="500">
+        <actions>
+            <raAction id="101"/>
+            <raAction id="102"/>
+            <raAction id="103"/>
+            <raAction id="104"/>
+            <raAction id="201"/>
+            <raAction id="202"/>
+            <combinedAction id="10" sync="false">
+                <actions>
+                    <raAction id="101"/>
+                    <hmiAction id="110" target="101"/>
+                </actions>
+            </combinedAction>
+            <combinedAction id="20" sync="false">
+                <actions>
+                    <raAction id="102"/>
+                    <hmiAction id="120" target="102"/>
+                </actions>
+            </combinedAction>
+            <combinedAction id="30" sync="false">
+                <actions>
+                    <raAction id="103"/>
+                    <hmiAction id="130" target="103"/>
+                </actions>
+            </combinedAction>
+            <combinedAction id="40" sync="false">
+                <actions>
+                    <raAction id="104"/>
+                    <hmiAction id="140" target="104"/>
+                </actions>
+            </combinedAction>
+            <combinedAction id="50" sync="false">
+                <actions>
+                    <raAction id="201"/>
+                </actions>
+            </combinedAction>
+            <combinedAction id="60" sync="false">
+                <actions>
+                    <raAction id="202"/>
+                </actions>
+            </combinedAction>
+        </actions>
+        <models>
+            <raDataModel id="10"/>
+            <raDataModel id="11"/>
+            <raDataModel id="12"/>
+            <raDataModel id="13"/>
+            <raDataModel id="14"/>
+            <raImageModel id="30"/>
+            <raDataModel id="41"/>
+            <raDataModel id="42"/>
+            <raDataModel id="43"/>
+            <raDataModel id="44"/>
+            <raDataModel id="51"/>
+            <raDataModel id="52"/>
+            <raDataModel id="61"/>
+            <raDataModel id="62"/>
+            <raDataModel id="70"/>
+        </models>
+        <hmiStates>
+            <hmiState id="100" textModel="10">
+                <components>
+                    <button id="1" action="10" model="11"/>
+                    <button id="2" action="20" model="12"/>
+                    <button id="3" action="30" model="13"/>
+                    <button id="4" action="40" model="14"/>
+                </components>
+            </hmiState>
+            <hmiState id="101" textModel="10">
+                <components>
+                    <image id="5" model="30"/>
+                </components>
+            </hmiState>
+            <hmiState id="102" textModel="10">
+                <components>
+                    <label id="6" model="41"/>
+                    <label id="7" model="42"/>
+                    <label id="8" model="43"/>
+                    <label id="9" model="44"/>
+                </components>
+            </hmiState>
+            <hmiState id="103" textModel="10">
+                <components>
+                    <label id="10" model="51"/>
+                    <label id="11" model="52"/>
+                </components>
+            </hmiState>
+            <hmiState id="104" textModel="10">
+                <components>
+                    <button id="12" action="50" model="61"/>
+                    <button id="13" action="60" model="62"/>
+                    <label id="14" model="70"/>
+                </components>
+            </hmiState>
+        </hmiStates>
+    </pluginApp>
+</pluginApps>

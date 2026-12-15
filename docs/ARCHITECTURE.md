@@ -2,7 +2,7 @@
 
 Stand: Version 0.3.8. Annahmen sind markiert.
 
-**Simulator-Tuning vor F20:** Prioritäten für iDriveLab (BCL-Client, Auth-Gating, Probe) stehen in [SIMULATOR-TUNING-BACKLOG.md](SIMULATOR-TUNING-BACKLOG.md). Gegenstelle und Inbox-Workflow: iDriveSim [IDRIVELAB-SESSION-INBOX.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/IDRIVELAB-SESSION-INBOX.md).
+**Simulator-Tuning vor F20:** Prioritäten für iDriveLab (BCL-Client, Auth-Gating, Probe) stehen in [SIMULATOR-TUNING-BACKLOG.md](archive/SIMULATOR-TUNING-BACKLOG.md). Gegenstelle und Inbox-Workflow: iDriveSim [IDRIVELAB-SESSION-INBOX.md](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/IDRIVELAB-SESSION-INBOX.md).
 
 ## Zwei Ebenen
 
@@ -63,4 +63,4 @@ Das Session-Verzeichnis ist die Persistenz. Room würde die Rohdaten nur doppelt
 
 ## Nächste Schichten
 
-SAS über den myBMW-Weg ist in 0.3.0 verdrahtet (`Anmelden` in der App). Als Nächstes: Capabilities-Katalog auspacken und anzeigen, dann CDS vertiefen, dann RHMI-Beschreibungen. SFTP für Session, APK und `probe.json` ist da. Die Job-Bridge nicht. Keine Schicht darf die lokale Aufnahme zur Voraussetzung machen. Fahrzeugablauf: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md).
+SAS über den myBMW-Weg ist in 0.3.0 verdrahtet (`Anmelden` in der App). Als Nächstes: Capabilities-Katalog auspacken und anzeigen, dann CDS vertiefen, dann RHMI-Beschreibungen. SFTP für Session, APK und `probe.json` ist da. Die Job-Bridge nicht. Keine Schicht darf die lokale Aufnahme zur Voraussetzung machen. Fahrzeugablauf: [archive/F20-FIRST-DRIVE.md](archive/F20-FIRST-DRIVE.md).

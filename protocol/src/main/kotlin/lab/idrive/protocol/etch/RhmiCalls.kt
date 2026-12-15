@@ -11,6 +11,8 @@ object RhmiCalls {
 
     private val rhmiResourceType: UInt = EtchSdbm.bmwRemoting("RHMIResourceType")
     private val resourceDescription: UInt = EtchSdbm.hash("DESCRIPTION")
+    private val resourceImageData: UInt = EtchSdbm.hash("IMAGEDATA")
+    private val rhmiResourceData: UInt = EtchSdbm.bmwRemoting("RHMIResourceData")
 
     fun rhmiCreate(
         messageId: Long,
@@ -56,6 +58,106 @@ object RhmiCalls {
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+            ),
+        ),
+        encoding,
+    )
+
+    fun rhmiSetState(
+        messageId: Long,
+        rhmiHandle: Int,
+        stateId: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_setState"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.state to EtchInts.encode(stateId.toLong()),
+            ),
+        ),
+        encoding,
+    )
+
+    fun rhmiSetDataString(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        text: String,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_setData"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.modelId to EtchInts.encode(modelId.toLong()),
+                EtchFields.value to EtchStrings.encode(text),
+            ),
+        ),
+        encoding,
+    )
+
+    fun rhmiSetDataImage(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        imageBytes: ByteArray,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray {
+        val resource = EtchNested.encodeCustom(
+            rhmiResourceData,
+            listOf(
+                field("data") to EtchBytes.encode(imageBytes),
+                field("type") to EtchNested.encodeEnum(rhmiResourceType, resourceImageData),
+            ),
+        )
+        return etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("rhmi_setData"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                    EtchFields.modelId to EtchInts.encode(modelId.toLong()),
+                    EtchFields.value to resource,
+                ),
+            ),
+            encoding,
+        )
+    }
+
+    fun rhmiAddActionEventHandler(
+        messageId: Long,
+        rhmiHandle: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+        ident: String = LAB_EVENT_IDENT,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_addActionEventHandler"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.ident to EtchStrings.encode(ident),
+            ),
+        ),
+        encoding,
+    )
+
+    fun rhmiAckActionEvent(
+        messageId: Long,
+        rhmiHandle: Int,
+        actionId: Int,
+        success: Boolean = true,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_ackActionEvent"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.actionId to EtchInts.encode(actionId.toLong()),
+                EtchFields.success to EtchNested.encodeBool(success),
             ),
         ),
         encoding,

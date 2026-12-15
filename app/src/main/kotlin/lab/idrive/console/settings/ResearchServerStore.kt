@@ -73,6 +73,14 @@ class ResearchServerStore(context: Context) {
         preferences.edit().putBoolean(KEY_AUTO_LIVE_DATA_AFTER_AUTH, enabled).apply()
     }
 
+    /** Nach AUTHENTICATED: AM-Register + RHMI-Lab-Menü auf der HU. */
+    fun readAutoRegisterHuMenu(): Boolean =
+        preferences.getBoolean(KEY_AUTO_REGISTER_HU_MENU, true)
+
+    fun saveAutoRegisterHuMenu(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_AUTO_REGISTER_HU_MENU, enabled).apply()
+    }
+
     fun saveTunnel(host: String, port: Int) {
         preferences.edit()
             .putString(KEY_TUNNEL_HOST, host.trim().ifBlank { DEFAULT_TUNNEL_HOST })
@@ -166,6 +174,7 @@ class ResearchServerStore(context: Context) {
         const val KEY_AUTO_AUTH_TUNNEL = "auto_auth_tunnel"
         const val KEY_AUTO_AUTH_RFCOMM = "auto_auth_rfcomm"
         const val KEY_AUTO_LIVE_DATA_AFTER_AUTH = "auto_live_data_after_auth"
+        const val KEY_AUTO_REGISTER_HU_MENU = "auto_register_hu_menu"
         const val DEFAULT_TUNNEL_HOST = "127.0.0.1"
         const val DEFAULT_TUNNEL_PORT = 4004
     }

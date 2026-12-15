@@ -78,4 +78,4 @@ if [[ -s "$sig_file" ]]; then
 fi
 
 log "OK — Stack bereit. Sim-Wire: iDriveLab → Verbindung → RFCOMM → Kanal 6/SPP → Anmelden (sas-bundle.p7b)."
-log "Desk-Wire: Kontext → SAS testen (lokal). Doku: docs/LAB-B3-SAS-VERIFICATION.md"
+log "Desk-Wire: Kontext → SAS testen (lokal). Doku: docs/archive/LAB-B3-SAS-VERIFICATION.md"

@@ -212,6 +212,10 @@ class ResearchStreamDecoder(
                             semantic["amEventDetail"] = tokens.take(6).joinToString(" · ")
                         }
                     }
+                    if (message.method == "rhmi_onActionEvent") {
+                        EtchFieldReader.intField(message.body, EtchFields.actionId)
+                            ?.let { semantic["actionId"] = it.toString() }
+                    }
                     if (message.method == "_result_rhmi_getCapabilities") {
                         RhmiCapabilitiesDecoder.decodeFromEnvelope(message.raw)?.let { decoded ->
                             semantic["capabilityEntries"] = decoded.entries.size.toString()

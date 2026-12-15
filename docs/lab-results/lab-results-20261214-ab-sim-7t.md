@@ -51,7 +51,7 @@
 - **Bluetooth-UI:** Erstes Mal **`BLUETOOTH_CONNECT`/`SCAN` denied** → Liste „Gekoppelt“ leer; nach Tipp auf **„Gekoppelt“** Runtime-Grant, dann **BMW 38304** + **Kanal 6** sichtbar.
 - **Connect-Versuche:** Mehrere UI-Automation-Läufe; teils **Sperrbildschirm** / Launcher verdrängt `lab.idrive.console` → **kein** stabiler CONNECTED-Zustand.
 - **Sessions:** neue Ordner `session-20261214-095934`, `…100111`, `…100219` — jeweils nur Unterverzeichnis **`rhmi/`**, **ohne** `metadata.json` / `events.jsonl` / `packets.bin` → **`store.create()`/Wire-Pipeline nicht abgeschlossen**.
-- **Sim-Bridge:** SSH zu **192.168.178.108** (RFCOMM/A2DP-Bridge laut Doku) von dieser Umgebung **nicht** erreichbar (`Permission denied`). Entspricht bekanntem Operator-Risiko: Sim antwortet oft erst mit **Host-Bridge + „verbunden“** ([LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md)).
+- **Sim-Bridge:** SSH zu **192.168.178.108** (RFCOMM/A2DP-Bridge laut Doku) von dieser Umgebung **nicht** erreichbar (`Permission denied`). Entspricht bekanntem Operator-Risiko: Sim antwortet oft erst mit **Host-Bridge + „verbunden“** ([LAB-B3-SAS-VERIFICATION.md](../archive/LAB-B3-SAS-VERIFICATION.md)).
 
 **iDriveLab-Kontext (Desk, nicht Wire):** Golden-Bundle und B3-Signer sind verifiziert; Wire-Diskriminator **Challenge ja/nein** bleibt offen.
 
@@ -86,4 +86,4 @@
 
 - Skript: `scripts/lab-ab-sas-sim-capture.sh`
 - Lokale Capture-Versuche: `/tmp/lab-ab-sim-20261214b`, manuelle Schritte 11:00–11:07 UTC+1
-- Verwandt: [lab-results-20261214-b3-sas-7t.md](lab-results-20261214-b3-sas-7t.md), [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md)
+- Verwandt: [lab-results-20261214-b3-sas-7t.md](lab-results-20261214-b3-sas-7t.md), [LAB-STACK-CAPABILITIES.md](../archive/LAB-STACK-CAPABILITIES.md)

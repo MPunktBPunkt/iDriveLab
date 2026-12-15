@@ -13,19 +13,19 @@
   "lines": [
     {
       "modelId": 444,
-      "text": "iDriveLab Zeile 1"
+      "text": "iDriveLab"
     },
     {
       "modelId": 445,
-      "text": "iDriveLab Zeile 2"
+      "text": "Logo"
     },
     {
       "modelId": 446,
-      "text": "iDriveLab Zeile 3"
+      "text": "Values"
     },
     {
       "modelId": 447,
-      "text": "iDriveLab Zeile 4"
+      "text": "Control"
     }
   ],
   "registers": [

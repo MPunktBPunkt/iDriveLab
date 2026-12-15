@@ -101,11 +101,11 @@ Kein eingebetteter Schlüssel. Blocker dokumentieren (`SecurityException`, leere
 
 ## Erfolgskriterien „Sim-Tuning fertig“
 
-Referenz-Messung (erfüllt): [lab-results-20261211-143009.md](lab-results-20261211-143009.md).
+Referenz-Messung (erfüllt): [lab-results-20261211-143009.md](../lab-results/lab-results-20261211-143009.md).
 
 - Neue `idrivesim`-Session: Phone-`HANDSHAKE`, `OPEN`, Watchdog in `events.jsonl`.
 - SAS + 176 Capabilities + **alle Probe-Register** RESPONSE (kein `ident 0` für die vier Basis-Register).
 - `manifest.state=complete` nach Upload.
 - Erste `vehicle-bmw`-Session: mindestens SAS; CDS-Import verbessert Sim-Profil messbar.
 
-Siehe auch: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md), [SESSION-FORMAT.md](SESSION-FORMAT.md), [ARCHITECTURE.md](ARCHITECTURE.md).
+Siehe auch: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md), [SESSION-FORMAT.md](../SESSION-FORMAT.md), [ARCHITECTURE.md](../ARCHITECTURE.md).

@@ -519,13 +519,13 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 - **Desk `134922`:** `responseHex` vollständig; `rsa_verify_ok=true` für B3-Challenge gegen APP_AUTH im `oem_merge_split_get_cert`-Bündel (**C-SAS-006**).
 - **Sim `135029`:** `btAclUp=false` → `sas_certificate` ohne `_result_sas_certificate` (Hänger wie am F20 „wartet auf Challenge“).
 - **Sim `135440`:** `btAclUp=true` → Challenge `8f873bb7…` → Login **accepted**; RSA-Verify **OK** mit `oem_getCertificates` (3252 B).
-- Feldbefund ausführlich: [lab-results-20261212-135440.md](lab-results-20261212-135440.md).
+- Feldbefund ausführlich: [lab-results-20261212-135440.md](../lab-results/lab-results-20261212-135440.md).
 
 #### F20 Feldlauf `20261212-142710` (0.3.27)
 
 - **vehicle-bmw**, ACL ok, Kanal 10: Sweep Probe 1 `oem_merge_split_get_cert` → *invalid or expired*; Probe 2 `oem_getCertificates` → *too many login attempts* (Rate-Limit nach Doppelversuch).
 - Offline **EXPIRED** auf TouchCommand-Leaf (2015); Sim akzeptiert `4b6ac182` dasselbe Tag → **Fall A** unverändert.
-- Detail: [lab-results-20261212-142710.md](lab-results-20261212-142710.md).
+- Detail: [lab-results-20261212-142710.md](../lab-results/lab-results-20261212-142710.md).
 
 #### F20 Feldlauf `20261212-150536` (0.3.28)
 
@@ -533,7 +533,7 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 - HU: *Certificate is invalid or expired.* — **keine** 16-Byte-Challenge, kein `sas_login`; `cert_wire_exhausted` ohne zweiten Probe (kein Rate-Limit wie bei `142710`).
 - **Challenge:** `null` am Wire; Desk/B3-Referenz `0d92ddbdf2dca3b3bdfd1ba935c91af6` nur für offline C-SAS-006, nicht HU-issued.
 - Vollständiges Wire-**`certHex`:** [session-20261212-150536-f20-sas-extract.json](examples/session-20261212-150536-f20-sas-extract.json).
-- Detail: [lab-results-20261212-150536.md](lab-results-20261212-150536.md).
+- Detail: [lab-results-20261212-150536.md](../lab-results/lab-results-20261212-150536.md).
 
 #### Nächste Operator-Reihenfolge (F20)
 
@@ -541,10 +541,10 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 
 #### F20 Feldfahrt `2026-12-15`
 
-- **Vormittag (0.3.39–0.3.42):** kein SAS-Wire — FGS, `127.0.0.1` als BT-MAC, fehlende P7B — [lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md).
+- **Vormittag (0.3.39–0.3.42):** kein SAS-Wire — FGS, `127.0.0.1` als BT-MAC, fehlende P7B — [lab-results-20261215-f20-idrivelab-039-field.md](../lab-results/lab-results-20261215-f20-idrivelab-039-field.md).
 - **AAIdrive** (`aaidrive-lab-20261215-075511`, 07:54:59Z): **6774 B**, Challenge `cf14f02b…`, Login 512 B.
-- **iDriveLab 0.3.43** (`session-20261215-075301`): Wire **3244 B** → HU *invalid or expired*; `kitMergeStrategy=false` — [lab-results-20261215-f20-idrivelab-043-cert-reject.md](lab-results-20261215-f20-idrivelab-043-cert-reject.md).
-- **Nachmittag iDriveLab 0.3.46** (`session-20261215-134131`, 13:41 UTC): **`kit_merge_external_app_p7b`**, Wire **6774 B** (SHA `b512116d5a65f0fc`), Challenge `10c3a8cd…`, Login **accepted**, Status **AUTHENTICATED** — [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md). AAIdrive-Referenz `aaidrive-lab-20261215-134300` (13:42 UTC).
+- **iDriveLab 0.3.43** (`session-20261215-075301`): Wire **3244 B** → HU *invalid or expired*; `kitMergeStrategy=false` — [lab-results-20261215-f20-idrivelab-043-cert-reject.md](../lab-results/lab-results-20261215-f20-idrivelab-043-cert-reject.md).
+- **Nachmittag iDriveLab 0.3.46** (`session-20261215-134131`, 13:41 UTC): **`kit_merge_external_app_p7b`**, Wire **6774 B** (SHA `b512116d5a65f0fc`), Challenge `10c3a8cd…`, Login **accepted**, Status **AUTHENTICATED** — [lab-results-20261215-f20-idrivelab-046-authenticated.md](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md). AAIdrive-Referenz `aaidrive-lab-20261215-134300` (13:42 UTC).
 - **C-SAS-008-B:** **PARTIAL CLOSED** (Challenge + Login iDriveLab **FACT**); OEM-Kontext **`a4a_app_BMWTouchCommand_Connection_00.00.10`**, nicht reiner `lab.idrive.console`-Sweep.
 
 **Operator:** Am Tunnel **Auto-Anmelden** standardmäßig **an** — **kein** zweites **Anmelden** nach **AUTHENTICATED** (HU lehnt Doppel-SAS ab). Ab **0.3.47** blockiert die App erneutes Anmelden im Erfolgszustand.
