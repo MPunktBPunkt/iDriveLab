@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.console"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 50
-        versionName = "0.3.47"
+        versionCode = 51
+        versionName = "0.3.48"
     }
 
     val labKeystore = file("${System.getProperty("user.home")}/.idrivelab/debug.keystore")
@@ -79,6 +79,20 @@ val copyBundledSasAppAsset = tasks.register<Copy>("copyBundledSasAppAsset") {
 
 tasks.named("preBuild").configure {
     dependsOn(copyBundledSasAppAsset)
+}
+
+val distDir = file("${System.getProperty("user.home")}/idrive-lab/dist")
+
+tasks.register<Copy>("publishLabDist") {
+    dependsOn("assembleDebug")
+    from(layout.buildDirectory.file("outputs/apk/debug/app-debug.apk")) {
+        rename { "iDriveLab-debug.apk" }
+    }
+    from(rootProject.layout.projectDirectory.file("docs/examples/probe-f20-lab.json"))
+    into(distDir)
+    doLast {
+        logger.lifecycle("Published to ${distDir.absolutePath} (APK + probe-f20-lab.json)")
+    }
 }
 
 dependencies {

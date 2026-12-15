@@ -191,6 +191,8 @@ data class ConsoleUiState(
     val autoAuthOnTunnelConnect: Boolean = true,
     /** SAS nach RFCOMM+BCL CONNECTED (Sim-Lab; Vorsicht wire-one-shot). */
     val autoAuthOnRfcommConnect: Boolean = false,
+    /** Nach AUTHENTICATED: Capabilities + CDS-Subscribe (F20-Labor). */
+    val autoLiveDataAfterAuth: Boolean = true,
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -240,6 +242,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var transfer: Job? = null
     private var tunnelAutoJob: Job? = null
     private var autoAuthJob: Job? = null
+    private var autoLiveDataJob: Job? = null
+    private var autoLiveDataStarted = false
     private var labCommandsBinding: lab.idrive.console.lab.LabCommands? = null
 
     init {
@@ -547,6 +551,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         uiState.update { it.copy(autoAuthOnRfcommConnect = enabled) }
     }
 
+    fun setAutoLiveDataAfterAuth(enabled: Boolean) {
+        settings.saveAutoLiveDataAfterAuth(enabled)
+        uiState.update { it.copy(autoLiveDataAfterAuth = enabled) }
+    }
+
     fun bindLabCommandBridge() {
         if (labCommandsBinding != null) {
             return
@@ -610,6 +619,45 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 it.copy(notice = "Auto-Anmelden ($trigger) — SAS wie AAIdrive nach Connect.")
             }
             startAuth()
+        }
+    }
+
+    private fun scheduleAutoLiveDataIfEnabled(trigger: String) {
+        if (!settings.readAutoLiveDataAfterAuth()) {
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            return
+        }
+        if (uiState.value.phase != LinkPhase.CONNECTED) {
+            return
+        }
+        if (autoLiveDataStarted) {
+            return
+        }
+        autoLiveDataJob?.cancel()
+        autoLiveDataJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(1_000)
+            if (uiState.value.authPhase != AuthPhase.AUTHENTICATED ||
+                uiState.value.phase != LinkPhase.CONNECTED
+            ) {
+                return@launch
+            }
+            if (autoLiveDataStarted) {
+                return@launch
+            }
+            autoLiveDataStarted = true
+            uiState.update {
+                it.copy(
+                    notice = "Auto-Daten ($trigger): Capabilities, dann CDS-Live " +
+                        "(Intervall aus probe.json, Standard 1 s).",
+                )
+            }
+            requestCapabilitiesInternal()
+            kotlinx.coroutines.delay(800)
+            if (uiState.value.authPhase == AuthPhase.AUTHENTICATED) {
+                readRegisters()
+            }
         }
     }
 
@@ -1237,6 +1285,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun resetTrafficState() {
+        autoLiveDataJob?.cancel()
+        autoLiveDataJob = null
+        autoLiveDataStarted = false
         synchronized(traffic) {
             nextMessageId = 1
             amHandle = null
@@ -1890,13 +1941,21 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
-            val frame = synchronized(traffic) {
-                SasCalls.rhmiGetCapabilities(nextMessageId++, activeLinkEncoding)
-            }
-            if (writeFrames(current, listOf(frame))) {
-                uiState.update {
-                    it.copy(notice = "rhmi_getCapabilities ist gesendet. Antwort steht in den Ereignissen.")
-                }
+            requestCapabilitiesInternal()
+        }
+    }
+
+    private suspend fun requestCapabilitiesInternal() {
+        val current = link ?: return
+        if (uiState.value.phase != LinkPhase.CONNECTED) {
+            return
+        }
+        val frame = synchronized(traffic) {
+            SasCalls.rhmiGetCapabilities(nextMessageId++, activeLinkEncoding)
+        }
+        if (writeFrames(current, listOf(frame))) {
+            uiState.update {
+                it.copy(notice = "rhmi_getCapabilities gesendet — capabilities.json bei großer Antwort.")
             }
         }
     }
@@ -2021,6 +2080,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val active = link != null || linkJob?.isActive == true
         autoAuthJob?.cancel()
         autoAuthJob = null
+        autoLiveDataJob?.cancel()
+        autoLiveDataJob = null
         link?.close()
         linkJob?.cancel()
         if (active) {
@@ -2099,7 +2160,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         ApkInstall.start(app, destination)
         refreshSettingsSnapshot()
-        "APK-Installer gestartet. $sasNote"
+        "APK-Installer gestartet (Server: idrive-lab/dist/iDriveLab-debug.apk). " +
+            "Danach in Einstellungen die Versionszeile prüfen (Ziel: 0.3.48+). $sasNote"
     }
 
     private fun pullAndInstallSasAppP7b(channel: com.jcraft.jsch.ChannelSftp): String {
@@ -2615,12 +2677,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     event.semantic + mapOf("loginOutcome" to outcome),
                 )
                 when (outcome) {
-                    "accepted" -> uiState.update {
-                        it.copy(
-                            authPhase = AuthPhase.AUTHENTICATED,
-                            authDetail = "Head Unit hat sas_login angenommen.",
-                            notice = "Anmeldung steht. Jetzt Capabilities, Menü oder Register.",
-                        )
+                    "accepted" -> {
+                        uiState.update {
+                            it.copy(
+                                authPhase = AuthPhase.AUTHENTICATED,
+                                authDetail = "Head Unit hat sas_login angenommen.",
+                                notice = "Anmeldung steht. Auto-Daten / Menü / Register folgen.",
+                            )
+                        }
+                        scheduleAutoLiveDataIfEnabled("sas_accepted")
                     }
                     "rejected" -> uiState.update {
                         it.copy(
@@ -2902,6 +2967,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 autoMyBmwTunnelConnect = settings.readAutoMyBmwTunnelConnect(),
                 autoAuthOnTunnelConnect = settings.readAutoAuthOnTunnelConnect(),
                 autoAuthOnRfcommConnect = settings.readAutoAuthOnRfcommConnect(),
+                autoLiveDataAfterAuth = settings.readAutoLiveDataAfterAuth(),
             )
         }
         restartTunnelAutoWatcher()

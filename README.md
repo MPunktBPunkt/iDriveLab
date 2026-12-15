@@ -89,7 +89,7 @@ Debug-APK, mit Android-SDK:
 
 Das APK liegt unter `app/build/outputs/apk/debug/`. Der Debug-Build signiert mit `~/.android/debug.keystore`, oder mit `~/.idrivelab/debug.keystore`, wenn die Datei vorhanden ist. Beide bleiben außerhalb des Git. GitHub Actions baut die APK nicht bei jedem Push und signiert mit einem flüchtigen Schlüssel. Push und Pull Request führen nur die JVM-Tests aus, ohne Android-SDK. Eine Actions-APK entsteht nur, wenn der Workflow manuell gestartet wird, und liegt dann als Artifact `iDriveLab-debug` (`iDriveLab-debug.apk`).
 
-Der schnelle Weg nach der einmaligen Installation dieser Fassung: auf Debian bauen, die APK nach `~/idrive-lab/dist/iDriveLab-debug.apk` legen, auf dem Telefon **Update holen**. Eine Actions-APK lässt sich darüber nicht ersetzen, weil der Schlüssel ein anderer ist.
+Der schnelle Weg nach der einmaligen Installation: `./gradlew :app:publishLabDist` (APK + `probe-f20-lab.json` nach `~/idrive-lab/dist/`), auf dem Telefon **Update holen**. Eine Actions-APK lässt sich darüber nicht ersetzen, weil der Schlüssel ein anderer ist.
 
 ```bash
 gh workflow run Android --repo MPunktBPunkt/iDriveLab --ref main

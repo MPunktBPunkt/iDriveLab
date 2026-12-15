@@ -48,7 +48,7 @@ data class ProbePlan(
                 require(version.matches(Regex("\\d+(\\.\\d+){0,2}"))) { "minAppVersion must look like 0.3.1" }
             }
             require(file.lines.size <= 32) { "too many probe lines" }
-            require(file.registers.size <= 32) { "too many probe registers" }
+            require(file.registers.size <= 48) { "too many probe registers" }
             val lines = file.lines.map { line ->
                 require(line.modelId in 1..65535) { "modelId out of range" }
                 require(line.text.isNotBlank() && line.text.length <= 200) { "probe line text is empty or too long" }

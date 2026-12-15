@@ -71,7 +71,7 @@ Optionen für ein echtes F20-Grün:
 1. **Verbindung** — Transport **myBMW-Tunnel**; myBMW hält RFCOMM/BCL, iDriveLab spricht TCP auf dem angekündigten Port (oft **4007** bei BT, nicht blind nur 4004). **Über Ankündigung** oder **Scan 4004–8**. Schalter **Auto verbinden** / **Auto-Anmelden (SAS)** standardmäßig **an** ([LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md)).
 2. Nach **TCP-Tunnel offen** (Profil `vehicle-bmw`): **kein** automatischer RHMI-Ping vor SAS — warten auf **AUTHENTICATED** (Auto-Anmelden oder einmal **Anmelden**).
 3. **Nicht** **Anmelden** drücken, wenn Status schon **AUTHENTICATED** — zweiter SAS-Versuch am F20 endet oft in **REJECTED** (Rate-Limit/SecurityException). Ab **0.3.47** ist der Button dann deaktiviert.
-4. Nach **AUTHENTICATED**: **Menü senden** / **Register lesen** — gleiche Etch-Methoden, Encoding `TCP_ETCH`. HU-Eintrag „iDriveLab“ ≠ AAIdrive-Musik-RHMI; Dual-Auswahl ohne Menü-Schritt zeigt noch nichts Sichtbares.
+4. Nach **AUTHENTICATED**: **Auto-Daten (CDS)** (**0.3.48+**) oder manuell **Register lesen** / **Menü senden** — siehe [F20-CDS-DATA.md](F20-CDS-DATA.md). HU-Eintrag „iDriveLab“ ≠ AAIdrive-Musik-RHMI.
 5. Erwartung: innerhalb von **30 s** mindestens **eingehende** Bytes vom Proxy; sonst `LINK_FAULT` (myBMW nicht am Fahrzeug / kein Accessory).
 
 **Referenz-Erfolg 15.12.2026:** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, **0.3.46**).

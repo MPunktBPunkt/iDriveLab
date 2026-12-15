@@ -3,6 +3,13 @@
   "version": 1,
   "label": "F20 Lab Kern (32 CDS)",
   "minAppVersion": "0.3.0",
+  "cdsSubscribeIntervalMs": 1000,
+  "registerIdents": {
+    "vehicle.language": "83",
+    "vehicle.country": "82",
+    "driving.speedActual": "42",
+    "sensors.temperatureExterior": "78"
+  },
   "lines": [
     {
       "modelId": 444,

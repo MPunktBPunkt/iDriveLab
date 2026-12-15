@@ -227,6 +227,8 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onAutoAuthOnTunnelConnect = model::setAutoAuthOnTunnelConnect,
                                 autoAuthOnRfcommConnect = state.autoAuthOnRfcommConnect,
                                 onAutoAuthOnRfcommConnect = model::setAutoAuthOnRfcommConnect,
+                                autoLiveDataAfterAuth = state.autoLiveDataAfterAuth,
+                                onAutoLiveDataAfterAuth = model::setAutoLiveDataAfterAuth,
                             )
                         }
                         ConsoleTab.KONTEXT -> KontextTab(
@@ -654,6 +656,8 @@ private fun LinkTab(
     onAutoAuthOnTunnelConnect: (Boolean) -> Unit,
     autoAuthOnRfcommConnect: Boolean,
     onAutoAuthOnRfcommConnect: (Boolean) -> Unit,
+    autoLiveDataAfterAuth: Boolean,
+    onAutoLiveDataAfterAuth: (Boolean) -> Unit,
 ) {
     val linked = phase == LinkPhase.CONNECTED
     val idle = phase == LinkPhase.IDLE || phase == LinkPhase.ENDED || phase == LinkPhase.FAULT
@@ -715,6 +719,8 @@ private fun LinkTab(
                     onAutoConnect = onAutoMyBmwTunnelConnect,
                     autoAuthOnConnect = autoAuthOnTunnelConnect,
                     onAutoAuthOnConnect = onAutoAuthOnTunnelConnect,
+                    autoLiveDataAfterAuth = autoLiveDataAfterAuth,
+                    onAutoLiveDataAfterAuth = onAutoLiveDataAfterAuth,
                     onEndpoint = onTunnelEndpoint,
                     onAnnouncement = onTunnelAnnouncement,
                     onManual = onTunnelManual,
@@ -1263,6 +1269,8 @@ private fun TunnelCard(
     onAutoConnect: (Boolean) -> Unit,
     autoAuthOnConnect: Boolean,
     onAutoAuthOnConnect: (Boolean) -> Unit,
+    autoLiveDataAfterAuth: Boolean,
+    onAutoLiveDataAfterAuth: (Boolean) -> Unit,
     onEndpoint: (String, String) -> Unit,
     onAnnouncement: () -> Unit,
     onManual: () -> Unit,
@@ -1315,6 +1323,25 @@ private fun TunnelCard(
             Switch(
                 checked = autoAuthOnConnect,
                 onCheckedChange = onAutoAuthOnConnect,
+                enabled = !busy,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto-Daten (CDS)", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Nach AUTHENTICATED: Capabilities + CDS-Subscribe (zyklisch, Intervall probe.json).",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = autoLiveDataAfterAuth,
+                onCheckedChange = onAutoLiveDataAfterAuth,
                 enabled = !busy,
             )
         }
@@ -1689,7 +1716,7 @@ private fun SettingsTab(
                 Text("F20-Labor-Probe holen")
             }
             Text(
-                "F20-Labor-Probe holen — lädt probe-f20-lab.json (erweiterte Labor-Probe, bis 32 CDS-Namen) für den F20-Kernlauf.",
+                "F20-Labor-Probe holen — lädt probe-f20-lab.json (bis 48 CDS-Namen, cdsSubscribeIntervalMs) für den F20-Kernlauf.",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )
