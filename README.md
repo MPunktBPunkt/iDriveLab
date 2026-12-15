@@ -4,9 +4,9 @@ Private Android-Forschungsconsole für einen BMW F20 LCI mit NBT Evo. Die App is
 
 ## Stand (Dezember 2026)
 
-**App 0.4.1** — Lab-UI (Tabs Lab / Daten / Aufnahmen / Host), CDS-Sparklines, **Auto-HU-Menü** nach AUTHENTICATED (AM-Register + RHMI: Logo, Live Values, Control mit Rückmeldung zur App). F20 SAS: erster voller Erfolg dokumentiert in [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](docs/lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md).
+**App 0.4.2** — Lab-UI (Tabs Lab / Daten / Aufnahmen / Host), CDS-Sparklines, **Auto-HU-Menü** (AM + RHMI, gestaffeltes setResource→initialize). F20 SAS und CDS-Live: [docs/lab-results/lab-results-20261215-f20-authenticated-audit.md](docs/lab-results/lab-results-20261215-f20-authenticated-audit.md).
 
-Doku-Übersicht: **[docs/README.md](docs/README.md)** · UI: [docs/IDLRIVELAB-0.4.0-UI.md](docs/IDLRIVELAB-0.4.0-UI.md) · CDS: [docs/F20-CDS-DATA.md](docs/F20-CDS-DATA.md). Ältere Feldbefunde: [docs/lab-results/](docs/lab-results/). Archiv (SAS-Berichte, Backlogs): [docs/archive/](docs/archive/).
+Doku-Übersicht: **[docs/README.md](docs/README.md)** · UI: [docs/PRODUCT-UI.md](docs/PRODUCT-UI.md) · Feld F20: [docs/FIELD-F20-DATA.md](docs/FIELD-F20-DATA.md). Feldbefunde: [docs/lab-results/](docs/lab-results/). Archiv: [docs/archive/](docs/archive/).
 
 Dist: `./gradlew :app:publishLabDist` → `~/idrive-lab/dist/`; am Handy **Host → Update holen**.
 
@@ -76,7 +76,7 @@ Die Liste zeigt jede Session mit den Schichten Bluetooth, RFCOMM, BCL und Etch, 
 
 ### Server
 
-Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt nur im Android Keystore und wird nur für den Verbindungsaufbau gelesen. **Test** öffnet SFTP und legt `idrive-lab/inbox` im Home des SSH-Kontos an. **Senden** kopiert eine Session dorthin. **Status senden** schreibt einen JSON-Schnappschuss der App nach `idrive-lab/inbox/status/` (Version, Link-Zustand, myBMW-Sichtbarkeit, Probe, letzte LIVE-Zeilen — kein Passwort). **Update holen** lädt `idrive-lab/dist/iDriveLab-debug.apk` und öffnet den Installer. **Ablauf holen** liest `probe.json`, damit Menüzeilen und Registernamen ohne neue APK wechseln. Die Aufnahme braucht den Server nicht. Die Job-Bridge bleibt beschrieben, in [docs/SSH-RESEARCH-BRIDGE.md](docs/SSH-RESEARCH-BRIDGE.md).
+Host, Port, Benutzer und ein Passwort lassen sich eintragen. Das Passwort liegt nur im Android Keystore und wird nur für den Verbindungsaufbau gelesen. **Test** öffnet SFTP und legt `idrive-lab/inbox` im Home des SSH-Kontos an. **Senden** kopiert eine Session dorthin. **Status senden** schreibt einen JSON-Schnappschuss der App nach `idrive-lab/inbox/status/` (Version, Link-Zustand, myBMW-Sichtbarkeit, Probe, letzte LIVE-Zeilen — kein Passwort). **Update holen** lädt `idrive-lab/dist/iDriveLab-debug.apk` und öffnet den Installer. **Ablauf holen** liest `probe.json`, damit Menüzeilen und Registernamen ohne neue APK wechseln. Die Aufnahme braucht den Server nicht. Die Job-Bridge bleibt beschrieben, in [docs/INFRA-SSH-BRIDGE.md](docs/INFRA-SSH-BRIDGE.md).
 
 ## Bauen
 
@@ -106,4 +106,4 @@ Keine Schlüssel, Zertifikate, SAS-Signaturen oder Passwörter ins Git. Session-
 
 `OBSERVED` hat diese App selbst getan oder empfangen. `SIMULATOR` steht in iDriveSim und ist hier nicht noch einmal am Fahrzeug gemessen. `UNVERIFIED` ist benannt, aber nicht belegt. `UNKNOWN` heißt: der Wert ist nicht bekannt.
 
-Details: [docs/README.md](docs/README.md), [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/PROTOCOL.md](docs/PROTOCOL.md), [docs/SESSION-FORMAT.md](docs/SESSION-FORMAT.md).
+Details: [docs/README.md](docs/README.md), [docs/DEVELOPER-ARCHITECTURE.md](docs/DEVELOPER-ARCHITECTURE.md), [docs/DEVELOPER-PROTOCOL.md](docs/DEVELOPER-PROTOCOL.md), [docs/DEVELOPER-SESSION-FORMAT.md](docs/DEVELOPER-SESSION-FORMAT.md).

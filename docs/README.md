@@ -1,51 +1,57 @@
-# iDriveLab — Dokumentation
+# iDriveLab — technische Dokumentation
 
-Überblick über die Repo-Doku. **Aktuelle Developer-Guides und Produktbeschreibung** liegen direkt hier; Feldbefunde und ältere Pläne sind ausgelagert.
+Überblick über normative Doku im Repo. **Feldbefunde** stehen unter [`lab-results/`](lab-results/); **historische Pläne und SAS-Berichte** unter [`archive/`](archive/); **JSON-Beispiele** unter [`examples/`](examples/).
 
-## Beschreibung & UI
+Benennung auf Root-Ebene:
 
-| Dokument | Inhalt |
-|----------|--------|
-| [IDLRIVELAB-0.4.0-UI.md](IDLRIVELAB-0.4.0-UI.md) | Lab-UI 0.4.x (Tabs, Kurven, HU-Menü) |
-| [F20-CDS-DATA.md](F20-CDS-DATA.md) | CDS-Live nach SAS, Probe, Auto-Daten |
+| Präfix | Rolle |
+|--------|--------|
+| **PRODUCT-** | App-Oberfläche, Operator-Sicht |
+| **FIELD-** | Ablauf und Grenzen am echten F20 |
+| **DEVELOPER-** | Architektur, Protokoll, APIs im Code |
+| **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
+| **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-## Developer-Guides
+Stand App: **0.4.2** (Dezember 2026).
 
-| Dokument | Inhalt |
-|----------|--------|
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Module, Pipeline, Sessions |
-| [PROTOCOL.md](PROTOCOL.md) | BCL/Etch, Erkennung vs. Beleg |
-| [SESSION-FORMAT.md](SESSION-FORMAT.md) | Inbox-Dateien |
-| [SSH-RESEARCH-BRIDGE.md](SSH-RESEARCH-BRIDGE.md) | SFTP, Dist, Update holen |
-| [CDS.md](CDS.md) | CDS-Lesen im Lab |
-| [RHMI.md](RHMI.md) | Menü-Zeilen, RHMI-Grenzen in 0.1.x |
-| [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md) | SAS-Kette |
-| [RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md](RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md) | RHMI-Grafik, setData, DESCRIPTION |
-| [EXPERIMENTS.md](EXPERIMENTS.md) | Experimente (geplant) |
-
-## Labor-Betrieb (ADB, Tunnel, Agent)
+## Produkt & Feld
 
 | Dokument | Inhalt |
 |----------|--------|
-| [LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md) | WLAN-ADB, Update, intents |
-| [LAB-AGENT-IDRIVELAB.md](LAB-AGENT-IDRIVELAB.md) | Lab Agent auf dem Handy |
-| [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md) | Transportwahl F20 vs. Sim |
+| [PRODUCT-UI.md](PRODUCT-UI.md) | Tabs Lab / Daten / Aufnahmen / Host, Kurven, Auto-HU-Menü |
+| [FIELD-F20-DATA.md](FIELD-F20-DATA.md) | CDS-Live, Probe, Capabilities nach SAS |
 
-## Log-Auswertungen (`lab-results/`)
+Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) · technology-audit **A-2026-186**, **A-2026-189**.
 
-Chronologische **Feldbefunde**, Session-Diffs und Lab-Notizen — nicht als normative API-Doku lesen.
+## Entwicklerleitfäden
 
-- [lab-results/](lab-results/) — alle `lab-results-*.md` und ausgewählte Diffs
+| Dokument | Inhalt |
+|----------|--------|
+| [DEVELOPER-ARCHITECTURE.md](DEVELOPER-ARCHITECTURE.md) | Module, Pipeline, Sessions, Fahrzeugstand |
+| [DEVELOPER-PROTOCOL.md](DEVELOPER-PROTOCOL.md) | BCL/Etch, Erkennung vs. Feldbeleg |
+| [DEVELOPER-SESSION-FORMAT.md](DEVELOPER-SESSION-FORMAT.md) | Inbox-Dateien, `events.jsonl`, `cds.jsonl` |
+| [DEVELOPER-CDS.md](DEVELOPER-CDS.md) | CDS-Aufrufe, Outcomes, Subscribe |
+| [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md) | AM, RHMI-Shell, Lab-Menü auf der HU |
+| [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
+| [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
 
-Post-SAS-Gesamtbild (Audit): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md).  
-Erster SAS-Erfolg (Referenz): [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md).
+Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.md](archive/EXPERIMENTS-PLANNED.md).
 
-## Archiv (`archive/`)
+## Labor-Betrieb
 
-Ältere **F20-SAS-Berichte**, Backlogs, Standberichte und Paritäts-Notizen — historisch, können veraltete Versionszeilen enthalten.
+| Dokument | Inhalt |
+|----------|--------|
+| [LAB-ADB.md](LAB-ADB.md) | WLAN-ADB, Intents, Auto-Anmelden |
+| [LAB-AGENT.md](LAB-AGENT.md) | `lab.mobile.agent`, Backlog BT-Parität |
+| [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md) | myBMW-Tunnel vs. RFCOMM, Kanal 6/10 |
 
-- [archive/](archive/) — z. B. `F20-SAS-TECHNICAL-REPORT.md`, `AAIDRIVE-PARITY-BACKLOG.md`, `F20-FIRST-DRIVE.md`
+## Infrastruktur
 
-## Beispiele (`examples/`)
+| Dokument | Inhalt |
+|----------|--------|
+| [INFRA-SSH-BRIDGE.md](INFRA-SSH-BRIDGE.md) | SFTP Inbox/Dist, Job-Bridge (geplant) |
 
-Probes, SAS-Referenzen, Session-Extracts für Tests und Forensik.
+## Archiv & Beispiele
+
+- [`archive/`](archive/) — z. B. `F20-SAS-TECHNICAL-REPORT.md`, Paritäts-Backlogs (Versionen darin können veralten)
+- [`examples/`](examples/) — `probe-f20-lab.json`, SAS-Referenzen, Session-Extracts

@@ -5,12 +5,12 @@ Stand **2026-12-14**. Beschreibet, was **Cursor / ADB auf dem Research-Host** mi
 **Kanonische Quelle:**  
 `/home/martin/projects/mobile/android-lab/CAPABILITIES.md`
 
-**Lab Agent:** [`../../mobile/android-lab/AGENT-APK.md`](../../mobile/android-lab/AGENT-APK.md) — **in iDriveLab genutzt** (Tab Verbindung → Karte „Lab Agent“, `LabAgentClient`). Backlog: [`LAB-AGENT-IDRIVELAB.md`](../LAB-AGENT-IDRIVELAB.md). **iDriveSim:** [`idrivesim/docs/LAB-AGENT-PHONE.md`](../../idrivesim/docs/LAB-AGENT-PHONE.md)
+**Lab Agent:** [`../../mobile/android-lab/AGENT-APK.md`](../../mobile/android-lab/AGENT-APK.md) — **in iDriveLab genutzt** (Tab Verbindung → Karte „Lab Agent“, `LabAgentClient`). Backlog: [`../LAB-AGENT.md`](../../LAB-AGENT.md). **iDriveSim:** [`idrivesim/docs/LAB-AGENT-PHONE.md`](../../idrivesim/docs/LAB-AGENT-PHONE.md)
 
 **Gleiche Beschreibung (iDriveSim-Kontext):**  
 `/home/martin/projects/idrivesim/docs/LAB-PHONE-ADB-CAPABILITIES.md`
 
-**Verwandt:** [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md) · [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md) · [STAND-20261213-LAB.md](STAND-20261213-LAB.md) · [SSH-RESEARCH-BRIDGE.md](../SSH-RESEARCH-BRIDGE.md) · iDriveSim [LAB-REAL-BT-ONEPLUS.md](../idrivesim/docs/LAB-REAL-BT-ONEPLUS.md) · [IDRIVELAB-SESSION-INBOX.md](../idrivesim/docs/IDRIVELAB-SESSION-INBOX.md)
+**Verwandt:** [LAB-STACK-CAPABILITIES.md](LAB-STACK-CAPABILITIES.md) · [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md) · [STAND-20261213-LAB.md](STAND-20261213-LAB.md) · [../INFRA-SSH-BRIDGE.md](../../INFRA-SSH-BRIDGE.md) · iDriveSim [LAB-REAL-BT-ONEPLUS.md](../idrivesim/docs/LAB-REAL-BT-ONEPLUS.md) · [IDRIVELAB-SESSION-INBOX.md](../idrivesim/docs/IDRIVELAB-SESSION-INBOX.md)
 
 Legende: **TESTED** · **FACT** · **BLOCKED** · **UNKNOWN**
 
@@ -26,7 +26,7 @@ Legende: **TESTED** · **FACT** · **BLOCKED** · **UNKNOWN**
 | **myBMW-Tunnel** | Optional Desk-Tests mit `adb reverse` (iDriveSim CONNECTED-LOCALHOST-TUNNEL) |
 | Lab-Metriken | CPU/RAM/Speicher/Akku während langer Sessions |
 
-Die **App** macht Bluetooth-Socket selbst (`RFCOMM` Kanal 6 / SPP). **ADB ersetzt das nicht** — es automatisert Drumherum; langfristig sollen ausgewählte Agent-Funktionen **in iDriveLab** landen ([`LAB-AGENT-IDRIVELAB.md`](LAB-AGENT-IDRIVELAB.md)).
+Die **App** macht Bluetooth-Socket selbst (`RFCOMM` Kanal 6 / SPP). **ADB ersetzt das nicht** — es automatisert Drumherum; langfristig sollen ausgewählte Agent-Funktionen **in iDriveLab** landen ([`../LAB-AGENT.md`](../LAB-AGENT.md)).
 
 ---
 

@@ -111,7 +111,7 @@ Vollständige Tabelle: `~/idrive-lab/inbox/diff-f20-20261215-1341.md`:
 
 ### Auto-Anmelden vs. Button „Anmelden“
 
-Ab **0.3.45** läuft **Auto-Anmelden (SAS)** am myBMW-Tunnel standardmäßig **an** ([LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md)). Der Erfolg oben erfolgte **ohne** manuellen Button-Tap.
+Ab **0.3.45** läuft **Auto-Anmelden (SAS)** am myBMW-Tunnel standardmäßig **an** ([../LAB-ADB.md](../LAB-ADB.md)). Der Erfolg oben erfolgte **ohne** manuellen Button-Tap.
 
 **Ein zweites Anmelden** auf derselben HU-Session (Button nach bereits **AUTHENTICATED**) ist am F20 typischerweise **abgelehnt** (Rate-Limit / SecurityException) — die UI springt auf **REJECTED**, obwohl die erste Auto-Anmeldung gültig war. Ab **0.3.47** blockiert die App erneutes Anmelden im Status **AUTHENTICATED**.
 

@@ -4,7 +4,7 @@ Stand: **14. Dezember 2026**. Ziel: genug Detail, um **ohne AAIdrive-Quellcode-L
 
 **Scope:** öffentlich dokumentiertes Protokoll (Etch/BMWRemoting), Feldbeweise, Referenzimplementierungen (AAIdrive, IDriveConnectKit). **Kein** offizieller BMW-API-Vertrag; HU-Verhalten kann je nach I-Step / Marke abweichen.
 
-**Siehe auch:** [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), Forensik [DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md](https://github.com/MPunktBPunkt/bt-analyzer/blob/main/docs/analysis/DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md), Audit [A-2026-188](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-imagedata-wire-2026-12).
+**Siehe auch:** [archive/AAIDRIVE-DEEP-ANALYSIS.md](archive/AAIDRIVE-DEEP-ANALYSIS.md), [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md), [archive/F20-SAS-APP-P7B.md](archive/F20-SAS-APP-P7B.md), [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md), Forensik [DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md](https://github.com/MPunktBPunkt/bt-analyzer/blob/main/docs/analysis/DEEP_FORENSIC_RHMI_SCREENMIRROR_20261117.md), Audit [A-2026-188](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-imagedata-wire-2026-12).
 
 ---
 
@@ -112,7 +112,7 @@ AAIdrive `MapApp` öffnet explizit:
 LabEtch.open(host, port, listener)  // → BMWRemotingServer
 ```
 
-Dokumentation iDriveLab: [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md).
+Dokumentation iDriveLab: [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md), [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md).
 
 ### 5.2 RFCOMM (Forschung / iDriveSim)
 
@@ -127,7 +127,7 @@ Dokumentation iDriveLab: [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md).
 
 ## 6. SAS — Voraussetzung für jede Remoting-App
 
-Ausführlich (Challenge, myBMW-Signatur, F20-Wire): [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md).
+Ausführlich (Challenge, myBMW-Signatur, F20-Wire): [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md).
 
 Etch-IDL (`IDriveConnectKit/idriveconnectkit-etch/BMWRemoting.etch`):
 

@@ -74,7 +74,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <!-- Lab-only: adb / am start (see docs/LAB-ADB-IDRIVELAB.md). -->
+        <!-- Lab-only: adb / am start (see docs/LAB-ADB.md). -->
         <activity
             android:name=".lab.LabCommandActivity"
             android:exported="true"

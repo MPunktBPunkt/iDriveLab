@@ -108,4 +108,4 @@ Referenz-Messung (erfüllt): [lab-results-20261211-143009.md](../lab-results/lab
 - `manifest.state=complete` nach Upload.
 - Erste `vehicle-bmw`-Session: mindestens SAS; CDS-Import verbessert Sim-Profil messbar.
 
-Siehe auch: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md), [SESSION-FORMAT.md](../SESSION-FORMAT.md), [ARCHITECTURE.md](../ARCHITECTURE.md).
+Siehe auch: [F20-FIRST-DRIVE.md](F20-FIRST-DRIVE.md), [SESSION-FORMAT.md](../DEVELOPER-SESSION-FORMAT.md), [ARCHITECTURE.md](../DEVELOPER-ARCHITECTURE.md).

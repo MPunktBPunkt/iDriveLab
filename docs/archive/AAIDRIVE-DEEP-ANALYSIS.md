@@ -122,7 +122,7 @@ iDriveLab (vor Parität): `am_create` ohne Args; kein `am_addAppEventHandler`; v
 
 ## 7. Eigene Menüs (RHMI)
 
-Ausführlicher Leitfaden inkl. Live-Grafik / Screen Mirroring: [RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md](RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md).
+Ausführlicher Leitfaden inkl. Live-Grafik / Screen Mirroring: [DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md).
 
 AAIdrive `MusicApp.createRhmiApp()` (vereinfacht):
 
@@ -160,7 +160,7 @@ Externe Assets: `AAIdrive/external/README.md` (Connected/MyBMW APKs → `carappl
 
 ## 8b. SAS mit myBMW (eigenständige App)
 
-Challenge/Login, PKCS#7-Merge, Tunnel: [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md).
+Challenge/Login, PKCS#7-Merge, Tunnel: [DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md).
 
 ## 9. Folgerung für iDriveLab
 

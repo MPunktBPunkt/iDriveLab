@@ -1,6 +1,6 @@
 # F20 SAS — Zertifikatsstrategien (0.3.17+)
 
-**Vollständiger Entwicklerleitfaden (eigenständige App):** [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md).
+**Vollständiger Entwicklerleitfaden (eigenständige App):** [DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md).
 
 Ziel am echten F20: **16-Byte-Challenge** nach `sas_certificate` — nicht nur erfolgreiches `getCertificates()` auf dem Telefon.
 

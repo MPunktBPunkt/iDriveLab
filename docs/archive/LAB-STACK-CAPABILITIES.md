@@ -1,6 +1,6 @@
 # Lab-Stack — Möglichkeiten (Debian, iDriveSim, iDriveLab, ADB, Lab Agent)
 
-Stand **2026-12-14**. Zentrale Übersicht für **OnePlus 7T** am **CSR-Lab** auf DebianCursor. Details: [LAB-PHONE-ADB-CAPABILITIES.md](LAB-PHONE-ADB-CAPABILITIES.md), [LAB-AGENT-IDRIVELAB.md](LAB-AGENT-IDRIVELAB.md), [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md), Mobile-Lab [`LAB-MOEGLICHKEITEN.md`](../../mobile/android-lab/LAB-MOEGLICHKEITEN.md), [`AGENT-APK.md`](../../mobile/android-lab/AGENT-APK.md).
+Stand **2026-12-14**. Zentrale Übersicht für **OnePlus 7T** am **CSR-Lab** auf DebianCursor. Details: [LAB-PHONE-ADB-CAPABILITIES.md](LAB-PHONE-ADB-CAPABILITIES.md), [../LAB-AGENT.md](../LAB-AGENT.md), [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md), Mobile-Lab [`LAB-MOEGLICHKEITEN.md`](../../mobile/android-lab/LAB-MOEGLICHKEITEN.md), [`AGENT-APK.md`](../../mobile/android-lab/AGENT-APK.md).
 
 Legende: **TESTED** · **FACT** · **OUT_OF_SCOPE**
 
@@ -28,7 +28,7 @@ Legende: **TESTED** · **FACT** · **OUT_OF_SCOPE**
 | Möglichkeit | Nutzen |
 |-------------|--------|
 | **Gradle** | `iDriveLab-debug.apk` → `~/idrive-lab/dist/` |
-| **SFTP-Inbox** | Sessions von App **Senden** → Analyse, Jobs (`SSH-RESEARCH-BRIDGE.md`) |
+| **SFTP-Inbox** | Sessions von App **Senden** → Analyse, Jobs (`../INFRA-SSH-BRIDGE.md`) |
 | **B3-Forensik** | `bt-analyzer` … `FIELD_B3_GATEB` auschecken, `prepare-b3-golden-bundle.sh` |
 | **Offline SAS** | `inventory-sas-leaves.py`, `verify-sas-sign-response.py`, `build-sas-credential-matrix.py` |
 | **iDriveSim** | Service-Status, `curl :38304/api/state`, Preview `http://192.168.178.187:38304` |
@@ -129,7 +129,7 @@ Siehe [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md) und `./scripts/la
 1. Agent: RFCOMM ch6 OK.  
 2. Android: BMW **verbunden**.  
 3. Host: Bridge + A2DP.  
-4. iDriveLab: RFCOMM → Connect → **Anmelden** (oder ADB `START_AUTH` / Auto-Anmelden — [LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md)).  
+4. iDriveLab: RFCOMM → Connect → **Anmelden** (oder ADB `START_AUTH` / Auto-Anmelden — [../LAB-ADB.md](../LAB-ADB.md)).  
 5. **Senden** → Inbox analysieren.
 
 ### AAIdrive labdbg
@@ -156,13 +156,13 @@ Ziel?
 | Dokument | Inhalt |
 |----------|--------|
 | [LAB-PHONE-ADB-CAPABILITIES.md](LAB-PHONE-ADB-CAPABILITIES.md) | 7T, ADB-Matrix |
-| [LAB-AGENT-IDRIVELAB.md](LAB-AGENT-IDRIVELAB.md) | Agent ↔ iDriveLab Backlog |
+| [../LAB-AGENT.md](../LAB-AGENT.md) | Agent ↔ iDriveLab Backlog |
 | [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md) | B3-SAS-Stufen A–D |
 | [lab-results-20261214-b3-sas-7t.md](../lab-results/lab-results-20261214-b3-sas-7t.md) | Messung 14.12.2026 |
 | [lab-results-20261214-ab-sim-7t.md](../lab-results/lab-results-20261214-ab-sim-7t.md) | A/B AAIdrive vs iDriveLab (Sim, 14.12.) |
 | [lab-results-20261214-idrivelab-036-preflight.md](../lab-results/lab-results-20261214-idrivelab-036-preflight.md) | iDriveLab **0.3.36** Link-Preflight |
 | [lab-results-20261215-f20-idrivelab-046-authenticated.md](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) | F20 SAS **AUTHENTICATED** (**0.3.46**, 15.12.) |
-| [F20-CDS-DATA.md](F20-CDS-DATA.md) | CDS-Live / Capabilities nach SAS (**0.3.48**) |
-| [SSH-RESEARCH-BRIDGE.md](SSH-RESEARCH-BRIDGE.md) | SFTP / Jobs |
+| [../FIELD-F20-DATA.md](../FIELD-F20-DATA.md) | CDS-Live / Capabilities nach SAS (**0.3.48**) |
+| [../INFRA-SSH-BRIDGE.md](../INFRA-SSH-BRIDGE.md) | SFTP / Jobs |
 | [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md) | F20-Diskriminator |
 | iDriveSim | `docs/LAB-REAL-BT-ONEPLUS.md`, `docs/LAB-AGENT-PHONE.md` |

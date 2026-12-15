@@ -47,7 +47,7 @@ Stattdessen: iDriveLab **nutzt** installierten Lab Agent per `adb forward` in Do
 ## 4. Session / Sim-Integration (Priorität mittel)
 
 - Nach erfolgreichem Bond: `connect_preflight` in Session soll **`bondState=BONDED`** und **`aclConnected`** von `BluetoothDevice` lesen (nicht nur lokales `BLUETOOTH_CONNECTED`).
-- Fehlerhinweis in UI wenn `rfcomm=NOT_SEEN` und Bond fehlt: Verweis auf **Lab Agent** + [`LAB-REAL-BT-ONEPLUS.md`](LAB-REAL-BT-ONEPLUS.md) (A2DP, Bridge).
+- Fehlerhinweis in UI wenn `rfcomm=NOT_SEEN` und Bond fehlt: Verweis auf **Lab Agent** + iDriveSim [`LAB-REAL-BT-ONEPLUS.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/LAB-REAL-BT-ONEPLUS.md).
 - `IDRIVESIM_PEER_ONEPLUS`: `48:01:C5:6A:4A:1C` — einmalig in Lab-Config; iDriveLab-Anzeige „Peer MAC“ aus BuildConfig/Settings.
 
 ---
@@ -65,7 +65,7 @@ Stattdessen: iDriveLab **nutzt** installierten Lab Agent per `adb forward` in Do
 2. `rfcommProbe` Diagnose vor „Mit Simulator verbinden“  
 3. Deep Link / Broadcast `BOND_HU`  
 4. Accessibility nur im **debug**-Flavor oder versteckter Lab-Schalter  
-5. Doku in [`LAB-PHONE-ADB-CAPABILITIES.md`](LAB-PHONE-ADB-CAPABILITIES.md) verlinken
+5. Doku in [archive/LAB-PHONE-ADB-CAPABILITIES.md](archive/LAB-PHONE-ADB-CAPABILITIES.md) verlinken
 
 ---
 
@@ -73,4 +73,4 @@ Stattdessen: iDriveLab **nutzt** installierten Lab Agent per `adb forward` in Do
 
 - Mobile Lab Agent: `mobile/android-lab/AGENT-APK.md`
 - Skripte: `mobile/android-lab/scripts/adb-bt-bmw-pair.sh`, `adb-agent-install.sh`
-- Sim Runbook: [`LAB-REAL-BT-ONEPLUS.md`](LAB-REAL-BT-ONEPLUS.md)
+- Sim Runbook: iDriveSim [`LAB-REAL-BT-ONEPLUS.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/LAB-REAL-BT-ONEPLUS.md)

@@ -1,6 +1,6 @@
 # Session-Format
 
-Schema `idrive-lab-session`, Version 1.
+Schema `idrive-lab-session`, Version 1. Stand App **0.4.2** — Layout unverändert; RHMI- und CDS-Nebenfiles wie unten.
 
 ```
 session-<id>/

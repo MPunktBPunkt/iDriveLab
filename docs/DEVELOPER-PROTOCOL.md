@@ -1,6 +1,6 @@
 # Protokoll
 
-Was der Code in 0.1.0 wirklich auswertet. Quelle der Formen ist iDriveSim, vor allem `docs/BT-PARAMETERS.md`, `docs/protocol-boundaries.md` und die dort beschriebenen BCL-/Etch-Regeln. In diesem Repository ist das `SIMULATOR`, bis eine Session auf dem Telefon dieselben Bytes zeigt.
+Stand **0.4.2**: was der Code auswertet und was am F20 bereits in Sessions steht. Formen aus iDriveSim (`BT-PARAMETERS.md`, BCL/Etch) sind `SIMULATOR`, bis eine Fahrzeug-Session dieselben Bytes zeigt. Felderfolge SAS/CDS/AM: technology-audit **A-2026-186**, **A-2026-189**.
 
 ## BCL
 
@@ -55,7 +55,7 @@ Weitere Namen in `EtchMethods` sind eine Erkennungsliste aus iDriveSim und dem F
 
 Zahlen: Werte von -64 bis 127 sind ein einzelnes Byte, weil die Typcodes `0x80..0xBF` belegen. Das entspricht dem Kommentar in iDriveSim über das Telefon. Der iDriveSim-Encoder schreibt Längen 32..127 dagegen als `TC_BYTE`. Dieser Decoder akzeptiert beide Formen. Welche Form die F20 für eine konkrete Map sendet, ist hier `UNVERIFIED`.
 
-Die Capability-Map wird in 0.1.0 nicht ausgepackt. `capabilities.json` bleibt `UNKNOWN` und leer.
+Die Capability-Map wird bei `_result_rhmi_getCapabilities` dekodiert und in `capabilities.json` abgelegt (`items[]`, `evidence=OBSERVED`). Ohne Anfrage oder bei Parse-Fehler bleibt die Datei leer — das ist kein HU-Nachweis.
 
 ## Menü und Register
 
@@ -75,6 +75,10 @@ Handle 23 und die Modelle 444–447 sind die Musik-Spine aus dem B3-Feldmitschni
 
 Die Registrierung und die Leseaufrufe warten auf den `result`-Handle von `_result_am_create` bzw. `_result_cds_create`. Ein fehlender Handle wird nicht durch eine geratene Zahl ersetzt.
 
+## RHMI-Car-App (0.3.34+)
+
+Zusätzlich zu AM/`rhmi_setData` auf Handle 23: `rhmi_create`, `rhmi_setResource` (DESCRIPTION-Bytes), `rhmi_initialize`, `rhmi_setState`, Content-`rhmi_setData`. Reihenfolge am F20: setResource-Ergebnis abwarten vor initialize (0.4.2). Siehe [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md).
+
 ## Nicht implementiert
 
-SAS-Signatur, Zertifikate, Capabilities-Katalog, RHMI-Beschreibung, HMI-Replay. Keine dieser Lücken wird mit erfundenen Feldern gefüllt.
+HMI-Replay, vollständiges Auspacken aller `rhmi_onHmiEvent`-Felder, Job-Bridge. Keine erfundenen Etch-Felder.

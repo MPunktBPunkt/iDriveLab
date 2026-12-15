@@ -51,7 +51,7 @@ sequenceDiagram
 
 - **Profil:** `vehicle-bmw` in `metadata.json`.
 - **Erkennung:** Peer-Name/-Adresse `127.0.0.1:4007` (Tunnel-Port variiert 4004–4008; F20-Lab typisch **4007**).
-- **Wichtig:** Grün bei AAIdrive bedeutet nur, dass **myBMW** den Tunnel hat — **SAS-Identität** ist pro App (`lab.idrive.console`). Siehe [MYBMW-TUNNEL-VS-RFCOMM.md](../MYBMW-TUNNEL-VS-RFCOMM.md).
+- **Wichtig:** Grün bei AAIdrive bedeutet nur, dass **myBMW** den Tunnel hat — **SAS-Identität** ist pro App (`lab.idrive.console`). Siehe [../LAB-TRANSPORT-TUNNEL.md](../../LAB-TRANSPORT-TUNNEL.md).
 - **iDriveSim / Desk:** weiterhin RFCOMM Kanal 6/10 — anderes `linkProfile` (`idrivesim`).
 
 ---
@@ -142,7 +142,7 @@ Aus `status-20261215-153338Z.json` (**31** Register-Zeilen):
 
 → **Zyklisches Lesen funktioniert** (HU pusht im Sekundentakt); **Semantik-Tiefe** hängt an **ident**-Recherche, nicht an der Verbindung.
 
-Operator-Anleitung: [F20-CDS-DATA.md](../F20-CDS-DATA.md).
+Operator-Anleitung: [../FIELD-F20-DATA.md](../../FIELD-F20-DATA.md).
 
 ---
 

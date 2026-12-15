@@ -22,7 +22,7 @@ Stand: **15. Dezember 2026** · Ziel-App **0.3.46+** (`versionCode` 49)
 | **iDriveLab 0.3.46** (15.12. ~14:41 CET) | **SAS AUTHENTICATED:** `kit_merge_external_app_p7b`, **6774 B**, Challenge + Login OK — [lab-results-20261215-f20-idrivelab-046-authenticated.md](../lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) |
 | **Offen** | Reiner `lab.idrive.console`-appName; RHMI/CDS nach Auth; Dual-App-HU |
 
-**Einschätzung:** Die Blocker vom 14.12. waren **Betrieb** (Material fehlend, falscher Transport, Ping ohne Auth). Ob die HU dieselbe PKCS#7-Klasse für **`lab.idrive.console`** akzeptiert, ist **ein Feldexperiment** — nicht durch Sim/7T vorhersagbar. AAIdrive-Grün **überträgt** sich nicht automatisch ([SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md) §9.3).
+**Einschätzung:** Die Blocker vom 14.12. waren **Betrieb** (Material fehlend, falscher Transport, Ping ohne Auth). Ob die HU dieselbe PKCS#7-Klasse für **`lab.idrive.console`** akzeptiert, ist **ein Feldexperiment** — nicht durch Sim/7T vorhersagbar. AAIdrive-Grün **überträgt** sich nicht automatisch ([DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md) §9.3).
 
 ---
 
@@ -240,7 +240,7 @@ Log-Tiefe / Sim-Grenzen: [lab-results-20261215-sim-aaidrive-log-depth.md](../lab
 | --- | --- |
 | Kit-Wire-Theorie & Default smartthings | [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md) |
 | Technischer SAS-Bericht / C-SAS-008 | [F20-SAS-TECHNICAL-REPORT.md](F20-SAS-TECHNICAL-REPORT.md) |
-| myBMW / Tunnel / signChallenge | [SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md) |
+| myBMW / Tunnel / signChallenge | [DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md) |
 | APP-P7B Deploy | [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md) |
 | Audits Dec 2026 | [A-2026-186](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-sas-wire-dec-2026-idrivelab-gap), [A-2026-187](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/mybmw-tunnel-sas-transport-2026-12) |
 

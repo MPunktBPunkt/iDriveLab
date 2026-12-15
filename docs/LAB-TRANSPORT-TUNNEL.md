@@ -32,6 +32,7 @@ Am **echten Fahrzeug im AAIdrive-Modus** → **myBMW-Tunnel**, nicht RFCOMM. Vor
 
 ## Referenzen
 
-- [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md)
+- [archive/AAIDRIVE-DEEP-ANALYSIS.md](archive/AAIDRIVE-DEEP-ANALYSIS.md)
+- [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md)
 - `AAIdrive/.../CarProber.kt` (`PORTS = 4004..4008`)
 - iDriveLab `LinkPorts.RFCOMM_CHANNELS = [6, 10]`

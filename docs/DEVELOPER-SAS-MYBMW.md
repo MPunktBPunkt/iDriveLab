@@ -2,11 +2,11 @@
 
 Stand: **15. Dezember 2026**. Ziel: den **Security Access Service (SAS)** so beschreiben, dass eine **eigene Android-App** (ohne AAIdrive/iDriveLab-Quellcode) den gleichen Ablauf wie Connected/myBMW/AAIdrive am **F20** nachbauen kann: **PKCS#7 an die HU**, **16-Byte-Challenge**, **Signatur über myBMW**, **`sas_login` → AUTHENTICATED**.
 
-**iDriveLab-Feldnachweis:** [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, Kit-Merge **6774 B**, **0.3.46**).
+**iDriveLab-Feldnachweis:** [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, Kit-Merge **6774 B**). Fortschreibung: [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md), technology-audit **A-2026-186**.
 
-**Epistemik:** Ablauf und APIs sind aus **IDriveConnectKit**, **AAIdrive `CarProber`**, **iDriveLab-Feldsessions** und **technology-audit** abgeleitet. Die HU akzeptiert nur bestimmte **Wire-Bündel** — falsches PKCS#7 wird mit Text/Exception beantwortet, **ohne** Challenge.
+**Epistemik:** Ablauf und APIs aus **IDriveConnectKit**, **AAIdrive `CarProber`**, **iDriveLab-Feldsessions** und **technology-audit**. Die HU akzeptiert nur bestimmte **Wire-Bündel** — falsches PKCS#7 wird mit Text/Exception beantwortet, **ohne** Challenge.
 
-**Siehe auch:** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md), [F20-SAS-CERT-STRATEGY.md](F20-SAS-CERT-STRATEGY.md), [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md), [F20-SAS-APP-P7B.md](F20-SAS-APP-P7B.md), [MYBMW-TUNNEL-VS-RFCOMM.md](MYBMW-TUNNEL-VS-RFCOMM.md), [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
+**Siehe auch:** [archive/F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](archive/F20-IDRIVELAB-LOGIN-FIELD-PLAN.md), [archive/F20-SAS-CERT-STRATEGY.md](archive/F20-SAS-CERT-STRATEGY.md), [archive/F20-SAS-AAIDRIVE-WIRE-PLAN.md](archive/F20-SAS-AAIDRIVE-WIRE-PLAN.md), [archive/F20-SAS-APP-P7B.md](archive/F20-SAS-APP-P7B.md), [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md), [archive/AAIDRIVE-DEEP-ANALYSIS.md](archive/AAIDRIVE-DEEP-ANALYSIS.md).
 
 ---
 
@@ -208,7 +208,7 @@ Die **Drittapp** ruft nur OEM-JNI auf; XOR-Logik liegt in myBMW. Falsches Wire-B
 - **Erfolg:** Etch `_result_sas_login` ohne Exception; App-Status **AUTHENTICATED**.
 - **Fehler:** `SecurityException`, Rate-Limit-Texte (`Too many login attempts`), abgelaufene Session.
 
-Danach: `rhmi_getCapabilities`, `rhmi_create`, … — siehe [RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md](RHMI-GRAPHICS-AND-SCREEN-MIRROR-DEVELOPER-GUIDE.md).
+Danach: `rhmi_getCapabilities`, `rhmi_create`, … — siehe [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md).
 
 **Logout:** `sas_logout` bei Trennung (AAIdrive/iDriveLab bei Link-Ende).
 
