@@ -48,6 +48,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -57,6 +58,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -92,6 +95,10 @@ private val ControlShape = RoundedCornerShape(14.dp)
 fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
     val state by model.ui.collectAsState()
     val context = LocalContext.current
+    DisposableEffect(model) {
+        model.bindLabCommandBridge()
+        onDispose { model.unbindLabCommandBridge() }
+    }
     val launcher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) { granted ->
@@ -216,6 +223,10 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onTunnelScan = model::scanAndConnectMyBmwTunnel,
                                 autoMyBmwTunnelConnect = state.autoMyBmwTunnelConnect,
                                 onAutoMyBmwTunnelConnect = model::setAutoMyBmwTunnelConnect,
+                                autoAuthOnTunnelConnect = state.autoAuthOnTunnelConnect,
+                                onAutoAuthOnTunnelConnect = model::setAutoAuthOnTunnelConnect,
+                                autoAuthOnRfcommConnect = state.autoAuthOnRfcommConnect,
+                                onAutoAuthOnRfcommConnect = model::setAutoAuthOnRfcommConnect,
                             )
                         }
                         ConsoleTab.KONTEXT -> KontextTab(
@@ -639,6 +650,10 @@ private fun LinkTab(
     onTunnelScan: () -> Unit,
     autoMyBmwTunnelConnect: Boolean,
     onAutoMyBmwTunnelConnect: (Boolean) -> Unit,
+    autoAuthOnTunnelConnect: Boolean,
+    onAutoAuthOnTunnelConnect: (Boolean) -> Unit,
+    autoAuthOnRfcommConnect: Boolean,
+    onAutoAuthOnRfcommConnect: (Boolean) -> Unit,
 ) {
     val linked = phase == LinkPhase.CONNECTED
     val idle = phase == LinkPhase.IDLE || phase == LinkPhase.ENDED || phase == LinkPhase.FAULT
@@ -698,6 +713,8 @@ private fun LinkTab(
                     busy = !idle,
                     autoConnect = autoMyBmwTunnelConnect,
                     onAutoConnect = onAutoMyBmwTunnelConnect,
+                    autoAuthOnConnect = autoAuthOnTunnelConnect,
+                    onAutoAuthOnConnect = onAutoAuthOnTunnelConnect,
                     onEndpoint = onTunnelEndpoint,
                     onAnnouncement = onTunnelAnnouncement,
                     onManual = onTunnelManual,
@@ -725,6 +742,27 @@ private fun LinkTab(
                     onBondBmw = onLabAgentBondBmw,
                     onRfcommProbe = onLabAgentRfcommProbe,
                 )
+            }
+            item {
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text("Auto-Anmelden (Sim)", style = MaterialTheme.typography.bodyMedium)
+                        Text(
+                            "Nach RFCOMM+BCL CONNECTED — für ADB-Fernlab oft aus (wire-one-shot).",
+                            color = Mist,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    Switch(
+                        checked = autoAuthOnRfcommConnect,
+                        onCheckedChange = onAutoAuthOnRfcommConnect,
+                        enabled = idle,
+                    )
+                }
             }
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1087,6 +1125,7 @@ private fun AuthCard(
                     authPhase != AuthPhase.REJECTED,
                 shape = ControlShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
+                modifier = Modifier.semantics { contentDescription = "Anmelden" },
             ) { Text("Anmelden") }
             OutlinedButton(
                 onClick = onCapabilities,
@@ -1221,6 +1260,8 @@ private fun TunnelCard(
     busy: Boolean,
     autoConnect: Boolean,
     onAutoConnect: (Boolean) -> Unit,
+    autoAuthOnConnect: Boolean,
+    onAutoAuthOnConnect: (Boolean) -> Unit,
     onEndpoint: (String, String) -> Unit,
     onAnnouncement: () -> Unit,
     onManual: () -> Unit,
@@ -1254,6 +1295,25 @@ private fun TunnelCard(
             Switch(
                 checked = autoConnect,
                 onCheckedChange = onAutoConnect,
+                enabled = !busy,
+            )
+        }
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text("Auto-Anmelden (SAS)", style = MaterialTheme.typography.bodyMedium)
+                Text(
+                    "Nach offenem TCP-Tunnel — wie AAIdrive CarProber (F20 ohne UI-Tap).",
+                    color = Mist,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            Switch(
+                checked = autoAuthOnConnect,
+                onCheckedChange = onAutoAuthOnConnect,
                 enabled = !busy,
             )
         }

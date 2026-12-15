@@ -186,6 +186,10 @@ data class ConsoleUiState(
     val rfcommPreflightLine: String = "",
     /** Scan 127.0.0.1:4004–4008 when idle (AAIdrive CarProber pattern). */
     val autoMyBmwTunnelConnect: Boolean = true,
+    /** SAS nach myBMW-TCP CONNECTED (AAIdrive-ähnlich). */
+    val autoAuthOnTunnelConnect: Boolean = true,
+    /** SAS nach RFCOMM+BCL CONNECTED (Sim-Lab; Vorsicht wire-one-shot). */
+    val autoAuthOnRfcommConnect: Boolean = false,
 )
 
 private fun defaultRegisters(): List<RegisterRow> {
@@ -232,6 +236,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var probe = ProbePlan.EMPTY
     private var transfer: Job? = null
     private var tunnelAutoJob: Job? = null
+    private var autoAuthJob: Job? = null
+    private var labCommandsBinding: lab.idrive.console.lab.LabCommands? = null
 
     init {
         carAccessory.start()
@@ -526,6 +532,82 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         settings.saveAutoMyBmwTunnelConnect(enabled)
         uiState.update { it.copy(autoMyBmwTunnelConnect = enabled) }
         restartTunnelAutoWatcher()
+    }
+
+    fun setAutoAuthOnTunnelConnect(enabled: Boolean) {
+        settings.saveAutoAuthOnTunnelConnect(enabled)
+        uiState.update { it.copy(autoAuthOnTunnelConnect = enabled) }
+    }
+
+    fun setAutoAuthOnRfcommConnect(enabled: Boolean) {
+        settings.saveAutoAuthOnRfcommConnect(enabled)
+        uiState.update { it.copy(autoAuthOnRfcommConnect = enabled) }
+    }
+
+    fun bindLabCommandBridge() {
+        if (labCommandsBinding != null) {
+            return
+        }
+        val binding = object : lab.idrive.console.lab.LabCommands {
+            override fun executeStartAuth() {
+                startAuth()
+            }
+
+            override fun executeDisconnect() {
+                disconnect()
+            }
+
+            override fun executeConnectTunnel(host: String, port: Int, brandHint: String?) {
+                setPreferredLinkTransport(LinkTransport.MYBMW_TUNNEL)
+                connectMyBmwTunnel(host, port, brandHint)
+            }
+        }
+        labCommandsBinding = binding
+        lab.idrive.console.lab.LabCommandBridge.bind(binding)
+        val drained = lab.idrive.console.lab.LabCommandBridge.drainPending(getApplication(), binding)
+        if (drained > 0) {
+            uiState.update { it.copy(notice = "Lab-ADB: $drained Befehl(e) aus Queue verarbeitet.") }
+        }
+    }
+
+    fun unbindLabCommandBridge() {
+        if (labCommandsBinding != null) {
+            lab.idrive.console.lab.LabCommandBridge.bind(null)
+            labCommandsBinding = null
+        }
+    }
+
+    private fun scheduleAutoAuthIfEnabled(trigger: String) {
+        val tunnel = activeLinkEncoding == LinkEncoding.TCP_ETCH
+        val rfcomm = activeLinkEncoding == LinkEncoding.BCL_RFCOMM
+        val enabled = when {
+            tunnel -> uiState.value.autoAuthOnTunnelConnect
+            rfcomm -> uiState.value.autoAuthOnRfcommConnect
+            else -> false
+        }
+        if (!enabled) {
+            return
+        }
+        if (uiState.value.phase != LinkPhase.CONNECTED) {
+            return
+        }
+        if (uiState.value.authPhase != AuthPhase.IDLE) {
+            return
+        }
+        autoAuthJob?.cancel()
+        autoAuthJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(1_200)
+            if (uiState.value.phase != LinkPhase.CONNECTED) {
+                return@launch
+            }
+            if (uiState.value.authPhase != AuthPhase.IDLE) {
+                return@launch
+            }
+            uiState.update {
+                it.copy(notice = "Auto-Anmelden ($trigger) — SAS wie AAIdrive nach Connect.")
+            }
+            startAuth()
+        }
     }
 
     private fun canAutoTunnelConnect(): Boolean {
@@ -1116,6 +1198,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         if (!skipPreflightPing) {
                             viewModelScope.launch(Dispatchers.IO) { sendTunnelEtchPing() }
                         }
+                        scheduleAutoAuthIfEnabled("tunnel_open")
                     },
                 )
                 activeLinkEncoding = LinkEncoding.TCP_ETCH
@@ -1171,12 +1254,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun wirePipelineEvents(opened: CapturePipeline) {
         opened.onEvent = { event ->
             val more = followUp(event)
+            var becameConnected = false
             uiState.update { state ->
                 val withLive = if (
                     event.direction == Direction.HU_TO_PHONE &&
                     state.phase == LinkPhase.CONNECTING &&
                     (event.name == "HANDSHAKE" || event.protocol["layer"] == "ETCH")
                 ) {
+                    becameConnected = true
                     state.copy(phase = LinkPhase.CONNECTED)
                 } else {
                     state
@@ -1188,6 +1273,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     ),
                     event,
                 )
+            }
+            if (becameConnected) {
+                scheduleAutoAuthIfEnabled("bcl_handshake")
             }
             if (more.isNotEmpty()) {
                 val target = link
@@ -1886,6 +1974,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     fun disconnect() {
         val active = link != null || linkJob?.isActive == true
+        autoAuthJob?.cancel()
+        autoAuthJob = null
         link?.close()
         linkJob?.cancel()
         if (active) {
@@ -2743,6 +2833,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 tunnelHost = settings.readTunnelHost(),
                 tunnelPort = settings.readTunnelPort().toString(),
                 autoMyBmwTunnelConnect = settings.readAutoMyBmwTunnelConnect(),
+                autoAuthOnTunnelConnect = settings.readAutoAuthOnTunnelConnect(),
+                autoAuthOnRfcommConnect = settings.readAutoAuthOnRfcommConnect(),
             )
         }
         restartTunnelAutoWatcher()

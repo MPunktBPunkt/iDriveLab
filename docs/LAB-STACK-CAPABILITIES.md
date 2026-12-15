@@ -129,7 +129,7 @@ Siehe [LAB-B3-SAS-VERIFICATION.md](LAB-B3-SAS-VERIFICATION.md) und `./scripts/la
 1. Agent: RFCOMM ch6 OK.  
 2. Android: BMW **verbunden**.  
 3. Host: Bridge + A2DP.  
-4. iDriveLab: RFCOMM → Connect → **Anmelden**.  
+4. iDriveLab: RFCOMM → Connect → **Anmelden** (oder ADB `START_AUTH` / Auto-Anmelden — [LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md)).  
 5. **Senden** → Inbox analysieren.
 
 ### AAIdrive labdbg

@@ -49,6 +49,22 @@ class ResearchServerStore(context: Context) {
         preferences.edit().putBoolean(KEY_AUTO_MYBMW_TUNNEL, enabled).apply()
     }
 
+    /** Nach offenem myBMW-TCP (F20-Lab): SAS wie AAIdrive CarProber, ohne UI-Tap. */
+    fun readAutoAuthOnTunnelConnect(): Boolean =
+        preferences.getBoolean(KEY_AUTO_AUTH_TUNNEL, true)
+
+    fun saveAutoAuthOnTunnelConnect(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_AUTO_AUTH_TUNNEL, enabled).apply()
+    }
+
+    /** Sim / RFCOMM: standard aus (wire-one-shot); per ADB oder Schalter. */
+    fun readAutoAuthOnRfcommConnect(): Boolean =
+        preferences.getBoolean(KEY_AUTO_AUTH_RFCOMM, false)
+
+    fun saveAutoAuthOnRfcommConnect(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_AUTO_AUTH_RFCOMM, enabled).apply()
+    }
+
     fun saveTunnel(host: String, port: Int) {
         preferences.edit()
             .putString(KEY_TUNNEL_HOST, host.trim().ifBlank { DEFAULT_TUNNEL_HOST })
@@ -139,6 +155,8 @@ class ResearchServerStore(context: Context) {
         const val KEY_TUNNEL_PORT = "tunnel_port"
         const val KEY_LINK_TRANSPORT = "link_transport"
         const val KEY_AUTO_MYBMW_TUNNEL = "auto_mybmw_tunnel"
+        const val KEY_AUTO_AUTH_TUNNEL = "auto_auth_tunnel"
+        const val KEY_AUTO_AUTH_RFCOMM = "auto_auth_rfcomm"
         const val DEFAULT_TUNNEL_HOST = "127.0.0.1"
         const val DEFAULT_TUNNEL_PORT = 4004
     }
