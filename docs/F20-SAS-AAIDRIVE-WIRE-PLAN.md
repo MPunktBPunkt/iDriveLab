@@ -56,7 +56,7 @@ Referenzdaten: [examples/sas-leaf-inventory-20261212.json](examples/sas-leaf-inv
 | F20 ohne `sas-bundle.p7b` | **`sas-app.p7b` Pflicht** — sonst Anmelden abgelehnt |
 | F20 SAS-Transport | **myBMW-Tunnel** (`TCP_ETCH`) — direktes RFCOMM für SAS gesperrt |
 | Wire-Strategie | **Nur** `kit_merge_external_app_p7b` (ein Versuch; `wire-one-shot.flag` optional) |
-| Kein appName-Sweep | `buildVehicleCertStrategies(fieldSingleContext=true)` — nur `lab.idrive.console` |
+| OEM-Kontext für Kit | Mit `sas-app.p7b`: voller `VEHICLE_APP_NAME_ORDER`-Sweep bis `kit_merge_external_app_p7b`; Wire nur **6177+3252→6774 B** |
 | Kein Fallback | Kein `oem_getCertificates` am F20, wenn Kit-Merge fehlt |
 | Sim / iDriveSim | Unverändert RFCOMM + `oem_getCertificates` (Sim akzeptiert 3252 B) |
 

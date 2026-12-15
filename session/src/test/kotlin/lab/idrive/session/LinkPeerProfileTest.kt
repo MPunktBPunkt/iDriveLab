@@ -6,6 +6,12 @@ import org.junit.jupiter.api.Test
 
 class LinkPeerProfileTest {
     @Test
+    fun `mac detector accepts bt address rejects tunnel`() {
+        assertEquals(true, LinkPeerProfile.isBluetoothMacAddress("D4:36:39:CF:E1:B5"))
+        assertEquals(false, LinkPeerProfile.isBluetoothMacAddress("127.0.0.1:4007"))
+    }
+
+    @Test
     fun `lab sim address is idrivesim`() {
         val result = LinkPeerProfile.classify(
             BluetoothEndpoint(name = "BMW 38304", address = "00:1A:7D:DA:71:02"),

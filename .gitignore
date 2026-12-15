@@ -17,6 +17,7 @@ captures/
 *.p12
 *.pfx
 secrets.properties
+app/src/main/assets/secrets/
 *.btsnoop
 session-*/
 __pycache__/

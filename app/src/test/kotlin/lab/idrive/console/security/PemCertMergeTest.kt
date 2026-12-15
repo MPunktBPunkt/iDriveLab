@@ -19,6 +19,18 @@ class PemCertMergeTest {
     }
 
     @Test
+    fun cmsKitMerge_smartthingsPlusOemGet_matches6774WireBand() {
+        val dir = fixtureDir() ?: return assumeTrue(false) { "No SAS fixtures (set IDRIVELAB_SAS_FIXTURES)" }
+        val app = dir.resolve("sas-app-smartthings.p7b")
+        val inbox = Path.of(System.getProperty("user.home"), "idrive-lab", "inbox")
+        val bmwSide = inbox.resolve("aaidrive-lab-20261215-075511/sas-wire/bundle-bmwSide_bmw.p7b")
+        assumeTrue(Files.isRegularFile(app) && Files.isRegularFile(bmwSide))
+        val merged = PemCertMerge.mergeBmwCert(Files.readAllBytes(app), Files.readAllBytes(bmwSide))
+        assertNotNull(merged)
+        assertTrue(merged!!.size in 6700..6850) { "Expected ~6774 B AAIdrive mergedWire, got ${merged.size}" }
+    }
+
+    @Test
     fun cmsKitMerge_externalApp_matchesAaidriveWireSizeBand() {
         val dir = fixtureDir() ?: return assumeTrue(false) { "No SAS fixtures (set IDRIVELAB_SAS_FIXTURES)" }
         val app = dir.resolve("sas-app-smartthings.p7b")

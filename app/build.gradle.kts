@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.console"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 43
-        versionName = "0.3.40"
+        versionCode = 47
+        versionName = "0.3.44"
     }
 
     val labKeystore = file("${System.getProperty("user.home")}/.idrivelab/debug.keystore")
@@ -66,6 +66,19 @@ android {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+val copyBundledSasAppAsset = tasks.register<Copy>("copyBundledSasAppAsset") {
+    val src = file("${System.getProperty("user.home")}/idrive-lab/dist/sas-app.p7b")
+    onlyIf { src.isFile }
+    from(src.parentFile) {
+        include(src.name)
+    }
+    into(layout.projectDirectory.dir("src/main/assets/secrets"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyBundledSasAppAsset)
 }
 
 dependencies {

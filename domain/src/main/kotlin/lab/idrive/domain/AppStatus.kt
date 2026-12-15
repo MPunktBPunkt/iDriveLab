@@ -14,6 +14,8 @@ data class AppStatusReport(
     val probe: AppStatusProbe,
     val server: AppStatusServer,
     val oemPackages: List<String> = emptyList(),
+    /** Filenames present under files/secrets/ (no cert bytes). */
+    val sasSecretsSummary: String = "",
     val notice: String = "",
     val liveTail: List<String> = emptyList(),
     val sessions: List<AppStatusSession> = emptyList(),

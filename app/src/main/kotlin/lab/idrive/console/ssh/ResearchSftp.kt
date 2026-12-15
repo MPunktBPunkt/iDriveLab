@@ -104,6 +104,8 @@ object LabPaths {
     const val AAIDRIVE_LAB_APK = "$DIST/AAIdrive-labdbg-debug.apk"
     const val PROBE = "$DIST/probe.json"
     const val PROBE_F20_LAB = "$DIST/probe-f20-lab.json"
+    const val SAS_APP_P7B = "$DIST/sas-app.p7b"
+    const val SAS_APP_SMARTTHINGS_P7B = "$DIST/sas-app-smartthings.p7b"
 
     fun inbox(sessionId: String): String = "$INBOX/session-$sessionId"
 
@@ -135,6 +137,19 @@ fun ChannelSftp.putTree(remoteDir: String, localRoot: Path, relative: List<Path>
         }
         put(localRoot.resolve(rel).toString(), remote)
     }
+}
+
+/** Tries each remote path; returns the path that existed, or null if none. */
+fun ChannelSftp.fetchFirstExisting(remotes: List<String>, destination: File): String? {
+    for (remote in remotes) {
+        try {
+            fetch(remote, destination)
+            return remote
+        } catch (error: SftpException) {
+            if (error.missingFile()) continue else throw error
+        }
+    }
+    return null
 }
 
 fun ChannelSftp.fetch(remote: String, destination: File) {

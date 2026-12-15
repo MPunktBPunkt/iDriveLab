@@ -59,6 +59,41 @@ class OemSecurityBridge(private val context: Context) {
 
     fun externalAppBundlePath(): String = appSideBundleFile.absolutePath
 
+    /** Copy host-pulled PKCS#7 into internal storage (F20 Kit-Merge APP side). */
+    fun installSasAppP7bFrom(source: File): Result<Long> = runCatching {
+        check(source.isFile && source.length() > 0L) { "sas-app.p7b Quelle fehlt oder leer" }
+        appSideBundleFile.parentFile?.mkdirs()
+        source.inputStream().use { input ->
+            appSideBundleFile.outputStream().use { output -> input.copyTo(output) }
+        }
+        if (!wireOneShotFlag.isFile) {
+            wireOneShotFlag.parentFile?.mkdirs()
+            wireOneShotFlag.createNewFile()
+        }
+        appSideBundleFile.length()
+    }
+
+    /** Debug APK ships smartthings APP-P7B from the lab build host (`~/idrive-lab/dist`). */
+    fun ensureBundledSasAppIfMissing(): Result<String> = runCatching {
+        if (hasExternalAppBundle()) {
+            return@runCatching "bereits vorhanden (${appSideBundleFile.length()} B)"
+        }
+        val bytes = context.assets.open(BUNDLED_SAS_APP_ASSET).use { it.readBytes() }
+        check(bytes.isNotEmpty()) { "Asset leer" }
+        appSideBundleFile.parentFile?.mkdirs()
+        appSideBundleFile.writeBytes(bytes)
+        if (!wireOneShotFlag.isFile) {
+            wireOneShotFlag.parentFile?.mkdirs()
+            wireOneShotFlag.createNewFile()
+        }
+        "gebündelt installiert (${appSideBundleFile.length()} B)"
+    }
+
+    fun bundledSasAppAssetPresent(): Boolean = runCatching {
+        context.assets.open(BUNDLED_SAS_APP_ASSET).close()
+        true
+    }.getOrDefault(false)
+
     fun hasWireOneShot(): Boolean = wireOneShotFlag.isFile
 
     /** Operator hint for Einstellungen / pre-drive (no secrets, filenames only). */
@@ -386,10 +421,10 @@ class OemSecurityBridge(private val context: Context) {
         }
         val appBytes = runCatching { appSideBundleFile.readBytes() }.getOrNull()
             ?: return emptyList()
-        val connectionSide = fromLoad?.takeIf { it.isNotEmpty() }
-            ?: PemCertMerge.extractConnectionBundle(fromGet)
-            ?: return emptyList()
-        val merged = PemCertMerge.mergeBmwCert(appBytes, connectionSide) ?: return emptyList()
+        // AAIdrive CarProber: merge full APP asset (6177 B) + full OEM getCertificates (3252 B) → ~6774 B.
+        val bmwSide = fromLoad?.takeIf { it.isNotEmpty() }
+            ?: fromGet
+        val merged = PemCertMerge.mergeBmwCert(appBytes, bmwSide) ?: return emptyList()
         return listOf(CertStrategy("kit_merge_external_app_p7b", appName, handle, merged))
     }
 
@@ -724,6 +759,8 @@ class OemSecurityBridge(private val context: Context) {
     }
 
     companion object {
+        const val BUNDLED_SAS_APP_ASSET = "secrets/sas-app.p7b"
+
         val OEM_PACKAGES = listOf(
             "de.bmw.connected.mobile20.row",
             "de.bmw.connected.mobile20.eu",

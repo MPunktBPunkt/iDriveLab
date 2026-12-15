@@ -249,6 +249,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             snapshot = state.settings,
                             onRefresh = model::refreshSettingsSnapshot,
                             onUpdate = model::fetchUpdate,
+                            onFetchSasApp = model::fetchSasAppP7b,
                             onAaidriveLabUpdate = model::fetchAaidriveLabUpdate,
                             onStatus = model::uploadStatus,
                             onProbe = model::fetchProbe,
@@ -1523,6 +1524,7 @@ private fun SettingsTab(
     snapshot: SettingsSnapshot,
     onRefresh: () -> Unit,
     onUpdate: () -> Unit,
+    onFetchSasApp: () -> Unit,
     onAaidriveLabUpdate: () -> Unit,
     onStatus: () -> Unit,
     onProbe: () -> Unit,
@@ -1560,10 +1562,13 @@ private fun SettingsTab(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Text(
-                "Pfade unter Android/data/lab.idrive.console/files/secrets/ — siehe docs/F20-SAS-APP-P7B.md",
+                "Intern: files/secrets/ — beim Start aus APK-Asset, optional SFTP (siehe F20-SAS-APP-P7B.md).",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )
+            OutlinedButton(onClick = onFetchSasApp, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+                Text("SAS-Material holen (SFTP)")
+            }
         }
         SettingsCard("myBMW / Connected (Sichtbarkeit)") {
             if (snapshot.oemPackages.isEmpty()) {
@@ -1594,7 +1599,7 @@ private fun SettingsTab(
                 }
             }
             Text(
-                "Update holen — lädt iDriveLab-debug.apk von idrive-lab/dist und startet den Installer.",
+                "Update holen — zuerst sas-app.p7b (SFTP), dann APK. Ohne SFTP: Material steckt ab 0.3.43 in der APK.",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )

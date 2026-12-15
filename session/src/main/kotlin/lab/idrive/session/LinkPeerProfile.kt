@@ -20,6 +20,11 @@ object LinkPeerProfile {
         val linkProfile: String,
     )
 
+    private val bluetoothMac = Regex("""^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$""")
+
+    fun isBluetoothMacAddress(address: String): Boolean =
+        bluetoothMac.matches(address.trim())
+
     private val labSimAddress = "00:1A:7D:DA:71:02"
 
     fun classify(bluetooth: BluetoothEndpoint): Result {

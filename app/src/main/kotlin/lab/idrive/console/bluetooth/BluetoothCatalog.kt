@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.Build
+import lab.idrive.session.LinkPeerProfile
 import java.util.UUID
 
 data class BtDevice(
@@ -49,6 +50,30 @@ class BluetoothCatalog(private val context: Context) {
             val method = BluetoothDevice::class.java.getMethod("isConnected")
             method.invoke(device) as Boolean
         }.getOrDefault(false)
+    }
+
+    @SuppressLint("MissingPermission")
+    fun remoteDeviceOrNull(address: String): BluetoothDevice? {
+        if (!LinkPeerProfile.isBluetoothMacAddress(address)) return null
+        val adapter = adapter() ?: return null
+        return runCatching { adapter.getRemoteDevice(address) }.getOrNull()
+    }
+
+    /** For myBMW localhost tunnel: Etch peer is 127.0.0.1 — ACL must use the bonded head unit. */
+    @SuppressLint("MissingPermission")
+    fun vehicleHeadUnitForAcl(): BluetoothDevice? {
+        val adapter = adapter() ?: return null
+        val bonded = adapter.bondedDevices.orEmpty()
+        if (bonded.isEmpty()) return null
+        bonded.firstOrNull { aclConnected(it) }?.let { return it }
+        val labSimMac = "00:1A:7D:DA:71:02"
+        val bmwLike = bonded.filter { device ->
+            val name = device.name.orEmpty()
+            name.contains("BMW", ignoreCase = true) || name.contains("MINI", ignoreCase = true)
+        }
+        bmwLike.firstOrNull { !it.address.equals(labSimMac, ignoreCase = true) }?.let { return it }
+        bmwLike.firstOrNull()?.let { return it }
+        return bonded.firstOrNull()
     }
 
     @SuppressLint("MissingPermission")

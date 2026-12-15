@@ -24,6 +24,7 @@ import lab.idrive.console.settings.ResearchServerStore
 import lab.idrive.console.ssh.ApkInstall
 import lab.idrive.console.ssh.LabPaths
 import lab.idrive.console.ssh.ResearchSftp
+import lab.idrive.console.ssh.fetchFirstExisting
 import lab.idrive.console.ssh.ensureDrop
 import lab.idrive.console.ssh.fetch
 import lab.idrive.console.ssh.missingFile
@@ -257,6 +258,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         refreshBondedIfPermitted()
         viewModelScope.launch(Dispatchers.IO) {
+            security.ensureBundledSasAppIfMissing()
+            refreshSettingsSnapshot()
             loadProbe()
             reloadSettings()
             refreshSessions()
@@ -1032,10 +1035,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     append("$host:$port")
                 }
-                val linkProfile = when (brandHint?.lowercase()) {
-                    "bmw", "mini", "bmwi" -> LinkProfiles.VEHICLE_BMW
-                    else -> LinkProfiles.UNKNOWN
-                }
+                val linkProfile = LinkProfiles.VEHICLE_BMW
                 uiState.update {
                     it.copy(
                         phase = LinkPhase.CONNECTING,
@@ -1100,9 +1100,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         synchronized(traffic) { bclBootstrapDone = true }
                         CaptureForegroundService.startSafely(getApplication())
                         val skipPreflightPing = linkProfile == LinkProfiles.VEHICLE_BMW
+                        val hu = catalog.vehicleHeadUnitForAcl()
+                        val aclUp = hu?.let { catalog.aclConnected(it) } == true
                         uiState.update {
                             it.copy(
                                 phase = LinkPhase.CONNECTED,
+                                btAclUp = aclUp || it.btAclUp,
                                 notice = if (skipPreflightPing) {
                                     "TCP-Tunnel steht ($host:$port). Jetzt **Anmelden** — kein RHMI-Ping vor SAS."
                                 } else {
@@ -1276,8 +1279,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             val profile = uiState.value.linkProfile
             val vehicleSweep = profile == LinkProfiles.VEHICLE_BMW
             if (peer != null) {
-                val adapter = catalog.adapter()
-                val refreshedAcl = adapter?.getRemoteDevice(peer.address)?.let { catalog.aclConnected(it) }
+                val btDevice = catalog.remoteDeviceOrNull(peer.address)
+                    ?: if (peer.transport == LinkTransport.MYBMW_TUNNEL) {
+                        catalog.vehicleHeadUnitForAcl()
+                    } else {
+                        null
+                    }
+                val refreshedAcl = btDevice?.let { catalog.aclConnected(it) }
                 if (refreshedAcl != null && refreshedAcl != uiState.value.btAclUp) {
                     uiState.update { it.copy(btAclUp = refreshedAcl) }
                 }
@@ -1303,9 +1311,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 if (!security.hasExternalAppBundle()) {
                     val msg =
                         "F20 SAS: files/secrets/sas-app.p7b fehlt. " +
-                            "Host: deploy-sas-app-p7b.sh (Kit-APP aus Connected). " +
-                            "Transport: myBMW-Tunnel (MyBMW hält BT). " +
-                            "Kein rohes getCertificates() mehr als Feldpfad."
+                            "Einstellungen → **Update holen** (lädt auch sas-app.p7b per SFTP) " +
+                            "oder Host: deploy-sas-app-p7b.sh. " +
+                            "Transport: myBMW-Tunnel (MyBMW hält BT)."
                     logSasAuth("cert_prepare_failed", mapOf("error" to "missing_sas_app_p7b"))
                     uiState.update {
                         it.copy(
@@ -1336,7 +1344,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     return@launch
                 }
-                val strategies = security.buildVehicleCertStrategies(fieldSingleContext = true).getOrElse { error ->
+                val strategies = security.buildVehicleCertStrategies(
+                    fieldSingleContext = !security.hasExternalAppBundle(),
+                ).getOrElse { error ->
                     logSasAuth(
                         "cert_prepare_failed",
                         mapOf("error" to (error.message ?: error.javaClass.simpleName).take(180)),
@@ -1936,17 +1946,46 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         "Session $sessionId liegt in idrive-lab/inbox (Manifest complete)."
     }
 
+    fun fetchSasAppP7b() = transfer { channel ->
+        pullAndInstallSasAppP7b(channel).also { refreshSettingsSnapshot() }
+    }
+
     fun fetchUpdate() = transfer { channel ->
-        val destination = File(getApplication<Application>().cacheDir, "updates/iDriveLab-debug.apk")
+        val app = getApplication<Application>()
+        val sasNote = pullAndInstallSasAppP7b(channel)
+        val destination = File(app.cacheDir, "updates/iDriveLab-debug.apk")
         try {
             channel.fetch(LabPaths.APK, destination)
         } catch (error: com.jcraft.jsch.SftpException) {
             if (error.missingFile()) {
-                return@transfer "Auf dem Server liegt keine iDriveLab-debug.apk in idrive-lab/dist."
+                return@transfer "Auf dem Server liegt keine iDriveLab-debug.apk in idrive-lab/dist. $sasNote"
             }
             throw error
         }
-        ApkInstall.start(getApplication(), destination)
+        ApkInstall.start(app, destination)
+        refreshSettingsSnapshot()
+        "APK-Installer gestartet. $sasNote"
+    }
+
+    private fun pullAndInstallSasAppP7b(channel: com.jcraft.jsch.ChannelSftp): String {
+        val app = getApplication<Application>()
+        val p7bCache = File(app.cacheDir, "updates/sas-app.p7b.download")
+        val pulled = channel.fetchFirstExisting(
+            listOf(LabPaths.SAS_APP_P7B, LabPaths.SAS_APP_SMARTTHINGS_P7B),
+            p7bCache,
+        )
+        if (pulled != null) {
+            return security.installSasAppP7bFrom(p7bCache).fold(
+                onSuccess = { bytes -> "sas-app.p7b von $pulled ($bytes B)." },
+                onFailure = { err -> "sas-app.p7b Download OK, Speichern fehlgeschlagen: ${err.message}" },
+            )
+        }
+        return security.ensureBundledSasAppIfMissing().fold(
+            onSuccess = { detail -> "sas-app.p7b ($detail)." },
+            onFailure = {
+                "sas-app.p7b fehlt (SFTP idrive-lab/dist + APK-Asset). Host: dist befüllen und APK neu bauen."
+            },
+        )
     }
 
     fun fetchAaidriveLabUpdate() = transfer { channel ->
@@ -2127,6 +2166,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 passwordSaved = settings.hasPassword,
             ),
             oemPackages = security.installedOemPackages(),
+            sasSecretsSummary = security.secretsOperatorSummary(),
             notice = state.notice,
             liveTail = state.live.takeLast(40),
             sessions = state.sessions.map { summary ->
