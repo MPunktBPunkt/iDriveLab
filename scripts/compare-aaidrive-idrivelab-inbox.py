@@ -66,11 +66,19 @@ def parse_sas_wire_journal(lab: Path) -> dict:
 
 def parse_remoting(lab: Path) -> dict:
     path = lab / "remoting-journal.jsonl"
-    out = {"lines": 0, "tunnel": None, "sas_certificate_bytes": None, "sas_login": False, "capability_keys": None}
+    out = {
+        "lines": 0,
+        "tunnel": None,
+        "sas_certificate_bytes": None,
+        "sas_login": False,
+        "sas_login_result_ok": False,
+        "capability_keys": None,
+    }
     if not path.is_file():
         return out
     lines = [ln for ln in path.read_text(encoding="utf-8").splitlines() if ln.strip()]
     out["lines"] = len(lines)
+    pending_login = False
     for line in lines:
         try:
             ev = json.loads(line)
@@ -84,12 +92,32 @@ def parse_remoting(lab: Path) -> dict:
             detail = ev.get("detail") or {}
             if isinstance(detail, dict) and detail.get("certBytes"):
                 out["sas_certificate_bytes"] = detail["certBytes"]
+            pending_login = False
         if ev.get("method") == "sas_login":
             out["sas_login"] = True
+            pending_login = True
+        if ev.get("method") == "_result_sas_login" and pending_login:
+            detail = ev.get("detail") or {}
+            text = json.dumps(detail) if isinstance(detail, dict) else str(detail)
+            if "SecurityException" not in text and "exception" not in text.lower():
+                out["sas_login_result_ok"] = True
+            pending_login = False
     caps = load_json(lab / "rhmi" / "capabilities-latest.json")
     if caps:
         out["capability_keys"] = len(caps)
     return out
+
+
+def _latest_sas_attempt_events(events: list[dict]) -> list[dict]:
+    """Keep only SAS_AUTH events sharing the latest attemptId (no cross-attempt mixing)."""
+    sas = [ev for ev in events if ev.get("name") == "SAS_AUTH"]
+    if not sas:
+        return []
+    attempt_ids = [ev.get("semantic", {}).get("attemptId") for ev in sas if ev.get("semantic", {}).get("attemptId")]
+    if not attempt_ids:
+        return sas
+    pick = attempt_ids[-1]
+    return [ev for ev in sas if ev.get("semantic", {}).get("attemptId") in (None, pick)]
 
 
 def parse_idrivelab_session(session: Path) -> dict:
@@ -113,6 +141,8 @@ def parse_idrivelab_session(session: Path) -> dict:
         "tunnel_ping_invalid": False,
         "event_count": 0,
         "packets_bytes": file_size(session / "packets.bin"),
+        "attempt_id": None,
+        "selection_status": None,
     }
     bt = meta.get("bluetooth") or {}
     if isinstance(bt, dict):
@@ -141,29 +171,39 @@ def parse_idrivelab_session(session: Path) -> dict:
         if name == "RFCOMM_OPEN" and not out["transport"]:
             ch = proto.get("channel", "?")
             out["transport"] = f"RFCOMM ch{ch}"
-        if name == "SAS_AUTH":
-            step = sem.get("step", "")
-            if step == "kit_merge_external_app_p7b" or "merge" in str(step).lower():
-                out["strategy"] = step or "kit_merge"
-            if sem.get("certByteLength"):
-                out["cert_bytes"] = sem.get("certByteLength")
-            if sem.get("certSha256Prefix"):
-                out["cert_sha_prefix"] = sem.get("certSha256Prefix")
-            if step == "challenge_received" and sem.get("challengeHex"):
-                out["challenge_hex"] = sem.get("challengeHex")
-            if step in ("authenticated", "sas_login_ok") or sem.get("authPhase") == "AUTHENTICATED":
-                out["sas_authenticated"] = True
-            if "invalid" in str(sem.get("authDetail", "")).lower() or step == "cert_rejected":
-                out["cert_error"] = sem.get("authDetail") or step
-            if step == "cert_prepare_failed" and "missing_sas_app_p7b" in str(sem):
-                out["missing_app_p7b"] = True
         if name == "tunnel_etch_ping":
             out["tunnel_ping_invalid"] = True
         detail = str(sem.get("authDetail") or sem.get("message") or sem.get("note") or "")
         if "param handle is invalid" in detail:
             out["tunnel_ping_invalid"] = True
-        if sem.get("strategy") and "kit_merge" in str(sem.get("strategy")):
-            out["strategy"] = sem.get("strategy")
+
+    for ev in _latest_sas_attempt_events(events):
+        sem = ev.get("semantic") or {}
+        step = sem.get("step", "")
+        out["attempt_id"] = sem.get("attemptId") or out["attempt_id"]
+        if step == "cert_wire_selection":
+            out["selection_status"] = sem.get("selectionStatus")
+            if sem.get("selectedStrategy"):
+                out["strategy"] = sem.get("selectedStrategy")
+        if sem.get("strategyId") and not out["strategy"]:
+            out["strategy"] = sem.get("strategyId")
+        if step == "cert_sent" and sem.get("wireCertBytes"):
+            out["cert_bytes"] = sem.get("wireCertBytes")
+            if sem.get("certSha256Prefix"):
+                out["cert_sha_prefix"] = sem.get("certSha256Prefix")
+        if step == "challenge_received" and sem.get("challengeHex"):
+            out["challenge_hex"] = sem.get("challengeHex")
+        if step == "hu_login_result" and sem.get("loginOutcome") == "accepted":
+            out["sas_authenticated"] = True
+        if step == "cert_rejected":
+            out["cert_error"] = sem.get("certificateError") or sem.get("authDetail") or step
+        if step == "cert_prepare_failed":
+            if sem.get("error") == "missing_sas_app_p7b":
+                out["missing_app_p7b"] = True
+            if sem.get("reason") == "REQUIRED_MISSING":
+                out["cert_error"] = "LOCAL: required kit_merge missing (no HU wire)"
+        if step == "cert_probe":
+            pass
 
     return out
 
@@ -178,7 +218,7 @@ def aaidrive_summary(aa: Path) -> dict:
     return {
         "folder": aa.name,
         "transport": rem["tunnel"] or "—",
-        "sas_ok": rem["sas_login"] and cp.get("sign_len") == 512,
+        "sas_ok": rem["sas_login_result_ok"] and cp.get("sign_len") == 512,
         "merged_wire_bytes": cp.get("bundle_mergedWire_bmw") or file_size(merged_p7b),
         "app_raw_bytes": cp.get("bundle_appRaw_bmw") or file_size(aa / "sas-wire" / "bundle-appRaw_bmw.p7b"),
         "oem_side_bytes": cp.get("bundle_bmwSide_bmw") or file_size(aa / "sas-wire" / "bundle-bmwSide_bmw.p7b"),

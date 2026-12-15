@@ -47,6 +47,7 @@ import lab.idrive.console.security.CertReferenceCompare
 import lab.idrive.console.security.SasWireReference
 import lab.idrive.console.security.CertStrategy
 import lab.idrive.console.security.OemSecurityBridge
+import lab.idrive.console.security.WireQueuePlanner
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.LinkEncoding
@@ -226,6 +227,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var wantRegisters = false
     private var wantRhmi = false
     private var wantAuth = false
+    private var pendingLoginResponse = false
+    private var sasAttemptId: String? = null
     private var certWireStrategies: List<CertStrategy> = emptyList()
     private var certWireIndex: Int = 0
     private var certWireActive: Boolean = false
@@ -1243,6 +1246,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             wantRegisters = false
             wantRhmi = false
             wantAuth = false
+            pendingLoginResponse = false
             certWireStrategies = emptyList()
             certWireIndex = 0
             certWireActive = false
@@ -1356,6 +1360,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
         viewModelScope.launch(Dispatchers.IO) {
             try {
+            sasAttemptId = "sas-${Instant.now().toEpochMilli()}"
+            pendingLoginResponse = false
             uiState.update {
                 it.copy(
                     authPhase = AuthPhase.CERT_SENT,
@@ -1570,17 +1576,47 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val vehicleBmw = uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW
         val carProberWire = activeLinkEncoding == LinkEncoding.TCP_ETCH
         val fieldKitMandatory = vehicleBmw && security.hasExternalAppBundle()
-        val queue = security.planWireQueue(
+        val wirePlan = security.planWireQueuePlan(
             deduped,
             vehicleBmwWire = vehicleBmw && !carProberWire,
             carProberWire = carProberWire,
             fieldKitMandatory = fieldKitMandatory,
         )
-        if (queue.isEmpty()) {
-            finishCertWireCampaignRejected(
-                "Keine Kit-Merge-Strategie (kit_merge_external_app_p7b). " +
-                    "sas-app.p7b und OEM-Connection prüfen — kein Fallback auf getCertificates().",
+        logSasAuth(
+            "cert_wire_selection",
+            mapOf(
+                "requiredStrategy" to (wirePlan.requiredStrategy ?: ""),
+                "selectedStrategy" to (wirePlan.selectedStrategy ?: ""),
+                "selectionStatus" to wirePlan.selectionStatus,
+                "wireAttempt" to wirePlan.wireAttempt.toString(),
+                "fieldKitMandatory" to fieldKitMandatory.toString(),
+            ),
+        )
+        val queue = wirePlan.strategies
+        if (wirePlan.selectionStatus == "REQUIRED_MISSING" || queue.isEmpty()) {
+            val msg =
+                if (wirePlan.selectionStatus == "REQUIRED_MISSING") {
+                    "Lokale Vorbereitung: Pflichtstrategie kit_merge_external_app_p7b fehlt " +
+                        "(sas-app.p7b + getCertificates). Kein SAS-Wire — keine HU-Ablehnung."
+                } else {
+                    "Keine Zertifikatsstrategie für den Wire-Versuch."
+                }
+            logSasAuth(
+                "cert_prepare_failed",
+                mapOf(
+                    "reason" to wirePlan.selectionStatus.ifBlank { "empty_wire_queue" },
+                    "requiredStrategy" to WireQueuePlanner.REQUIRED_KIT_STRATEGY,
+                ),
             )
+            uiState.update {
+                it.copy(
+                    authPhase = AuthPhase.REJECTED,
+                    authDetail = msg,
+                    notice = msg,
+                )
+            }
+            certWireActive = false
+            synchronized(traffic) { wantAuth = false }
             return
         }
         if (queue.size < deduped.size) {
@@ -2324,6 +2360,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun logSasAuth(step: String, extra: Map<String, String> = emptyMap()) {
         val semantic = linkedMapOf<String, String>()
         semantic.putAll(security.lastDiagnostics?.toSemantic(step) ?: mapOf("step" to step))
+        sasAttemptId?.let { semantic["attemptId"] = it }
         semantic.putAll(extra)
         if (!semantic.containsKey("step")) {
             semantic["step"] = step
@@ -2546,6 +2583,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         logSasAuth("login_write_failed")
                         return@launch
                     }
+                    synchronized(traffic) { pendingLoginResponse = true }
                     logSasAuth("login_sent", certDiagnostics())
                     uiState.update {
                         it.copy(authDetail = "Login gesendet. Antwort der Head Unit wird erwartet…")
@@ -2553,8 +2591,21 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             "_result_sas_login" -> {
-                logSasAuth("hu_login_result", event.semantic)
-                when (event.semantic["authOutcome"]) {
+                val awaitingLogin = synchronized(traffic) { pendingLoginResponse }
+                if (!awaitingLogin) {
+                    logSasAuth(
+                        "hu_login_result_orphan",
+                        event.semantic + mapOf("loginOutcome" to "UNASSIGNED"),
+                    )
+                    return
+                }
+                synchronized(traffic) { pendingLoginResponse = false }
+                val outcome = event.semantic["authOutcome"] ?: "unknown"
+                logSasAuth(
+                    "hu_login_result",
+                    event.semantic + mapOf("loginOutcome" to outcome),
+                )
+                when (outcome) {
                     "accepted" -> uiState.update {
                         it.copy(
                             authPhase = AuthPhase.AUTHENTICATED,
@@ -2567,6 +2618,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             authPhase = AuthPhase.REJECTED,
                             authDetail = event.semantic["exceptionText"]
                                 ?: "Head Unit hat sas_login abgelehnt.",
+                        )
+                    }
+                    else -> uiState.update {
+                        it.copy(
+                            authPhase = AuthPhase.REJECTED,
+                            authDetail = "Login-Antwort nicht eindeutig ($outcome).",
+                            notice = "HU-Login ungeklärt — nicht als Erfolg gewertet.",
                         )
                     }
                 }

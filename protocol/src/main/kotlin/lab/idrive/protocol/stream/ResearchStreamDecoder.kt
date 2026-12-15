@@ -13,6 +13,7 @@ import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
 import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
 import lab.idrive.protocol.etch.SasCertificateResult
+import lab.idrive.protocol.etch.SasLoginResult
 import lab.idrive.protocol.etch.EtchStrings
 import lab.idrive.protocol.readU32
 import lab.idrive.protocol.toHex
@@ -188,7 +189,7 @@ class ResearchStreamDecoder(
                         semantic.putAll(SasCertificateResult.decode(message.body))
                     }
                     if (message.method == "_result_sas_login") {
-                        semantic["authOutcome"] = "accepted"
+                        semantic.putAll(SasLoginResult.decode(message.body))
                     }
                     if (message.method == "SecurityException") {
                         semantic["authOutcome"] = "rejected"

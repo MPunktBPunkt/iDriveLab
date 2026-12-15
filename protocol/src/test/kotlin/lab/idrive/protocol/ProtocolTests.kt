@@ -316,6 +316,34 @@ class MenuAndRegisterTest {
     }
 
     @Test
+    fun `sas login void success decodes accepted`() {
+        val okBody = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("_result_sas_login"),
+            emptyList(),
+        )
+        val ok = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, MenuCalls.PHONE_SRC, okBody),
+        ).single { it.name == "_result_sas_login" }
+        assertEquals("accepted", ok.semantic["authOutcome"])
+    }
+
+    @Test
+    fun `sas login security exception text decodes rejected`() {
+        val errBody = lab.idrive.protocol.etch.EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("_result_sas_login"),
+            listOf(
+                EtchFields.value to lab.idrive.protocol.etch.EtchStrings.encode(
+                    "BMWRemoting.SecurityException: signature rejected",
+                ),
+            ),
+        )
+        val err = ResearchStreamDecoder().feed(
+            BclEncoder.frame(BclCommand.DATA.code, BclConstants.ETCH_PORT, MenuCalls.PHONE_SRC, errBody),
+        ).single { it.name == "_result_sas_login" }
+        assertEquals("rejected", err.semantic["authOutcome"])
+    }
+
+    @Test
     fun `sas frames carry certificate and login bytes`() {
         val cert = byteArrayOf(0x30, 0x01)
         val sig = ByteArray(512) { 0x15 }

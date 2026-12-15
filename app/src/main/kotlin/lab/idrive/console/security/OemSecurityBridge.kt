@@ -109,38 +109,37 @@ class OemSecurityBridge(private val context: Context) {
      * Vehicle wire order: Kit-merge first (AAIdrive/Kit parity); F20 default **one** HU attempt.
      * Raw `oem_getCertificates` is Sim-only — not the preferred F20 wire path when Kit merge exists.
      */
+    fun planWireQueuePlan(
+        deduped: List<CertStrategy>,
+        vehicleBmwWire: Boolean = false,
+        carProberWire: Boolean = false,
+        fieldKitMandatory: Boolean = false,
+    ): WireQueuePlanner.Plan {
+        val hasKit = deduped.any { it.strategyId == WireQueuePlanner.REQUIRED_KIT_STRATEGY }
+        val multiSweepFlag = File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile
+        val oneShot = hasWireOneShot() || hasKit ||
+            (vehicleBmwWire && !multiSweepFlag) ||
+            carProberWire
+        return WireQueuePlanner.plan(
+            deduped,
+            vehicleBmwWire,
+            carProberWire,
+            fieldKitMandatory,
+            oneShot,
+        )
+    }
+
     fun planWireQueue(
         deduped: List<CertStrategy>,
         vehicleBmwWire: Boolean = false,
         carProberWire: Boolean = false,
         fieldKitMandatory: Boolean = false,
-    ): List<CertStrategy> {
-        val sorted = deduped.sortedWith(
-            compareBy({ wireSweepPriority(it.strategyId) }, { appNameIndex(it.appName) }),
-        )
-        val kitExternal = sorted.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
-        val multiSweepFlag = File(context.filesDir, "secrets/wire-multi-sweep.flag").isFile
-        val oneShot = hasWireOneShot() || kitExternal != null || (vehicleBmwWire && !multiSweepFlag)
-        if (!oneShot) {
-            return sorted
-        }
-        val kitPreferred = carProberWire || vehicleBmwWire
-        val pick = when {
-            kitExternal != null -> kitExternal
-            kitPreferred ->
-                sorted.firstOrNull { it.strategyId.startsWith("oem_merge") }
-                    ?: if (fieldKitMandatory || hasExternalAppBundle()) {
-                        null
-                    } else {
-                        sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
-                            ?: sorted.firstOrNull()
-                    }
-            else ->
-                sorted.firstOrNull { it.strategyId != "oem_getCertificates" }
-                    ?: sorted.firstOrNull()
-        }
-        return listOfNotNull(pick)
-    }
+    ): List<CertStrategy> = planWireQueuePlan(
+        deduped,
+        vehicleBmwWire,
+        carProberWire,
+        fieldKitMandatory,
+    ).strategies
 
     fun wireQueueOneShotReason(
         vehicleBmwWire: Boolean,
