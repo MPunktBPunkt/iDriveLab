@@ -1,6 +1,6 @@
 # F20 — iDriveLab-Anmeldung: Feldplan (Operator)
 
-Stand: **14. Dezember 2026** · Ziel-App **0.3.38+** (`versionCode` 41)
+Stand: **15. Dezember 2026** · Ziel-App **0.3.39+** (`versionCode` 42)
 
 **Zweck:** Ein dokumentierter, wiederholbarer Ablauf für **eine** gekühlte F20-Session, um Claim **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)** zu schließen: `lab.idrive.console` mit `kit_merge_external_app_p7b` (smartthings-APP) liefert am F20 eine **16-Byte-SAS-Challenge** und vollständiges `sas_login`.
 
@@ -48,7 +48,7 @@ cd /path/to/iDriveLab
 # Optional: smartthings-APP aus labdbg-APK erzeugen
 ./scripts/prepare-sas-app-smartthings.sh ~/idrive-lab/dist/AAIdrive-labdbg-debug.apk
 
-# Lab-APK bauen/installieren (Commit mit 0.3.38)
+# Lab-APK bauen/installieren (Commit mit 0.3.39)
 ./gradlew :app:assembleDebug
 adb -s <device> uninstall lab.idrive.console   # bei Signatur-Konflikt
 adb -s <device> install -r ~/idrive-lab/dist/iDriveLab-debug.apk
