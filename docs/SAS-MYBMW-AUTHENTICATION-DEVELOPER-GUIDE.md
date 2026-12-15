@@ -1,6 +1,8 @@
 # SAS-Authentifizierung mit myBMW — Entwicklerleitfaden (eigenständige App)
 
-Stand: **14. Dezember 2026**. Ziel: den **Security Access Service (SAS)** so beschreiben, dass eine **eigene Android-App** (ohne AAIdrive/iDriveLab-Quellcode) den gleichen Ablauf wie Connected/myBMW/AAIdrive am **F20** nachbauen kann: **PKCS#7 an die HU**, **16-Byte-Challenge**, **Signatur über myBMW**, **`sas_login` → AUTHENTICATED**.
+Stand: **15. Dezember 2026**. Ziel: den **Security Access Service (SAS)** so beschreiben, dass eine **eigene Android-App** (ohne AAIdrive/iDriveLab-Quellcode) den gleichen Ablauf wie Connected/myBMW/AAIdrive am **F20** nachbauen kann: **PKCS#7 an die HU**, **16-Byte-Challenge**, **Signatur über myBMW**, **`sas_login` → AUTHENTICATED**.
+
+**iDriveLab-Feldnachweis:** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, Kit-Merge **6774 B**, **0.3.46**).
 
 **Epistemik:** Ablauf und APIs sind aus **IDriveConnectKit**, **AAIdrive `CarProber`**, **iDriveLab-Feldsessions** und **technology-audit** abgeleitet. Die HU akzeptiert nur bestimmte **Wire-Bündel** — falsches PKCS#7 wird mit Text/Exception beantwortet, **ohne** Challenge.
 
@@ -148,7 +150,7 @@ HU antwortet häufig mit:
 | Wire-Versuche | **Ein** Credential pro Anmelden (`wire-one-shot.flag` / `sas-app.p7b`) |
 | Override | Fertiges `sas-bundle.p7b` → kein Merge, direkt wire |
 
-Referenz-Feldfehler: [lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md) (`missing_sas_app_p7b`, Tunnel-Ping ohne SAS).
+Referenz-Feldfehler: [lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md) (`missing_sas_app_p7b`, Tunnel-Ping ohne SAS). Erfolg: [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md).
 
 ---
 

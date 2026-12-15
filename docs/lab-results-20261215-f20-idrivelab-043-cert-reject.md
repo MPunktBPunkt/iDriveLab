@@ -13,6 +13,8 @@
 
 **Vorgänger (Vormittag, ohne SAS-Wire):** [lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md) (0.3.39–0.3.41: Blocker Bluetooth-Adresse, fehlende P7B).
 
+**Nachfolger (Nachmittag, SAS OK):** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) (0.3.46: **6774 B** Kit-Merge, **`AUTHENTICATED`**).
+
 ---
 
 ## Kurzfassung

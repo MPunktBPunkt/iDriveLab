@@ -1,10 +1,12 @@
 # F20 — iDriveLab-Anmeldung: Feldplan (Operator)
 
-Stand: **15. Dezember 2026** · Ziel-App **0.3.44+** (`versionCode` 47)
+Stand: **15. Dezember 2026** · Ziel-App **0.3.46+** (`versionCode` 49)
 
-**Zweck:** Ein dokumentierter, wiederholbarer Ablauf für **eine** gekühlte F20-Session, um Claim **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)** zu schließen: `lab.idrive.console` mit `kit_merge_external_app_p7b` (smartthings-APP) liefert am F20 eine **16-Byte-SAS-Challenge** und vollständiges `sas_login`.
+**Zweck:** Dokumentierter F20-Ablauf für SAS Phase A–C und die Schritte **nach** **[AUTHENTICATED](lab-results-20261215-f20-idrivelab-046-authenticated.md)** (Menü, Capabilities, Register).
 
-**Nicht Ziel dieser Session:** RHMI-Menü, Screen Mirroring, Golden-Wire-Diskriminator oder appName-Sweeps — nur **SAS Phase A–C** sauber messen.
+**Erreicht (15.12. Nachmittag):** Claim **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)** **PARTIAL** — `kit_merge_external_app_p7b` **6774 B**, Challenge + Login **accepted** (`session-20261215-134131`, App **0.3.46**).
+
+**Nächste Feldsessions:** RHMI/Menü sichtbar, Capabilities in Session, kein Doppel-**Anmelden** nach Auto-SAS.
 
 ---
 
@@ -17,7 +19,8 @@ Stand: **15. Dezember 2026** · Ziel-App **0.3.44+** (`versionCode` 47)
 | **iDriveLab 0.3.38** | Default **smartthings** `sas-app.p7b`, CMS-Merge, F20-SAS nur über **myBMW-Tunnel**, Tunnel-Preflight — **7T-Desk** OK, **kein F20-Login** gemessen ([lab-results-20261214-idrivelab-038-p0p2-7t.md](lab-results-20261214-idrivelab-038-p0p2-7t.md)) |
 | **iDriveLab 0.3.39–0.3.42** am F20 (15.12. Vormittag) | FGS / BT-MAC / fehlende P7B — **kein** SAS-Wire ([lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md)). |
 | **iDriveLab 0.3.43** (15.12. ~08:53) | **Erster HU-Wire:** HU *invalid/expired* auf **3244 B** `oem_merge_split` — **`kit_merge_external_app_p7b` fehlte**; AAIdrive **08:55** gleicher Parkplatz: **6774 B** + Challenge ([lab-results-20261215-f20-idrivelab-043-cert-reject.md](lab-results-20261215-f20-idrivelab-043-cert-reject.md)). |
-| **Offen** | **[C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml):** mit **0.3.44** `kit_merge` **6774 B** + Challenge messen |
+| **iDriveLab 0.3.46** (15.12. ~14:41 CET) | **SAS AUTHENTICATED:** `kit_merge_external_app_p7b`, **6774 B**, Challenge + Login OK — [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) |
+| **Offen** | Reiner `lab.idrive.console`-appName; RHMI/CDS nach Auth; Dual-App-HU |
 
 **Einschätzung:** Die Blocker vom 14.12. waren **Betrieb** (Material fehlend, falscher Transport, Ping ohne Auth). Ob die HU dieselbe PKCS#7-Klasse für **`lab.idrive.console`** akzeptiert, ist **ein Feldexperiment** — nicht durch Sim/7T vorhersagbar. AAIdrive-Grün **überträgt** sich nicht automatisch ([SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md](SAS-MYBMW-AUTHENTICATION-DEVELOPER-GUIDE.md) §9.3).
 
@@ -119,7 +122,7 @@ sequenceDiagram
 
 | Ausgang | Bedeutung | Nächster Schritt |
 | --- | --- | --- |
-| **A — Challenge 16 B + Login OK** | C-SAS-008-B **FACT**; C-SAS-008 **geschlossen** für iDriveLab | Nächste Session: RHMI/Capabilities/Menü; Audit-Claim in technology-audit aktualisieren |
+| **A — Challenge 16 B + Login OK** | C-SAS-008-B **PARTIAL FACT** (0.3.46, [046-Bericht](lab-results-20261215-f20-idrivelab-046-authenticated.md)) | Nächste Session: RHMI/Capabilities/Menü; kein Doppel-Anmelden nach Auto-SAS |
 | **B — `invalid or expired`, keine Challenge** | Phase A: HU lehnt PKCS#7 ab — oft **Identität** `lab.idrive.console` vs. freigegebene Connected-Apps | SPKI-Matrix / Inventar; optional **ein** Golden-Wire-Diskriminator ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)) — **nicht** OEM-`getCertificates`-Sweep |
 | **C — Too many login attempts** | HU Rate-Limit | Keine inhaltliche Wertung; Cooldown, **kein** erneuter Versuch in derselben Fahrt |
 | **D — Timeout / keine `_result_sas_certificate`** | Transport oder Session (BT „nur gekoppelt“, Tunnel falsch, myBMW nicht aktiv) | [A-2026-187](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/mybmw-tunnel-sas-transport-2026-12); BT/Tunnel-Checkliste §3.2 wiederholen |

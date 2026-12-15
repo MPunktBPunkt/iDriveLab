@@ -1,6 +1,6 @@
 # AAIdrive-Parität — Backlog iDriveLab
 
-Stand: **13. Dezember 2026** (Implementierung **0.3.35**). Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
+Stand: **15. Dezember 2026** (F20-SAS **0.3.46**). Referenz: [AAIDRIVE-DEEP-ANALYSIS.md](AAIDRIVE-DEEP-ANALYSIS.md).
 
 Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
@@ -13,7 +13,7 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 | P0-1 | myBMW-Tunnel (`TCP_ETCH`) in iDriveLab | ✅ | 0.3.31+ |
 | P0-2 | Etch-Ping beim Tunnel-Open | ✅ | 0.3.32 `tunnel_etch_ping` |
 | P0-3 | Wire-Queue **CarProber-Priorität** am Tunnel (Kit-Merge vor `oem_getCertificates`) | ✅ | 0.3.33 |
-| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-app.p7b` Kit-Merge + Tunnel) | 🚧 | [F20-SAS-AAIDRIVE-WIRE-PLAN.md](F20-SAS-AAIDRIVE-WIRE-PLAN.md); App 0.3.35 erzwingt Pfad |
+| P0-4 | F20: HU-akzeptiertes PKCS#7 (`sas-app.p7b` Kit-Merge + Tunnel) | ✅ | **0.3.46** `session-20261215-134131` **AUTHENTICATED** ([Bericht](lab-results-20261215-f20-idrivelab-046-authenticated.md)); Connection-`appName` |
 | P0-5 | Nach `AUTHENTICATED`: Capabilities in Session + UI-Hinweis (`entryCount`) | ⬜ | Decoder vorhanden |
 
 ---
@@ -75,7 +75,7 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 
 ## Akzeptanzkriterien „wie AAIdrive“ (F20)
 
-- [ ] `_result_sas_login` accepted (AUTHENTICATED)
+- [x] `_result_sas_login` accepted (AUTHENTICATED) — **15.12.2026** `session-20261215-134131`
 - [ ] `_result_rhmi_getCapabilities` groß / 176 Keys
 - [ ] Medienliste: sichtbarer Eintrag mit Icon (nicht nur NP-Zeilen)
 - [ ] CDS: ≥4 Properties mit gültigem `ident` ≠ 0

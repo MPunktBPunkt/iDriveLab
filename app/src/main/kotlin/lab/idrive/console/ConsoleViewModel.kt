@@ -1344,6 +1344,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             return
         }
+        if (uiState.value.authPhase == AuthPhase.AUTHENTICATED) {
+            uiState.update {
+                it.copy(
+                    notice = "Bereits AUTHENTICATED — kein zweiter SAS-Versuch am F20. " +
+                        "Jetzt Capabilities, Menü oder Register; bei Auto-Anmelden den Button nicht erneut tippen.",
+                )
+            }
+            return
+        }
         if (uiState.value.authPhase == AuthPhase.REJECTED) {
             uiState.update {
                 it.copy(

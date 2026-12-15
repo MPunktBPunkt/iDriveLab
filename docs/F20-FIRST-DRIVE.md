@@ -68,11 +68,13 @@ Optionen für ein echtes F20-Grün:
 
 ### Transport myBMW-Tunnel (Car-App wie AAIdrive)
 
-1. **Verbindung** — Transport **myBMW-Tunnel**; myBMW hält RFCOMM/BCL, iDriveLab spricht TCP auf dem angekündigten Port (oft **4007** bei BT, nicht blind nur 4004). **Über Ankündigung** oder **Scan 4004–8**.
-2. Nach **TCP-Tunnel offen** läuft der **Etch-Ping** (`rhmi_getCapabilities`) automatisch; in der Session: `TCP_TUNNEL_OPEN`, kein BCL-`HANDSHAKE`.
-3. **Anmelden** — gleicher SAS-Ablauf wie oben (myBMW-PKI, nicht optional).
-4. Nach **AUTHENTICATED**: **Menü senden** / **Register lesen** — gleiche Etch-Methoden, Encoding `TCP_ETCH`.
+1. **Verbindung** — Transport **myBMW-Tunnel**; myBMW hält RFCOMM/BCL, iDriveLab spricht TCP auf dem angekündigten Port (oft **4007** bei BT, nicht blind nur 4004). **Über Ankündigung** oder **Scan 4004–8**. Schalter **Auto verbinden** / **Auto-Anmelden (SAS)** standardmäßig **an** ([LAB-ADB-IDRIVELAB.md](LAB-ADB-IDRIVELAB.md)).
+2. Nach **TCP-Tunnel offen** (Profil `vehicle-bmw`): **kein** automatischer RHMI-Ping vor SAS — warten auf **AUTHENTICATED** (Auto-Anmelden oder einmal **Anmelden**).
+3. **Nicht** **Anmelden** drücken, wenn Status schon **AUTHENTICATED** — zweiter SAS-Versuch am F20 endet oft in **REJECTED** (Rate-Limit/SecurityException). Ab **0.3.47** ist der Button dann deaktiviert.
+4. Nach **AUTHENTICATED**: **Menü senden** / **Register lesen** — gleiche Etch-Methoden, Encoding `TCP_ETCH`. HU-Eintrag „iDriveLab“ ≠ AAIdrive-Musik-RHMI; Dual-Auswahl ohne Menü-Schritt zeigt noch nichts Sichtbares.
 5. Erwartung: innerhalb von **30 s** mindestens **eingehende** Bytes vom Proxy; sonst `LINK_FAULT` (myBMW nicht am Fahrzeug / kein Accessory).
+
+**Referenz-Erfolg 15.12.2026:** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) (`session-20261215-134131`, **0.3.46**).
 
 ## Erfolgskriterien für den ersten Ausflug
 
@@ -87,6 +89,7 @@ Optionen für ein echtes F20-Grün:
 | --- | --- |
 | RFCOMM timeout / kein HANDSHAKE | Nur gekoppelt, nicht verbunden; falsches BT-Gerät |
 | Keine Challenge nach Zertifikat | Etch noch nicht offen; falsche Reihenfolge; oder HU lehnt Zertifikat ab — UI **REJECTED**, `certificateError` in `_result_sas_certificate` / `SAS_AUTH` |
+| **AUTHENTICATED**, dann **REJECTED** nach Button | Zweites **Anmelden** auf derselben HU-Session — nur **Trennen** und neu verbinden, Auto-Anmelden abwarten |
 | UI bleibt CERT_SENT (ältere APK) | HU hat String-Fehler statt Challenge geschickt — **0.3.11+** aktualisieren |
 | myBMW signiert nicht / leere Signatur | OEM-Modul nicht erreichbar; App-Paket nicht freigegeben — dann `sas-bundle.p7b` oder Blocker dokumentieren |
 | `SecurityException` auf Login | HU lehnt Zertifikat/Signatur ab — Feldmitschnitt vergleichen, **kein** zweiter Login-Versuch mit eingebettetem Schlüssel |

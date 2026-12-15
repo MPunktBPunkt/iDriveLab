@@ -1,6 +1,6 @@
 # F20 SAS — AAIdrive/Kit-Wire-Plan (P0-4)
 
-Stand: **14. Dezember 2026** · App ab **0.3.38**
+Stand: **15. Dezember 2026** · App ab **0.3.38** · F20-Erfolg **0.3.46** ([Lab-Bericht](lab-results-20261215-f20-idrivelab-046-authenticated.md))
 
 **Operator-Checkliste F20:** [F20-IDRIVELAB-LOGIN-FIELD-PLAN.md](F20-IDRIVELAB-LOGIN-FIELD-PLAN.md) (schließt [C-SAS-008-B](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-sas-wire-dec-2026-idrivelab-gap/claims.yaml)).
 
@@ -81,8 +81,8 @@ Golden-Ausnahme (Diskriminator, nicht Dauerbetrieb):
 1. Cooldown / frische Session (kein zweites Credential in einer Anmeldung).
 2. MyBMW mit F20 **verbunden** (hält BT).
 3. iDriveLab: **Tunnel** `127.0.0.1:400x`, Profil `vehicle-bmw`.
-4. **Einmal** Anmelden → `cert_wire_one_shot` + `kit_merge_external_app_p7b`.
-5. Ausgänge: **A** Challenge 16 B (Erfolg) · **B** invalid/expired · **C** rate-limit · **D** keine Antwort → BT/Session, nicht Zertifikat.
+4. **Einmal** SAS — per **Auto-Anmelden (SAS)** (Default Tunnel) oder manuell **Anmelden**; erwartet `cert_wire_one_shot` + `kit_merge_external_app_p7b`. **Nicht** erneut **Anmelden**, wenn Status schon **AUTHENTICATED** (Doppel-SAS → HU **rejected**).
+5. Ausgänge: **A** Challenge 16 B (Erfolg, **0.3.46** gemessen) · **B** invalid/expired · **C** rate-limit · **D** keine Antwort → BT/Session, nicht Zertifikat.
 
 Session **Senden** → `analyze_idrivelab_session.py` / `status-*Z.json`.
 

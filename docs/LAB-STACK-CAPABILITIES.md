@@ -161,6 +161,7 @@ Ziel?
 | [lab-results-20261214-b3-sas-7t.md](lab-results-20261214-b3-sas-7t.md) | Messung 14.12.2026 |
 | [lab-results-20261214-ab-sim-7t.md](lab-results-20261214-ab-sim-7t.md) | A/B AAIdrive vs iDriveLab (Sim, 14.12.) |
 | [lab-results-20261214-idrivelab-036-preflight.md](lab-results-20261214-idrivelab-036-preflight.md) | iDriveLab **0.3.36** Link-Preflight |
+| [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md) | F20 SAS **AUTHENTICATED** (**0.3.46**, 15.12.) |
 | [SSH-RESEARCH-BRIDGE.md](SSH-RESEARCH-BRIDGE.md) | SFTP / Jobs |
 | [F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md) | F20-Diskriminator |
 | iDriveSim | `docs/LAB-REAL-BT-ONEPLUS.md`, `docs/LAB-AGENT-PHONE.md` |

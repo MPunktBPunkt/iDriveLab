@@ -2,6 +2,8 @@
 
 **Fortsetzung (0.3.43 SAS-Wire, HU expired):** [lab-results-20261215-f20-idrivelab-043-cert-reject.md](lab-results-20261215-f20-idrivelab-043-cert-reject.md).
 
+**Erfolg (0.3.46 AUTHENTICATED):** [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md).
+
 **Kontext:** Echte Head Unit **F20** (AAIdrive Capabilities `vehicle.type=F20`, GPS ~48.01°N, 10.30°E), Telefon **OnePlus 12** (`CPH2581`, SDK **36**), iDriveLab **0.3.39** (`versionCode` 42). myBMW-Tunnel **`127.0.0.1:4007`**.
 
 **Inbox (Research-Host):**

@@ -44,6 +44,8 @@ F20-Ablauf aus der Ferne:
 2. iDriveLab: **myBMW-Tunnel**, **Auto verbinden** + **Auto-Anmelden** an (Defaults).
 3. Optional nur per ADB: `CONNECT_TUNNEL` dann `START_AUTH`, falls Auto-Anmelden aus.
 
+**Wichtig (F20):** Nach erfolgreichem Auto-Anmelden zeigt die App **AUTHENTICATED** — **nicht** nochmal **Anmelden** tippen (zweiter SAS-Versuch → HU **rejected**). Ab **0.3.47** ist der Button im Erfolgszustand deaktiviert. Siehe [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md).
+
 ## UI-Automatisierung
 
 Der **Anmelden**-Button hat `contentDescription = "Anmelden"` für UIAutomator (`tap_text` / `content-desc`).

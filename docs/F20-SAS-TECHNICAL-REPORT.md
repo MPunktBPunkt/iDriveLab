@@ -1,6 +1,6 @@
 # F20 SAS — Technischer Gesamtbericht (Audit × B3 × iDriveLab)
 
-Stand: **12. Dezember 2026** (F20 Feldlauf `150536`, App **0.3.30** Epistemik Golden-Wire / NotAfter-Formulierung).  
+Stand: **15. Dezember 2026** (F20 Feldlauf `134131`, App **0.3.46** erste iDriveLab-**AUTHENTICATED**; Epistemik Golden-Wire / NotAfter unverändert).  
 Zweck: Eine zusammenhängende Referenz für **bekannte Mechanik** (technology-audit / B3), **erfolgreichen Feldpfad** (Gate B) und **aktuellen iDriveLab-Stand** (Dez. 2026 Inbox), ohne Crypto-/Transport-Ebenen erneut zu öffnen.
 
 Verwandte Docs im Repo:
@@ -31,7 +31,7 @@ Product-Evidence B3 (nicht in git): `bt-analyzer` → `FIELD_B3_GATEB_20261121T1
 | **SAS-Krypto** (Pad `0x02000000`, MD5-XOR, RSA-4096, 512 B) | **LAB + FIELD FACT** | B3: 18/18 VERIFY gegen TouchCommand-Leaf |
 | **Gate B1** — F20 akzeptiert **autorisierten APP/APP_AUTH-Credential-Pfad** | **FIELD FACT / CLOSED** | B3 Run: Challenge + acceptierte Logins + RHMI/AM/CDS |
 | **Gate B2** — **Standalone** / reproduzierter Credential ohne OEM | **OPEN** | Lab-sim Cert → F20 reject (historisch) |
-| **iDriveLab** `lab.idrive.console` am F20 | **FIELD FACT: Fall A** | PKCS#7 raus, **keine** 16-B-Challenge (Dez. 2026) |
+| **iDriveLab** `lab.idrive.console` am F20 | **FIELD FACT: SAS OK (0.3.46)** | Kit-Merge **6774 B** + Challenge + Login **accepted** am Tunnel (`session-20261215-134131`); frühere Versuche weiterhin **Fall A** (3252/3244 B) |
 
 **Kernurteil:** Transport und SAS-Sequenz sind geschlossen. Der **beobachtete Blocker** liegt in **Phase A** (HU-Akzeptanz des gesendeten Credentials). Ob die Ursache Zertifikatskonstruktion, Gültigkeit, CMS-Form oder Credential-/Session-Bindung ist, ist noch offen — nicht `signChallenge` (Gate B2-Hypothesen, nicht bewiesene Diagnose).
 
@@ -544,9 +544,12 @@ Quelle: [sas-leaf-inventory-20261212.json](examples/sas-leaf-inventory-20261212.
 - **Vormittag (0.3.39–0.3.42):** kein SAS-Wire — FGS, `127.0.0.1` als BT-MAC, fehlende P7B — [lab-results-20261215-f20-idrivelab-039-field.md](lab-results-20261215-f20-idrivelab-039-field.md).
 - **AAIdrive** (`aaidrive-lab-20261215-075511`, 07:54:59Z): **6774 B**, Challenge `cf14f02b…`, Login 512 B.
 - **iDriveLab 0.3.43** (`session-20261215-075301`): Wire **3244 B** → HU *invalid or expired*; `kitMergeStrategy=false` — [lab-results-20261215-f20-idrivelab-043-cert-reject.md](lab-results-20261215-f20-idrivelab-043-cert-reject.md).
-- **C-SAS-008-B:** **OPEN**; Fix **0.3.44** (Kit-Merge APP 6177 + OEM `getCertificates` 3252; Strategy-Build mit `sas-app.p7b` nicht mehr `fieldSingleContext`-only).
+- **Nachmittag iDriveLab 0.3.46** (`session-20261215-134131`, 13:41 UTC): **`kit_merge_external_app_p7b`**, Wire **6774 B** (SHA `b512116d5a65f0fc`), Challenge `10c3a8cd…`, Login **accepted**, Status **AUTHENTICATED** — [lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results-20261215-f20-idrivelab-046-authenticated.md). AAIdrive-Referenz `aaidrive-lab-20261215-134300` (13:42 UTC).
+- **C-SAS-008-B:** **PARTIAL CLOSED** (Challenge + Login iDriveLab **FACT**); OEM-Kontext **`a4a_app_BMWTouchCommand_Connection_00.00.10`**, nicht reiner `lab.idrive.console`-Sweep.
 
-**Strategie:** Kein OEM-/appName-Sweep zur „Treffer-Jagd“. Bei **Fall A** nach korrektem Kit-Merge: optional **ein** Golden-Wire-Diskriminator ([F20-SAS-B3-GOLDEN-WIRE.md](F20-SAS-B3-GOLDEN-WIRE.md)), SPKI-Matrix (`inventory-sas-leaves.py`), dann Credential-/Paket-Hypothese — nicht blind weiteres `getCertificates` am F20.
+**Operator:** Am Tunnel **Auto-Anmelden** standardmäßig **an** — **kein** zweites **Anmelden** nach **AUTHENTICATED** (HU lehnt Doppel-SAS ab). Ab **0.3.47** blockiert die App erneutes Anmelden im Erfolgszustand.
+
+**Strategie:** Kein OEM-/appName-Sweep zur „Treffer-Jagd“. Nach erfolgreichem Kit-Merge: RHMI/Menü/CDS; optional Golden-Wire-Diskriminator nur bei erneutem **Fall A** mit korrektem 6774-B-Material.
 
 ---
 

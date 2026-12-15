@@ -1122,7 +1122,8 @@ private fun AuthCard(
                 enabled = linked &&
                     authPhase != AuthPhase.SIGNING &&
                     authPhase != AuthPhase.CERT_SENT &&
-                    authPhase != AuthPhase.REJECTED,
+                    authPhase != AuthPhase.REJECTED &&
+                    authPhase != AuthPhase.AUTHENTICATED,
                 shape = ControlShape,
                 colors = ButtonDefaults.buttonColors(containerColor = Signal, contentColor = Color(0xFF062044)),
                 modifier = Modifier.semantics { contentDescription = "Anmelden" },
