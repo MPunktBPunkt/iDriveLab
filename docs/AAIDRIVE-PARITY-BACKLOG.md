@@ -37,7 +37,7 @@ Legende: ✅ erledigt · 🚧 in Arbeit · ⬜ offen
 | P2-1 | `cds_getPropertyAsync` mit **`ident`** (aus Katalog/Capabilities) | ✅ | 0.3.34 Kit-Idents + Probe-Override |
 | P2-2 | `cds_addPropertyChangedEventHandler` + Intervalle | ✅ | 0.3.34 default 300 ms |
 | P2-3 | Probe / `probe-f20-lab.json` mit `ident` pro Property | ✅ | `registerIdents` in probe.json |
-| P2-4 | UI: Live-Updates ohne erneutes Tippen | 🚧 | `cds_onPropertyChangedEvent` → Kontext-Tab |
+| P2-4 | UI: Live-Updates ohne erneutes Tippen | ✅ | **0.3.48** Auto-Daten nach AUTHENTICATED; Subscribe-Intervall probe |
 
 ---
 
