@@ -39,6 +39,7 @@ Manuell: Tab **Kontext** → **Register abfragen** (erneut subscribe) oder **Cap
 
 ## Verweise
 
+- [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) — **Gesamt-Audit** (SAS, Tunnel, CDS, RHMI)
 - [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md)
 - Sessions `151750` / `151938` (CDS-Live nach SAS, 15.12. Nachmittag)
 - [archive/F20-FIRST-DRIVE.md](archive/F20-FIRST-DRIVE.md)

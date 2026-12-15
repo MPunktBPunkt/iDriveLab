@@ -37,7 +37,8 @@ Chronologische **Feldbefunde**, Session-Diffs und Lab-Notizen — nicht als norm
 
 - [lab-results/](lab-results/) — alle `lab-results-*.md` und ausgewählte Diffs
 
-Aktueller SAS-Erfolg (Referenz): [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md).
+Post-SAS-Gesamtbild (Audit): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md).  
+Erster SAS-Erfolg (Referenz): [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md).
 
 ## Archiv (`archive/`)
 
