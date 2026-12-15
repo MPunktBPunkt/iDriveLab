@@ -142,10 +142,10 @@ class SessionStore(private val root: Path) {
             }
             """.trimIndent() + "\n",
         )
-        Files.writeString(directory.resolve("events.jsonl"), "")
-        Files.writeString(directory.resolve("packets.jsonl"), "")
-        Files.writeString(directory.resolve("cds.jsonl"), "")
-        Files.writeString(directory.resolve("rhmi/events.jsonl"), "")
+        writeUtf8(directory.resolve("events.jsonl"), "")
+        writeUtf8(directory.resolve("packets.jsonl"), "")
+        writeUtf8(directory.resolve("cds.jsonl"), "")
+        writeUtf8(directory.resolve("rhmi/events.jsonl"), "")
         Files.write(directory.resolve("packets.bin"), ByteArray(0))
         val manifest = SessionManifest(
             sessionId = sessionId,
@@ -173,7 +173,7 @@ class SessionStore(private val root: Path) {
         val directory = directory(sessionId)
         val manifest = readManifest(directory)
         val metadata = DomainJson.json.decodeFromString<SessionMetadata>(
-            Files.readString(directory.resolve("metadata.json")),
+            readUtf8(directory.resolve("metadata.json")),
         )
         val events = readEvents(directory.resolve("events.jsonl"))
         val capabilities = readCapabilities(directory)
@@ -257,7 +257,7 @@ class SessionStore(private val root: Path) {
                     return@forEach
                 }
                 val manifest = runCatching {
-                    DomainJson.json.decodeFromString<SessionManifest>(Files.readString(manifestFile))
+                    DomainJson.json.decodeFromString<SessionManifest>(readUtf8(manifestFile))
                 }.getOrNull() ?: return@forEach
                 if (manifest.state == "recording") {
                     writeAtomic(
@@ -298,7 +298,7 @@ class SessionStore(private val root: Path) {
             return null
         }
         return runCatching {
-            DomainJson.json.decodeFromString<CapabilitiesDocument>(Files.readString(file))
+            DomainJson.json.decodeFromString<CapabilitiesDocument>(readUtf8(file))
         }.getOrNull()
     }
 
@@ -333,7 +333,7 @@ class SessionStore(private val root: Path) {
         private val SESSION_ID = Regex("[0-9]{8}-[0-9]{6}(-[0-9]+)?")
 
         internal fun readManifest(directory: Path): SessionManifest {
-            return DomainJson.json.decodeFromString(Files.readString(directory.resolve("manifest.json")))
+            return DomainJson.json.decodeFromString(readUtf8(directory.resolve("manifest.json")))
         }
 
         internal fun readEvents(file: Path): List<SessionEventRecord> {
@@ -389,7 +389,7 @@ class RecordingSession internal constructor(
         synchronized(lock) {
             check(!closed)
             val metadata = DomainJson.json.decodeFromString<SessionMetadata>(
-                Files.readString(directory.resolve("metadata.json")),
+                readUtf8(directory.resolve("metadata.json")),
             )
             val updated = metadata.copy(bluetooth = metadata.bluetooth.copy(channel = channel))
             writeAtomic(directory.resolve("metadata.json"), DomainJson.pretty.encodeToString(updated))
@@ -446,7 +446,7 @@ class RecordingSession internal constructor(
     fun readMetadata(): SessionMetadata {
         synchronized(lock) {
             return DomainJson.json.decodeFromString(
-                Files.readString(directory.resolve("metadata.json")),
+                readUtf8(directory.resolve("metadata.json")),
             )
         }
     }
@@ -497,9 +497,15 @@ private fun appendBytes(file: Path, bytes: ByteArray) {
     }
 }
 
+private fun readUtf8(path: Path): String = String(Files.readAllBytes(path), Charsets.UTF_8)
+
+private fun writeUtf8(path: Path, text: String) {
+    Files.write(path, text.encodeToByteArray())
+}
+
 private fun writeAtomic(path: Path, text: String) {
     val temporary = path.resolveSibling(".${path.fileName}.tmp")
-    Files.writeString(temporary, text)
+    writeUtf8(temporary, text)
     try {
         Files.move(
             temporary,
