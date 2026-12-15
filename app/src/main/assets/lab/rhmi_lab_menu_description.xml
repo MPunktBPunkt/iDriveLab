@@ -2,6 +2,13 @@
 <pluginApps>
     <pluginApp applicationType="Multimedia" text="iDriveLab" applicationWeight="500">
         <actions>
+            <raAction id="100"/>
+            <combinedAction id="15" sync="false">
+                <actions>
+                    <raAction id="100"/>
+                    <hmiAction id="105" target="100"/>
+                </actions>
+            </combinedAction>
             <raAction id="101"/>
             <raAction id="102"/>
             <raAction id="103"/>
@@ -96,5 +103,6 @@
                 </components>
             </hmiState>
         </hmiStates>
+        <entryButton id="200" action="100" model="10" imageModel="30"/>
     </pluginApp>
 </pluginApps>

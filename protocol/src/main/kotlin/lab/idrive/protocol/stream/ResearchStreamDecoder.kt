@@ -221,6 +221,15 @@ class ResearchStreamDecoder(
                             semantic["capabilityEntries"] = decoded.entries.size.toString()
                         }
                     }
+                    if (message.method?.startsWith("_result_rhmi") == true) {
+                        val tokens = EtchStrings.collectAll(message.body)
+                        tokens.firstOrNull { token ->
+                            token.contains("failed", ignoreCase = true) ||
+                                token.contains("Could not", ignoreCase = true) ||
+                                token.contains("invalid handle", ignoreCase = true) ||
+                                token.contains("Error:", ignoreCase = true)
+                        }?.let { semantic["exceptionText"] = it.take(180) }
+                    }
                     StreamItem(
                         name = message.method ?: "ETCH",
                         raw = message.raw,

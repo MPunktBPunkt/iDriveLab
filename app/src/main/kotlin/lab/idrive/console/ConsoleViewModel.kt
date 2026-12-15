@@ -742,12 +742,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 } else {
                     frames += menuFrames(amHandle!!)
                 }
-                if (rhmiHandle == null) {
-                    wantRhmi = true
-                    frames += RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
-                } else if (!labRhmiReady) {
-                    frames += labRhmiContentFrames(rhmiHandle!!)
-                    labRhmiReady = true
+                when {
+                    rhmiHandle == null -> {
+                        wantRhmi = true
+                        frames += RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
+                    }
+                    labRhmiReady -> {
+                        frames += labRhmiContentFrames(rhmiHandle!!)
+                    }
+                    else -> {
+                        frames += rhmiDescriptionFrames(rhmiHandle!!)
+                    }
                 }
                 frames
             }
@@ -1448,7 +1453,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         val note = when (event.name) {
                             "_result_am_create" -> menuSentNotice()
                             "_result_rhmi_create", "_result_rhmi_create_version" ->
-                                "RHMI-Lab-Menü: DESCRIPTION + initialize (Handle ${rhmiHandle})."
+                                "RHMI: DESCRIPTION hochladen (Handle ${rhmiHandle})…"
+                            "_result_rhmi_setResource" ->
+                                "RHMI: initialize + Event-Handler…"
                             "_result_rhmi_initialize" ->
                                 "RHMI-Lab-Menü aktiv — Logo, Values, Control auf der HU."
                             else ->
@@ -1465,7 +1472,23 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 if (detail.isNotBlank()) {
                     uiState.update { it.copy(notice = "AM-Ereignis: $detail") }
                 }
-                refreshHuLabSurfaceIfReady("am_onAppEvent")
+                openHuLabSurfaceIfReady("am_onAppEvent")
+            }
+            if (event.name == "_result_rhmi_setResource" && event.semantic["exceptionText"] != null) {
+                labRhmiReady = false
+                uiState.update {
+                    it.copy(
+                        notice = "RHMI DESCRIPTION abgelehnt: ${event.semantic["exceptionText"]}",
+                    )
+                }
+            }
+            if (event.name == "_result_rhmi_initialize" && event.semantic["exceptionText"] != null) {
+                labRhmiReady = false
+                uiState.update {
+                    it.copy(
+                        notice = "RHMI initialize fehlgeschlagen: ${event.semantic["exceptionText"]}",
+                    )
+                }
             }
             if (event.name == "rhmi_onActionEvent") {
                 handleRhmiActionEvent(event.semantic["actionId"]?.toIntOrNull())
@@ -2944,18 +2967,33 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     val handle = rhmiHandle
                     if ((wantRhmi || wantLabRhmiSurface) && handle != null) {
                         wantRhmi = false
-                        rhmiBootstrapFrames(handle)
+                        rhmiDescriptionFrames(handle)
+                    } else {
+                        emptyList()
+                    }
+                }
+                "_result_rhmi_setResource" -> {
+                    val handle = rhmiHandle
+                    if (handle != null && (wantLabRhmiSurface || wantRhmi) &&
+                        event.semantic["exceptionText"].isNullOrBlank()
+                    ) {
+                        rhmiInitializeFrames(handle)
                     } else {
                         emptyList()
                     }
                 }
                 "_result_rhmi_initialize" -> {
-                    val handle = rhmiHandle
-                    if (handle != null && wantLabRhmiSurface) {
-                        labRhmiReady = true
-                        labRhmiContentFrames(handle)
-                    } else {
+                    if (!event.semantic["exceptionText"].isNullOrBlank()) {
+                        labRhmiReady = false
                         emptyList()
+                    } else {
+                        val handle = rhmiHandle
+                        if (handle != null && wantLabRhmiSurface) {
+                            labRhmiReady = true
+                            labRhmiContentFrames(handle)
+                        } else {
+                            emptyList()
+                        }
                     }
                 }
                 else -> emptyList()
@@ -2967,8 +3005,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val frames = ArrayList<ByteArray>()
         frames += MenuCalls.amAddAppEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding)
         frames += MenuCalls.amRegister(nextMessageId++, handle, activeLinkEncoding)
-        for ((model, text) in menuLines()) {
-            frames += MenuCalls.setLine(nextMessageId++, model, text, activeLinkEncoding)
+        if (!wantLabRhmiSurface) {
+            for ((model, text) in menuLines()) {
+                frames += MenuCalls.setLine(nextMessageId++, model, text, activeLinkEncoding)
+            }
         }
         return frames
     }
@@ -2997,20 +3037,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return frames
     }
 
-    private fun rhmiBootstrapFrames(handle: Int): List<ByteArray> {
-        val asset = if (wantLabRhmiSurface) {
+    private fun rhmiDescriptionAsset(): String {
+        return if (wantLabRhmiSurface) {
             LabRhmiMenu.DESCRIPTION_ASSET
         } else {
             "lab/rhmi_minimal_description.xml"
         }
-        val description = getApplication<Application>().assets.open(asset).use { it.readBytes() }
-        val frames = mutableListOf(
+    }
+
+    private fun rhmiDescriptionFrames(handle: Int): List<ByteArray> {
+        val description = getApplication<Application>().assets.open(rhmiDescriptionAsset()).use { it.readBytes() }
+        return listOf(
             RhmiCalls.rhmiSetResourceDescription(
                 nextMessageId++,
                 handle,
                 description,
                 activeLinkEncoding,
             ),
+        )
+    }
+
+    private fun rhmiInitializeFrames(handle: Int): List<ByteArray> {
+        val frames = mutableListOf(
             RhmiCalls.rhmiInitialize(nextMessageId++, handle, activeLinkEncoding),
             RhmiCalls.rhmiAddHmiEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding),
         )
@@ -3035,17 +3083,24 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         )
     }
 
-    private fun refreshHuLabSurfaceIfReady(trigger: String) {
+    private fun openHuLabSurfaceIfReady(trigger: String) {
         if (!labRhmiReady) {
             return
         }
         val handle = rhmiHandle ?: return
         val target = link ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            val frames = labRhmiContentFrames(handle)
+            val frames = ArrayList<ByteArray>()
+            frames += RhmiCalls.rhmiSetState(
+                synchronized(traffic) { nextMessageId++ },
+                handle,
+                LabRhmiIds.STATE_MENU,
+                activeLinkEncoding,
+            )
+            frames += labRhmiContentFrames(handle)
             if (frames.isNotEmpty() && writeFrames(target, frames)) {
                 uiState.update {
-                    it.copy(notice = "HU-Lab-Menü aktualisiert ($trigger).")
+                    it.copy(notice = "HU-Lab-Oberfläche geöffnet ($trigger).")
                 }
             }
         }
@@ -3066,6 +3121,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             )
             val notice = when (id) {
                 LabRhmiIds.ACTION_RA_LOGO -> {
+                    frames += RhmiCalls.rhmiSetState(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.STATE_LOGO,
+                        activeLinkEncoding,
+                    )
                     labLogoPng?.let { png ->
                         frames += RhmiCalls.rhmiSetDataImage(
                             synchronized(traffic) { nextMessageId++ },
@@ -3078,11 +3139,33 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     "HU → Logo (Vollbild)"
                 }
                 LabRhmiIds.ACTION_RA_VALUES -> {
+                    frames += RhmiCalls.rhmiSetState(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.STATE_VALUES,
+                        activeLinkEncoding,
+                    )
                     frames += huLiveValueFrames(handle)
                     "HU → Live Values"
                 }
-                LabRhmiIds.ACTION_RA_FIXED -> "HU → Festwerte"
-                LabRhmiIds.ACTION_RA_CONTROL -> "HU → Control"
+                LabRhmiIds.ACTION_RA_FIXED -> {
+                    frames += RhmiCalls.rhmiSetState(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.STATE_FIXED,
+                        activeLinkEncoding,
+                    )
+                    "HU → Festwerte"
+                }
+                LabRhmiIds.ACTION_RA_CONTROL -> {
+                    frames += RhmiCalls.rhmiSetState(
+                        synchronized(traffic) { nextMessageId++ },
+                        handle,
+                        LabRhmiIds.STATE_CONTROL,
+                        activeLinkEncoding,
+                    )
+                    "HU → Control"
+                }
                 LabRhmiIds.ACTION_RA_CTRL_A -> {
                     frames += RhmiCalls.rhmiSetDataString(
                         synchronized(traffic) { nextMessageId++ },
