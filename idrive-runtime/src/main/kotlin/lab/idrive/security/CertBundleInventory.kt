@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 import java.security.cert.X509Certificate
 import java.time.Instant

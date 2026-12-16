@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse

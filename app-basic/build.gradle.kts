@@ -63,6 +63,19 @@ dependencies {
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
 
+val copyBundledSasAppAsset = tasks.register<Copy>("copyBundledSasAppAsset") {
+    val src = file("${System.getProperty("user.home")}/idrive-lab/dist/sas-app.p7b")
+    onlyIf { src.isFile }
+    from(src.parentFile) {
+        include(src.name)
+    }
+    into(layout.projectDirectory.dir("src/main/assets/secrets"))
+}
+
+tasks.named("preBuild").configure {
+    dependsOn(copyBundledSasAppAsset)
+}
+
 // Isolate the CLI tools from AGP's embedded Kotlin compiler.
 val styleCli by configurations.creating
 val analysisCli by configurations.creating

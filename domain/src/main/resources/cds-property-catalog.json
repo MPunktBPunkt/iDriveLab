@@ -11,9 +11,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":400}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "api.startJSApp",
@@ -21,9 +22,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "atm.atmSettings",
@@ -33,7 +35,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "cds.apiRegistry",
@@ -43,7 +46,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.ACCompressor",
@@ -51,9 +55,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"ACCompressor\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.ACMode",
@@ -61,9 +66,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"ACMode\":{\"maxCool\":0,\"recirculation\":0,\"defrost\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.ACSystemTemperatures",
@@ -71,9 +77,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"ACSystemTemperatures\":{\"evaporator\":2,\"heatExchanger\":46}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.airConditionerCompressor",
@@ -81,9 +88,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"airConditionerCompressor\":{\"actualPower\":255,\"dualMode\":3,\"actualTorque\":255}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "climate.armRestHeating",
@@ -93,7 +101,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.driverSettings",
@@ -101,9 +110,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"driverSettings\":{\"desiredTemperature\":22.0,\"program\":3,\"automaticBlower\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.fondSettings",
@@ -113,7 +123,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.passengerSettings",
@@ -121,9 +132,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"passengerSettings\":{\"desiredTemperature\":22.0,\"program\":63,\"automaticBlower\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.residualHeat",
@@ -131,9 +143,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"residualHeat\":3}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.seatAutoClimateDR",
@@ -143,7 +156,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatAutoClimateDRR",
@@ -153,7 +167,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatAutoClimatePS",
@@ -163,7 +178,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatAutoClimatePSR",
@@ -173,7 +189,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatClimate",
@@ -183,7 +200,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatClimateDRR",
@@ -193,7 +211,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatClimatePSR",
@@ -203,7 +222,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatClimatePassenger",
@@ -213,7 +233,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatHeatDRR",
@@ -223,7 +244,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatHeatDriver",
@@ -231,9 +253,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatHeatDriver\":2}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.seatHeatPSR",
@@ -243,7 +266,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "climate.seatHeatPassenger",
@@ -251,9 +275,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatHeatPassenger\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "climate.ventilation",
@@ -263,7 +288,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.ambientColour",
@@ -273,7 +299,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.ambientLight",
@@ -283,7 +310,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.bodyTraining",
@@ -291,9 +319,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "comfort.bodyTrainingStatus",
@@ -301,9 +330,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "comfort.scentGenerator",
@@ -313,7 +343,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatControlDRR",
@@ -323,7 +354,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatControlPS",
@@ -333,7 +365,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatControlPSR",
@@ -343,7 +376,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatControlRR",
@@ -351,9 +385,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":400}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "comfort.seatLumbarRL",
@@ -363,7 +398,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatLumbarRR",
@@ -373,7 +409,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatMassageRL",
@@ -383,7 +420,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "comfort.seatMemory",
@@ -393,7 +431,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.atmId",
@@ -401,9 +440,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.call",
@@ -413,7 +453,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callAvailability",
@@ -423,7 +464,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callDuration0",
@@ -433,7 +475,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callDuration1",
@@ -443,7 +486,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callInfo0",
@@ -453,7 +497,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callInfo1",
@@ -463,7 +508,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callStatus0",
@@ -473,7 +519,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.callStatus1",
@@ -481,9 +528,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.contactDetail",
@@ -491,9 +539,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "communication.contactList",
@@ -501,9 +550,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.contactPicture",
@@ -513,7 +563,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.contactServiceProvider",
@@ -523,7 +574,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.controlCall",
@@ -533,7 +585,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.controlPhone",
@@ -543,7 +596,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.currentCallInfo",
@@ -551,9 +605,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.gsmSIAStatus",
@@ -561,9 +616,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.infoPlus",
@@ -573,7 +629,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.lastCallInfo",
@@ -581,9 +638,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "communication.phone",
@@ -593,7 +651,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "communication.phoneStatus",
@@ -601,9 +660,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.convertibleTop",
@@ -611,9 +671,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "controls.cruiseControl",
@@ -621,9 +682,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"cruiseControl\":{\"desiredSpeed\":30,\"status\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.defrostRear",
@@ -631,9 +693,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"defrostRear\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.headlights",
@@ -641,9 +704,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"headlights\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.lights",
@@ -651,9 +715,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"lights\":{\"brights\":0,\"parking\":0,\"frontFog\":0,\"rearFog\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.shadowingRoof",
@@ -663,7 +728,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "controls.startStopLEDs",
@@ -671,9 +737,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"startStopLEDs\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.startStopStatus",
@@ -681,9 +748,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"startStopStatus\":130}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.sunblind",
@@ -693,7 +761,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "controls.sunroof",
@@ -701,9 +770,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "controls.sunroof2",
@@ -713,7 +783,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "controls.tcProxy",
@@ -721,9 +792,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.turnSignal",
@@ -731,9 +803,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"turnSignal\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.windowDriverFront",
@@ -741,9 +814,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.windowDriverRear",
@@ -751,9 +825,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.windowPassengerFront",
@@ -761,9 +836,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.windowPassengerRear",
@@ -771,9 +847,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "controls.windshieldWiper",
@@ -781,9 +858,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"windshieldWiper\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.DSCActive",
@@ -793,7 +871,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "driving.FDRControl",
@@ -801,9 +880,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"FDRControl\":512}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.SOCHoldState",
@@ -811,9 +891,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":400}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "driving.acceleration",
@@ -821,9 +902,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"acceleration\":{\"lateral\":0.16,\"longitudinal\":0.03}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.acceleratorPedal",
@@ -831,9 +913,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.averageConsumption",
@@ -841,9 +924,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"averageConsumption\":{\"averageConsumption1\":5.9,\"averageConsumption2\":6.6,\"unit\":1}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.averageSpeed",
@@ -851,9 +935,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"averageSpeed\":{\"averageSpeed1\":52.9,\"averageSpeed2\":31.6,\"unit\":1}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.brakeContact",
@@ -861,9 +946,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"brakeContact\":23}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.clutchPedal",
@@ -871,9 +957,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.displayRangeElectricVehicle",
@@ -883,7 +970,8 @@
       "aaidriveCarInfoUi": true,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "driving.drivingStyle",
@@ -891,9 +979,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"drivingStyle\":{\"accelerate\":0.0,\"brake\":0.0,\"shift\":0.0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.ecoRange",
@@ -901,9 +990,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"ecoRange\":828}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.ecoRangeWon",
@@ -911,9 +1001,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"ecoRangeWon\":0.0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.ecoTip",
@@ -923,7 +1014,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "driving.electricalPowerDistribution",
@@ -933,7 +1025,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "driving.envLearning",
@@ -941,9 +1034,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "driving.gear",
@@ -952,8 +1046,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"gear\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.keyNumber",
@@ -961,9 +1056,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"keyNumber\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.keyPosition",
@@ -971,9 +1067,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.laneBoundaries",
@@ -981,9 +1078,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"laneBoundaries\":{}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "driving.laneBoundariesLoFrq",
@@ -991,9 +1089,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"laneBoundariesFrontLowFrq\":{}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "driving.laneChange",
@@ -1001,9 +1100,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"laneChange\":{}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "driving.mode",
@@ -1011,9 +1111,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"mode\":4}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"mode\":3}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.mode35up",
@@ -1021,9 +1122,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "driving.odometer",
@@ -1031,9 +1133,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"odometer\":144466}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.orInfo",
@@ -1041,9 +1144,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"orInfo\":15}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.orNPITextMessage",
@@ -1051,9 +1155,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"orNPITextMessage\":7}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.parkingBrake",
@@ -1061,9 +1166,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"parkingBrake\":-1}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"parkingBrake\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.rsConfigStatus",
@@ -1071,9 +1177,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"rsConfigStatus\":{\"CountryCodingSpeedSigns\":15,\"UnitSpeedLimit\":3}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.shiftIndicator",
@@ -1082,8 +1189,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"shiftIndicator\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.signRecognitionFrontCamera",
@@ -1091,9 +1199,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "EMPTY"
     },
     {
       "propertyName": "driving.sliActualSpeedLimitInfo",
@@ -1101,9 +1210,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"sliActualSpeedLimitInfo\":{\"actualClearingSpeedLimit\":3,\"actualSpeedLimit\":255}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "driving.sliNextSpeedLimitRecognition",
@@ -1111,9 +1221,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"sliNextSpeedLimitRecognition\":{\"nextClearingSpeedLimit\":3,\"nextSpeedLimit\":255}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "driving.sliTextMessage",
@@ -1121,9 +1232,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"sliTextMessage\":7}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.speedActual",
@@ -1132,8 +1244,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"speedActual\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.speedDisplayed",
@@ -1141,9 +1254,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"speedDisplayed\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "driving.steeringWheel",
@@ -1151,9 +1265,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"steeringWheel\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"steeringWheel\":{\"angle\":16.7,\"speed\":-0.0,\"error\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "driving.trafficSignInfo1",
@@ -1161,9 +1276,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.trafficSignInfo2",
@@ -1171,9 +1287,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.trafficSignInfo3",
@@ -1181,9 +1298,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.trafficSignInfo4",
@@ -1191,9 +1309,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "driving.trafficSignInfoVisibility",
@@ -1201,9 +1320,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"trafficSignInfoVisibility\":3}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.RPMSpeed",
@@ -1211,9 +1331,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"RPMSpeed\":831}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"RPMSpeed\":830}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.consumption",
@@ -1221,9 +1342,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"consumption\":39769}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.electricVehicleMode",
@@ -1233,7 +1355,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "engine.info",
@@ -1241,9 +1364,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"numberOfGears\":6,\"numberOfCylinders\":4,\"fuelType\":6,\"gearboxType\":0,\"displacement\":2000}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"info\":{\"numberOfGears\":6,\"numberOfCylinders\":4,\"fuelType\":6,\"gearboxType\":0,\"displacement\":2000}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.rangeCalc",
@@ -1253,7 +1377,8 @@
       "aaidriveCarInfoUi": true,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "engine.status",
@@ -1261,9 +1386,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"status\":2}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.temperature",
@@ -1271,9 +1397,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"engine\":68,\"oil\":67}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"temperature\":{\"engine\":80,\"oil\":86}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "engine.torque",
@@ -1281,9 +1408,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"torque\":-1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.descriptionCurrentSource",
@@ -1291,9 +1419,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.blurayMemory",
@@ -1301,9 +1430,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.chapterList",
@@ -1311,9 +1441,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.colorButtonColorList",
@@ -1321,9 +1452,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.controlCurrentSource",
@@ -1333,7 +1465,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.drive.controlPlayback",
@@ -1343,7 +1476,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.drive.coverArt",
@@ -1351,9 +1485,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.language",
@@ -1361,9 +1496,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.mediabrowsing",
@@ -1371,9 +1507,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.pipSuppress",
@@ -1381,9 +1518,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.playList",
@@ -1393,7 +1531,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.drive.random",
@@ -1401,9 +1540,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.statusCurrentSource",
@@ -1411,9 +1551,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.statusMetaInfo",
@@ -1421,9 +1562,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.statusPlayback",
@@ -1431,9 +1573,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.subtitle",
@@ -1441,9 +1584,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.drive.videoAngle",
@@ -1451,9 +1595,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.md.browsingCapabilities",
@@ -1461,9 +1606,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.md.controlPlayback",
@@ -1473,7 +1619,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.md.coverArt",
@@ -1481,9 +1628,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.md.mediabrowsing",
@@ -1491,9 +1639,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.md.playList",
@@ -1503,7 +1652,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.md.playingCapabilities",
@@ -1511,9 +1661,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.md.random",
@@ -1521,9 +1672,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.md.statusCurrentSource",
@@ -1531,9 +1683,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.md.statusMetaInfo",
@@ -1541,9 +1694,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.md.statusPlayback",
@@ -1551,9 +1705,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.mediabrowsing",
@@ -1563,7 +1718,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.multimedia",
@@ -1571,9 +1727,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.radioFrequency",
@@ -1581,9 +1738,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.radioStation",
@@ -1591,9 +1749,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.rhmi.coverArt",
@@ -1603,7 +1762,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.rhmi.providerLogo",
@@ -1613,7 +1773,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.rhmi.statusCurrentSource",
@@ -1623,7 +1784,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.rhmi.statusMetaInfo",
@@ -1633,7 +1795,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.statusAllowedSources",
@@ -1641,9 +1804,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.statusAvailableSources",
@@ -1651,9 +1815,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.tuner.coverArt",
@@ -1661,9 +1826,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.tuner.epgEvent",
@@ -1671,9 +1837,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.tuner.info",
@@ -1681,9 +1848,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.tuner.playList",
@@ -1693,7 +1861,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.tuner.signalQuality",
@@ -1701,9 +1870,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.tuner.statusCurrentSource",
@@ -1711,9 +1881,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.tuner.statusMetaInfo",
@@ -1721,9 +1892,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.tuner.statusPlayback",
@@ -1731,9 +1903,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.controlCurrentSource",
@@ -1743,7 +1916,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.video.epgEvent",
@@ -1751,9 +1925,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.language",
@@ -1761,9 +1936,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.playList",
@@ -1773,7 +1949,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "entertainment.video.signalQuality",
@@ -1781,9 +1958,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.video.stationScan",
@@ -1791,9 +1969,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.video.statusCurrentSource",
@@ -1801,9 +1980,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.statusMetaInfo",
@@ -1811,9 +1991,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.video.statusPlayback",
@@ -1821,9 +2002,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.video.subtitle",
@@ -1831,9 +2013,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.teletext",
@@ -1841,9 +2024,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "hmi.displayControl",
@@ -1851,9 +2035,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "hmi.graphicalContext",
@@ -1861,9 +2046,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"visibleContext\":20,\"focusIndex\":884,\"listIndex\":1,\"widgetType\":\"LT_Button_1Row_1CheckLeft_1IconLeft\",\"menuTitle\":\"Media/Radio\",\"appType\":\"1\",\"shiftDirections\":\"L\",\"scrollDirectio",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "hmi.httpTransfer",
@@ -1871,9 +2057,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "hmi.iDrive",
@@ -1881,9 +2068,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"iDrive\":5}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "hmi.seeAllInfo",
@@ -1891,9 +2079,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "EMPTY"
     },
     {
       "propertyName": "hmi.spellerInput",
@@ -1903,7 +2092,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "hmi.statistic",
@@ -1913,7 +2103,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "hmi.tts",
@@ -1921,9 +2112,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "hmi.videolock",
@@ -1931,9 +2123,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "mmi.rseAccess",
@@ -1941,9 +2134,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "navigation.GPSExtendedInfo",
@@ -1951,9 +2145,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "navigation.GPSPosition",
@@ -1961,9 +2156,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"latitude\":47.940803,\"longitude\":10.30222,\"altitude\":657,\"heading\":180.0,\"speed\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "navigation.currentPositionCountry",
@@ -1971,9 +2167,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.currentPositionDetailedInfo",
@@ -1981,9 +2178,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.finalDestination",
@@ -1993,7 +2191,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "navigation.finalDestinationDetailedInfo",
@@ -2001,9 +2200,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.getCABUrl",
@@ -2011,9 +2211,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "navigation.guidanceStatus",
@@ -2021,9 +2222,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"guidanceStatus\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.infoToFinalDestination",
@@ -2031,9 +2233,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.infoToNextDestination",
@@ -2041,9 +2244,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.mapFeature",
@@ -2051,9 +2255,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.naviguidanceinfo",
@@ -2061,9 +2266,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.nextDestination",
@@ -2073,7 +2279,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "navigation.nextDestinationDetailedInfo",
@@ -2081,9 +2288,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineAppInformation",
@@ -2093,7 +2301,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.CountryInformation",
@@ -2101,9 +2310,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.IntermodalInformation",
@@ -2111,9 +2321,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.IntermodalRouteChange",
@@ -2121,9 +2332,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.IntermodalRouteInfo",
@@ -2131,9 +2343,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.OnlineSearch",
@@ -2141,9 +2354,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.POIEnrichment",
@@ -2151,9 +2365,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.PictureOnDestination",
@@ -2161,9 +2376,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.RouteInfoUploadBrowser",
@@ -2171,9 +2387,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.onlineStartUseCase.TripChoiceHMI",
@@ -2181,9 +2398,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.poiCategorySearch",
@@ -2191,9 +2409,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.requestJourneys",
@@ -2201,9 +2420,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.routeElapsedInfo",
@@ -2211,9 +2431,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.showDestination",
@@ -2221,9 +2442,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.triplist",
@@ -2231,9 +2453,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation.units",
@@ -2241,9 +2464,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "navigation_GPSRawData",
@@ -2251,9 +2475,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":400}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "rhmi.lumValues",
@@ -2261,9 +2486,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "sensors.PDCRangeFront",
@@ -2271,9 +2497,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"PDCRangeFront\":{\"outLeft\":254,\"left\":254,\"middleLeft\":254,\"middleRight\":254,\"right\":254,\"outRight\":254}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.PDCRangeFront2",
@@ -2283,7 +2510,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "sensors.PDCRangeRear",
@@ -2291,9 +2519,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"PDCRangeRear\":{\"outLeft\":254,\"left\":149,\"middleLeft\":131,\"middleRight\":132,\"right\":132,\"outRight\":254}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.PDCRangeRear2",
@@ -2303,7 +2532,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "sensors.PDCStatus",
@@ -2311,9 +2541,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"PDCStatus\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.SOCBatteryHybrid",
@@ -2321,9 +2552,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"SOCBatteryHybrid\":255.0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "sensors.battery",
@@ -2331,9 +2563,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"battery\":38}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"battery\":41}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.batteryTemp",
@@ -2343,7 +2576,8 @@
       "aaidriveCarInfoUi": true,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "sensors.childSafetyLock",
@@ -2353,7 +2587,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "sensors.doors",
@@ -2361,9 +2596,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"doors\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"doors\":{\"driver\":0,\"passenger\":0,\"driverRear\":0,\"passengerRear\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.fuel",
@@ -2371,9 +2607,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"range\":187,\"reserve\":0,\"tanklevel\":11}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"fuel\":{\"range\":742,\"reserve\":0,\"tanklevel\":45}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.lid",
@@ -2381,9 +2618,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"lid\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.seatOccupiedDriver",
@@ -2391,9 +2629,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatOccupiedDriver\":4}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.seatOccupiedPassenger",
@@ -2401,9 +2640,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatOccupiedPassenger\":0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.seatOccupiedRearLeft",
@@ -2411,9 +2651,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatOccupiedRearLeft\":4}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.seatOccupiedRearRight",
@@ -2421,9 +2662,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"seatOccupiedRearRight\":4}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.seatbelt",
@@ -2431,9 +2673,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"seatbelt\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"seatbelt\":{\"driverFront\":0,\"passengerFront\":0,\"driverRear\":0,\"passengerRear\":0,\"centerRear\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.temperatureExterior",
@@ -2441,9 +2684,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"temperatureExterior\":5.0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"temperatureExterior\":0.0}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.temperatureInterior",
@@ -2451,9 +2695,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"temperatureInterior\":20.8}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"temperatureInterior\":13.2}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.tirePressureWarning",
@@ -2461,9 +2706,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"tirePressureWarning\":{\"status\":0}}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "sensors.trunk",
@@ -2472,8 +2718,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"trunk\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "specialvehicle.menucontrol",
@@ -2481,9 +2728,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"error\":401}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "ERROR"
     },
     {
       "propertyName": "vehicle.country",
@@ -2491,9 +2739,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"country\":4}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "{\"country\":3}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "vehicle.dayNightChangeOver",
@@ -2501,9 +2750,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredExample": "{\"dayNightChangeOver\":1}",
+      "measuredSource": "session-20261216-080626",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "vehicle.fasStatus",
@@ -2513,7 +2763,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.fastCharging",
@@ -2523,7 +2774,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.interactionDetection",
@@ -2533,7 +2785,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.language",
@@ -2542,8 +2795,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"language\":1}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredSource": "session-20261216-075256",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "vehicle.partType",
@@ -2553,7 +2807,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.partialNetworkRequest",
@@ -2563,7 +2818,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.powerStateHeadUnit",
@@ -2571,9 +2827,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"powerStateHeadUnit\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.statePWF",
@@ -2581,9 +2838,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"statePWF\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.systemTime",
@@ -2591,9 +2849,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"systemTime\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.time",
@@ -2601,9 +2860,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"time\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.type",
@@ -2611,9 +2871,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"type\":15}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.unitSpeed",
@@ -2621,9 +2882,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"unitSpeed\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.units",
@@ -2631,9 +2893,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"units\":0}",
-      "measuredSource": "session-20261212-135440",
-      "measuredOutcome": "RESPONSE"
+      "measuredExample": "OPEN",
+      "measuredSource": null,
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     },
     {
       "propertyName": "vehicle.userTimeZone",
@@ -2643,7 +2906,8 @@
       "aaidriveCarInfoUi": false,
       "measuredExample": "OPEN",
       "measuredSource": null,
-      "measuredOutcome": "OPEN"
+      "measuredOutcome": "OPEN",
+      "measuredClass": "OPEN"
     }
   ]
 }

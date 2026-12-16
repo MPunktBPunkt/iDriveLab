@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 import java.security.MessageDigest
 
@@ -53,7 +53,7 @@ data class SasOemDiagnostics(
     }
 }
 
-internal fun sha256Prefix(bytes: ByteArray): String {
+fun sha256Prefix(bytes: ByteArray): String {
     val digest = MessageDigest.getInstance("SHA-256").digest(bytes)
     return digest.take(8).joinToString("") { "%02x".format(it) }
 }

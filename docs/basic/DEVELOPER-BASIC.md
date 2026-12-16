@@ -7,8 +7,12 @@ Zum Testen immer nur einen Fahrzeugclient gleichzeitig betreiben.
 
 **Funktionsgrenze:** Basic erkennt die installierte myBMW-App und prüft den lokalen
 Tunnel. Eine grüne Anzeige verlangt eine bestätigte Anmeldung. Für die neue App-ID
-liegt kein freigegebener Anmeldeclient im Quellbaum. Ohne diesen endet ein offener
-Tunnel mit „Nicht angemeldet“. Die erfolgreichen F20-Aufnahmen stammen von Lab.
+liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem dieselbe
+**TCP-Etch-SAS-Kette** wie iDriveLab (`MyBmwTunnelSas`: `sas_certificate` → Challenge →
+`signChallenge` über myBMW → `sas_login` auf dem bereits geöffneten Tunnel-Socket).
+Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
+`~/idrive-lab/dist/sas-app.p7b` in Assets). Ohne OEM-Signatur für `lab.idrive.basic`
+bleibt AUTHENTICATED auf dem F20 **unbelegt**. Die erfolgreichen F20-Aufnahmen stammen von Lab.
 Sie sind kein Abnahmetest für Basic. Es gibt aktuell keine Basic-Fahrtaufzeichnung,
 keine direkte Bluetooth-Verbindung, keinen CDS-Abruf und kein Fahrzeugmenü in Basic.
 

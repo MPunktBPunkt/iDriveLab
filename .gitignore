@@ -22,3 +22,4 @@ app/src/main/assets/secrets/
 # Ad-hoc captures at repo root only; checked-in examples live under docs/examples/reference-sessions/
 /session-*/
 __pycache__/
+app-basic/src/main/assets/secrets/

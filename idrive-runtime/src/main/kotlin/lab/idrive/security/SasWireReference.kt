@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 /**
  * Field reference constants from [docs/examples/b3-gateb-sas-wire-reference.json].

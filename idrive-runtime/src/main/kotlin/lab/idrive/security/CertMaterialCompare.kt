@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 /**
  * Forensic comparison of OEM getCertificates vs loadAppCert material (no raw certs in logs).

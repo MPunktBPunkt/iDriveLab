@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 /**
  * One certificate construction path for a given OEM [appName] and security handle.

@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 data class CertProbeRow(
     val appName: String,

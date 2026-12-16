@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 import android.content.Context
 import android.content.Intent

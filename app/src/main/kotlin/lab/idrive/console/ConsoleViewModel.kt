@@ -49,11 +49,12 @@ import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
 import lab.idrive.domain.CdsSubscribeCadence
 import lab.idrive.domain.ProbePlan
-import lab.idrive.console.security.CertReferenceCompare
-import lab.idrive.console.security.SasWireReference
-import lab.idrive.console.security.CertStrategy
-import lab.idrive.console.security.OemSecurityBridge
-import lab.idrive.console.security.WireQueuePlanner
+import lab.idrive.security.CertReferenceCompare
+import lab.idrive.security.SasWireReference
+import lab.idrive.security.CertStrategy
+import lab.idrive.security.OemSecurityBridge
+import lab.idrive.security.WireQueuePlanner
+import lab.idrive.security.sha256Prefix
 import lab.idrive.console.ui.appendChartPoint
 import lab.idrive.console.ui.extractChartSample
 import lab.idrive.protocol.bcl.BclPhoneBootstrap
@@ -550,13 +551,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 "challengeHex" to challengeHex,
                 "challengeSource" to challengeSource,
                 "responseByteLength" to signature.size.toString(),
-                "responseSha256Prefix" to lab.idrive.console.security.sha256Prefix(signature),
+                "responseSha256Prefix" to sha256Prefix(signature),
                 "responseHex" to responseHex,
                 "localOnly" to "true",
             ) + certDiagnostics(),
         )
         return LocalSignResult(
-            summary = "OK ${signature.size} B · SHA ${lab.idrive.console.security.sha256Prefix(signature)}…",
+            summary = "OK ${signature.size} B · SHA ${sha256Prefix(signature)}…",
             responseHex = responseHex,
         )
     }
@@ -1944,7 +1945,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         mergeSasMaterialFromCert(
             cert = cert,
             certSha256Prefix = active?.certSha256Prefix
-                ?: lab.idrive.console.security.sha256Prefix(cert),
+                ?: sha256Prefix(cert),
             certByteLength = cert.size,
             strategyId = active?.strategyId.orEmpty(),
             appNameUsed = active?.appName.orEmpty(),
@@ -2800,7 +2801,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     event.semantic.filterKeys { it in setOf("challengeHex", "challengeLength", "resultKind") } +
                         strategyMeta +
                         if (challengeBytes != null) {
-                            mapOf("challengeSha256Prefix" to lab.idrive.console.security.sha256Prefix(challengeBytes))
+                            mapOf("challengeSha256Prefix" to sha256Prefix(challengeBytes))
                         } else {
                             emptyMap()
                         },
@@ -2843,7 +2844,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                             mapOf(
                                 "responseByteLength" to signature.size.toString(),
                                 "responseSha256Prefix" to
-                                    lab.idrive.console.security.sha256Prefix(signature),
+                                    sha256Prefix(signature),
                                 "responseHex" to responseHex,
                             ),
                     )

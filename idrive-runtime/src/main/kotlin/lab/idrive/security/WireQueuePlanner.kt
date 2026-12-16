@@ -1,4 +1,4 @@
-package lab.idrive.console.security
+package lab.idrive.security
 
 /**
  * Pure selection for vehicle SAS wire attempts. [fieldKitMandatory] is a hard contract:

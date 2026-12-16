@@ -35,14 +35,44 @@ object RhmiCalls {
         rhmiHandle: Int,
         descriptionXml: ByteArray,
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = rhmiSetResource(messageId, rhmiHandle, descriptionXml, RhmiResourceType.DESCRIPTION, encoding)
+
+    fun rhmiCheckResource(
+        messageId: Long,
+        rhmiHandle: Int,
+        md5Hash: ByteArray,
+        size: Int,
+        type: RhmiResourceType,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_checkResource"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                field("hash") to EtchBytes.encode(md5Hash),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                field("size") to EtchInts.encode(size.toLong()),
+                field("name") to EtchStrings.encode(""),
+                field("type") to EtchNested.encodeEnum(rhmiResourceType, type.enumHash()),
+            ),
+        ),
+        encoding,
+    )
+
+    fun rhmiSetResource(
+        messageId: Long,
+        rhmiHandle: Int,
+        data: ByteArray,
+        type: RhmiResourceType,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
     ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("rhmi_setResource"),
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
-                field("data") to EtchBytes.encode(descriptionXml),
-                field("type") to EtchNested.encodeEnum(rhmiResourceType, resourceDescription),
+                field("data") to EtchBytes.encode(data),
+                field("type") to EtchNested.encodeEnum(rhmiResourceType, type.enumHash()),
             ),
         ),
         encoding,
