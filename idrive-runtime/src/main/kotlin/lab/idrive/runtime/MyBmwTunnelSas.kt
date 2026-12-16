@@ -50,7 +50,8 @@ class MyBmwTunnelSas(context: Context) {
                                 }
                             }
                             "_result_sas_login" -> {
-                                loginOk.set(item.semantic["authOutcome"] == "authenticated")
+                                val outcome = item.semantic["authOutcome"]
+                                loginOk.set(outcome == "accepted" || outcome == "authenticated")
                             }
                         }
                     }

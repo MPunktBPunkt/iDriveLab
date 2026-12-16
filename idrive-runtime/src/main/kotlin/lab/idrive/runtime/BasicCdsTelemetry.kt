@@ -105,7 +105,6 @@ internal suspend fun runBasicCdsTelemetry(
             for (item in items) {
                 ensureActive()
                 if (item.name != "cds_onPropertyChangedEvent") continue
-                if (item.semantic["ident"] == "0") continue
                 val name = item.semantic["propertyName"] ?: continue
                 val raw = item.semantic["propertyValue"].orEmpty()
                 updateTelemetry(telemetry, name, raw)
