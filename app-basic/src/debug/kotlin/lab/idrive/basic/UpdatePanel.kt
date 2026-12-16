@@ -75,7 +75,8 @@ internal fun UpdatePanel(onAccent: (Accent) -> Unit) {
                     message = R.string.updated
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (failure: Exception) {
+                    android.util.Log.w("BasicUpdate", "SFTP update failed", failure)
                     message = R.string.update_failed
                 } finally {
                     busy = false

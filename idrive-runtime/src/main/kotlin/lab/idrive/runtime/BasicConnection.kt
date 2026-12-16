@@ -2,7 +2,9 @@ package lab.idrive.runtime
 
 import android.content.Context
 import android.content.pm.PackageManager
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.net.Socket
 
 enum class ConnectionState {
@@ -11,12 +13,15 @@ enum class ConnectionState {
 
 class BasicConnection(context: Context) {
     private val application = context.applicationContext
+    private val telemetryState = MutableStateFlow(CarTelemetry())
     private val loop = TunnelLoop(
         myBmwAvailable = { application.packageManager.hasMyBmw() },
         login = application as? MyBmwLogin,
+        telemetry = telemetryState,
     )
 
     val state: StateFlow<ConnectionState> = loop.state
+    val telemetry: StateFlow<CarTelemetry> = telemetryState.asStateFlow()
 
     /** One owner at a time. Cancel and join the caller to release the tunnel. */
     suspend fun run() = loop.run()

@@ -78,6 +78,18 @@ fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Uni
                         Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
                     } else {
                         CarIllustration(if (state.authenticated) Color(0xFF52F3B7) else accent.color)
+                        DriveGauges(
+                            telemetry = state.telemetry,
+                            accent = accent.color,
+                            live = state.authenticated,
+                        )
+                        if (state.authenticated && !state.telemetry.hasAny) {
+                            Text(
+                                stringResource(R.string.telemetry_waiting),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                         ConnectionControls(state, retry, toggleBackground)
                     }
                 }

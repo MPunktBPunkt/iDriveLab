@@ -33,6 +33,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        // Bind alone can be deferred on some OEM builds; starting keeps the tunnel loop alive.
+        startService(Intent(this, CarService::class.java))
         model.bind(applicationContext)
     }
 

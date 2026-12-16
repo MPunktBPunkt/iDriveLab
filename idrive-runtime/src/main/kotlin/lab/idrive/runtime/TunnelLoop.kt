@@ -25,6 +25,7 @@ import java.net.SocketTimeoutException
 internal class TunnelLoop(
     private val myBmwAvailable: () -> Boolean,
     private val login: MyBmwLogin?,
+    private val telemetry: MutableStateFlow<CarTelemetry>? = null,
     private val newSocket: () -> Socket = { Socket(Proxy.NO_PROXY) },
     private val retryMs: Long = 3_000,
     private val loginTimeoutMs: Long = 15_000,
@@ -91,14 +92,21 @@ internal class TunnelLoop(
         status.value = ConnectionState.AUTHENTICATED
         try {
             socket.closeOnCancellation {
-                val input = socket.getInputStream()
-                val discard = ByteArray(4096)
-                while (currentCoroutineContext().isActive && input.read(discard) != -1) {
-                    // Only observe EOF. Do not retain, decode or record traffic.
+                val live = telemetry
+                if (live != null) {
+                    runBasicCdsTelemetry(socket, live)
+                } else {
+                    val input = socket.getInputStream()
+                    val discard = ByteArray(4096)
+                    while (currentCoroutineContext().isActive && input.read(discard) != -1) {
+                        // observe EOF only
+                    }
                 }
             }
         } catch (_: IOException) {
             currentCoroutineContext().ensureActive()
+        } finally {
+            telemetry?.value = CarTelemetry()
         }
         return ConnectionState.WAITING_CAR
     }

@@ -33,4 +33,18 @@
     <string name="updated">Appearance updated</string>
     <string name="update_failed">Update failed. Check the host key, credentials and file format.</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
+    <string name="gauge_rpm">Engine speed</string>
+    <string name="gauge_speed">Speed</string>
+    <string name="gauge_fuel">Fuel</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="fuel_level">%1$d%%</string>
+    <string name="fuel_range">%1$d km range</string>
+    <string name="gauge_consumption">Consumption</string>
+    <string name="consumption_1">Avg. 1</string>
+    <string name="consumption_2">Avg. 2</string>
+    <string name="unit_l100km">L/100 km</string>
+    <string name="value_unknown">—</string>
+    <string name="telemetry_hint">Gauges are placeholders until login shows authenticated.</string>
+    <string name="telemetry_waiting">Logged in — waiting for first vehicle data (CDS) …</string>
 </resources>

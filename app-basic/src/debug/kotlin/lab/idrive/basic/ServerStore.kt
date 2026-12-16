@@ -18,13 +18,14 @@ internal class ServerStore(context: Context) {
 
     fun read(): Server {
         val defaults = Server()
-        return Server(
+        val loaded = Server(
             host = preferences.getString("host", null).orEmpty(),
             port = preferences.getString("port", null) ?: defaults.port,
             user = preferences.getString("user", null).orEmpty(),
             hostKey = preferences.getString("host_key", null).orEmpty(),
-            path = preferences.getString("path", null) ?: defaults.path
+            path = preferences.getString("path", null) ?: defaults.path,
         )
+        return LabServerDefaults.applyIfEmpty(loaded)
     }
 
     fun save(server: Server) {

@@ -34,4 +34,18 @@
     <string name="updated">Darstellung aktualisiert</string>
     <string name="update_failed">Update fehlgeschlagen. Prüfe Hostschlüssel, Zugang und Dateiformat.</string>
     <string name="storage_failed">Geschützter Speicher nicht verfügbar. Es wurden keine Einstellungen übernommen.</string>
+    <string name="gauge_rpm">Drehzahl</string>
+    <string name="gauge_speed">Geschwindigkeit</string>
+    <string name="gauge_fuel">Tank</string>
+    <string name="unit_rpm">U/min</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="fuel_level">%1$d %%</string>
+    <string name="fuel_range">%1$d km Reichweite</string>
+    <string name="gauge_consumption">Verbrauch</string>
+    <string name="consumption_1">Ø 1</string>
+    <string name="consumption_2">Ø 2</string>
+    <string name="unit_l100km">l/100 km</string>
+    <string name="value_unknown">—</string>
+    <string name="telemetry_hint">Grafiken sind Platzhalter bis die Anmeldung am Fahrzeug grün ist.</string>
+    <string name="telemetry_waiting">Angemeldet — warte auf erste Fahrzeugdaten (CDS) …</string>
 </resources>

@@ -15,7 +15,9 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lab.idrive.runtime.BasicConnection
+import lab.idrive.runtime.CarTelemetry
 import lab.idrive.runtime.ConnectionState
+import kotlinx.coroutines.flow.StateFlow
 
 class CarService : Service() {
     private val scope = MainScope()
@@ -24,6 +26,7 @@ class CarService : Service() {
     private val continuing = MutableStateFlow(false)
     val background = continuing.asStateFlow()
     val state get() = connection.state
+    val telemetry: StateFlow<CarTelemetry> get() = connection.telemetry
 
     inner class LocalBinder : Binder() {
         val service get() = this@CarService

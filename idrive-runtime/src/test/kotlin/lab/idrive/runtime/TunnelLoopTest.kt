@@ -27,6 +27,7 @@ class TunnelLoopTest {
             myBmwAvailable = { checked.complete(Unit); false },
             login = null,
             newSocket = { throw AssertionError("Unexpected connection") },
+            telemetry = null,
         )
         loop.exercise {
             checked.await()
@@ -37,7 +38,11 @@ class TunnelLoopTest {
     @Test
     fun `only the five local ports are tried and failed sockets are closed`() {
         val sockets = mutableListOf<FakeSocket>()
-        val loop = TunnelLoop({ true }, null, { FakeSocket(refuse = true).also(sockets::add) })
+        val loop = TunnelLoop(
+            { true },
+            null,
+            newSocket = { FakeSocket(refuse = true).also(sockets::add) },
+        )
         loop.exercise {
             loop.state.first { it == ConnectionState.WAITING_CAR }
             assertEquals((4004..4008).toList(), sockets.map { it.endpoint.port })
@@ -48,7 +53,7 @@ class TunnelLoopTest {
     @Test
     fun `missing client closes without reading or writing`() {
         val socket = FakeSocket()
-        val loop = TunnelLoop({ true }, null, { socket })
+        val loop = TunnelLoop({ true }, null, newSocket = { socket })
         loop.exercise { job ->
             loop.state.first { it == ConnectionState.ERROR }
             assertTrue(socket.isClosed)
@@ -61,7 +66,7 @@ class TunnelLoopTest {
     fun `denial ends the attempt and does not try other ports`() {
         val socket = FakeSocket()
         var calls = 0
-        val loop = TunnelLoop({ true }, MyBmwLogin { calls++; false }, { socket })
+        val loop = TunnelLoop({ true }, MyBmwLogin { calls++; false }, newSocket = { socket })
         loop.exercise {
             loop.state.first { it == ConnectionState.ERROR }
             assertEquals(1, calls)
@@ -75,7 +80,7 @@ class TunnelLoopTest {
         val loop = TunnelLoop(
             { true },
             MyBmwLogin { it.getInputStream().read(); true },
-            { socket },
+            newSocket = { socket },
             loginTimeoutMs = 200,
         )
         loop.exercise {
@@ -87,7 +92,7 @@ class TunnelLoopTest {
     @Test
     fun `interrupted login closes the socket and requires explicit retry`() {
         val socket = FakeSocket()
-        val loop = TunnelLoop({ true }, MyBmwLogin { throw SocketException() }, { socket })
+        val loop = TunnelLoop({ true }, MyBmwLogin { throw SocketException() }, newSocket = { socket })
         loop.exercise {
             loop.state.first { it == ConnectionState.ERROR }
             assertTrue(socket.isClosed)
@@ -109,7 +114,7 @@ class TunnelLoopTest {
             }
             calls.add(socket)
         }
-        val loop = TunnelLoop({ true }, client, { sockets.removeFirst() }, retryMs = 1)
+        val loop = TunnelLoop({ true }, client, newSocket = { sockets.removeFirst() }, retryMs = 1)
         loop.exercise {
             first.readStarted.await()
             assertEquals(ConnectionState.AUTHENTICATED, loop.state.value)

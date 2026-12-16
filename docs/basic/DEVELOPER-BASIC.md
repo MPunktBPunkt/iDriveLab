@@ -14,7 +14,9 @@ Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
 `~/idrive-lab/dist/sas-app.p7b` in Assets). Ohne OEM-Signatur für `lab.idrive.basic`
 bleibt AUTHENTICATED auf dem F20 **unbelegt**. Die erfolgreichen F20-Aufnahmen stammen von Lab.
 Sie sind kein Abnahmetest für Basic. Es gibt aktuell keine Basic-Fahrtaufzeichnung,
-keine direkte Bluetooth-Verbindung, keinen CDS-Abruf und kein Fahrzeugmenü in Basic.
+keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Ab **0.1.1** vier CDS-Werte
+nach AUTHENTICATED (RPM, Geschwindigkeit, Tank/Reichweite) — nur **drei** Properties,
+kein Vollkatalog.
 
 ## Einstieg und Build
 
