@@ -1,28 +1,90 @@
 # RHMI & App Manager
 
-Stand: **0.4.5**. Grafik und DESCRIPTION im Detail: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). Feldlauf 16.12.: [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
+Stand: **Entwicklung nach den F20-Läufen 0.4.4/0.4.5**. Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
+
+Der App Manager (AM) macht einen Eintrag auswählbar. Das Remote Human Machine Interface
+(RHMI) stellt die Oberfläche auf der Head Unit (HU) dar. Eine erfolgreiche Registrierung
+ist weder eine Bestätigung für das Layout noch eine eigene Audioquelle.
+
+## Warum `setResource failed.` vor dem Menü-Tap entscheidend ist
+
+- [075256, Ereignisse](examples/reference-sessions/session-20261216-075256/events.jsonl):
+  `rhmi_create` liefert Handle 21 (Sequenz 81). Die HU lehnt die DESCRIPTION bereits
+  um 07:53:03,066 UTC ab (86). Erst 10,32 s später meldet sie `am_onAppEvent`
+  für `lab.idrive.console` (89). Lokal folgen `labRhmiReady=false` und `hu_menu_blocked`
+  (90–91). Der Rückkanal funktioniert; ein Action-Ack für diesen AM-Callback wäre falsch.
+- [080626, RHMI](examples/reference-sessions/session-20261216-080626/rhmi/events.jsonl):
+  wieder Handle 21 (722), dann 737→785 und 807→872 mit derselben Exception.
+  4119 und 986 Bytes sind Etch-Bodygrößen, nicht die XML-Größen (4063/930 Bytes).
+  Auch die Minimalversion scheitert. Kein `rhmi_initialize`, kein belegter Tap in diesem Lauf.
+  Damit wurde die Anzeige eines Bildes in **keiner** der beiden Aufnahmen getestet.
+
+**Arbeitshypothese:** Die HU akzeptiert nur für die Anwendung freigegebene Ressourcen.
+Der [Quellenvergleich zu `checkResource`, §4](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bimmergestalt-rhmi-checkresource-2026-11-17)
+beschreibt eine nach Ressourcentyp getrennte SHA-256-Freigabeliste (`verifyResource`).
+Die konkrete Freigabeliste und der interne Ablehnungsgrund sind aus den Sessions nicht
+ablesbar. Auch Format, Zuordnung zum Paket und Übertragung bleiben zu prüfen.
+Die B3-Referenz `iDriveSim/fixtures/b3_gateb_20261121/expected/resource_checks.json`
+enthält elf Cache-Treffer und keinen Upload. Sie belegt den Cache-Pfad einer anderen
+Aufzeichnung, **keine** Freigabe für iDriveLab. Die Anmeldung über myBMW bleibt unverändert.
 
 ## Zwei Pfade in iDriveLab
 
-### 1. Legacy „Menü senden“ (Labor / Sim)
+### 1. Historisch: „Menü senden“ (Labor / Sim, kein Fahrzeugablauf)
 
 - `am_create` → Handle → `am_registerApp` + vier `rhmi_setData` auf Musik-Modelle **444–447**, Handle **23** (B3-Spine, `SIMULATOR`/Fremdapp-Beleg).
 - Kein eigenes RHMI-`DESCRIPTION`-Set; kein vollwertiger Medienlisten-Eintrag mit eigener Car-App.
 
-### 2. Auto-HU-Menü & RHMI Shell (0.4.x, F20-Ziel)
+### 2. Auto-HU-Menü: Vertrag für das Fahrzeug
 
 Nach **AUTHENTICATED** (Schalter **Auto-HU-Menü**, Tab **Lab**):
 
-1. **`am_create` / `am_registerApp`** — Eintrag **iDriveLab** in der HU-Liste (Feld OK, A-2026-189).
-2. **`rhmi_create`** mit `RHMIMetaData` (eigene App-ID).
-3. **`rhmi_setResource`** — DESCRIPTION-XML (`assets/lab/rhmi_lab_menu_description.xml` bzw. minimal für Tests).
-4. Warten auf **`_result_rhmi_setResource`** (ab **0.4.2** vor `rhmi_initialize`).
-5. **`rhmi_initialize`**, Event-Handler, **`rhmi_setState`** / Content-Updates.
-6. Screens: Logo (IMAGEDATA), Live-Values (CDS-Anbindung), Control mit `rhmi_ackActionEvent` zurück zur App.
+1. Nur ein für die eigene Anwendung freigegebenes, unverändertes Paket nutzen.
+   Das Map-Muster (DESCRIPTION und IMAGEDB) ist ein Beispiel, keine Lizenz.
+   `assets/lab/rhmi_*description.xml` und die festen Lab-IDs sind Simulator-Testdaten.
+2. AM-Handler und Registrierung von `rhmi_create` unterscheiden. Nur den aktuell
+   zurückgelieferten RHMI-Handle verwenden, niemals 21 oder 23 fest einbauen.
+3. Pro Paketbestandteil (DESCRIPTION, ggf. TEXTDB und IMAGEDB) auf das Ergebnis warten:
+   `boolean rhmi_checkResource(byte[] hash, int handle, int size, string name, RHMIResourceType type)`.
+   `hash` = MD5 der unveränderten Bytes, `size` = deren Länge, `name` = `""`.
+   Bei `true` weiter zum nächsten Bestandteil. **Nur** bei explizitem `false`
+   `void rhmi_setResource(int handle, byte[] data, RHMIResourceType type)` senden und
+   Erfolg abwarten. `setResourceCached` bezeichnet diese Client-Logik, keinen neuen RPC.
+   Cache-Identifikation ist keine Autorisierung.
+4. Erst nach allen Ressourcen `rhmi_initialize` senden. Erst nach dessen Erfolg
+   HMI- und Action-Handler anmelden. Bei Exception, unklarer Antwort oder Linkverlust
+   nicht auf Verdacht fortsetzen. Eine neue Verbindung benötigt neue Handles.
+5. Beim Start den Fokus auf den zur DESCRIPTION passenden State setzen und die
+   gebundenen Modelle aktualisieren. Action-Callbacks separat bestätigen.
+   `exceptionText` und Ergebnisse pro Aufruf prüfen: Schreiben allein beweist keine Anzeige.
 
-Fehler aus der HU erscheinen in `exceptionText` auf `_result_rhmi_*` (Decoder ab 0.4.2).
+### Konfiguration und aktueller Funktionsumfang
 
-**Feldblocker (F20, Dez 2026):** `_result_rhmi_setResource` → **`setResource failed.`** für **Lab-DESCRIPTION** (~4 KiB) und seit **0.4.5** auch für **`rhmi_minimal_description.xml`** (~1 KiB) — Session `20261216-080626`, `LAB_DIAG rhmi_description_fallback` ohne Erfolg. Kein `rhmi_initialize` → Menü-Spinner bei `am_onAppEvent` (0.4.4: `hu_menu_blocked`). **OPEN** in A-2026-189 — nächster Schritt: AAIdrive-Car-App/IMAGEDB/`setResourceCached`.
+[RhmiAssets.kt](../app/src/main/kotlin/lab/idrive/console/lab/RhmiAssets.kt) erwartet
+für `vehicle-bmw` das lokale, nicht mitgelieferte Verzeichnis
+`app/src/main/assets/rhmi-authorized/`. Nur Dateien einsetzen, deren Nutzung
+und Auslieferung für die eigene App erlaubt sind. Die Dateien landen im APK.
+
+- `description.xml`: unveränderte UTF-8-DESCRIPTION, ein `pluginApp` unter
+  `pluginApps`, keine DTD. Das aktuell unterstützte Layout ist bewusst eng gefasst.
+- `layout.properties`: UTF-8, maximal 4096 Bytes, eine Zeile `Name=Wert` pro
+  Eintrag, keine doppelten oder unbekannten Namen. `descriptionSha256` ist die
+  hexadezimale SHA-256-Prüfsumme der lokalen Datei, **keine** Freigabe.
+  `stateId`, `focusEventId`, `textModelId`, `imageModelId` sind positive Ganzzahlen
+  aus genau dieser XML. Der Zielzustand muss Text (Titel oder Label) und Bild binden.
+- `textdb.zip` bzw. `imagedb.zip` nur bei Bedarf mit `textdbSha256` bzw.
+  `imagedbSha256` im selben Manifest. Nicht deklarierte Zusatzdateien werden nicht gesendet.
+
+Fehlt die Zuordnung oder ist sie widersprüchlich, endet der Start lokal mit
+`rhmi_blocked`. Es gibt keinen Fahrzeug-Fallback auf die Lab-XML.
+[RhmiInstallation.kt](../protocol/src/main/kotlin/lab/idrive/protocol/etch/RhmiInstallation.kt)
+wartet pro Schritt auf die passende Antwort (`inReplyTo`, Ergebnistyp und ggf.
+Handle). Die Console setzt ein Zeitlimit von 15 Sekunden pro Schritt.
+Erst nach Bestätigung beider Handler fordert sie beim Menüpfad die AM-Registrierung an.
+Der reine Shell-Aufruf braucht keinen Listeneintrag. Der Fahrzeugpfad zeigt zunächst
+Text und ein lokal erzeugtes JPEG (240 × 100). Beim AM-Start werden Fokus und Inhalte
+erneut angefordert. Eine bedienbare Seitenleiste ist noch **kein** Bestandteil dieses
+Mappings. Unbelegte Fahrzeugaktionen werden nicht als erfolgreich bestätigt.
 
 ## Capabilities
 
@@ -40,9 +102,9 @@ Kein Pixel-genaue HU-Vorschau in der App: `rhmi/resources.json` dokumentiert die
 
 ---
 
-## HU-Menü: gelber Kreis („lädt“) — was die HU erwartet
+## HU-Menü: gelber Kreis („lädt“) — historische Diagnose 0.4.4/0.4.5
 
-**Symptom:** Nach Tipp auf den registrierten Listen-Eintrag **iDriveLab** dreht die HU einen gelb/orangen Fortschrittskreis. Das heißt in der Praxis: die HU hat eine **Remoting-Rückmeldung** vom Telefon erwartet (RHMI/AM sichtbar schalten, Action bestätigen) und bekommt sie nicht rechtzeitig oder nicht in der erwarteten Form.
+**Symptom:** Nach Tipp auf den registrierten Listen-Eintrag **iDriveLab** dreht die HU einen gelb/orangen Fortschrittskreis. Die folgenden Namen, festen IDs und Logmeldungen beschreiben den damaligen Stand und die Lab-XML, nicht die neue Fahrzeugzuordnung.
 
 Es gibt **zwei getrennte Ereignisketten** (oft beides in einer Session):
 
@@ -110,20 +172,16 @@ rg 'rhmi_ackActionEvent|rhmi_setState|rhmi_setData|rhmi_triggerEvent' session-*/
 
 Vergleich mit AAIdrive: **`aaidrive-lab-*`** → `files/lab/remoting-journal.jsonl` (labdbg) listet dieselben Methodennamen chronologisch; Paarung per `compare-aaidrive-idrivelab-inbox.sh`.
 
-### Nächste Schritte (Menü — ohne auf die Fahrt zu warten)
+### Abnahme im Stand
 
-**Nach deiner Session (Priorität):**
-
-1. **Triage** anhand der `rg`-Zeilen oben: Kam **`am_onAppEvent`** beim Kreis? War **`labRhmiReady`** erreichbar (`_result_rhmi_initialize` ok)?
-2. Falls **`am_onAppEvent` ja**, aber kein sichtbarer Screen: **`rhmi_triggerEvent`** (Focus) + optional **`focusEvent`** in DESCRIPTION aus Kit-Beispiel (`IDriveConnectKit/.../ui_layout.xml`) nachziehen.
-3. Falls **`rhmi_onActionEvent` actionId=100** ohne Follow-up: expliziten Zweig wie State **100** + Content-Frames (wie bei `openHuLabSurfaceIfReady`).
-4. **`rhmi_onHmiEvent`** dekodieren (`componentId`, `eventId`) und minimal loggen — Replay gegen AAIdrive journal.
-
-**Code/Protokoll-Backlog (kurz):**
-
-- `RhmiCalls.rhmiTriggerEvent` + Aufruf aus `am_onAppEvent` (State **100**).
-- DESCRIPTION: `focusEvent` an `hmiState` **100** koppeln (nach Kit-Vorbild).
-- Decoder: `AMEvent`-Typ und `appId` strukturiert statt nur `amEventDetail`.
-- Feldziel **A-2026-189** / **C-POST-RHMI-002**: Menüeintrag öffnet RHMI-Lab-Oberfläche ohne Endlos-Spinner.
+1. Zuerst ohne breites CDS-Abo: Paket und Modellzuordnung prüfen, pro Typ Cache-Ergebnis
+   bzw. Upload-Erfolg und danach Initialisierung und Handler belegen. Bei Ablehnung hier stoppen.
+2. Eintrag antippen: AM-Callback, Fokus und zunächst **ein** statisches Bild nachweisen.
+   Ansicht schließen und nochmals öffnen. Sichtbarkeit auf der HU separat bestätigen.
+3. Zielbild, sofern das freigegebene Layout es erlaubt: links „Übersicht“ und „Motor“,
+   rechts eine statische Grafik mit Außentemperatur oder Drehzahl. Für eine bedienbare
+   Liste sind echte Komponenten und Aktionen nötig; gezeichnete Zeilen sind keine Buttons.
+4. Erst danach einen CDS-Wert zuschalten. Bei Fehler, veraltetem Wert oder fehlendem
+   Signal „—“ zeigen. Link trennen und erneut aufbauen; keine alten Handles weiterverwenden.
 
 Operator-Ablauf unverändert: [FIELD-F20-DATA.md](FIELD-F20-DATA.md), [PRODUCT-UI.md](PRODUCT-UI.md) (Auto-HU-Menü).

@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.4** (Dezember 2026).
+Stand App: **0.4.6**, Basic **0.1.0** (Entwicklung, Dezember 2026).
 
 ## Produkt & Feld
 
@@ -52,10 +52,12 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 |----------|--------|
 | [INFRA-SSH-BRIDGE.md](INFRA-SSH-BRIDGE.md) | SFTP Inbox/Dist, Job-Bridge (geplant) |
 
-## iDrive Basic (Planung)
+## iDrive Basic
 
-Modulare Basis-App und Baukasten — noch **nicht** als eigenes Modul implementiert:
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. Die Freigabe für
+den myBMW-Client der neuen App und der Fahrzeugtest stehen noch aus.
 
+- [Entwicklerhandbuch](basic/DEVELOPER-BASIC.md) — Build, Status, Update-Kanäle, Tests und Erweiterungen
 - [`basic/`](basic/) — Vision, Wiederverwendbarkeit Verbindung, Soll-Module, Roadmap
 
 ## Archiv & Beispiele

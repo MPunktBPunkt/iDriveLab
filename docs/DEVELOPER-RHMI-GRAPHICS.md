@@ -1,6 +1,6 @@
 # RHMI-Grafik & Screen Mirroring — Entwicklerleitfaden (eigenständige App)
 
-Stand: **14. Dezember 2026**. Ziel: genug Detail, um **ohne AAIdrive-Quellcode-Lektüre** eine eigene Android-App zu bauen, die der BMW-Head Unit (NBT Evo / „ID6“, F20-Lab) **Bilder und Live-Frames** über **RHMI** anzeigt.
+Stand: **16. Dezember 2026**. Ziel: eigene Inhalte auf einem freigegebenen Layout der BMW-Head Unit (NBT Evo / „ID6“, F20-Lab). Die beiden [Referenz-Sessions](examples/reference-sessions/README.md) enden beim Ressourcen-Upload. Ein sichtbares Bild auf diesem F20 ist noch **nicht** nachgewiesen.
 
 **Scope:** öffentlich dokumentiertes Protokoll (Etch/BMWRemoting), Feldbeweise, Referenzimplementierungen (AAIdrive, IDriveConnectKit). **Kein** offizieller BMW-API-Vertrag; HU-Verhalten kann je nach I-Step / Marke abweichen.
 
@@ -168,7 +168,7 @@ Quelle: `BMWRemoting.etch`, AAIdrive `MusicApp` / `MapApp`, Kit `RHMIApplication
 | --- | --- | --- |
 | 1 | `rhmi_getCapabilities("", 255)` | Display-Größe, `hmi.type`, `vehicle.type` — **vor** Layout (oder aus CarProber-Cache). |
 | 2 | `rhmi_create(token, RHMIMetaData)` | Handle für diese Car-App. `metaData`: `id`, `name`, `vendor`, `VersionInfo`. |
-| 3 | `rhmi_setResource` / `rhmi_setResourceCached` | **DESCRIPTION** = `ui_description.xml` (bytes); oft auch **IMAGEDB** (ZIP), **TEXTDB**. |
+| 3 | `rhmi_setResourceCached` (Client-Logik) | Für jede freigegebene Ressource `rhmi_checkResource`, nur bei `false` hochladen und Annahme abwarten. |
 | 4 | `rhmi_initialize(handle)` | HU parsed XML, allokiert UI-Slots. |
 | 5 | `rhmi_addActionEventHandler` / `rhmi_addHmiEventHandler` | IJog-Wheel, Fokus, Buttons. |
 | 6 | `rhmi_setState` | Aktive „Seite“ zeigen. |
@@ -221,14 +221,29 @@ Die DESCRIPTION ist **kein** optionaler Kosmetik-Upload: sie definiert:
 
 Kit lädt XML via `RHMIApplication.loadFromXML(bytes)` und erzeugt `RHMIModelLive.*`-Proxies.
 
-**Assets-Herkunft:** In Connected/MyBMW-APKs unter  
-`assets/carapplications/<AppName>/rhmi/<brand>/…` und `…/<AppName>.p7b` (siehe `CarAppAssetResources`). AAIdrive kopiert diese Trees beim Build (`external/README.md`).
+**Zwei verschiedene Entwicklungswege:** Im Simulator darf eine eigene XML das Layout
+definieren. Am Fahrzeug nur ein für die eigene App autorisiertes Paket unverändert
+verwenden. Schon Umformatieren ändert die Bytes. Die dokumentierte Freigabeliste
+ist eine mögliche Ursache des Upload-Fehlers, kein durch die Fehlermeldung bestätigter
+Befund. Siehe [Ablauf und Feldbelege](DEVELOPER-RHMI.md).
 
-**Minimalstrategie für eine neue App:**
+**Minimalstrategie für den ersten sichtbaren Frame:**
 
-1. Bestehende DESCRIPTION eines **einfachen** Car-Apps (z. B. smartthings / map / multimedia) als **Vorlage** nehmen (Lizenz beachten).
-2. **Eigene** `RHMIMetaData.id` vergeben (Reverse-DNS), konsistent in XML und Java/Kotlin.
-3. Image-Komponente + `PlainState` identifizieren (AAIdrive `FullImageView.fits(state)` prüft: State mit **Image** + **List**-Komponenten).
+1. Paket vor dem Senden lesen. Einen State mit sichtbarer `image`-Komponente,
+   zugehörigem `raImageModel` und passendem `focusEvent` bestimmen. Die ID des
+   Bildmodells ist weder die Komponenten-ID noch die State-ID.
+2. Nach erfolgreichem Bootstrap auf den App-Start reagieren. Den Ziel-State über
+   das konfigurierte Fokusereignis ansprechen und die Sichtbarkeit prüfen.
+3. Ein kontrastreiches Testbild einmalig als `RHMIResourceData(IMAGEDATA, jpeg)`
+   über `rhmi_setData(handle, imageModelId, value)` senden. Einen Titel separat
+   als String an ein gebundenes `RaDataModel` schreiben. Für beide Antworten prüfen.
+4. Gibt es zusätzlich eine `list`, die linke Spalte mit „Übersicht“ und „Motor“
+   an das zugehörige Listenmodell binden. Auswahl über die zugeordnete Aktion
+   verarbeiten und bestätigen. Fehlt die Liste, zunächst beim Einzelbild bleiben.
+   Position und Größe hängen vom verfügbaren Layout ab.
+5. Erst danach Text oder Grafik aus `sensors.temperatureExterior` bzw. `engine.RPMSpeed`
+   aktualisieren. Gleichbleibende Frames nicht erneut senden; bei Fokusverlust
+   pausieren. Bei ungültigen Daten keine erfundene Null darstellen.
 
 ---
 
@@ -313,6 +328,9 @@ Siehe AAIdrive `AMAppList.kt`, iDriveLab-Parität [AAIDRIVE-PARITY-BACKLOG.md](A
 
 | Symptom | Typische Ursache |
 | --- | --- |
+| `am_onAppEvent` kommt, Spinner bleibt | AM und RHMI getrennt prüfen. Ohne erfolgreichen Bootstrap existiert kein anzeigbarer State. Kein Action-Ack für einen AM-Start. |
+| `setResource failed.` vor `initialize` | Paketfreigabe, Typ, unveränderte Bytes und Zuordnung prüfen. Keine Bildqualität oder Frame-Rate anpassen: Der Bildpfad wurde noch nicht erreicht. |
+| `checkResource` liefert `false` | Cache-Miss, kein Upload-Fehler. Nur den betreffenden autorisierten Bestandteil senden. Bei Timeout oder Exception abbrechen. |
 | `param handle is invalid` auf `rhmi_getCapabilities` | Tunnel offen, aber **kein** gültiges RHMI/SAS (Ping vor Login) — [F20-Feldbericht](lab-results/lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md). |
 | `_result_rhmi_setData` → `ServiceException` | Falsches **modelId**, falscher **Typ**, ImageID=0, State nicht fokussiert, DESCRIPTION passt nicht zur HU. |
 | Kein Bild trotz `setData` | **Focus/State** nicht gesetzt; falsche WIDTH/HEIGHT; Modell nicht an sichtbare **Image**-Komponente gebunden. |
@@ -339,7 +357,7 @@ Decoder-Hinweis: Etch **Tiny-Int**-Bereich muss korrekt sein, sonst erscheinen `
 
 ### Phase C — RHMI-App
 
-- [ ] `ui_description.xml` + optional IMAGEDB.
+- [ ] Autorisiertes Paket samt Modellzuordnung; Cache-Ergebnis oder Upload-Erfolg für jeden Bestandteil.
 - [ ] `rhmi_create` mit **eindeutiger** `metaData.id`.
 - [ ] `rhmi_initialize` + Handler registrieren.
 - [ ] State wählen, Focus-Event implementieren.
