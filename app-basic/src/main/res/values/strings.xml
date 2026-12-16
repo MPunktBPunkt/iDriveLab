@@ -48,4 +48,7 @@
     <string name="value_unknown">—</string>
     <string name="telemetry_hint">Grafiken sind Platzhalter bis die Anmeldung am Fahrzeug grün ist.</string>
     <string name="telemetry_waiting">Angemeldet — warte auf erste Fahrzeugdaten (CDS) …</string>
+    <string name="gauge_gps">GPS-Position</string>
+    <string name="gps_latitude">Breite %1$s</string>
+    <string name="gps_longitude">Länge %1$s</string>
 </resources>

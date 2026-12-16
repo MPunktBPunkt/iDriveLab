@@ -19,7 +19,7 @@ import kotlinx.coroutines.withContext
 import java.net.Socket
 
 /**
- * Minimal CDS subscribe for Basic: RPM, speed, fuel — only after SAS on the myBMW tunnel socket.
+ * Minimal CDS subscribe for Basic gauges — only after SAS on the myBMW tunnel socket.
  */
 internal suspend fun runBasicCdsTelemetry(
     socket: Socket,
@@ -78,6 +78,7 @@ internal suspend fun runBasicCdsTelemetry(
                 "driving.speedActual",
                 "sensors.fuel",
                 "driving.averageConsumption",
+                "navigation.GPSPosition",
             )
             val slowMs = 1_000
             val fastMs = 300
@@ -136,6 +137,13 @@ private fun updateTelemetry(
             prev.copy(
                 consumption1L100 = avg?.litersPer100Km,
                 consumption2L100 = avg?.alternateLitersPer100Km,
+            )
+        }
+        "navigation.GPSPosition" -> {
+            val pos = BasicCdsValues.gpsPosition(raw)
+            prev.copy(
+                gpsLatitude = pos?.latitude,
+                gpsLongitude = pos?.longitude,
             )
         }
         else -> prev

@@ -20,4 +20,18 @@ class BasicCdsValuesTest {
         assertEquals(5.9f, avg?.litersPer100Km)
         assertEquals(6.6f, avg?.alternateLitersPer100Km)
     }
+
+    @Test
+    fun parsesGpsPositionNestedAndFlat() {
+        val nested = BasicCdsValues.gpsPosition(
+            """{"GPSPosition":{"latitude":47.975912,"longitude":10.189416}}""",
+        )
+        assertEquals(47.975912, nested?.latitude ?: 0.0, 1e-6)
+        assertEquals(10.189416, nested?.longitude ?: 0.0, 1e-6)
+        val flat = BasicCdsValues.gpsPosition(
+            """{"latitude":47.940803,"longitude":10.30222,"altitude":657}""",
+        )
+        assertEquals(47.940803, flat?.latitude ?: 0.0, 1e-6)
+        assertEquals(10.30222, flat?.longitude ?: 0.0, 1e-6)
+    }
 }

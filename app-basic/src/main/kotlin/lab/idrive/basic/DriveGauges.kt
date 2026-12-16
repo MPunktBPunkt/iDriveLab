@@ -69,6 +69,47 @@ fun DriveGauges(
             consumption2 = telemetry.consumption2L100,
             accent = tone,
         )
+        val lat = telemetry.gpsLatitude
+        val lon = telemetry.gpsLongitude
+        if (live && lat != null && lon != null) {
+            GpsPositionCard(latitude = lat, longitude = lon, accent = tone)
+        }
+    }
+}
+
+@Composable
+private fun GpsPositionCard(
+    latitude: Double,
+    longitude: Double,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
+    val latText = "%.5f°".format(latitude)
+    val lonText = "%.5f°".format(longitude)
+    Surface(
+        modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(22.dp),
+        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                stringResource(R.string.gauge_gps),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.gps_latitude, latText),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = accent,
+            )
+            Text(
+                stringResource(R.string.gps_longitude, lonText),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                color = accent,
+            )
+        }
     }
 }
 

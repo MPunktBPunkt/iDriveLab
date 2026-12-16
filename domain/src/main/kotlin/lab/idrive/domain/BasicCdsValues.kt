@@ -20,6 +20,19 @@ object BasicCdsValues {
 
     data class Fuel(val tankPercent: Int, val rangeKm: Int)
 
+    data class GpsPosition(val latitude: Double, val longitude: Double)
+
+    fun gpsPosition(raw: String): GpsPosition? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["GPSPosition"] as? JsonObject ?: root
+            val lat = block.double("latitude") ?: return@runCatching null
+            val lon = block.double("longitude") ?: return@runCatching null
+            GpsPosition(lat, lon)
+        }.getOrNull()
+    }
+
     data class AverageConsumption(
         val litersPer100Km: Float,
         val alternateLitersPer100Km: Float?,
@@ -59,6 +72,10 @@ object BasicCdsValues {
 
     private fun JsonObject.int(key: String): Int? = get(key)?.let { el ->
         (el as? JsonPrimitive)?.jsonPrimitive?.intOrNull
+    }
+
+    private fun JsonObject.double(key: String): Double? = get(key)?.let { el ->
+        (el as? JsonPrimitive)?.jsonPrimitive?.doubleOrNull
     }
 
     private fun JsonObject.float(key: String): Float? = get(key)?.let { asFloat(it) }

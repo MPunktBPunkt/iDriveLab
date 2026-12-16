@@ -21,6 +21,11 @@ object CdsSubscribeCadence {
         "driving.acceleratorPedal",
     )
 
+    /** Position updates on a slow cadence; not a one-shot static property. */
+    private val slowExact = setOf(
+        "navigation.GPSPosition",
+    )
+
     private val onceExact = setOf(
         "vehicle.language",
         "vehicle.country",
@@ -47,6 +52,9 @@ object CdsSubscribeCadence {
     )
 
     fun modeFor(propertyName: String): Mode {
+        if (propertyName in slowExact) {
+            return Mode.SLOW
+        }
         if (propertyName in onceExact || oncePrefixes.any { propertyName.startsWith(it) }) {
             return Mode.ONCE
         }
