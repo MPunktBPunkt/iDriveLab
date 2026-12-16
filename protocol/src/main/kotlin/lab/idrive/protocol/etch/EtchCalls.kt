@@ -42,6 +42,8 @@ object EtchFields {
     val actionId: UInt = EtchSdbm.hash("actionId")
     val success: UInt = EtchSdbm.hash("success")
     val state: UInt = EtchSdbm.hash("state")
+    val eventId: UInt = EtchSdbm.hash("eventId")
+    val componentId: UInt = EtchSdbm.hash("componentId")
 }
 
 object EtchStruct {
@@ -69,6 +71,11 @@ data class EtchCallFields(
     val propertyValue: String? = null,
     val ident: String? = null,
     val text: String? = null,
+    val state: Long? = null,
+    val actionId: Long? = null,
+    val eventId: Long? = null,
+    val componentId: Long? = null,
+    val appId: String? = null,
 )
 
 object EtchFieldReader {
@@ -83,6 +90,11 @@ object EtchFieldReader {
             propertyValue = if (propertyName == "vehicle.VIN") null else propertyValue,
             ident = stringField(data, EtchFields.ident),
             text = stringField(data, EtchFields.value),
+            state = intField(data, EtchFields.state),
+            actionId = intField(data, EtchFields.actionId),
+            eventId = intField(data, EtchFields.eventId),
+            componentId = intField(data, EtchFields.componentId),
+            appId = stringField(data, EtchFields.appId),
         )
     }
 

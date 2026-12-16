@@ -14,6 +14,7 @@ import lab.idrive.protocol.etch.EtchStringMap
 import lab.idrive.protocol.etch.EtchStrings
 import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.RhmiCalls
 import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.etch.etchWrap
 import lab.idrive.protocol.etch.syntheticMessageBody
@@ -353,6 +354,8 @@ class MenuAndRegisterTest {
         assertEquals("sas_login", typeOf(loginFrame))
         val caps = SasCalls.rhmiGetCapabilities(3)
         assertEquals("rhmi_getCapabilities", typeOf(caps))
+        val focus = RhmiCalls.rhmiTriggerEvent(4, 7, 1, 100)
+        assertEquals("rhmi_triggerEvent", typeOf(focus))
     }
 
     @Test

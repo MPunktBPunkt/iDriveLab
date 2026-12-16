@@ -63,6 +63,33 @@ object RhmiCalls {
         encoding,
     )
 
+    /**
+     * AAIdrive `FocusEvent.triggerEvent`: arg **0** → target [stateId] (see Kit `RHMIApplicationEtch.triggerHMIEvent`).
+     */
+    fun rhmiTriggerEvent(
+        messageId: Long,
+        rhmiHandle: Int,
+        eventId: Int,
+        targetStateId: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray {
+        val args = EtchNested.encodeIntKeyedMap(
+            mapOf(0 to EtchInts.encode(targetStateId.toLong())),
+        )
+        return etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("rhmi_triggerEvent"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                    EtchFields.eventId to EtchInts.encode(eventId.toLong()),
+                    field("args") to args,
+                ),
+            ),
+            encoding,
+        )
+    }
+
     fun rhmiSetState(
         messageId: Long,
         rhmiHandle: Int,

@@ -1489,10 +1489,36 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             handleBclSideEffects(event)
             if (event.name == "am_onAppEvent") {
                 val detail = event.semantic["amEventDetail"].orEmpty()
+                logRhmiDiag(
+                    linkedMapOf(
+                        "step" to "hu_am_onAppEvent",
+                        "amAppId" to event.semantic["amAppId"].orEmpty(),
+                        "amEventCode" to event.semantic["amEventCode"].orEmpty(),
+                        "amEventDetail" to detail,
+                        "labRhmiReady" to labRhmiReady.toString(),
+                        "rhmiHandle" to (rhmiHandle?.toString() ?: ""),
+                    ),
+                )
                 if (detail.isNotBlank()) {
                     uiState.update { it.copy(notice = "AM-Ereignis: $detail") }
                 }
-                openHuLabSurfaceIfReady("am_onAppEvent")
+                if (!labRhmiReady) {
+                    logRhmiDiag(
+                        mapOf(
+                            "step" to "hu_menu_blocked",
+                            "reason" to "lab_rhmi_not_ready",
+                            "hint" to "rhmi_initialize or setResource failed — check _result_rhmi_* in session",
+                        ),
+                    )
+                    uiState.update {
+                        it.copy(
+                            notice = "HU fordert App-Start (am_onAppEvent), aber RHMI ist nicht bereit — " +
+                                "Session prüfen (_result_rhmi_setResource / initialize).",
+                        )
+                    }
+                } else {
+                    openHuLabSurfaceIfReady("am_onAppEvent")
+                }
             }
             if (event.name == "_result_rhmi_setResource" && event.semantic["exceptionText"] != null) {
                 labRhmiReady = false
@@ -1511,7 +1537,25 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
             }
             if (event.name == "rhmi_onActionEvent") {
+                logRhmiDiag(
+                    linkedMapOf(
+                        "step" to "hu_rhmi_onActionEvent",
+                        "actionId" to event.semantic["actionId"].orEmpty(),
+                        "ident" to event.semantic["ident"].orEmpty(),
+                        "labRhmiReady" to labRhmiReady.toString(),
+                    ),
+                )
                 handleRhmiActionEvent(event.semantic["actionId"]?.toIntOrNull())
+            }
+            if (event.name == "rhmi_onHmiEvent") {
+                logRhmiDiag(
+                    linkedMapOf(
+                        "step" to "hu_rhmi_onHmiEvent",
+                        "componentId" to event.semantic["componentId"].orEmpty(),
+                        "eventId" to event.semantic["eventId"].orEmpty(),
+                        "hmiEventDetail" to event.semantic["hmiEventDetail"].orEmpty(),
+                    ),
+                )
             }
             if (event.name == "_result_rhmi_getCapabilities") {
                 val count = event.semantic["capabilityEntries"]
@@ -3144,15 +3188,17 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val handle = rhmiHandle ?: return
         val target = link ?: return
         viewModelScope.launch(Dispatchers.IO) {
-            val frames = ArrayList<ByteArray>()
-            frames += RhmiCalls.rhmiSetState(
-                synchronized(traffic) { nextMessageId++ },
-                handle,
-                LabRhmiIds.STATE_MENU,
-                activeLinkEncoding,
-            )
-            frames += labRhmiContentFrames(handle)
+            val frames = huMenuOpenFrames(handle)
             if (frames.isNotEmpty() && writeFrames(target, frames)) {
+                logRhmiDiag(
+                    mapOf(
+                        "step" to "hu_menu_surface_opened",
+                        "trigger" to trigger,
+                        "focusEventId" to LabRhmiIds.FOCUS_EVENT_ID.toString(),
+                        "stateId" to LabRhmiIds.STATE_MENU.toString(),
+                        "frameCount" to frames.size.toString(),
+                    ),
+                )
                 uiState.update {
                     it.copy(notice = "HU-Lab-Oberfläche geöffnet ($trigger).")
                 }
@@ -3160,10 +3206,43 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun huMenuOpenFrames(handle: Int): List<ByteArray> {
+        val frames = ArrayList<ByteArray>()
+        frames += RhmiCalls.rhmiTriggerEvent(
+            synchronized(traffic) { nextMessageId++ },
+            handle,
+            LabRhmiIds.FOCUS_EVENT_ID,
+            LabRhmiIds.STATE_MENU,
+            activeLinkEncoding,
+        )
+        frames += RhmiCalls.rhmiSetState(
+            synchronized(traffic) { nextMessageId++ },
+            handle,
+            LabRhmiIds.STATE_MENU,
+            activeLinkEncoding,
+        )
+        frames += labRhmiContentFrames(handle)
+        return frames
+    }
+
+    private fun logRhmiDiag(fields: Map<String, String>) {
+        link?.capture?.labDiag(fields.filterValues { it.isNotEmpty() })
+    }
+
     private fun handleRhmiActionEvent(actionId: Int?) {
         val id = actionId ?: return
         val handle = rhmiHandle ?: return
         val target = link ?: return
+        if (!labRhmiReady) {
+            logRhmiDiag(
+                mapOf(
+                    "step" to "hu_menu_blocked",
+                    "reason" to "lab_rhmi_not_ready_on_action",
+                    "actionId" to id.toString(),
+                ),
+            )
+            return
+        }
         viewModelScope.launch(Dispatchers.IO) {
             val frames = ArrayList<ByteArray>()
             frames += RhmiCalls.rhmiAckActionEvent(
@@ -3174,6 +3253,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 encoding = activeLinkEncoding,
             )
             val notice = when (id) {
+                LabRhmiIds.ACTION_RA_ENTRY -> {
+                    frames += huMenuOpenFrames(handle)
+                    "HU → Hauptmenü (action 100)"
+                }
                 LabRhmiIds.ACTION_RA_LOGO -> {
                     frames += RhmiCalls.rhmiSetState(
                         synchronized(traffic) { nextMessageId++ },
@@ -3243,6 +3326,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 else -> "HU rhmi_onActionEvent actionId=$id"
             }
             if (writeFrames(target, frames)) {
+                logRhmiDiag(
+                    linkedMapOf(
+                        "step" to "hu_rhmi_action_reply",
+                        "actionId" to id.toString(),
+                        "outboundFrames" to frames.size.toString(),
+                        "summary" to notice,
+                    ),
+                )
                 uiState.update { it.copy(notice = notice) }
             }
         }
@@ -3409,9 +3500,26 @@ fun formatLive(event: SessionEventRecord): String {
         Direction.PHONE_TO_HU -> "Phone→HU"
         else -> "lokal"
     }
-    val detail = event.semantic.entries.take(4).joinToString(" ") { (key, value) -> "$key=$value" }
+    val detail = formatLiveSemantic(event)
     val unknown = if (event.unknown) " UNKNOWN" else ""
     return "$clock  $direction  ${event.name}$unknown  $detail".trim()
+}
+
+private fun formatLiveSemantic(event: SessionEventRecord): String {
+    val keys = when {
+        event.name == "LAB_DIAG" -> listOf("step", "actionId", "amAppId", "reason", "summary")
+        event.name.startsWith("rhmi_") || event.name.startsWith("am_") ->
+            listOf("method", "actionId", "state", "eventId", "componentId", "amAppId", "amEventDetail", "step")
+        else -> listOf("method", "propertyName", "outcome", "actionId")
+    }
+    val picked = LinkedHashMap<String, String>()
+    for (key in keys) {
+        event.semantic[key]?.let { picked[key] = it }
+    }
+    if (picked.isEmpty()) {
+        event.semantic.entries.take(4).forEach { (k, v) -> picked[k] = v }
+    }
+    return picked.entries.joinToString(" ") { (key, value) -> "$key=$value" }
 }
 
 fun layerWord(value: String): String = when (value) {

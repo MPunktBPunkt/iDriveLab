@@ -198,6 +198,10 @@ class ResearchStreamDecoder(
                     }
                     fields.handle?.let { semantic["handle"] = it.toString() }
                     fields.modelId?.let { semantic["modelId"] = it.toString() }
+                    fields.state?.let { semantic["state"] = it.toString() }
+                    fields.actionId?.let { semantic["actionId"] = it.toString() }
+                    fields.eventId?.let { semantic["eventId"] = it.toString() }
+                    fields.componentId?.let { semantic["componentId"] = it.toString() }
                     fields.ident?.let { semantic["ident"] = it }
                     fields.propertyName?.let { semantic["propertyName"] = it }
                     if (fields.propertyName == "vehicle.VIN") {
@@ -207,14 +211,18 @@ class ResearchStreamDecoder(
                     }
                     fields.text?.let { semantic["text"] = it.take(180) }
                     if (message.method == "am_onAppEvent") {
+                        fields.appId?.let { semantic["amAppId"] = it }
                         val tokens = EtchStrings.collectAll(message.body)
                         if (tokens.isNotEmpty()) {
-                            semantic["amEventDetail"] = tokens.take(6).joinToString(" · ")
+                            semantic["amEventDetail"] = tokens.take(8).joinToString(" · ")
                         }
+                        fields.result?.let { semantic["amEventCode"] = it.toString() }
                     }
-                    if (message.method == "rhmi_onActionEvent") {
-                        EtchFieldReader.intField(message.body, EtchFields.actionId)
-                            ?.let { semantic["actionId"] = it.toString() }
+                    if (message.method == "rhmi_onHmiEvent") {
+                        val tokens = EtchStrings.collectAll(message.body)
+                        if (tokens.isNotEmpty()) {
+                            semantic["hmiEventDetail"] = tokens.take(6).joinToString(" · ")
+                        }
                     }
                     if (message.method == "_result_rhmi_getCapabilities") {
                         RhmiCapabilitiesDecoder.decodeFromEnvelope(message.raw)?.let { decoded ->

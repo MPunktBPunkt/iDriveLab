@@ -103,6 +103,9 @@
                 </components>
             </hmiState>
         </hmiStates>
+        <events>
+            <focusEvent id="1" targetModel="10"/>
+        </events>
         <entryButton id="200" action="100" model="10" imageModel="30"/>
     </pluginApp>
 </pluginApps>

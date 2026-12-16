@@ -34,6 +34,12 @@ object LabRhmiIds {
     const val ACTION_RA_CONTROL = 104
     const val ACTION_RA_CTRL_A = 201
     const val ACTION_RA_CTRL_B = 202
+
+    /** Matches `<focusEvent id="1" …>` in [LabRhmiMenu.DESCRIPTION_ASSET]. */
+    const val FOCUS_EVENT_ID = 1
+
+    /** Entry / combined open — `raAction` id=100 in DESCRIPTION. */
+    const val ACTION_RA_ENTRY = 100
 }
 
 object LabRhmiMenu {

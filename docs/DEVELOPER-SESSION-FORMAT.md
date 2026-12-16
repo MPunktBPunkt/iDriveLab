@@ -52,6 +52,25 @@ Vor der ersten Antwort: `evidence=UNKNOWN`, `items=[]`. Nach `_result_rhmi_getCa
 
 Ereignisse, deren Name mit `cds_` beginnt. Keine Property-Idents. Die sechs Ergebniswerte für eine spätere Discovery stehen im Code: `RESPONSE`, `NO_RESPONSE`, `REJECTED`, `INVALID`, `PLACEHOLDER`, `UNKNOWN`.
 
+## LAB_DIAG (HU-Menü / RHMI, ab 0.4.4)
+
+`LAB_DIAG`-Zeilen in `events.jsonl` sind **lokale** App-Entscheidungen (Richtung `LOCAL`), zusätzlich zu dekodiertem Etch in `PHONE_TO_HU` / `HU_TO_PHONE`.
+
+| `semantic.step` | Bedeutung |
+|-----------------|-----------|
+| `hu_am_onAppEvent` | HU hat Listen-Tap gemeldet (`amAppId`, `amEventDetail`, `labRhmiReady`) |
+| `hu_menu_blocked` | Keine Oberfläche gesendet (`reason=lab_rhmi_not_ready` …) |
+| `hu_menu_surface_opened` | `rhmi_triggerEvent` + `rhmi_setState` + Content raus |
+| `hu_rhmi_onActionEvent` | Eingehende Button-/Entry-Action (`actionId`) |
+| `hu_rhmi_onHmiEvent` | Fokus/Rotary (`componentId`, `eventId`) — ab 0.4.4 im Decoder |
+| `hu_rhmi_action_reply` | Ack + Follow-up-Frames nach Action |
+
+Menü-Tap triage:
+
+```bash
+rg 'LAB_DIAG|am_onAppEvent|rhmi_onActionEvent|rhmi_triggerEvent|rhmi_ackActionEvent' session-*/events.jsonl
+```
+
 ## rhmi/
 
 `resources.json` ist leer und sagt, dass eine spätere Darstellung die Lesart dieser Console ist, nicht das Bild im Fahrzeug. `events.jsonl` enthält Ereignisse, deren Name mit `rhmi_` beginnt, einschließlich unbekannter Hashes nicht: ohne bekannten Methodennamen bleibt das Ereignis nur in `events.jsonl`.

@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.2** (Dezember 2026).
+Stand App: **0.4.4** (Dezember 2026).
 
 ## Produkt & Feld
 

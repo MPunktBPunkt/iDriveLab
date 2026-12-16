@@ -1,6 +1,6 @@
 # Feld — F20 Daten & HU nach SAS
 
-Stand: **15. Dezember 2026** · App **0.4.3**
+Stand: **16. Dezember 2026** · App **0.4.4**
 
 Nach **AUTHENTICATED** am myBMW-Tunnel liest iDriveLab **CDS** und optional **RHMI Capabilities**; optional erscheint ein **HU-Lab-Menü**.
 
