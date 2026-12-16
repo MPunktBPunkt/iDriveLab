@@ -1,18 +1,17 @@
 #!/usr/bin/env python3
-"""Extract CDS propertyName + ident from IDriveConnectKit and merge iDriveLab inbox examples."""
+"""Generate the CDS reference from Kit identifiers and observed BMW sessions."""
 from __future__ import annotations
 
+import argparse
 import json
 import re
 import sys
+from collections import Counter
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-KIT_CDS = (
-    Path("/home/martin/projects/IDriveConnectKit")
-    / "core/src/commonMain/kotlin/io/bimmergestalt/idriveconnectkit/CDSProperty.kt"
-)
-INBOX = Path.home() / "idrive-lab/inbox"
+REFERENCES = REPO / "docs/examples/reference-sessions"
 OUT_JSON = REPO / "docs/examples/cds-property-catalog.json"
 OUT_MD = REPO / "docs/DEVELOPER-CDS-PROPERTY-REFERENCE.md"
 DOMAIN_RES = REPO / "domain/src/main/resources/cds-property-catalog.json"
@@ -76,32 +75,98 @@ def parse_kit(path: Path) -> dict[str, str]:
     return idents
 
 
-def load_measured(inbox: Path) -> dict[str, dict]:
-    out: dict[str, dict] = {}
-    if not inbox.is_dir():
-        return out
-    for cds_file in inbox.rglob("cds.jsonl"):
+def classify(value: object) -> str:
+    if value is None or value == "":
+        return "EMPTY"
+    if isinstance(value, dict) and "error" in value:
+        return "ERROR"
+    if isinstance(value, (dict, list)):
+        children = value.values() if isinstance(value, dict) else value
+        classes = {classify(child) for child in children}
+        if "ERROR" in classes:
+            return "ERROR"
+        if not value or "SENTINEL" in classes:
+            return "SENTINEL"
+    elif value in (-1, 255):
+        return "SENTINEL"
+    return "VALUE"
+
+
+def public_measurement(value: object) -> bool:
+    if isinstance(value, list):
+        return all(public_measurement(item) for item in value)
+    if isinstance(value, dict):
+        return all(
+            re.fullmatch(r"[A-Za-z0-9_]+", key)
+            and not re.search("latitude|longitude|address|vin$|position|serial|odometer", key, re.I)
+            and public_measurement(item)
+            for key, item in value.items()
+        )
+    return isinstance(value, (int, float, bool))
+
+
+def example(name: str, raw: object) -> tuple[str, str]:
+    if isinstance(raw, str):
         try:
-            for line in cds_file.read_text(encoding="utf-8").splitlines():
-                if not line.strip():
-                    continue
+            raw = json.loads(raw)
+        except json.JSONDecodeError:
+            raw = raw.strip()
+    quality = classify(raw)
+    if quality == "EMPTY":
+        return quality, ""
+    # Examples also ship in the app. Do not republish locations or free text.
+    if quality == "ERROR" and isinstance(raw, dict) and isinstance(raw.get("error"), int):
+        raw = {"error": raw["error"]}
+    elif name.split(".")[0] not in {
+        "driving", "engine", "climate", "controls", "sensors", "vehicle",
+    } or name in {"driving.odometer", "vehicle.time"}:
+        return quality, "[redigiert]"
+    if not public_measurement(raw):
+        return quality, "[redigiert]"
+    text = json.dumps(raw, ensure_ascii=False, separators=(",", ":"))
+    return quality, text if len(text) <= 500 else text[:499] + "…"
+
+
+def load_measured(*roots: Path) -> dict[str, dict]:
+    out: dict[str, dict] = {}
+    for cds_file in sorted({p for root in roots for p in root.rglob("cds.jsonl")}):
+        meta = cds_file.with_name("metadata.json")
+        if not meta.is_file():
+            continue
+        metadata = json.loads(meta.read_text(encoding="utf-8-sig"))
+        if metadata.get("linkProfile") != "vehicle-bmw" or (
+            metadata.get("headUnit", {}).get("evidence") != "OBSERVED"
+        ):
+            continue
+        for number, line in enumerate(cds_file.read_text(encoding="utf-8-sig").splitlines(), 1):
+            if not line.strip():
+                continue
+            try:
                 row = json.loads(line)
+                if row.get("name") != "cds_onPropertyChangedEvent" or row.get("direction") != "HU_TO_PHONE":
+                    continue
                 sem = row.get("semantic") or {}
                 name = sem.get("propertyName")
-                if not name:
+                if not name or name in SKIP_NAMES or sem.get("outcome") != "RESPONSE":
                     continue
-                if sem.get("outcome") != "RESPONSE":
-                    continue
-                val = sem.get("value") or sem.get("jsonValue") or sem.get("propertyValue")
-                if not val:
-                    continue
-                out[name] = {
-                    "example": str(val)[:500],
-                    "session": cds_file.parent.name,
-                    "outcome": "RESPONSE",
-                }
-        except (OSError, json.JSONDecodeError):
-            continue
+                when = datetime.fromisoformat(row["timestamp"].replace("Z", "+00:00"))
+                if when.tzinfo is None:
+                    raise ValueError("missing UTC offset")
+                order = (when.astimezone(timezone.utc), int(row["seq"]))
+            except (ValueError, KeyError, TypeError) as exc:
+                print(f"{cds_file}:{number}: skipped ({type(exc).__name__})", file=sys.stderr)
+                continue
+            if name in out and order <= out[name]["order"]:
+                continue
+            raw = next((sem[k] for k in ("propertyValue", "jsonValue", "value") if k in sem), None)
+            quality, text = example(name, raw)
+            out[name] = {
+                "order": order,
+                "example": text,
+                "class": quality,
+                "session": cds_file.parent.name,
+                "outcome": "RESPONSE",
+            }
     return out
 
 
@@ -121,6 +186,7 @@ def build_catalog(idents: dict[str, str], measured: dict[str, dict]) -> dict:
                 "measuredExample": m["example"] if m else "OPEN",
                 "measuredSource": m["session"] if m else None,
                 "measuredOutcome": m["outcome"] if m else "OPEN",
+                "measuredClass": m["class"] if m else "OPEN",
             }
         )
     return {
@@ -135,14 +201,28 @@ def build_catalog(idents: dict[str, str], measured: dict[str, dict]) -> dict:
 
 def write_markdown(catalog: dict) -> None:
     props = catalog["properties"]
-    open_n = sum(1 for p in props if p["measuredExample"] == "OPEN")
+    counts = Counter(p["measuredClass"] for p in props)
+    open_n = counts["OPEN"]
     ui_n = sum(1 for p in props if p["aaidriveCarInfoUi"])
     lines = [
         "# CDS — Property-Referenz (Kit / AAIdrive / iDriveLab)",
         "",
-        f"Stand: **automatisch generiert** aus `IDriveConnectKit/CDSProperty.kt` + Inbox `cds.jsonl`. "
+        "Automatisch generiert aus Kit-IDs und [F20-Referenzfahrten](examples/reference-sessions/README.md). "
         f"**{len(props)}** Properties (ohne `vehicle.VIN`), **{ui_n}** in AAIdrive „Fahrzeuginformationen“, "
-        f"**{len(props) - open_n}** mit gemessenem Beispiel, **{open_n}** noch **OPEN**.",
+        f"**{len(props) - open_n}** mit RESPONSE, **{open_n}** noch **OPEN**.",
+        "",
+        " · ".join(f"**{k}: {counts[k]}**" for k in ("VALUE", "ERROR", "SENTINEL", "EMPTY")),
+        "",
+        "Letzte RESPONSE je Name nach UTC und Sequenz. 080626 liefert 179 Namen, 075256 vier, "
+        "davon drei überlappend. `vehicle.language` ergänzt den Referenzbestand. "
+        "Quelle ist das beobachtete Fahrzeugprofil der Session, nicht das "
+        "teilweise widersprüchliche `evidence` des Decoders.",
+        "",
+        "ERROR = Fehlerobjekt (auch verschachtelt), EMPTY = leer/null, SENTINEL = möglicher Platzhalter "
+        "(-1, 255 oder leere Liste/Objekt, auch in Teilfeldern). Das ist eine Heuristik: "
+        "z. B. kann −1 °C richtig sein. VALUE ist keine Plausibilitätsgarantie. "
+        "OPEN bedeutet keine beobachtete RESPONSE, nicht fehlende Unterstützung. "
+        "Positionen, Freitext und weitere sensible Beispiele sind redigiert.",
         "",
         "## Abruf (identisch AAIdrive)",
         "",
@@ -160,39 +240,44 @@ def write_markdown(catalog: dict) -> None:
         "Katalog-JSON: [examples/cds-property-catalog.json](examples/cds-property-catalog.json).",
         "",
         "Regenerieren: `python3 scripts/sync-cds-catalog-from-kit.py`",
+        "Optional `--kit PFAD/CDSProperty.kt` für neue IDs und `--inbox PFAD` für zusätzliche "
+        "beobachtete BMW-Sessions (nur F20 auswählen). Ohne Kit bleiben die Katalog-IDs erhalten.",
         "",
         "## Matrix",
         "",
-        "| propertyName (CDS key) | ident | AAIdrive UI | Beispiel / Status |",
-        "|------------------------|------:|:-----------:|-------------------|",
+        "| propertyName (CDS key) | ident | AAIdrive UI | F20-Wertklasse | Beispiel | Quelle |",
+        "|---|---:|:---:|---|---|---|",
     ]
     for p in props:
         ui = "ja" if p["aaidriveCarInfoUi"] else ""
         ex = p["measuredExample"]
         if ex != "OPEN" and len(ex) > 80:
             ex = ex[:77] + "…"
-        if p["measuredSource"]:
-            ex = f"`{ex}` ({p['measuredSource']})"
-        elif ex == "OPEN":
-            ex = "**OPEN**"
-        else:
-            ex = f"`{ex}`"
-        lines.append(f"| `{p['propertyName']}` | {p['ident']} | {ui} | {ex} |")
+        ex = ex.replace("|", r"\|").replace("`", "ˋ")
+        ex = f"`{ex}`" if ex and ex != "OPEN" else "—"
+        lines.append(f"| `{p['propertyName']}` | {p['ident']} | {ui} | "
+                     f"{p['measuredClass']} | {ex} | {p['measuredSource'] or '—'} |")
     lines.append("")
-    OUT_MD.write_text("\n".join(lines), encoding="utf-8")
+    OUT_MD.write_bytes("\n".join(lines).encode("utf-8"))
 
 
 def main() -> int:
-    if not KIT_CDS.is_file():
-        print(f"missing Kit source: {KIT_CDS}", file=sys.stderr)
-        return 1
-    idents = parse_kit(KIT_CDS)
-    measured = load_measured(INBOX)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--kit", type=Path)
+    parser.add_argument("--inbox", type=Path)
+    args = parser.parse_args()
+    idents = parse_kit(args.kit) if args.kit else {
+        p["propertyName"]: p["ident"]
+        for p in json.loads(OUT_JSON.read_text(encoding="utf-8"))["properties"]
+    }
+    measured = load_measured(REFERENCES, args.inbox) if args.inbox else load_measured(REFERENCES)
+    if not idents or not measured:
+        parser.error("empty Kit catalog or missing observed sessions")
     catalog = build_catalog(idents, measured)
     text = json.dumps(catalog, indent=2, ensure_ascii=False) + "\n"
-    OUT_JSON.write_text(text, encoding="utf-8")
+    OUT_JSON.write_bytes(text.encode("utf-8"))
     DOMAIN_RES.parent.mkdir(parents=True, exist_ok=True)
-    DOMAIN_RES.write_text(text, encoding="utf-8")
+    DOMAIN_RES.write_bytes(text.encode("utf-8"))
     write_markdown(catalog)
     print(f"Wrote {len(catalog['properties'])} properties; measured {len(measured)} unique RESPONSE values")
     return 0
