@@ -1,6 +1,6 @@
 # F20 Feldlauf 16.12.2026 — CDS-Katalog, RHMI, 0.4.4–0.4.5
 
-**Zweck:** Tagesauswertung F20-Lab: HU-Menü/RHMI, CDS-Breite, Capabilities. Evidence: `~/idrive-lab/inbox/session-20261216-*`, Status `status-20261216-080920Z.json`.
+**Zweck:** Tagesauswertung F20-Lab: HU-Menü/RHMI, CDS-Breite, Capabilities. Evidence: `~/idrive-lab/inbox/session-20261216-*` (Host) bzw. im Repo `docs/examples/reference-sessions/session-20261216-{080626,075256}/`, Status `status-20261216-080920Z.json`.
 
 **Technology-audit:** [A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12) (Post-SAS CDS/RHMI). Vorgänger: [lab-results-20261215-f20-authenticated-audit.md](lab-results-20261215-f20-authenticated-audit.md).
 

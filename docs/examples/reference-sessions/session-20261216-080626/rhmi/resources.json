@@ -1,0 +1,7 @@
+{
+  "schema": "idrive-lab-rhmi-resources",
+  "schemaVersion": 1,
+  "evidence": "UNKNOWN",
+  "note": "RHMI descriptions are not decoded in this version. A later renderer must say how this console reads the description, not how the car displays it.",
+  "resources": []
+}

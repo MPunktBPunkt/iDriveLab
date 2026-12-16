@@ -1,0 +1,20 @@
+{
+    "schema": "idrive-lab-session-metadata",
+    "schemaVersion": 1,
+    "sessionId": "20261216-075256",
+    "phone": {
+        "manufacturer": "OnePlus",
+        "model": "CPH2581",
+        "sdkInt": 36
+    },
+    "headUnit": {
+        "model": "myBMW-Tunnel 127.0.0.1:4007",
+        "evidence": "OBSERVED"
+    },
+    "linkProfile": "vehicle-bmw",
+    "bluetooth": {
+        "name": "myBMW-Tunnel 127.0.0.1:4007",
+        "address": "127.0.0.1:4007"
+    },
+    "appVersion": "0.4.4"
+}

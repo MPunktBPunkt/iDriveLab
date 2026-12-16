@@ -1,6 +1,6 @@
 # iDriveLab — technische Dokumentation
 
-Überblick über normative Doku im Repo. **Feldbefunde** stehen unter [`lab-results/`](lab-results/); **historische Pläne und SAS-Berichte** unter [`archive/`](archive/); **JSON-Beispiele** unter [`examples/`](examples/).
+Überblick über normative Doku im Repo. **Feldbefunde** stehen unter [`lab-results/`](lab-results/); **historische Pläne und SAS-Berichte** unter [`archive/`](archive/); **JSON-Beispiele** unter [`examples/`](examples/). Zwei vollständige F20-Referenz-Sessions (CDS/RHMI): [`examples/reference-sessions/`](examples/reference-sessions/).
 
 Benennung auf Root-Ebene:
 

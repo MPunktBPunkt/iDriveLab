@@ -19,5 +19,6 @@ captures/
 secrets.properties
 app/src/main/assets/secrets/
 *.btsnoop
-session-*/
+# Ad-hoc captures at repo root only; checked-in examples live under docs/examples/reference-sessions/
+/session-*/
 __pycache__/

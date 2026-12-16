@@ -1,0 +1,21 @@
+{
+    "schema": "idrive-lab-session",
+    "schemaVersion": 1,
+    "sessionId": "20261216-080626",
+    "state": "complete",
+    "startedAt": "2026-12-16T08:06:26.526741Z",
+    "endedAt": "2026-12-16T08:07:10.674699Z",
+    "app": "iDriveLab",
+    "appVersion": "0.4.5",
+    "artifacts": [
+        "manifest.json",
+        "metadata.json",
+        "events.jsonl",
+        "packets.bin",
+        "packets.jsonl",
+        "capabilities.json",
+        "cds.jsonl",
+        "rhmi/resources.json",
+        "rhmi/events.jsonl"
+    ]
+}

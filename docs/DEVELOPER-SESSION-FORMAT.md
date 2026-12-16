@@ -1,6 +1,8 @@
 # Session-Format
 
-Schema `idrive-lab-session`, Version 1. Stand App **0.4.2** — Layout unverändert; RHMI- und CDS-Nebenfiles wie unten.
+Schema `idrive-lab-session`, Version 1. Stand App **0.4.6** — Layout unverändert; RHMI- und CDS-Nebenfiles wie unten.
+
+**Referenz im Git-Repo** (ohne Research-Host): [examples/reference-sessions/](examples/reference-sessions/) — u. a. `session-20261216-080626` (breites CDS, 0.4.5) und `session-20261216-075256` (HU-Menü/`LAB_DIAG`, 0.4.4). Vollständige Inbox-Kopie inkl. `packets.bin`.
 
 ```
 session-<id>/
