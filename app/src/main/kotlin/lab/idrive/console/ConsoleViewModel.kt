@@ -2369,10 +2369,36 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             throw error
         }
+        val remoteVersion = readRemoteApkVersionLabel(channel, destination)
         ApkInstall.start(app, destination)
         refreshSettingsSnapshot()
-        "APK-Installer gestartet (Server: idrive-lab/dist/iDriveLab-debug.apk). " +
-            "Danach unter Host die Versionszeile prüfen (Ziel: 0.4.0+). $sasNote"
+        "Server-APK: $remoteVersion — Installationsdialog gestartet. " +
+            "Host-Zeile „Version“ zeigt erst **nach** Installation die neue Nummer " +
+            "(vorher weiter ${BuildConfig.VERSION_NAME}). $sasNote"
+    }
+
+    private fun readRemoteApkVersionLabel(
+        channel: com.jcraft.jsch.ChannelSftp,
+        cachedApk: File,
+    ): String {
+        val fromTxt = runCatching {
+            channel.get(LabPaths.APK_VERSION_TXT).use { stream ->
+                String(stream.readBytes()).trim().take(40)
+            }
+        }.getOrNull()
+        if (!fromTxt.isNullOrBlank()) {
+            return fromTxt
+        }
+        val app = getApplication<Application>()
+        val info = app.packageManager.getPackageArchiveInfo(
+            cachedApk.absolutePath,
+            0,
+        )
+        return if (info != null) {
+            "${info.versionName ?: "?"} (${info.longVersionCode})"
+        } else {
+            "iDriveLab-debug.apk (${cachedApk.length()} B)"
+        }
     }
 
     private fun pullAndInstallSasAppP7b(channel: com.jcraft.jsch.ChannelSftp): String {

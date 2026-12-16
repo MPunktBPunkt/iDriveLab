@@ -92,7 +92,14 @@ tasks.register<Copy>("publishLabDist") {
     from(rootProject.layout.projectDirectory.file("docs/examples/cds-property-catalog.json"))
     into(distDir)
     doLast {
-        logger.lifecycle("Published to ${distDir.absolutePath} (APK + probe + cds-property-catalog.json)")
+        val apk = File(distDir, "iDriveLab-debug.apk")
+        val versionLine =
+            "${android.defaultConfig.versionName} (${android.defaultConfig.versionCode})"
+        File(distDir, "iDriveLab-debug.version.txt").writeText("$versionLine\n")
+        File(distDir, "VERSION.txt").writeText("iDriveLab-debug.apk $versionLine\n")
+        logger.lifecycle(
+            "Published to ${distDir.absolutePath} — $versionLine, ${apk.length()} bytes",
+        )
     }
 }
 
