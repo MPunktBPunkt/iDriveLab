@@ -34,6 +34,7 @@ data class ProbePlan(
     val lines: List<Pair<Int, String>>,
     val registers: List<String>,
     val registerIdents: Map<String, String> = emptyMap(),
+    val cdsUseFullCatalog: Boolean = false,
     val cdsSubscribeIntervalMs: Int? = null,
 ) {
     companion object {
@@ -87,6 +88,7 @@ data class ProbePlan(
                 lines = lines,
                 registers = registers,
                 registerIdents = mergedIdents,
+                cdsUseFullCatalog = file.cdsUseFullCatalog,
                 cdsSubscribeIntervalMs = file.cdsSubscribeIntervalMs,
             )
         }

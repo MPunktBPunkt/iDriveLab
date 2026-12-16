@@ -60,6 +60,9 @@ Ereignisse, deren Name mit `cds_` beginnt. Keine Property-Idents. Die sechs Erge
 |-----------------|-----------|
 | `hu_am_onAppEvent` | HU hat Listen-Tap gemeldet (`amAppId`, `amEventDetail`, `labRhmiReady`) |
 | `hu_menu_blocked` | Keine Oberfläche gesendet (`reason=lab_rhmi_not_ready` …) |
+| `rhmi_description_fallback` | Lab-DESCRIPTION abgelehnt → erneuter Upload `rhmi_minimal_description.xml` (**0.4.5+**) |
+| `cds_probe_f20_lab_overlay` | F20-Tunnel: CDS nutzt gebündeltes `probe-f20-lab.json` trotz Sim-Probe auf dem Gerät |
+| `auto_capabilities_write_failed` | `rhmi_getCapabilities` nach SAS nicht auf den Socket geschrieben (Retry folgt) |
 | `hu_menu_surface_opened` | `rhmi_triggerEvent` + `rhmi_setState` + Content raus |
 | `hu_rhmi_onActionEvent` | Eingehende Button-/Entry-Action (`actionId`) |
 | `hu_rhmi_onHmiEvent` | Fokus/Rotary (`componentId`, `eventId`) — ab 0.4.4 im Decoder |

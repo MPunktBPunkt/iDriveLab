@@ -263,6 +263,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var autoHuMenuStarted = false
     private var wantLabRhmiSurface = false
     private var labRhmiReady = false
+    /** After lab DESCRIPTION rejection, upload [rhmi_minimal_description.xml] once. */
+    private var labRhmiUseMinimalDescription = false
+    private var labRhmiMinimalShell = false
+    private var bundledF20ProbePlan: ProbePlan? = null
     private var labLogoPng: ByteArray? = null
     private var lastHuValuesPushMs = 0L
     private var labCommandsBinding: lab.idrive.console.lab.LabCommands? = null
@@ -691,7 +695,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         "(Intervall aus probe.json, Standard 1 s).",
                 )
             }
-            requestCapabilitiesInternal()
+            logCdsProbeOverlayIfAny("auto_live_data")
+            requestCapabilitiesWithRetry("auto_live_data")
             kotlinx.coroutines.delay(800)
             if (uiState.value.authPhase == AuthPhase.AUTHENTICATED) {
                 readRegisters()
@@ -1403,6 +1408,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         autoLiveDataStarted = false
         autoHuMenuStarted = false
         labRhmiReady = false
+        labRhmiUseMinimalDescription = false
+        labRhmiMinimalShell = false
         wantLabRhmiSurface = false
         synchronized(traffic) {
             nextMessageId = 1
@@ -1522,9 +1529,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             }
             if (event.name == "_result_rhmi_setResource" && event.semantic["exceptionText"] != null) {
                 labRhmiReady = false
+                val fallbackNote = when {
+                    more.isNotEmpty() -> " Fallback: minimales DESCRIPTION wird hochgeladen…"
+                    labRhmiUseMinimalDescription -> " Minimal-DESCRIPTION ebenfalls abgelehnt."
+                    else -> ""
+                }
                 uiState.update {
                     it.copy(
-                        notice = "RHMI DESCRIPTION abgelehnt: ${event.semantic["exceptionText"]}",
+                        notice = "RHMI DESCRIPTION abgelehnt: ${event.semantic["exceptionText"]}$fallbackNote",
                     )
                 }
             }
@@ -2143,23 +2155,62 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             return
         }
         viewModelScope.launch(Dispatchers.IO) {
-            requestCapabilitiesInternal()
+            requestCapabilitiesWithRetry("manual")
         }
     }
 
-    private suspend fun requestCapabilitiesInternal() {
-        val current = link ?: return
+    private suspend fun requestCapabilitiesWithRetry(trigger: String) {
+        val attempts = listOf(0L, 450L, 1_200L)
+        for ((index, backoffMs) in attempts.withIndex()) {
+            if (backoffMs > 0) {
+                kotlinx.coroutines.delay(backoffMs)
+            }
+            if (uiState.value.authPhase != AuthPhase.AUTHENTICATED ||
+                uiState.value.phase != LinkPhase.CONNECTED
+            ) {
+                return
+            }
+            if (requestCapabilitiesInternal(trigger, index + 1, attempts.size)) {
+                return
+            }
+        }
+        uiState.update {
+            it.copy(
+                notice = "rhmi_getCapabilities nach $trigger nicht gesendet (Socket-Schreiben) — " +
+                    "erneut Verbinden oder Register/Capabilities manuell.",
+            )
+        }
+    }
+
+    private suspend fun requestCapabilitiesInternal(
+        trigger: String,
+        attempt: Int,
+        attemptTotal: Int,
+    ): Boolean {
+        val current = link ?: return false
         if (uiState.value.phase != LinkPhase.CONNECTED) {
-            return
+            return false
         }
         val frame = synchronized(traffic) {
             SasCalls.rhmiGetCapabilities(nextMessageId++, activeLinkEncoding)
         }
-        if (writeFrames(current, listOf(frame))) {
-            uiState.update {
-                it.copy(notice = "rhmi_getCapabilities gesendet — capabilities.json bei großer Antwort.")
-            }
+        if (!writeFrames(current, listOf(frame))) {
+            link?.capture?.labDiag(
+                linkedMapOf(
+                    "step" to "auto_capabilities_write_failed",
+                    "trigger" to trigger,
+                    "attempt" to attempt.toString(),
+                    "attemptTotal" to attemptTotal.toString(),
+                ),
+            )
+            return false
         }
+        uiState.update {
+            it.copy(
+                notice = "rhmi_getCapabilities gesendet ($trigger, Versuch $attempt/$attemptTotal).",
+            )
+        }
+        return true
     }
 
     fun offerMenu() {
@@ -2654,8 +2705,59 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    private fun cdsEffectiveProbe(): ProbePlan {
+        if (uiState.value.linkProfile != LinkProfiles.VEHICLE_BMW) {
+            return probe
+        }
+        if (probe.cdsUseFullCatalog) {
+            return probe
+        }
+        val simProbeOnVehicle = probe.label.contains("iDriveSim", ignoreCase = true) ||
+            (
+                probe.registers.size <= KnownRegisters.READ.size &&
+                    probe.registers.isNotEmpty() &&
+                    KnownRegisters.READ.all { reg -> probe.registers.contains(reg.name) }
+                )
+        if (!simProbeOnVehicle) {
+            return probe
+        }
+        return bundledF20ProbePlan ?: loadBundledF20ProbePlan().also { bundledF20ProbePlan = it }
+    }
+
+    private fun loadBundledF20ProbePlan(): ProbePlan {
+        return runCatching {
+            getApplication<Application>().assets.open("probe-f20-lab.json").use { input ->
+                ProbePlan.parse(input.reader().readText())
+            }
+        }.getOrDefault(ProbePlan.EMPTY)
+    }
+
+    private fun logCdsProbeOverlayIfAny(trigger: String) {
+        val effective = cdsEffectiveProbe()
+        if (!effective.cdsUseFullCatalog && effective.registers.size <= probe.registers.size) {
+            return
+        }
+        link?.capture?.labDiag(
+            linkedMapOf(
+                "step" to "cds_probe_f20_lab_overlay",
+                "trigger" to trigger,
+                "probeLabel" to probe.label,
+                "overlayLabel" to effective.label,
+                "registerCount" to effective.registers.size.toString(),
+            ),
+        )
+        uiState.update {
+            it.copy(
+                notice = "F20: CDS nutzt Labor-Katalog (${effective.registers.size} Register) — " +
+                    "Probe auf dem Gerät ist noch „${probe.label.ifBlank { "?" }}“. " +
+                    "Optional: Einstellungen → F20-Labor-Probe holen.",
+            )
+        }
+    }
+
     private fun registerNames(): List<String> {
-        return probe.registers.ifEmpty { KnownRegisters.READ.map { it.name } }
+        val effective = cdsEffectiveProbe()
+        return effective.registers.ifEmpty { KnownRegisters.READ.map { it.name } }
     }
 
     private fun registerRows(): List<RegisterRow> {
@@ -3082,12 +3184,25 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 }
                 "_result_rhmi_setResource" -> {
                     val handle = rhmiHandle
-                    if (handle != null && (wantLabRhmiSurface || wantRhmi) &&
-                        event.semantic["exceptionText"].isNullOrBlank()
-                    ) {
-                        rhmiInitializeFrames(handle)
-                    } else {
+                    if (handle == null || (!wantLabRhmiSurface && !wantRhmi)) {
                         emptyList()
+                    } else if (!event.semantic["exceptionText"].isNullOrBlank()) {
+                        if (wantLabRhmiSurface && !labRhmiUseMinimalDescription) {
+                            labRhmiUseMinimalDescription = true
+                            labRhmiMinimalShell = true
+                            logRhmiDiag(
+                                mapOf(
+                                    "step" to "rhmi_description_fallback",
+                                    "asset" to "lab/rhmi_minimal_description.xml",
+                                    "exceptionText" to event.semantic["exceptionText"].orEmpty(),
+                                ),
+                            )
+                            rhmiDescriptionFrames(handle)
+                        } else {
+                            emptyList()
+                        }
+                    } else {
+                        rhmiInitializeFrames(handle)
                     }
                 }
                 "_result_rhmi_initialize" -> {
@@ -3098,7 +3213,19 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                         val handle = rhmiHandle
                         if (handle != null && wantLabRhmiSurface) {
                             labRhmiReady = true
-                            labRhmiContentFrames(handle)
+                            if (labRhmiMinimalShell) {
+                                listOf(
+                                    RhmiCalls.rhmiSetDataString(
+                                        nextMessageId++,
+                                        handle,
+                                        444,
+                                        "iDriveLab (minimal RHMI)",
+                                        activeLinkEncoding,
+                                    ),
+                                )
+                            } else {
+                                labRhmiContentFrames(handle)
+                            }
                         } else {
                             emptyList()
                         }
@@ -3138,10 +3265,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun registerFramesForNames(handle: Int, names: List<String>): List<ByteArray> {
-        val interval = probe.cdsSubscribeIntervalMs ?: 300
+        val interval = cdsEffectiveProbe().cdsSubscribeIntervalMs ?: probe.cdsSubscribeIntervalMs ?: 300
         val frames = ArrayList<ByteArray>(names.size * 2)
         for (name in names) {
-            val ident = KnownRegisters.identFor(name, probe.registerIdent(name))
+            val ident = KnownRegisters.identFor(name, cdsEffectiveProbe().registerIdent(name))
             frames += MenuCalls.cdsAddPropertyChangedEventHandler(
                 nextMessageId++,
                 handle,
@@ -3162,10 +3289,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun rhmiDescriptionAsset(): String {
-        return if (wantLabRhmiSurface) {
-            LabRhmiMenu.DESCRIPTION_ASSET
-        } else {
-            "lab/rhmi_minimal_description.xml"
+        return when {
+            wantLabRhmiSurface && !labRhmiUseMinimalDescription -> LabRhmiMenu.DESCRIPTION_ASSET
+            wantLabRhmiSurface -> "lab/rhmi_minimal_description.xml"
+            else -> "lab/rhmi_minimal_description.xml"
         }
     }
 
@@ -3234,6 +3361,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun huMenuOpenFrames(handle: Int): List<ByteArray> {
         val frames = ArrayList<ByteArray>()
+        if (labRhmiMinimalShell) {
+            frames += RhmiCalls.rhmiSetState(
+                synchronized(traffic) { nextMessageId++ },
+                handle,
+                1,
+                activeLinkEncoding,
+            )
+            return frames
+        }
         frames += RhmiCalls.rhmiTriggerEvent(
             synchronized(traffic) { nextMessageId++ },
             handle,

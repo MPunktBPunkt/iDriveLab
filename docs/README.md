@@ -21,7 +21,7 @@ Stand App: **0.4.4** (Dezember 2026).
 | [PRODUCT-UI.md](PRODUCT-UI.md) | Tabs Lab / Daten / Aufnahmen / Host, Kurven, Auto-HU-Menü |
 | [FIELD-F20-DATA.md](FIELD-F20-DATA.md) | CDS-Live, Probe, Capabilities nach SAS |
 
-Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) · technology-audit **A-2026-186**, **A-2026-189**.
+Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) · Feldlauf **16.12.2026** (HU-Menü/RHMI, CDS): [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) · technology-audit **A-2026-186**, **A-2026-189**.
 
 ## Entwicklerleitfäden
 
