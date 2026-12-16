@@ -1,18 +1,18 @@
 # Feld — F20 Daten & HU nach SAS
 
-Stand: **16. Dezember 2026** · App **0.4.4**
+Stand: **16. Dezember 2026** · App **0.4.5**
 
 Nach **AUTHENTICATED** am myBMW-Tunnel liest iDriveLab **CDS** und optional **RHMI Capabilities**; optional erscheint ein **HU-Lab-Menü**.
 
 ## Was am F20 belegt ist
 
-| Mechanismus | Inhalt | Zyklisch? |
-|-------------|--------|-----------|
-| **`rhmi_getCapabilities`** | ~176 RHMI-Merkmale → `capabilities.json` | Einmal pro Anfrage (Auto-Daten kann anstoßen) |
-| **CDS Subscribe** | JSON-Werte (`vehicle.language`, `driving.speedActual`, …) | Ja — `cds_onPropertyChangedEvent`, Intervall aus `probe.json` |
-| **AM + RHMI** | Eintrag „iDriveLab“, Screens per DESCRIPTION | Kein Tacho-Widget in der Medienleiste |
+| Mechanismus | Inhalt | Stand Feld (`080626`) |
+|-------------|--------|------------------------|
+| **`rhmi_getCapabilities`** | ~176 RHMI-Merkmale → `capabilities.json` | **offen** — 3× Schreibfehler nach SAS (`auto_capabilities_write_failed`) |
+| **CDS Subscribe** | Kit-Katalog (**264** Namen mit Overlay) | **179× RESPONSE** in ~44 s Session; Live u. a. Klima, GPS, Motor, Speed |
+| **AM + RHMI** | Eintrag „iDriveLab“, Screens per DESCRIPTION | AM ok; **DESCRIPTION** (Lab + Minimal) **abgelehnt** |
 
-Viele CDS-Slots liefern **PLACEHOLDER**, bis `ident` in der Probe stimmt — siehe Audit **A-2026-189**.
+Mit **`probe-f20-lab.json`** / **0.4.5 Overlay** und Kit-**`ident`**s liefert der F20 weit mehr als den früheren **4er-Kern** — PLACEHOLDER in `080626` **0**. Ältere Läufe ohne vollen Katalog: Audit **A-2026-189**.
 
 ## CDS-`ident`
 
@@ -33,7 +33,7 @@ Manuell: Tab **Daten** → Register abfragen; Capabilities-Button dort.
 
 - Kein vollständiger Sensor-Dump ohne `ident`-Recherche.
 - Capabilities vor SAS: *param handle invalid* normal.
-- HU-Menü öffnen: auf **0.4.1** blockiert (setResource/204); mit **0.4.2** erneut im Feld prüfen.
+- HU-Menü öffnen: **setResource failed** (0.4.1–**0.4.5**); RHMI-Parität zu AAIdrive offen.
 
 ## Verweise
 

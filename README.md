@@ -4,7 +4,7 @@ Private Android-Forschungsconsole für einen BMW F20 LCI mit NBT Evo. Die App is
 
 ## Stand (Dezember 2026)
 
-**App 0.4.2** — Lab-UI (Tabs Lab / Daten / Aufnahmen / Host), CDS-Sparklines, **Auto-HU-Menü** (AM + RHMI, gestaffeltes setResource→initialize). F20 SAS und CDS-Live: [docs/lab-results/lab-results-20261215-f20-authenticated-audit.md](docs/lab-results/lab-results-20261215-f20-authenticated-audit.md).
+**App 0.4.5** — Lab-UI (Tabs Lab / Daten / Aufnahmen / Host), CDS-Sparklines, F20-Katalog-Overlay (**179** RESPONSE-Felder im Feldlauf 16.12.), **Auto-HU-Menü** (RHMI DESCRIPTION am F20 noch offen). F20 SAS/CDS: [docs/lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](docs/lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
 
 Doku-Übersicht: **[docs/README.md](docs/README.md)** · UI: [docs/PRODUCT-UI.md](docs/PRODUCT-UI.md) · Feld F20: [docs/FIELD-F20-DATA.md](docs/FIELD-F20-DATA.md). Feldbefunde: [docs/lab-results/](docs/lab-results/). Archiv: [docs/archive/](docs/archive/).
 

@@ -1,6 +1,6 @@
 # CDS (Car Data Service)
 
-Stand: **0.4.2**. Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md).
+Stand: **0.4.5**. Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), Tagesbericht [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
 
 ## Was die App tut
 
@@ -25,7 +25,17 @@ Jede Zeile bzw. UI-Zeile kann `ident`, `propertyName`, `outcome`, `evidence`, `t
 | `REJECTED` / `INVALID` | HU lehnt ab |
 | `UNKNOWN` | Nicht klassifiziert |
 
-Am F20 (Session `153319`, Dez 2026): viele **PLACEHOLDER**, vier Kern-Properties mit **RESPONSE** (`vehicle.language`, `vehicle.country`, `driving.speedActual`, `sensors.temperatureExterior`).
+**F20 Feld (Dez 2026):**
+
+| Session | App | Subscribe | RESPONSE (distinct) | Anmerkung |
+|---------|-----|-----------|---------------------|-----------|
+| `20261215-153319` | 0.3.48 | 31 | 4 | 25× **PLACEHOLDER** (fehlende/falsche `ident`) |
+| `20261216-075256` | 0.4.4 | 4 | 4 | Sim-Probe nur Kernfelder |
+| **`20261216-080626`** | **0.4.5** | **264** | **179** | Kit-Katalog-Overlay + korrekte Idents; **0** PLACEHOLDER in `cds.jsonl` |
+
+Kernfelder bleiben stabil: `vehicle.language`, `vehicle.country`, `driving.speedActual`, `sensors.temperatureExterior`. Mit vollem Katalog kommen u. a. **climate.***, **navigation.***, **engine.***, **driving.*** (37 Namen) dazu — siehe Status `status-20261216-080920Z.json` (`registerSummary`).
+
+**0.4.5:** Liegt Sim-Probe auf dem Phone (`iDriveSim Dez 2026`), aber `linkProfile=vehicle-bmw`, nutzt Auto-Daten gebündeltes **`probe-f20-lab.json`** im Speicher (`LAB_DIAG cds_probe_f20_lab_overlay`) — lokale `probe.json` wird nicht überschrieben.
 
 ## Property-Liste
 

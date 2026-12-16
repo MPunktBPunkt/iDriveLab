@@ -42,10 +42,10 @@ Details: [DEVELOPER-PROTOCOL.md](DEVELOPER-PROTOCOL.md), Transport [LAB-TRANSPOR
 | Schicht | Status |
 | --- | --- |
 | SAS Kit-Merge + Login am F20-Tunnel | Feld **FACT** (technology-audit A-2026-186); Implementierung in `ConsoleViewModel` |
-| CDS `cds_create`, Subscribe, bis ~48 Properties aus Probe | Feld: **RESPONSE** für Kern-Idents; viele Slots **PLACEHOLDER** (A-2026-189) |
-| `rhmi_getCapabilities` | Decoder schreibt `capabilities.json`; Auto-Daten kann anfragen — Feld oft leer wenn nicht getriggert |
+| CDS `cds_create`, Subscribe, Kit-Katalog (**264**) | Feld **0.4.5** (`20261216-080626`): **179× RESPONSE** mit Overlay; ältere Läufe: 4 Kern + PLACEHOLDER (A-2026-189) |
+| `rhmi_getCapabilities` | Decoder schreibt `capabilities.json`; Auto-Daten + Retry — Feld: Write-Fail direkt nach SAS (noch leer) |
 | AM `am_registerApp` | Feld OK für Lab-Eintrag „iDriveLab“ |
-| RHMI Car-App | `rhmi_create` → `rhmi_setResource` (DESCRIPTION) → `rhmi_initialize` → Screens/Content; **0.4.2** staged auf `_result_rhmi_setResource`; F20-Menü öffnen noch offen (204/setResource-Fehler auf 0.4.1) |
+| RHMI Car-App | `rhmi_setResource` Lab **und** Minimal → F20 **`setResource failed.`** (16.12.2026); Menü-Spinner bei fehlendem `rhmi_initialize` |
 | Musik-Spine `rhmi_setData` Handle 23 | Legacy-Labpfad; nicht für eigenes HU-Menü |
 
 Operator- und Felddoku: [PRODUCT-UI.md](PRODUCT-UI.md), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md).

@@ -28,7 +28,7 @@
 |---------|--------|--------|
 | **TCP myBMW-Tunnel** | **OK** | `TCP_TUNNEL_OPEN` → `127.0.0.1:4007`, kein BCL-INIT in iDriveLab |
 | **SAS PKCS#7 + Login** | **OK** (wiederholbar) | `kit_merge_external_app_p7b`, **6774 B**, SHA `b512116d5a65f0fc`, Challenge 16 B, `_result_sas_login` `accepted` |
-| **CDS Live (Subscribe)** | **Teilweise** | **4** Properties mit Outcome **RESPONSE** (siehe §4); **25+** mit **PLACEHOLDER** (`ident 0` oder Recht 401) |
+| **CDS Live (Subscribe)** | **Teilweise → breit (16.12.)** | Dieser Audit: **4** RESPONSE + PLACEHOLDER (`153319`). **Fortschreibung:** [lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) — **0.4.5** / `080626`: **179× RESPONSE** (264 Subscribe) |
 | **rhmi_getCapabilities** | **In Auto-Pfad oft leer** | `capabilities.json` in Feld-Sessions meist ohne Dekodierung (kein großer Capabilities-Pull nach SAS) |
 | **HU-Menü (AM + RHMI)** | **AM OK**, **RHMI offen** | `am_registerApp` ok; in `174135` weiterhin `_result_rhmi_setResource` → „setResource failed“, `rhmi_initialize` → Error **204** (Stand **0.4.1**) |
 

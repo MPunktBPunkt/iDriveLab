@@ -1,6 +1,6 @@
 # RHMI & App Manager
 
-Stand: **0.4.4**. Grafik und DESCRIPTION im Detail: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md).
+Stand: **0.4.5**. Grafik und DESCRIPTION im Detail: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). Feldlauf 16.12.: [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
 
 ## Zwei Pfade in iDriveLab
 
@@ -22,7 +22,7 @@ Nach **AUTHENTICATED** (Schalter **Auto-HU-Menü**, Tab **Lab**):
 
 Fehler aus der HU erscheinen in `exceptionText` auf `_result_rhmi_*` (Decoder ab 0.4.2).
 
-**Feldblocker (0.4.1, Session 174135):** `_result_rhmi_setResource` → „setResource failed“, `rhmi_initialize` Error **204** — Menü sichtbar, öffnet nicht. **0.4.2** adressiert Bootstrap-Reihenfolge; Nachweis **OPEN** in A-2026-189.
+**Feldblocker (F20, Dez 2026):** `_result_rhmi_setResource` → **`setResource failed.`** für **Lab-DESCRIPTION** (~4 KiB) und seit **0.4.5** auch für **`rhmi_minimal_description.xml`** (~1 KiB) — Session `20261216-080626`, `LAB_DIAG rhmi_description_fallback` ohne Erfolg. Kein `rhmi_initialize` → Menü-Spinner bei `am_onAppEvent` (0.4.4: `hu_menu_blocked`). **OPEN** in A-2026-189 — nächster Schritt: AAIdrive-Car-App/IMAGEDB/`setResourceCached`.
 
 ## Capabilities
 
