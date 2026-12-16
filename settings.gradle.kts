@@ -24,13 +24,11 @@ include(
 
 val sdkDir = System.getenv("ANDROID_HOME")
     ?: System.getenv("ANDROID_SDK_ROOT")
-    ?: file("local.properties").takeIf { it.exists() }
-        ?.readLines()
-        ?.firstOrNull { it.startsWith("sdk.dir=") }
-        ?.substringAfter("sdk.dir=")
-        ?.trim()
+    ?: file("local.properties").takeIf { it.exists() }?.inputStream()?.use { input ->
+        java.util.Properties().apply { load(input) }.getProperty("sdk.dir")
+    }
 if (sdkDir != null && file(sdkDir).isDirectory) {
-    include(":app")
+    include(":app", ":idrive-runtime", ":app-basic")
 } else {
-    logger.warn("Android SDK not found. :app is skipped so the JVM modules can still be tested.")
+    logger.warn("Android SDK not found. Android modules skipped; JVM modules remain available.")
 }

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <queries>
+        <package android:name="de.bmw.connected.mobile20.row" />
+        <package android:name="de.bmw.connected.mobile20.eu" />
+        <package android:name="de.bmw.connected.mobile20.na" />
+        <package android:name="de.bmw.connected.mobile20.hm" />
+        <package android:name="de.bmw.connected.mobile20.kr" />
+        <package android:name="de.bmw.connected.mobile20.cn" />
+        <intent>
+            <action android:name="com.bmwgroup.connected.bmw.SECURITY_SERVICE" />
+        </intent>
+    </queries>
+</manifest>
