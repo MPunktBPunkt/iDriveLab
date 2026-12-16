@@ -33,14 +33,12 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
-        // Bind alone can be deferred on some OEM builds; starting keeps the tunnel loop alive.
-        startService(Intent(this, CarService::class.java))
         model.bind(applicationContext)
     }
 
-    override fun onStop() {
+    override fun onDestroy() {
         if (!isChangingConfigurations) model.unbind()
-        super.onStop()
+        super.onDestroy()
     }
 
     private fun toggleBackground() {

@@ -57,7 +57,6 @@ class CarService : Service() {
             try {
                 showNotification()
                 continuing.value = true
-                if (state.value != ConnectionState.AUTHENTICATED) endBackground()
             } catch (_: SecurityException) {
                 endBackground()
             }
