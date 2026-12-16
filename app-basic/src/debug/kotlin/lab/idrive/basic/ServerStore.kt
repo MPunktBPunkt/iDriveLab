@@ -1,0 +1,46 @@
+@file:Suppress("DEPRECATION")
+
+package lab.idrive.basic
+
+import android.content.Context
+import androidx.security.crypto.EncryptedSharedPreferences
+import androidx.security.crypto.MasterKey
+
+// Only the debug build uses AndroidX Security. No passwords or private keys are persisted.
+internal class ServerStore(context: Context) {
+    private val preferences = EncryptedSharedPreferences.create(
+        context,
+        "development_target",
+        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
+        EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+    )
+
+    fun read(): Server {
+        val defaults = Server()
+        return Server(
+            host = preferences.getString("host", null).orEmpty(),
+            port = preferences.getString("port", null) ?: defaults.port,
+            user = preferences.getString("user", null).orEmpty(),
+            hostKey = preferences.getString("host_key", null).orEmpty(),
+            path = preferences.getString("path", null) ?: defaults.path
+        )
+    }
+
+    fun save(server: Server) {
+        require(server.valid)
+        val saved = preferences.edit()
+            .putString("host", server.host)
+            .putString("port", server.port)
+            .putString("user", server.user)
+            .putString("host_key", server.hostKey)
+            .putString("path", server.path)
+            .commit()
+        check(saved)
+    }
+}
+
+internal fun initialAccent(context: Context): Accent {
+    val name = context.getSharedPreferences("appearance", Context.MODE_PRIVATE).getString("accent", null)
+    return Accent.entries.firstOrNull { it.name == name } ?: Accent.ICE
+}

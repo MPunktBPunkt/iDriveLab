@@ -11,16 +11,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <queries>
-        <package android:name="de.bmw.connected.mobile20.row" />
-        <package android:name="de.bmw.connected.mobile20.eu" />
-        <package android:name="de.bmw.connected.mobile20.na" />
-        <package android:name="de.bmw.connected.mobile20.hm" />
-        <package android:name="de.bmw.connected.mobile20.kr" />
-        <package android:name="de.bmw.connected.mobile20.cn" />
         <package android:name="de.mini.connected.mobile20.row" />
         <package android:name="de.mini.connected.mobile20.eu" />
         <package android:name="de.mini.connected.mobile20.na" />
@@ -38,9 +31,6 @@
         <package android:name="com.bmwgroup.connected.bmw.usa" />
         <package android:name="com.bmwgroup.connected.mini" />
         <package android:name="com.bmwgroup.connected.mini.usa" />
-        <intent>
-            <action android:name="com.bmwgroup.connected.bmw.SECURITY_SERVICE" />
-        </intent>
         <intent>
             <action android:name="com.bmwgroup.connected.mini.SECURITY_SERVICE" />
         </intent>

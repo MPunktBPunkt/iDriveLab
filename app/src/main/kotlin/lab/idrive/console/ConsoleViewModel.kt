@@ -19,6 +19,9 @@ import lab.idrive.console.link.MyBmwTunnelPorts
 import lab.idrive.console.link.ResearchLink
 import lab.idrive.console.lab.LabRhmiIds
 import lab.idrive.console.lab.LabRhmiMenu
+import lab.idrive.console.lab.RhmiAssets
+import lab.idrive.console.lab.RhmiLayout
+import lab.idrive.console.lab.rhmiStatusImage
 import lab.idrive.console.tunnel.CarAccessoryListener
 import lab.idrive.console.tunnel.TcpTunnelLink
 import lab.idrive.console.capture.CaptureForegroundService
@@ -58,6 +61,7 @@ import lab.idrive.protocol.etch.KnownRegisters
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.RhmiCalls
+import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.stream.StreamMode
 import java.net.InetSocketAddress
@@ -77,7 +81,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -240,11 +243,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var nextMessageId = 1L
     private var amHandle: Int? = null
     private var cdsHandle: Int? = null
-    private var rhmiHandle: Int? = null
-    private var wantMenu = false
+    private var pendingAmCreate: Long? = null
     private var wantRegisters = false
     private var pendingRegisterSubscribeHandle: Int? = null
-    private var wantRhmi = false
     private var wantAuth = false
     private var pendingLoginResponse = false
     private var sasAttemptId: String? = null
@@ -262,13 +263,15 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var autoLiveDataJob: Job? = null
     private var autoLiveDataStarted = false
     private var autoHuMenuStarted = false
-    private var wantLabRhmiSurface = false
-    private var labRhmiReady = false
-    /** After lab DESCRIPTION rejection, upload [rhmi_minimal_description.xml] once. */
-    private var labRhmiUseMinimalDescription = false
-    private var labRhmiMinimalShell = false
+    private class RhmiSession(
+        val installation: RhmiInstallation,
+        val layout: RhmiLayout?,
+        val image: ByteArray,
+        var registerMenu: Boolean,
+    )
+    private var rhmiSession: RhmiSession? = null
+    private var rhmiTimeout: Job? = null
     private var bundledF20ProbePlan: ProbePlan? = null
-    private var labLogoPng: ByteArray? = null
     private var lastHuValuesPushMs = 0L
     private var labCommandsBinding: lab.idrive.console.lab.LabCommands? = null
 
@@ -731,52 +734,60 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun registerHuLabSurface(trigger: String) {
+    private fun registerHuLabSurface(trigger: String, registerMenu: Boolean = true) {
         val current = link
         if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
+            uiState.update { it.copy(notice = "RHMI benötigt eine offene Verbindung.") }
             return
         }
         if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
+            uiState.update { it.copy(notice = "RHMI erst nach erfolgreicher Anmeldung.") }
             return
         }
+        val profile = uiState.value.linkProfile
+        val encoding = activeLinkEncoding
         viewModelScope.launch(Dispatchers.IO) {
-            labLogoPng = labLogoPng ?: loadLabLogoPng()
-            wantLabRhmiSurface = true
-            val outbound = synchronized(traffic) {
-                val frames = ArrayList<ByteArray>()
-                if (amHandle == null) {
-                    wantMenu = true
-                    frames += MenuCalls.amCreate(nextMessageId++, activeLinkEncoding)
+            val assets = getApplication<Application>().assets
+            val prepared = try {
+                val bundle = RhmiAssets.load(profile, encoding) { assets.open(it) }
+                val image = if (bundle.layout == null) {
+                    assets.open(LabRhmiMenu.LOGO_ASSET).use { it.readBytes() }
                 } else {
-                    frames += menuFrames(amHandle!!)
+                    rhmiStatusImage()
                 }
-                when {
-                    rhmiHandle == null -> {
-                        wantRhmi = true
-                        frames += RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
-                    }
-                    labRhmiReady -> {
-                        frames += labRhmiContentFrames(rhmiHandle!!)
-                    }
-                    else -> {
-                        frames += rhmiDescriptionFrames(rhmiHandle!!)
-                    }
+                require(image.size in 1..RhmiInstallation.maxBytes(encoding))
+                RhmiSession(
+                    RhmiInstallation(bundle.resources, encoding) { nextMessageId++ },
+                    bundle.layout, image, registerMenu,
+                )
+            } catch (error: Exception) {
+                if (error is CancellationException) throw error
+                val reason = (error as? RhmiAssets.Invalid)?.message ?: "Ressourcen oder Statusbild ungültig"
+                if (link === current) {
+                    uiState.update { it.copy(notice = "RHMI blockiert: $reason") }
+                    logRhmiDiag(mapOf("step" to "rhmi_blocked", "reason" to reason))
                 }
-                frames
+                return@launch
             }
-            if (outbound.isNotEmpty() && writeFrames(current, outbound)) {
-                uiState.update {
-                    it.copy(
-                        notice = "Auto-HU-Menü ($trigger): iDriveLab registrieren (AM + RHMI)…",
-                    )
+            synchronized(traffic) {
+                if (!rhmiConnected(current) || profile != uiState.value.linkProfile || encoding != activeLinkEncoding) {
+                    return@launch
                 }
+                val existing = rhmiSession
+                if (existing != null && existing.installation.failure == null) {
+                    existing.registerMenu = existing.registerMenu || registerMenu
+                    if (existing.installation.ready) sendRhmiContent(current, existing)
+                    return@launch
+                }
+                rhmiSession = prepared
+                sendRhmiStep(current, prepared, prepared.installation.start(), trigger)
             }
         }
     }
 
-    private fun loadLabLogoPng(): ByteArray {
-        return getApplication<Application>().assets.open(LabRhmiMenu.LOGO_ASSET).use { it.readBytes() }
-    }
+    private fun rhmiConnected(target: ResearchLink): Boolean =
+        link === target && uiState.value.phase == LinkPhase.CONNECTED &&
+            uiState.value.authPhase == AuthPhase.AUTHENTICATED
 
     private fun canAutoTunnelConnect(): Boolean {
         if (!uiState.value.autoMyBmwTunnelConnect) {
@@ -1408,18 +1419,16 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         autoLiveDataJob = null
         autoLiveDataStarted = false
         autoHuMenuStarted = false
-        labRhmiReady = false
-        labRhmiUseMinimalDescription = false
-        labRhmiMinimalShell = false
-        wantLabRhmiSurface = false
         synchronized(traffic) {
+            rhmiTimeout?.cancel()
+            rhmiTimeout = null
+            rhmiSession = null
+            lastHuValuesPushMs = 0L
             nextMessageId = 1
             amHandle = null
             cdsHandle = null
-            rhmiHandle = null
-            wantMenu = false
+            pendingAmCreate = null
             wantRegisters = false
-            wantRhmi = false
             wantAuth = false
             pendingLoginResponse = false
             certWireStrategies = emptyList()
@@ -1432,7 +1441,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun wirePipelineEvents(opened: CapturePipeline) {
         opened.onEvent = { event ->
-            val more = followUp(event)
+            followUp(opened, event)
             val subscribeHandle = synchronized(traffic) {
                 pendingRegisterSubscribeHandle.also { pendingRegisterSubscribeHandle = null }
             }
@@ -1474,92 +1483,13 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             if (becameConnected) {
                 scheduleAutoAuthIfEnabled("bcl_handshake")
             }
-            if (more.isNotEmpty()) {
-                val target = link
-                viewModelScope.launch(Dispatchers.IO) {
-                    if (target != null && writeFrames(target, more)) {
-                        val note = when (event.name) {
-                            "_result_am_create" -> menuSentNotice()
-                            "_result_rhmi_create", "_result_rhmi_create_version" ->
-                                "RHMI: DESCRIPTION hochladen (Handle ${rhmiHandle})…"
-                            "_result_rhmi_setResource" ->
-                                "RHMI: initialize + Event-Handler…"
-                            "_result_rhmi_initialize" ->
-                                "RHMI-Lab-Menü aktiv — Logo, Values, Control auf der HU."
-                            else ->
-                                "CDS-Subscribe und Leseanfragen sind raus. Werte erscheinen bei Änderung."
-                        }
-                        uiState.update { it.copy(notice = note) }
-                    }
-                }
+            if (event.direction == Direction.HU_TO_PHONE && event.name == "cds_onPropertyChangedEvent" &&
+                link?.capture === opened && event.semantic["ident"] != "0"
+            ) {
+                maybePushHuLiveValues()
             }
             maybeFinishSas(event)
             handleBclSideEffects(event)
-            if (event.name == "am_onAppEvent") {
-                val detail = event.semantic["amEventDetail"].orEmpty()
-                logRhmiDiag(
-                    linkedMapOf(
-                        "step" to "hu_am_onAppEvent",
-                        "amAppId" to event.semantic["amAppId"].orEmpty(),
-                        "amEventCode" to event.semantic["amEventCode"].orEmpty(),
-                        "amEventDetail" to detail,
-                        "labRhmiReady" to labRhmiReady.toString(),
-                        "rhmiHandle" to (rhmiHandle?.toString() ?: ""),
-                    ),
-                )
-                if (detail.isNotBlank()) {
-                    uiState.update { it.copy(notice = "AM-Ereignis: $detail") }
-                }
-                if (!labRhmiReady) {
-                    logRhmiDiag(
-                        mapOf(
-                            "step" to "hu_menu_blocked",
-                            "reason" to "lab_rhmi_not_ready",
-                            "hint" to "rhmi_initialize or setResource failed — check _result_rhmi_* in session",
-                        ),
-                    )
-                    uiState.update {
-                        it.copy(
-                            notice = "HU fordert App-Start (am_onAppEvent), aber RHMI ist nicht bereit — " +
-                                "Session prüfen (_result_rhmi_setResource / initialize).",
-                        )
-                    }
-                } else {
-                    openHuLabSurfaceIfReady("am_onAppEvent")
-                }
-            }
-            if (event.name == "_result_rhmi_setResource" && event.semantic["exceptionText"] != null) {
-                labRhmiReady = false
-                val fallbackNote = when {
-                    more.isNotEmpty() -> " Fallback: minimales DESCRIPTION wird hochgeladen…"
-                    labRhmiUseMinimalDescription -> " Minimal-DESCRIPTION ebenfalls abgelehnt."
-                    else -> ""
-                }
-                uiState.update {
-                    it.copy(
-                        notice = "RHMI DESCRIPTION abgelehnt: ${event.semantic["exceptionText"]}$fallbackNote",
-                    )
-                }
-            }
-            if (event.name == "_result_rhmi_initialize" && event.semantic["exceptionText"] != null) {
-                labRhmiReady = false
-                uiState.update {
-                    it.copy(
-                        notice = "RHMI initialize fehlgeschlagen: ${event.semantic["exceptionText"]}",
-                    )
-                }
-            }
-            if (event.name == "rhmi_onActionEvent") {
-                logRhmiDiag(
-                    linkedMapOf(
-                        "step" to "hu_rhmi_onActionEvent",
-                        "actionId" to event.semantic["actionId"].orEmpty(),
-                        "ident" to event.semantic["ident"].orEmpty(),
-                        "labRhmiReady" to labRhmiReady.toString(),
-                    ),
-                )
-                handleRhmiActionEvent(event.semantic["actionId"]?.toIntOrNull())
-            }
             if (event.name == "rhmi_onHmiEvent") {
                 logRhmiDiag(
                     linkedMapOf(
@@ -2214,83 +2144,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return true
     }
 
-    fun offerMenu() {
-        val current = link
-        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
-            uiState.update {
-                it.copy(notice = "Menüdaten gehen erst raus, wenn der Socket offen ist. Am F20 zuerst Anmelden.")
-            }
-            return
-        }
-        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
-            uiState.update {
-                it.copy(notice = "Menü erst nach erfolgreicher Anmeldung (Status AUTHENTICATED).")
-            }
-            return
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            val outbound = synchronized(traffic) {
-                val handle = amHandle
-                if (handle == null) {
-                    wantMenu = true
-                    Outbound(listOf(MenuCalls.amCreate(nextMessageId++, activeLinkEncoding)), waiting = true)
-                } else {
-                    wantMenu = false
-                    Outbound(menuFrames(handle), waiting = false)
-                }
-            }
-            if (!writeFrames(current, outbound.frames)) {
-                uiState.update { it.copy(notice = "Die Menüdaten konnten nicht geschrieben werden.") }
-                return@launch
-            }
-            uiState.update {
-                it.copy(
-                    notice = if (outbound.waiting) {
-                        "am_create ist gesendet. Die Registrierung wartet auf den Handle in _result_am_create."
-                    } else {
-                        menuSentNotice()
-                    },
-                )
-            }
-        }
-    }
+    fun offerMenu() = registerHuLabSurface("Menü")
 
-    fun installRhmiLab() {
-        val current = link
-        if (current == null || uiState.value.phase != LinkPhase.CONNECTED) {
-            uiState.update { it.copy(notice = "RHMI Shell erst bei offener Verbindung.") }
-            return
-        }
-        if (uiState.value.authPhase != AuthPhase.AUTHENTICATED) {
-            uiState.update {
-                it.copy(notice = "RHMI Shell erst nach AUTHENTICATED (Anmelden unter Verbindung).")
-            }
-            return
-        }
-        viewModelScope.launch(Dispatchers.IO) {
-            labLogoPng = labLogoPng ?: loadLabLogoPng()
-            synchronized(traffic) {
-                wantRhmi = true
-                wantLabRhmiSurface = true
-                labRhmiReady = false
-                rhmiHandle = null
-            }
-            val frame = synchronized(traffic) {
-                RhmiCalls.rhmiCreate(nextMessageId++, activeLinkEncoding)
-            }
-            if (writeFrames(current, listOf(frame))) {
-                current.capture.labDiag(
-                    linkedMapOf(
-                        "step" to "rhmi_lab_create",
-                        "appId" to RhmiCalls.LAB_APP_ID,
-                    ),
-                )
-                uiState.update {
-                    it.copy(notice = "rhmi_create gesendet — warte auf Handle, dann DESCRIPTION + initialize.")
-                }
-            }
-        }
-    }
+    fun installRhmiLab() = registerHuLabSurface("RHMI Shell", registerMenu = false)
 
     fun readRegisters() {
         val current = link
@@ -2695,14 +2551,6 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     loaded.requireCompatible(BuildConfig.VERSION_NAME)
                 }
             }.getOrDefault(ProbePlan.EMPTY)
-        }
-    }
-
-    private fun menuLines(): List<Pair<Int, String>> {
-        return when {
-            probe.lines.isNotEmpty() -> probe.lines
-            wantLabRhmiSurface -> LabRhmiMenu.AM_LINES
-            else -> MenuCalls.LINES
         }
     }
 
@@ -3148,105 +2996,139 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun followUp(event: SessionEventRecord): List<ByteArray> {
-        if (event.direction != Direction.HU_TO_PHONE) {
-            return emptyList()
-        }
-        return synchronized(traffic) {
+    private fun followUp(opened: CapturePipeline, event: SessionEventRecord) {
+        if (event.direction != Direction.HU_TO_PHONE) return
+        synchronized(traffic) {
+            if (event.name == "_result_cds_create") {
+                event.semantic["result"]?.toIntOrNull()?.let { cdsHandle = it }
+                val handle = cdsHandle
+                if (wantRegisters && handle != null) {
+                    wantRegisters = false
+                    pendingRegisterSubscribeHandle = handle
+                }
+                return
+            }
+            val target = link ?: return
+            if (target.capture !== opened || !rhmiConnected(target)) return
+            val session = rhmiSession ?: return
+            val installation = session.installation
+            if (installation.pendingId != null) {
+                val frame = installation.accept(event.name, event.semantic)
+                when {
+                    frame != null -> sendRhmiStep(target, session, frame)
+                    installation.ready -> {
+                        rhmiTimeout?.cancel()
+                        sendRhmiContent(target, session)
+                    }
+                    installation.failure != null -> {
+                        rhmiTimeout?.cancel()
+                        uiState.update { it.copy(notice = "RHMI abgebrochen: ${installation.failure}") }
+                    }
+                }
+                return
+            }
+            if (!installation.ready) return
+            val handle = installation.handle ?: return
+            val fields = event.semantic
             when (event.name) {
                 "_result_am_create" -> {
-                    event.semantic["result"]?.toIntOrNull()?.let { amHandle = it }
-                    val handle = amHandle
-                    if (wantMenu && handle != null) {
-                        wantMenu = false
-                        menuFrames(handle)
-                    } else {
-                        emptyList()
+                    val pending = pendingAmCreate ?: return
+                    if (fields["inReplyTo"]?.toLongOrNull() != pending) return
+                    pendingAmCreate = null
+                    val result = fields["result"]?.toIntOrNull()
+                    if (fields["rhmiResult"] != "int" || result == null || result <= 0 ||
+                        ("handle" in fields && fields["handle"]?.toIntOrNull() != result)
+                    ) {
+                        uiState.update { it.copy(notice = "AM: ungültige Antwort auf am_create.") }
+                        return
                     }
+                    amHandle = result
+                    val frames = listOf(
+                        MenuCalls.amAddAppEventHandler(nextMessageId++, result, encoding = activeLinkEncoding),
+                        MenuCalls.amRegister(nextMessageId++, result, activeLinkEncoding),
+                    )
+                    sendReadyFrames(target, session, frames, "iDriveLab: AM-Registrierung angefordert.")
                 }
-                "_result_cds_create" -> {
-                    event.semantic["result"]?.toIntOrNull()?.let { cdsHandle = it }
-                    val handle = cdsHandle
-                    if (wantRegisters && handle != null) {
-                        wantRegisters = false
-                        pendingRegisterSubscribeHandle = handle
-                    }
-                    emptyList()
+                "am_onAppEvent" -> {
+                    if (amHandle == null || fields["amAppId"] != MenuCalls.APP_PACKAGE ||
+                        ("handle" in fields && fields["handle"]?.toIntOrNull() != amHandle)
+                    ) return
+                    sendReadyFrames(target, session, huMenuOpenFrames(session, handle), "RHMI: Fokus angefordert.")
                 }
-                "_result_rhmi_create", "_result_rhmi_create_version" -> {
-                    event.semantic["result"]?.toIntOrNull()?.let { rhmiHandle = it }
-                    val handle = rhmiHandle
-                    if ((wantRhmi || wantLabRhmiSurface) && handle != null) {
-                        wantRhmi = false
-                        rhmiDescriptionFrames(handle)
-                    } else {
-                        emptyList()
-                    }
+                "rhmi_onActionEvent" -> {
+                    if (fields["handle"]?.toIntOrNull() != handle ||
+                        ("ident" in fields && fields["ident"] != RhmiCalls.LAB_EVENT_IDENT)
+                    ) return
+                    val action = fields["actionId"]?.toIntOrNull() ?: return
+                    handleRhmiActionEvent(target, session, handle, action)
                 }
-                "_result_rhmi_setResource" -> {
-                    val handle = rhmiHandle
-                    if (handle == null || (!wantLabRhmiSurface && !wantRhmi)) {
-                        emptyList()
-                    } else if (!event.semantic["exceptionText"].isNullOrBlank()) {
-                        if (wantLabRhmiSurface && !labRhmiUseMinimalDescription) {
-                            labRhmiUseMinimalDescription = true
-                            labRhmiMinimalShell = true
-                            logRhmiDiag(
-                                mapOf(
-                                    "step" to "rhmi_description_fallback",
-                                    "asset" to "lab/rhmi_minimal_description.xml",
-                                    "exceptionText" to event.semantic["exceptionText"].orEmpty(),
-                                ),
-                            )
-                            rhmiDescriptionFrames(handle)
-                        } else {
-                            emptyList()
-                        }
-                    } else {
-                        rhmiInitializeFrames(handle)
-                    }
-                }
-                "_result_rhmi_initialize" -> {
-                    if (!event.semantic["exceptionText"].isNullOrBlank()) {
-                        labRhmiReady = false
-                        emptyList()
-                    } else {
-                        val handle = rhmiHandle
-                        if (handle != null && wantLabRhmiSurface) {
-                            labRhmiReady = true
-                            if (labRhmiMinimalShell) {
-                                listOf(
-                                    RhmiCalls.rhmiSetDataString(
-                                        nextMessageId++,
-                                        handle,
-                                        444,
-                                        "iDriveLab (minimal RHMI)",
-                                        activeLinkEncoding,
-                                    ),
-                                )
-                            } else {
-                                labRhmiContentFrames(handle)
-                            }
-                        } else {
-                            emptyList()
-                        }
-                    }
-                }
-                else -> emptyList()
+                else -> Unit
             }
         }
     }
 
-    private fun menuFrames(handle: Int): List<ByteArray> {
-        val frames = ArrayList<ByteArray>()
-        frames += MenuCalls.amAddAppEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding)
-        frames += MenuCalls.amRegister(nextMessageId++, handle, activeLinkEncoding)
-        if (!wantLabRhmiSurface) {
-            for ((model, text) in menuLines()) {
-                frames += MenuCalls.setLine(nextMessageId++, model, text, activeLinkEncoding)
+    /** Called under traffic. Socket writes must run outside that lock (capture callbacks re-enter). */
+    private fun sendRhmiStep(target: ResearchLink, session: RhmiSession, frame: ByteArray, trigger: String = "HU") {
+        val installation = session.installation
+        val id = checkNotNull(installation.pendingId)
+        rhmiTimeout?.cancel()
+        uiState.update { it.copy(notice = "RHMI ($trigger): ${installation.operation}…") }
+        fun pending() = rhmiSession === session && installation.pendingId == id && link === target
+        fun fail(reason: String): Unit = synchronized(traffic) {
+            if (pending()) {
+                installation.abort(reason)
+                uiState.update { it.copy(notice = "RHMI abgebrochen: ${installation.failure}") }
             }
         }
-        return frames
+        rhmiTimeout = viewModelScope.launch {
+            delay(15_000)
+            fail("Zeitüberschreitung")
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            if (synchronized(traffic) { pending() } && (!rhmiConnected(target) || !writeFrames(target, listOf(frame)))) {
+                fail("Senden fehlgeschlagen")
+            }
+        }
+    }
+
+    private fun sendRhmiContent(target: ResearchLink, session: RhmiSession) {
+        val handle = checkNotNull(session.installation.handle)
+        val frames = labRhmiContentFrames(session, handle).toMutableList()
+        if (session.registerMenu && amHandle == null && pendingAmCreate == null) {
+            val id = nextMessageId++
+            pendingAmCreate = id
+            frames += MenuCalls.amCreate(id, activeLinkEncoding)
+            viewModelScope.launch {
+                delay(15_000)
+                synchronized(traffic) {
+                    if (rhmiSession === session && pendingAmCreate == id) {
+                        pendingAmCreate = null
+                        uiState.update { it.copy(notice = "AM: keine Antwort auf am_create.") }
+                    }
+                }
+            }
+        }
+        uiState.update { it.copy(notice = "RHMI initialisiert, beide Handler bestätigt.") }
+        sendReadyFrames(target, session, frames)
+    }
+
+    private fun sendReadyFrames(
+        target: ResearchLink,
+        session: RhmiSession,
+        frames: List<ByteArray>,
+        notice: String? = null,
+    ) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val active = synchronized(traffic) {
+                rhmiSession === session && session.installation.ready && rhmiConnected(target)
+            }
+            if (!active) return@launch
+            if (!writeFrames(target, frames)) {
+                uiState.update { it.copy(notice = "RHMI: Senden fehlgeschlagen.") }
+            } else if (notice != null) {
+                uiState.update { it.copy(notice = notice) }
+            }
+        }
     }
 
     private suspend fun writeRegisterSubscriptionsBatched(target: ResearchLink, handle: Int): Boolean {
@@ -3295,102 +3177,33 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return frames
     }
 
-    private fun rhmiDescriptionAsset(): String {
-        return when {
-            wantLabRhmiSurface && !labRhmiUseMinimalDescription -> LabRhmiMenu.DESCRIPTION_ASSET
-            wantLabRhmiSurface -> "lab/rhmi_minimal_description.xml"
-            else -> "lab/rhmi_minimal_description.xml"
-        }
-    }
-
-    private fun rhmiDescriptionFrames(handle: Int): List<ByteArray> {
-        val description = getApplication<Application>().assets.open(rhmiDescriptionAsset()).use { it.readBytes() }
-        return listOf(
-            RhmiCalls.rhmiSetResourceDescription(
-                nextMessageId++,
-                handle,
-                description,
-                activeLinkEncoding,
-            ),
-        )
-    }
-
-    private fun rhmiInitializeFrames(handle: Int): List<ByteArray> {
-        val frames = mutableListOf(
-            RhmiCalls.rhmiInitialize(nextMessageId++, handle, activeLinkEncoding),
-            RhmiCalls.rhmiAddHmiEventHandler(nextMessageId++, handle, encoding = activeLinkEncoding),
-        )
-        if (wantLabRhmiSurface) {
-            frames += RhmiCalls.rhmiAddActionEventHandler(
-                nextMessageId++,
-                handle,
-                encoding = activeLinkEncoding,
+    private fun labRhmiContentFrames(session: RhmiSession, handle: Int): List<ByteArray> {
+        val layout = session.layout
+        if (layout != null) {
+            return huLiveValueFrames(session, handle) + listOf(
+                RhmiCalls.rhmiSetDataImage(nextMessageId++, handle, layout.imageModelId, session.image, activeLinkEncoding),
             )
         }
-        return frames
-    }
-
-    private fun labRhmiContentFrames(handle: Int): List<ByteArray> {
-        val logo = labLogoPng ?: loadLabLogoPng().also { labLogoPng = it }
         return LabRhmiMenu.initialContentFrames(
             handle,
-            logo,
+            session.image,
             uiState.value.registers,
-            nextId = { synchronized(traffic) { nextMessageId++ } },
+            nextId = { nextMessageId++ },
             encoding = activeLinkEncoding,
         )
     }
 
-    private fun openHuLabSurfaceIfReady(trigger: String) {
-        if (!labRhmiReady) {
-            return
-        }
-        val handle = rhmiHandle ?: return
-        val target = link ?: return
-        viewModelScope.launch(Dispatchers.IO) {
-            val frames = huMenuOpenFrames(handle)
-            if (frames.isNotEmpty() && writeFrames(target, frames)) {
-                logRhmiDiag(
-                    mapOf(
-                        "step" to "hu_menu_surface_opened",
-                        "trigger" to trigger,
-                        "focusEventId" to LabRhmiIds.FOCUS_EVENT_ID.toString(),
-                        "stateId" to LabRhmiIds.STATE_MENU.toString(),
-                        "frameCount" to frames.size.toString(),
-                    ),
-                )
-                uiState.update {
-                    it.copy(notice = "HU-Lab-Oberfläche geöffnet ($trigger).")
-                }
-            }
-        }
-    }
-
-    private fun huMenuOpenFrames(handle: Int): List<ByteArray> {
+    private fun huMenuOpenFrames(session: RhmiSession, handle: Int): List<ByteArray> {
         val frames = ArrayList<ByteArray>()
-        if (labRhmiMinimalShell) {
-            frames += RhmiCalls.rhmiSetState(
-                synchronized(traffic) { nextMessageId++ },
-                handle,
-                1,
-                activeLinkEncoding,
-            )
-            return frames
-        }
+        val layout = session.layout
         frames += RhmiCalls.rhmiTriggerEvent(
-            synchronized(traffic) { nextMessageId++ },
+            nextMessageId++,
             handle,
-            LabRhmiIds.FOCUS_EVENT_ID,
-            LabRhmiIds.STATE_MENU,
+            layout?.focusEventId ?: LabRhmiIds.FOCUS_EVENT_ID,
+            layout?.stateId ?: LabRhmiIds.STATE_MENU,
             activeLinkEncoding,
         )
-        frames += RhmiCalls.rhmiSetState(
-            synchronized(traffic) { nextMessageId++ },
-            handle,
-            LabRhmiIds.STATE_MENU,
-            activeLinkEncoding,
-        )
-        frames += labRhmiContentFrames(handle)
+        frames += labRhmiContentFrames(session, handle)
         return frames
     }
 
@@ -3398,144 +3211,75 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         link?.capture?.labDiag(fields.filterValues { it.isNotEmpty() })
     }
 
-    private fun handleRhmiActionEvent(actionId: Int?) {
-        val id = actionId ?: return
-        val handle = rhmiHandle ?: return
-        val target = link ?: return
-        if (!labRhmiReady) {
-            logRhmiDiag(
-                mapOf(
-                    "step" to "hu_menu_blocked",
-                    "reason" to "lab_rhmi_not_ready_on_action",
-                    "actionId" to id.toString(),
-                ),
-            )
+    private fun handleRhmiActionEvent(target: ResearchLink, session: RhmiSession, handle: Int, id: Int) {
+        if (session.layout != null) {
+            // No real action IDs or actions are implied by the simple display mapping.
+            val ack = RhmiCalls.rhmiAckActionEvent(nextMessageId++, handle, id, success = false, encoding = activeLinkEncoding)
+            sendReadyFrames(target, session, listOf(ack))
             return
         }
-        viewModelScope.launch(Dispatchers.IO) {
-            val frames = ArrayList<ByteArray>()
-            frames += RhmiCalls.rhmiAckActionEvent(
-                synchronized(traffic) { nextMessageId++ },
-                handle,
-                id,
-                success = true,
-                encoding = activeLinkEncoding,
-            )
-            val notice = when (id) {
-                LabRhmiIds.ACTION_RA_ENTRY -> {
-                    frames += huMenuOpenFrames(handle)
-                    "HU → Hauptmenü (action 100)"
-                }
-                LabRhmiIds.ACTION_RA_LOGO -> {
-                    frames += RhmiCalls.rhmiSetState(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.STATE_LOGO,
-                        activeLinkEncoding,
-                    )
-                    labLogoPng?.let { png ->
-                        frames += RhmiCalls.rhmiSetDataImage(
-                            synchronized(traffic) { nextMessageId++ },
-                            handle,
-                            LabRhmiIds.MODEL_LOGO_IMAGE,
-                            png,
-                            activeLinkEncoding,
-                        )
-                    }
-                    "HU → Logo (Vollbild)"
-                }
-                LabRhmiIds.ACTION_RA_VALUES -> {
-                    frames += RhmiCalls.rhmiSetState(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.STATE_VALUES,
-                        activeLinkEncoding,
-                    )
-                    frames += huLiveValueFrames(handle)
-                    "HU → Live Values"
-                }
-                LabRhmiIds.ACTION_RA_FIXED -> {
-                    frames += RhmiCalls.rhmiSetState(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.STATE_FIXED,
-                        activeLinkEncoding,
-                    )
-                    "HU → Festwerte"
-                }
-                LabRhmiIds.ACTION_RA_CONTROL -> {
-                    frames += RhmiCalls.rhmiSetState(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.STATE_CONTROL,
-                        activeLinkEncoding,
-                    )
-                    "HU → Control"
-                }
-                LabRhmiIds.ACTION_RA_CTRL_A -> {
-                    frames += RhmiCalls.rhmiSetDataString(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.MODEL_CTRL_REPLY,
-                        "Ping empfangen — iDriveLab ${BuildConfig.VERSION_NAME}",
-                        activeLinkEncoding,
-                    )
-                    "Control: Ping App — Rückmeldung gesendet"
-                }
-                LabRhmiIds.ACTION_RA_CTRL_B -> {
-                    frames += RhmiCalls.rhmiSetDataString(
-                        synchronized(traffic) { nextMessageId++ },
-                        handle,
-                        LabRhmiIds.MODEL_CTRL_REPLY,
-                        "Lab OK — Antwort auf dem HU-Display.",
-                        activeLinkEncoding,
-                    )
-                    "Control: Lab OK — Rückmeldung gesendet"
-                }
-                else -> "HU rhmi_onActionEvent actionId=$id"
-            }
-            if (writeFrames(target, frames)) {
-                logRhmiDiag(
-                    linkedMapOf(
-                        "step" to "hu_rhmi_action_reply",
-                        "actionId" to id.toString(),
-                        "outboundFrames" to frames.size.toString(),
-                        "summary" to notice,
-                    ),
-                )
-                uiState.update { it.copy(notice = notice) }
-            }
-        }
+        val frames = simulatorActionFrames(session, handle, id)
+        sendReadyFrames(target, session, frames, "iDriveSim: Aktion $id beantwortet.")
     }
 
-    private fun huLiveValueFrames(handle: Int): List<ByteArray> {
-        val lines = LabRhmiMenu.formatValuesBlock(uiState.value.registers)
-        val out = ArrayList<ByteArray>(lines.size)
-        for ((model, text) in lines) {
-            out += RhmiCalls.rhmiSetDataString(
-                synchronized(traffic) { nextMessageId++ },
-                handle,
-                model,
-                text,
-                activeLinkEncoding,
-            )
+    private fun simulatorActionFrames(session: RhmiSession, handle: Int, id: Int): List<ByteArray> {
+        check(session.layout == null)
+        val frames = mutableListOf(
+            RhmiCalls.rhmiAckActionEvent(nextMessageId++, handle, id, success = true, encoding = activeLinkEncoding),
+        )
+        fun state(stateId: Int) = RhmiCalls.rhmiSetState(nextMessageId++, handle, stateId, activeLinkEncoding)
+        when (id) {
+            LabRhmiIds.ACTION_RA_ENTRY -> frames += huMenuOpenFrames(session, handle)
+            LabRhmiIds.ACTION_RA_LOGO -> {
+                frames += state(LabRhmiIds.STATE_LOGO)
+                frames += RhmiCalls.rhmiSetDataImage(
+                    nextMessageId++, handle, LabRhmiIds.MODEL_LOGO_IMAGE, session.image, activeLinkEncoding,
+                )
+            }
+            LabRhmiIds.ACTION_RA_VALUES -> {
+                frames += state(LabRhmiIds.STATE_VALUES)
+                frames += huLiveValueFrames(session, handle)
+            }
+            LabRhmiIds.ACTION_RA_FIXED -> frames += state(LabRhmiIds.STATE_FIXED)
+            LabRhmiIds.ACTION_RA_CONTROL -> frames += state(LabRhmiIds.STATE_CONTROL)
+            LabRhmiIds.ACTION_RA_CTRL_A, LabRhmiIds.ACTION_RA_CTRL_B -> {
+                val text = if (id == LabRhmiIds.ACTION_RA_CTRL_A) {
+                    "Ping empfangen — iDriveLab ${BuildConfig.VERSION_NAME}"
+                } else {
+                    "Lab OK — Antwort auf dem HU-Display."
+                }
+                frames += RhmiCalls.rhmiSetDataString(
+                    nextMessageId++, handle, LabRhmiIds.MODEL_CTRL_REPLY, text, activeLinkEncoding,
+                )
+            }
         }
-        return out
+        return frames
+    }
+
+    private fun huLiveValueFrames(session: RhmiSession, handle: Int): List<ByteArray> {
+        val rows = uiState.value.registers
+        val layout = session.layout
+        val lines = if (layout == null) {
+            LabRhmiMenu.formatValuesBlock(rows)
+        } else {
+            val responses = rows.count { it.outcome == CdsOutcome.RESPONSE }
+            listOf(layout.textModelId to "iDriveLab · CDS: $responses/${rows.size}")
+        }
+        return lines.map { (model, text) ->
+            RhmiCalls.rhmiSetDataString(nextMessageId++, handle, model, text, activeLinkEncoding)
+        }
     }
 
     private fun maybePushHuLiveValues() {
-        if (!labRhmiReady) {
-            return
-        }
-        val handle = rhmiHandle ?: return
-        val target = link ?: return
-        val now = System.currentTimeMillis()
-        if (now - lastHuValuesPushMs < 900) {
-            return
-        }
-        lastHuValuesPushMs = now
-        viewModelScope.launch(Dispatchers.IO) {
-            writeFrames(target, huLiveValueFrames(handle))
+        synchronized(traffic) {
+            val session = rhmiSession ?: return
+            if (!session.installation.ready) return
+            val handle = session.installation.handle ?: return
+            val target = link ?: return
+            val now = System.currentTimeMillis()
+            if (now - lastHuValuesPushMs < 900) return
+            lastHuValuesPushMs = now
+            sendReadyFrames(target, session, huLiveValueFrames(session, handle))
         }
     }
 
@@ -3597,11 +3341,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 chartHistory = appendChartPoint(chartHistory, name, sample)
             }
         }
-        val next = state.copy(registers = registers, chartHistory = chartHistory)
-        if (valueForChart != null) {
-            maybePushHuLiveValues()
-        }
-        return next
+        return state.copy(registers = registers, chartHistory = chartHistory)
     }
 
     private fun stopScan() {
@@ -3655,12 +3395,6 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 }
 
 private data class Outbound(val frames: List<ByteArray>, val waiting: Boolean)
-
-private fun menuSentNotice(): String {
-    return "Menüdaten sind raus. Name ${MenuCalls.APP_NAME}, Paket ${MenuCalls.APP_PACKAGE}, " +
-        "Kategorie ${MenuCalls.CATEGORY}. Die Zeilen liegen auf den Musik-Modellen 444 bis 447. " +
-        "Ob die Head Unit sie zeichnet, zeigt die Antwort in der Session."
-}
 
 fun formatLive(event: SessionEventRecord): String {
     val clock = lab.idrive.console.ui.EventTime.formatLive(event.timestamp)

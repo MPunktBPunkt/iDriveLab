@@ -1,0 +1,36 @@
+<resources>
+    <string name="connection">Connection</string>
+    <string name="settings">Settings</string>
+    <string name="wait_mybmw">Waiting for myBMW</string>
+    <string name="wait_car">Waiting for BMW</string>
+    <string name="connecting">Connecting …</string>
+    <string name="connected">Tunnel connected</string>
+    <string name="authenticated">Authenticated</string>
+    <string name="failed">Not signed in</string>
+    <string name="client_missing">This build has no approved myBMW sign-in client. Sign-in requires a build with that integration.</string>
+    <string name="wait_hint">Open myBMW and connect your phone to your car.</string>
+    <string name="failure_hint">Sign-in not confirmed. Check the vehicle connection and whether an approved myBMW client is configured for this app.</string>
+    <string name="retry">Try again</string>
+    <string name="keep_connection">Stay connected in the background</string>
+    <string name="end_background">End background operation</string>
+    <string name="background_hint">Optional: Keep the vehicle connection active when the screen is off. This requires nearby device access and notifications.</string>
+    <string name="permission_hint">Background mode unavailable. The connection stays active while the app is open.</string>
+    <string name="version">Version %1$s · Build %2$d</string>
+    <string name="privacy">Basic does not record trips. It connects locally through myBMW. Updates only contact a server at your request.</string>
+    <string name="play_update">Check Google Play for updates</string>
+    <string name="play_unavailable">No browser or Play Store available.</string>
+    <string name="update_title">Update appearance</string>
+    <string name="update_hint">Development build only: Download a small configuration over SFTP. Verify the public host key with the server operator first.</string>
+    <string name="host">SSH host</string>
+    <string name="port">Port</string>
+    <string name="user">Username</string>
+    <string name="host_key">Public host key (type and Base64)</string>
+    <string name="password">Password · never saved</string>
+    <string name="path">Configuration file path</string>
+    <string name="save">Save SSH settings</string>
+    <string name="saved">Settings saved</string>
+    <string name="update">Download update</string>
+    <string name="updated">Appearance updated</string>
+    <string name="update_failed">Update failed. Check the host key, credentials and file format.</string>
+    <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
+</resources>

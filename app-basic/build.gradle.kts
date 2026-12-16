@@ -1,0 +1,85 @@
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+plugins {
+    alias(libs.plugins.android.application)
+    alias(libs.plugins.compose)
+}
+
+android {
+    namespace = "lab.idrive.basic"
+    compileSdk = libs.versions.compileSdk.get().toInt()
+    compileSdkMinor = libs.versions.compileSdkMinor.get().toInt()
+
+    defaultConfig {
+        applicationId = "lab.idrive.basic"
+        minSdk = libs.versions.minSdk.get().toInt()
+        targetSdk = libs.versions.targetSdk.get().toInt()
+        versionCode = 1
+        versionName = "0.1.0"
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+    kotlin {
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+        }
+    }
+    packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    lint {
+        abortOnError = true
+        enable += setOf("HardcodedText", "SetTextI18n", "MissingTranslation")
+    }
+}
+
+dependencies {
+    implementation(project(":idrive-runtime"))
+    implementation(project(":capture"))
+    implementation(libs.androidx.core.ktx)
+    implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.ktx)
+    implementation(platform(libs.androidx.compose.bom))
+    implementation(libs.androidx.compose.material3)
+    implementation(libs.androidx.compose.ui)
+    debugImplementation(libs.jsch)
+    debugImplementation(libs.androidx.security.crypto)
+    testImplementation(libs.junit.jupiter)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+tasks.withType<Test>().configureEach { useJUnitPlatform() }
+
+// Isolate the CLI tools from AGP's embedded Kotlin compiler.
+val styleCli by configurations.creating
+val analysisCli by configurations.creating
+dependencies {
+    styleCli("com.pinterest.ktlint:ktlint-cli:1.7.1")
+    analysisCli("io.gitlab.arturbosch.detekt:detekt-cli:1.23.8")
+}
+val ktlintCheck by tasks.registering(JavaExec::class) {
+    group = "verification"
+    classpath = styleCli
+    mainClass.set("com.pinterest.ktlint.Main")
+    args("src/**/*.kt")
+}
+val detekt by tasks.registering(JavaExec::class) {
+    group = "verification"
+    classpath = analysisCli
+    mainClass.set("io.gitlab.arturbosch.detekt.cli.Main")
+    args("--input", "src", "--config", "detekt.yml")
+}
+tasks.named("check") { dependsOn(ktlintCheck, detekt) }

@@ -105,6 +105,7 @@ tasks.register<Copy>("publishLabDist") {
 
 dependencies {
     implementation(project(":capture"))
+    implementation(project(":idrive-runtime"))
 
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.activity.compose)

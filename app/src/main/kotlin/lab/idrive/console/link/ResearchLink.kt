@@ -17,8 +17,3 @@ enum class LinkTransport {
     /** Etch über TCP zu 127.0.0.1 (Proxy von myBMW / Connected). */
     MYBMW_TUNNEL,
 }
-
-/** Ports scanned by AAIdrive CarProber on the localhost proxy. */
-object MyBmwTunnelPorts {
-    val PROBE_ORDER = listOf(4004, 4005, 4006, 4007, 4008)
-}
