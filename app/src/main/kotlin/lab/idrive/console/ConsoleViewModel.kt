@@ -44,6 +44,7 @@ import lab.idrive.domain.BluetoothEndpoint
 import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
+import lab.idrive.domain.CdsSubscribeCadence
 import lab.idrive.domain.ProbePlan
 import lab.idrive.console.security.CertReferenceCompare
 import lab.idrive.console.security.SasWireReference
@@ -3252,9 +3253,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         val names = registerNames()
         val chunkSize = 48
         var ok = true
+        val interBatchMs = if (names.size > 96) 150L else 80L
         names.chunked(chunkSize).forEachIndexed { index, batch ->
             if (index > 0) {
-                delay(80)
+                delay(interBatchMs)
             }
             val frames = synchronized(traffic) { registerFramesForNames(handle, batch) }
             if (frames.isNotEmpty() && !writeFrames(target, frames)) {
@@ -3265,18 +3267,23 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun registerFramesForNames(handle: Int, names: List<String>): List<ByteArray> {
-        val interval = cdsEffectiveProbe().cdsSubscribeIntervalMs ?: probe.cdsSubscribeIntervalMs ?: 300
+        val effective = cdsEffectiveProbe()
+        val slowMs = effective.cdsSubscribeIntervalMs ?: probe.cdsSubscribeIntervalMs ?: 1000
+        val fastMs = effective.cdsSubscribeFastIntervalMs ?: probe.cdsSubscribeFastIntervalMs ?: 300
         val frames = ArrayList<ByteArray>(names.size * 2)
         for (name in names) {
-            val ident = KnownRegisters.identFor(name, cdsEffectiveProbe().registerIdent(name))
-            frames += MenuCalls.cdsAddPropertyChangedEventHandler(
-                nextMessageId++,
-                handle,
-                name,
-                ident = ident,
-                intervalLimitMs = interval,
-                encoding = activeLinkEncoding,
-            )
+            val ident = KnownRegisters.identFor(name, effective.registerIdent(name))
+            if (CdsSubscribeCadence.subscribe(name)) {
+                val interval = CdsSubscribeCadence.intervalLimitMs(name, slowMs, fastMs)
+                frames += MenuCalls.cdsAddPropertyChangedEventHandler(
+                    nextMessageId++,
+                    handle,
+                    name,
+                    ident = ident,
+                    intervalLimitMs = interval,
+                    encoding = activeLinkEncoding,
+                )
+            }
             frames += MenuCalls.cdsGet(
                 nextMessageId++,
                 handle,

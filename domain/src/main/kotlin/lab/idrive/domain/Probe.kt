@@ -15,6 +15,8 @@ data class ProbeFile(
     /** Expand empty registers/idents from bundled [CdsPropertyCatalog] (Kit / AAIdrive). */
     val cdsUseFullCatalog: Boolean = false,
     val cdsSubscribeIntervalMs: Int? = null,
+    /** Faster `intervalLimit` for speed/RPM-style properties when cadence tier is FAST. */
+    val cdsSubscribeFastIntervalMs: Int? = null,
 )
 
 @Serializable
@@ -36,6 +38,8 @@ data class ProbePlan(
     val registerIdents: Map<String, String> = emptyMap(),
     val cdsUseFullCatalog: Boolean = false,
     val cdsSubscribeIntervalMs: Int? = null,
+    /** Faster `intervalLimit` for speed/RPM-style properties when cadence tier is FAST. */
+    val cdsSubscribeFastIntervalMs: Int? = null,
 ) {
     companion object {
         val EMPTY = ProbePlan(lines = emptyList(), registers = emptyList())
@@ -76,6 +80,9 @@ data class ProbePlan(
             file.cdsSubscribeIntervalMs?.let { ms ->
                 require(ms in 50..60_000) { "cdsSubscribeIntervalMs out of range" }
             }
+            file.cdsSubscribeFastIntervalMs?.let { ms ->
+                require(ms in 50..10_000) { "cdsSubscribeFastIntervalMs out of range" }
+            }
             val mergedIdents = if (file.registerIdents.isNotEmpty()) file.registerIdents else catalogIdents
             mergedIdents.forEach { (name, ident) ->
                 require(name.isNotBlank() && name.length <= 80) { "registerIdents key invalid" }
@@ -90,6 +97,7 @@ data class ProbePlan(
                 registerIdents = mergedIdents,
                 cdsUseFullCatalog = file.cdsUseFullCatalog,
                 cdsSubscribeIntervalMs = file.cdsSubscribeIntervalMs,
+                cdsSubscribeFastIntervalMs = file.cdsSubscribeFastIntervalMs,
             )
         }
     }
