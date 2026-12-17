@@ -751,10 +751,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             ) {
                 return@launch
             }
-            val autoBundle = if (uiState.value.linkProfile == LinkProfiles.VEHICLE_BMW) {
-                RhmiBundleMode.AUTHORIZED
-            } else {
-                RhmiBundleMode.LAB_MENU
+            val autoBundle = when (uiState.value.linkProfile) {
+                LinkProfiles.VEHICLE_BMW -> RhmiBundleMode.AUTHORIZED
+                LinkProfiles.IDRIVESIM -> RhmiBundleMode.LAB_MINIMAL
+                else -> RhmiBundleMode.LAB_MENU
             }
             registerHuLabSurface(trigger, registerMenu = true, bundleMode = autoBundle)
         }
@@ -948,6 +948,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     existing.registerMenu = existing.registerMenu || registerMenu
                     if (existing.installation.ready) sendRhmiContent(current, existing)
                     return@launch
+                }
+                if (existing != null && existing.installation.failure != null) {
+                    discardRhmiSession("retry_after_failure", existing)
                 }
                 rhmiSession = prepared
                 sendRhmiStep(current, prepared, prepared.installation.start(), trigger)
@@ -1467,7 +1470,12 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     append("$host:$port")
                 }
-                val linkProfile = LinkProfiles.VEHICLE_BMW
+                val linkProfile =
+                    if (host == "127.0.0.1" && port in TUNNEL_SIM_PORT_MIN..TUNNEL_SIM_PORT_MAX) {
+                        LinkProfiles.IDRIVESIM
+                    } else {
+                        LinkProfiles.VEHICLE_BMW
+                    }
                 uiState.update {
                     it.copy(
                         phase = LinkPhase.CONNECTING,
@@ -3233,19 +3241,23 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     installation.failure != null -> {
                         rhmiTimeout?.cancel()
+                        val reason = installation.failure ?: ""
                         rhmiLog(
                             mapOf(
                                 "step" to "rhmi_bootstrap_failed",
                                 "operation" to installation.operation,
-                                "reason" to (installation.failure ?: ""),
+                                "reason" to reason,
+                                "handle" to (installation.handle?.toString() ?: ""),
                             ),
                         )
+                        val notice = rhmiFailureNotice(reason)
                         uiState.update {
                             it.copy(
-                                notice = "RHMI abgebrochen: ${installation.failure}",
+                                notice = notice,
                                 rhmiExperiment = it.rhmiExperiment.copy(bootstrapState = "failed"),
                             )
                         }
+                        discardRhmiSession("bootstrap_failed", session)
                     }
                 }
                 return
@@ -3300,7 +3312,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         fun fail(reason: String): Unit = synchronized(traffic) {
             if (pending()) {
                 installation.abort(reason)
-                uiState.update { it.copy(notice = "RHMI abgebrochen: ${installation.failure}") }
+                val text = rhmiFailureNotice(installation.failure ?: reason)
+                uiState.update {
+                    it.copy(
+                        notice = text,
+                        rhmiExperiment = it.rhmiExperiment.copy(bootstrapState = "failed"),
+                    )
+                }
+                discardRhmiSession("send_step_failed", session)
             }
         }
         rhmiTimeout = viewModelScope.launch {
@@ -3452,6 +3471,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private companion object {
         const val DEFAULT_CDS_STAGGER_MS = 150
         const val DEFAULT_CDS_PROPERTY_WAIT_MS = 2_500
+        const val TUNNEL_SIM_PORT_MIN = 4004
+        const val TUNNEL_SIM_PORT_MAX = 4008
     }
 
     private fun labRhmiContentFrames(session: RhmiSession, handle: Int): List<ByteArray> {
@@ -3484,8 +3505,43 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return frames
     }
 
+    private fun rhmiFailureNotice(reason: String): String {
+        val base = "RHMI abgebrochen: $reason"
+        return if (reason.contains("already connected", ignoreCase = true)) {
+            "$base — Verbindung trennen und neu verbinden, dann erneut bootstrapen."
+        } else {
+            base
+        }
+    }
+
+    private fun discardRhmiSession(trigger: String, session: RhmiSession) {
+        if (rhmiSession !== session) return
+        rhmiSession = null
+        rhmiTimeout?.cancel()
+        rhmiTimeout = null
+        rhmiLog(
+            mapOf(
+                "step" to "rhmi_session_discarded",
+                "trigger" to trigger,
+                "staleHandle" to (session.installation.handle?.toString() ?: ""),
+            ),
+        )
+    }
+
     private fun logRhmiWireStep(operation: String, eventName: String, semantic: Map<String, String>) {
         when (eventName) {
+            "_result_rhmi_create" -> {
+                val exception = semantic["exceptionText"].orEmpty()
+                if (exception.isNotEmpty()) {
+                    rhmiLog(
+                        mapOf(
+                            "step" to "rhmi_create_result",
+                            "operation" to operation,
+                            "exceptionText" to exception,
+                        ),
+                    )
+                }
+            }
             "_result_rhmi_checkResource" -> rhmiLog(
                 mapOf(
                     "step" to "rhmi_check_result",
