@@ -61,6 +61,10 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   und die lokale Konfiguration. [Release](../../app-basic/src/release/kotlin/lab/idrive/basic/)
   bietet dieselbe UI-Schnittstelle mit einem Play-Store-Link. Beide Source-Sets
   liefern `UpdatePanel` und `initialAccent`; nur eines wird pro Variante kompiliert.
+- **Lab (7T + iDriveSim):** `scripts/lab-basic-idrivesim-verify.sh` — `adb reverse`
+  auf Host-Listener `IDRIVESIM_TCP_ETCH_TUNNEL=1`, erwartet **Authentifiziert** und
+  `ConnectionDiag`-Zeilen in logcat. Siehe
+  `docs/lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md`.
 - Debug **Einstellungen → Diagnose senden:** Ringpuffer (`ConnectionDiagLog` in
   `idrive-runtime`) für Zustandswechsel, Tunnel-Port und SAS-Phasen (ohne Secrets).
   Upload per SFTP nach `idrive-lab/inbox/basic-status/status-<UTC>.json`
