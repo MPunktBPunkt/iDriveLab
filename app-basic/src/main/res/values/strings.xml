@@ -2,6 +2,7 @@
     <string name="app_name" translatable="false">iDrive Basic</string>
     <string name="connection">Verbindung</string>
     <string name="settings">Einstellungen</string>
+    <string name="menu_open">Menü öffnen</string>
     <string name="wait_mybmw">Warte auf myBMW</string>
     <string name="wait_car">Warte auf BMW</string>
     <string name="connecting">Verbinden …</string>

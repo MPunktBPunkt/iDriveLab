@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -17,19 +18,26 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DrawerValue
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -42,6 +50,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
 import lab.idrive.runtime.ConnectionState
 import lab.idrive.runtime.MyBmwLogin
 
@@ -51,10 +60,15 @@ enum class Accent(val color: Color) {
     AMBER(Color(0xFFFFC375))
 }
 
+private enum class BasicSection {
+    CONNECTION,
+    SETTINGS,
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Unit) {
-    var settings by rememberSaveable { mutableStateOf(false) }
-    val scrollState = key(settings) { rememberScrollState() }
+    var section by rememberSaveable { mutableStateOf(BasicSection.CONNECTION) }
     val context = LocalContext.current
     var accent by rememberSaveable { mutableStateOf(initialAccent(context)) }
     val colors = if (isSystemInDarkTheme()) {
@@ -62,37 +76,76 @@ fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Uni
     } else {
         lightColorScheme(primary = Color(0xFF164E76), background = Color(0xFFF2F6FC))
     }
+    val drawerState = rememberDrawerState(DrawerValue.Closed)
+    val scope = rememberCoroutineScope()
     MaterialTheme(colorScheme = colors) {
-        Scaffold(bottomBar = { Tabs(settings) { settings = it } }) { padding ->
-            Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-                Column(
-                    Modifier.widthIn(max = 580.dp).fillMaxWidth().imePadding()
-                        .verticalScroll(scrollState).padding(22.dp),
-                    verticalArrangement = Arrangement.spacedBy(18.dp)
-                ) {
-                    Status(state)
-                    if (settings) {
-                        Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium)
-                        Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
-                        UpdatePanel { accent = it }
-                        DiagnosticPanel(state)
-                        Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
-                    } else {
-                        CarIllustration(if (state.authenticated) Color(0xFF52F3B7) else accent.color)
-                        DriveGauges(
-                            telemetry = state.telemetry,
-                            accent = accent.color,
-                            live = state.authenticated,
-                        )
-                        if (state.authenticated && !state.telemetry.hasAny) {
-                            Text(
-                                stringResource(R.string.telemetry_waiting),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        ConnectionControls(state, retry, toggleBackground)
-                    }
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            drawerContent = {
+                BasicDrawer(section) { picked ->
+                    section = picked
+                    scope.launch { drawerState.close() }
+                }
+            },
+        ) {
+            BasicMainScaffold(
+                section = section,
+                state = state,
+                accent = accent,
+                onMenuClick = { scope.launch { drawerState.open() } },
+                onAccent = { accent = it },
+                retry = retry,
+                toggleBackground = toggleBackground,
+            )
+        }
+    }
+}
+
+@Composable
+private fun BasicDrawer(section: BasicSection, select: (BasicSection) -> Unit) {
+    ModalDrawerSheet {
+        Text(
+            stringResource(R.string.app_name),
+            Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        NavigationDrawerItem(
+            label = { Text(stringResource(R.string.connection)) },
+            selected = section == BasicSection.CONNECTION,
+            onClick = { select(BasicSection.CONNECTION) },
+            icon = { Icon(painterResource(R.drawable.ic_signal), null, Modifier.size(28.dp)) },
+        )
+        NavigationDrawerItem(
+            label = { Text(stringResource(R.string.settings)) },
+            selected = section == BasicSection.SETTINGS,
+            onClick = { select(BasicSection.SETTINGS) },
+            icon = { Icon(painterResource(R.drawable.ic_settings), null, Modifier.size(28.dp)) },
+        )
+    }
+}
+
+@Composable
+private fun BasicMainScaffold(
+    section: BasicSection,
+    state: Dashboard,
+    accent: Accent,
+    onMenuClick: () -> Unit,
+    onAccent: (Accent) -> Unit,
+    retry: () -> Unit,
+    toggleBackground: () -> Unit,
+) {
+    val scrollState = key(section) { rememberScrollState() }
+    Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
+        Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
+            Column(
+                Modifier.widthIn(max = 580.dp).fillMaxWidth().imePadding()
+                    .verticalScroll(scrollState).padding(horizontal = 18.dp, vertical = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                BasicAppHeader(state, onMenuClick)
+                when (section) {
+                    BasicSection.SETTINGS -> SettingsBody(state, onAccent)
+                    BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground)
                 }
             }
         }
@@ -100,42 +153,78 @@ fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Uni
 }
 
 @Composable
-private fun Tabs(settings: Boolean, select: (Boolean) -> Unit) {
-    NavigationBar {
-        NavigationBarItem(
-            selected = !settings,
-            onClick = { select(false) },
-            icon = { Icon(painterResource(R.drawable.ic_signal), null, Modifier.size(36.dp)) },
-            label = { Text(stringResource(R.string.connection)) }
+private fun SettingsBody(state: Dashboard, onAccent: (Accent) -> Unit) {
+    Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+    UpdatePanel { onAccent(it) }
+    DiagnosticPanel(state)
+    Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
+}
+
+@Composable
+private fun ConnectionBody(
+    state: Dashboard,
+    accent: Accent,
+    retry: () -> Unit,
+    toggleBackground: () -> Unit,
+) {
+    BasicCard(Modifier.fillMaxWidth()) {
+        CarIllustration(if (state.authenticated) BasicLiveGreen else accent.color)
+    }
+    DriveGauges(
+        telemetry = state.telemetry,
+        accent = accent.color,
+        live = state.authenticated,
+    )
+    if (state.authenticated && !state.telemetry.hasAny) {
+        Text(
+            stringResource(R.string.telemetry_waiting),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        NavigationBarItem(
-            selected = settings,
-            onClick = { select(true) },
-            icon = { Icon(painterResource(R.drawable.ic_settings), null) },
-            label = { Text(stringResource(R.string.settings)) }
+    }
+    ConnectionControls(state, retry, toggleBackground)
+}
+
+@Composable
+private fun BasicAppHeader(state: Dashboard, onMenuClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp)) {
+            Icon(
+                painterResource(R.drawable.ic_menu),
+                contentDescription = stringResource(R.string.menu_open),
+                tint = MaterialTheme.colorScheme.onBackground,
+            )
+        }
+        Text(
+            stringResource(R.string.app_name),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onBackground,
         )
+        Spacer(Modifier.weight(1f))
+        ConnectionStatusChip(state)
     }
 }
 
 @Composable
-private fun Status(state: Dashboard) {
+private fun ConnectionStatusChip(state: Dashboard) {
     val color = when {
-        state.authenticated -> if (isSystemInDarkTheme()) Color(0xFF64E1A7) else Color(0xFF005335)
+        state.authenticated -> if (isSystemInDarkTheme()) BasicLiveGreen else Color(0xFF005335)
         state.connection == ConnectionState.ERROR -> MaterialTheme.colorScheme.error
         else -> MaterialTheme.colorScheme.onSurfaceVariant
     }
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(stringResource(R.string.app_name), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-        Surface(
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            shape = RoundedCornerShape(30.dp),
-            color = color.copy(alpha = 0.12f),
-            contentColor = color
-        ) {
-            Row(Modifier.padding(12.dp, 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(8.dp).background(color, CircleShape))
-                Text(stringResource(state.label), Modifier.padding(start = 8.dp), style = MaterialTheme.typography.labelLarge)
-            }
+    Surface(
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        shape = RoundedCornerShape(30.dp),
+        color = color.copy(alpha = 0.12f),
+        contentColor = color,
+    ) {
+        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.size(8.dp).background(color, CircleShape))
+            Text(
+                stringResource(state.label),
+                Modifier.padding(start = 8.dp),
+                style = MaterialTheme.typography.labelLarge,
+            )
         }
     }
 }
@@ -150,8 +239,19 @@ private fun ConnectionControls(state: Dashboard, retry: () -> Unit, toggleBackgr
             Button(onClick = retry) { Text(stringResource(R.string.retry)) }
         }
         state.authenticated -> {
-            Text(stringResource(R.string.background_hint))
-            Button(onClick = toggleBackground) {
+            Text(
+                stringResource(R.string.background_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Button(
+                onClick = toggleBackground,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (isSystemInDarkTheme()) BasicActionPurple else MaterialTheme.colorScheme.primary,
+                    contentColor = Color.White,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
                 Text(stringResource(if (state.background) R.string.end_background else R.string.keep_connection))
             }
         }

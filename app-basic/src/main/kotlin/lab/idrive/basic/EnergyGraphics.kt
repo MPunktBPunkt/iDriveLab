@@ -39,11 +39,7 @@ fun FuelAndEnergyCard(
     modifier: Modifier = Modifier,
 ) {
     val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)
-    Surface(
-        modifier,
-        shape = RoundedCornerShape(22.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.65f),
-    ) {
+    BasicCard(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Row(
                 Modifier.fillMaxWidth(),

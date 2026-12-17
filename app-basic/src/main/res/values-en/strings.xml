@@ -1,6 +1,7 @@
 <resources>
     <string name="connection">Connection</string>
     <string name="settings">Settings</string>
+    <string name="menu_open">Open menu</string>
     <string name="wait_mybmw">Waiting for myBMW</string>
     <string name="wait_car">Waiting for BMW</string>
     <string name="connecting">Connecting …</string>
