@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.9**, Basic **0.1.0** (Entwicklung, Dezember 2026).
+Stand App: **0.4.10**, Basic **0.1.0** (Entwicklung, Dezember 2026).
 
 ## Produkt & Feld
 
@@ -33,7 +33,8 @@ Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f2
 | [DEVELOPER-CDS.md](DEVELOPER-CDS.md) | CDS-Aufrufe, Outcomes, Subscribe |
 | [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) | Property-Namen (AAIdrive-Screens ↔ Probe ↔ Feldnachweis) |
 | [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md) | AM, RHMI-Shell, Lab-Menü auf der HU |
-| [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) | RHMI-Whitelist, AAIdrive-`carapplications`, Nutzung für iDriveLab |
+| [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) | RHMI-Whitelist, AAIdrive-`carapplications`, Evidenzstufen |
+| [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) | W0–W2 Desk/Feld, RHMI-Tab, A/B-Diskriminator |
 | [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
 | [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
 

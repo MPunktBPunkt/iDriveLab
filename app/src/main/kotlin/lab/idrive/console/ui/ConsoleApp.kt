@@ -75,9 +75,11 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import lab.idrive.console.BuildConfig
 import lab.idrive.console.AuthPhase
+import lab.idrive.console.RhmiExperimentSnapshot
 import lab.idrive.console.SasMaterialSnapshot
 import lab.idrive.console.ConsoleTab
 import lab.idrive.console.ConsoleViewModel
+import lab.idrive.console.lab.RhmiBundleMode
 import lab.idrive.console.CarAccessorySnapshot
 import lab.idrive.console.LinkPeer
 import lab.idrive.console.link.LinkTransport
@@ -242,6 +244,17 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                                 onAutoRegisterHuMenu = model::setAutoRegisterHuMenu,
                             )
                         }
+                        ConsoleTab.RHMI -> RhmiTab(
+                            phase = state.phase,
+                            authPhase = state.authPhase,
+                            experiment = state.rhmiExperiment,
+                            onSelectBundle = model::setRhmiBundleMode,
+                            onRegisterMenu = model::setRhmiExperimentRegisterMenu,
+                            onBootstrap = { model.runRhmiBootstrap() },
+                            onRegisterMenuEntry = model::registerRhmiMenuEntry,
+                            onRefresh = model::refreshRhmiExperimentSnapshot,
+                            onImportUri = model::importRhmiDescriptionUri,
+                        )
                         ConsoleTab.DATA -> DataTab(
                             phase = state.phase,
                             authPhase = state.authPhase,
@@ -304,6 +317,13 @@ private fun LabNavigation(selected: ConsoleTab, onSelect: (ConsoleTab) -> Unit) 
             onClick = { onSelect(ConsoleTab.LAB) },
             icon = { NavMark(NavMarkKind.LAB) },
             label = { Text("Lab") },
+            colors = colors,
+        )
+        NavigationBarItem(
+            selected = selected == ConsoleTab.RHMI,
+            onClick = { onSelect(ConsoleTab.RHMI) },
+            icon = { NavMark(NavMarkKind.RHMI) },
+            label = { Text("RHMI") },
             colors = colors,
         )
         NavigationBarItem(
@@ -380,7 +400,7 @@ private fun ConnectionHero(
     }
 }
 
-private enum class NavMarkKind { LAB, DATA, SESSIONS, HOST }
+private enum class NavMarkKind { LAB, RHMI, DATA, SESSIONS, HOST }
 
 @Composable
 private fun NavMark(kind: NavMarkKind) {
@@ -391,6 +411,25 @@ private fun NavMark(kind: NavMarkKind) {
             NavMarkKind.LAB -> {
                 drawCircle(tint, radius = size.minDimension * 0.36f, style = stroke)
                 drawCircle(tint, radius = size.minDimension * 0.12f)
+            }
+            NavMarkKind.RHMI -> {
+                val w = size.width * 0.7f
+                val h = size.height * 0.48f
+                val left = (size.width - w) / 2f
+                val top = size.height * 0.2f
+                drawRoundRect(
+                    tint,
+                    topLeft = Offset(left, top),
+                    size = Size(w, h),
+                    cornerRadius = CornerRadius(3.dp.toPx(), 3.dp.toPx()),
+                    style = stroke,
+                )
+                drawLine(
+                    tint,
+                    Offset(left + w * 0.2f, top + h * 0.55f),
+                    Offset(left + w * 0.8f, top + h * 0.55f),
+                    strokeWidth = 1.4.dp.toPx(),
+                )
             }
             NavMarkKind.DATA -> {
                 val gap = 4.dp.toPx()
@@ -1576,6 +1615,102 @@ private fun CapabilitiesBlock(document: CapabilitiesDocument?) {
         }
         if (document.items.size > preview.size) {
             Text("… ${document.items.size - preview.size} weitere in capabilities.json", color = Mist, style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+@Composable
+private fun RhmiTab(
+    phase: LinkPhase,
+    authPhase: AuthPhase,
+    experiment: RhmiExperimentSnapshot,
+    onSelectBundle: (RhmiBundleMode) -> Unit,
+    onRegisterMenu: (Boolean) -> Unit,
+    onBootstrap: () -> Unit,
+    onRegisterMenuEntry: () -> Unit,
+    onRefresh: () -> Unit,
+    onImportUri: (android.net.Uri) -> Unit,
+) {
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            onImportUri(uri)
+        }
+    }
+    LaunchedEffect(Unit) { onRefresh() }
+    val ready = phase == LinkPhase.CONNECTED && authPhase == AuthPhase.AUTHENTICATED
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(bottom = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text("RHMI-Feldexperimente", style = MaterialTheme.typography.titleMedium)
+        Text(
+            "Desk zuerst: tools/rhmi-digest-matrix.py. Hier: Bootstrap mit gewähltem DESCRIPTION-Bündel; " +
+                "LAB_DIAG protokolliert checkResource/setResource/initialize.",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        if (!ready) {
+            Text("Verbunden + AUTHENTICATED nötig.", color = Color(0xFFE8B86D), style = MaterialTheme.typography.bodyMedium)
+        }
+        Text("Bündel", style = MaterialTheme.typography.labelLarge)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            RhmiBundleMode.entries.forEach { mode ->
+                val selected = experiment.bundleMode == mode
+                OutlinedButton(
+                    onClick = { onSelectBundle(mode) },
+                    colors = if (selected) {
+                        ButtonDefaults.outlinedButtonColors(containerColor = Color(0xFF1A3358))
+                    } else {
+                        ButtonDefaults.outlinedButtonColors()
+                    },
+                ) {
+                    Text(
+                        when (mode) {
+                            RhmiBundleMode.AUTHORIZED -> "Authorized"
+                            RhmiBundleMode.LAB_MENU -> "Lab XML"
+                            RhmiBundleMode.LAB_MINIMAL -> "Minimal"
+                            RhmiBundleMode.IMPORTED -> "Import"
+                        },
+                    )
+                }
+            }
+        }
+        Text("${experiment.bundleLabel}  ·  ${experiment.descriptionBytes} B", color = Paper)
+        if (experiment.descriptionSha256.isNotBlank()) {
+            Text(
+                "sha256  ${experiment.descriptionSha256.take(16)}…",
+                fontFamily = FontFamily.Monospace,
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+            Text("Nach Bootstrap AM+Menü")
+            Switch(checked = experiment.registerMenuAfterBootstrap, onCheckedChange = onRegisterMenu)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(onClick = onBootstrap, enabled = ready) {
+                Text("Bootstrap starten")
+            }
+            OutlinedButton(onClick = onRegisterMenuEntry, enabled = ready) {
+                Text("Menüeintrag")
+            }
+            OutlinedButton(onClick = { importLauncher.launch(arrayOf("text/xml", "application/xml", "*/*")) }) {
+                Text("XML importieren")
+            }
+        }
+        Text(
+            "Menüeintrag: nach erfolgreichem Bootstrap nur AM (`am_registerApp`). Sonst RHMI+AM in einem Lauf. " +
+                "Schalter oben = AM direkt nach Bootstrap.",
+            color = Mist,
+            style = MaterialTheme.typography.bodySmall,
+        )
+        Text("Status: ${experiment.bootstrapState}", color = Signal)
+        experiment.lastLogLines.forEach { line ->
+            Text(line, fontFamily = FontFamily.Monospace, color = Paper.copy(alpha = 0.85f), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

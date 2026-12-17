@@ -81,6 +81,22 @@ class ResearchServerStore(context: Context) {
         preferences.edit().putBoolean(KEY_AUTO_REGISTER_HU_MENU, enabled).apply()
     }
 
+    /** RHMI-Tab: welches DESCRIPTION/IMAGEDB-Bündel für Feld-Experimente. */
+    fun readRhmiBundleMode(): String =
+        preferences.getString(KEY_RHMI_BUNDLE_MODE, RHMI_BUNDLE_LAB_MINIMAL) ?: RHMI_BUNDLE_LAB_MINIMAL
+
+    fun saveRhmiBundleMode(mode: String) {
+        preferences.edit().putString(KEY_RHMI_BUNDLE_MODE, mode).apply()
+    }
+
+    /** RHMI-Tab: nach Bootstrap AM+Menü anfordern (sonst nur check/set/initialize loggen). */
+    fun readRhmiExperimentRegisterMenu(): Boolean =
+        preferences.getBoolean(KEY_RHMI_EXPERIMENT_REGISTER_MENU, false)
+
+    fun saveRhmiExperimentRegisterMenu(enabled: Boolean) {
+        preferences.edit().putBoolean(KEY_RHMI_EXPERIMENT_REGISTER_MENU, enabled).apply()
+    }
+
     fun saveTunnel(host: String, port: Int) {
         preferences.edit()
             .putString(KEY_TUNNEL_HOST, host.trim().ifBlank { DEFAULT_TUNNEL_HOST })
@@ -175,6 +191,12 @@ class ResearchServerStore(context: Context) {
         const val KEY_AUTO_AUTH_RFCOMM = "auto_auth_rfcomm"
         const val KEY_AUTO_LIVE_DATA_AFTER_AUTH = "auto_live_data_after_auth"
         const val KEY_AUTO_REGISTER_HU_MENU = "auto_register_hu_menu"
+        const val KEY_RHMI_BUNDLE_MODE = "rhmi_bundle_mode"
+        const val KEY_RHMI_EXPERIMENT_REGISTER_MENU = "rhmi_experiment_register_menu"
+        const val RHMI_BUNDLE_AUTHORIZED = "authorized"
+        const val RHMI_BUNDLE_LAB_MENU = "lab_menu"
+        const val RHMI_BUNDLE_LAB_MINIMAL = "lab_minimal"
+        const val RHMI_BUNDLE_IMPORTED = "imported"
         const val DEFAULT_TUNNEL_HOST = "127.0.0.1"
         const val DEFAULT_TUNNEL_PORT = 4004
     }

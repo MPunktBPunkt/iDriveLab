@@ -26,6 +26,8 @@ Nach AUTHENTICATED (**Auto-HU-Menü**, Standard an):
 
 Schalter: Tab **Lab** → myBMW-Tunnel → **Auto-HU-Menü**.
 
+Tab **RHMI** (ab **0.4.10**): Feld-Bootstrap, DESCRIPTION-Import, `LAB_DIAG` für check/set/initialize — siehe [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md).
+
 Ab **0.4.2:** `rhmi_setResource` (DESCRIPTION) → Warte auf `_result_rhmi_setResource` → `rhmi_initialize` → Content. **0.4.5:** Fallback auf minimales DESCRIPTION bei Ablehnung; F20 lehnt derzeit Lab **und** Minimal ab (`setResource failed.`). Tab **Daten** kann **179+** CDS-RESPONSE-Zeilen nach vollem Katalog-Overlay anzeigen — siehe [FIELD-F20-DATA.md](FIELD-F20-DATA.md).
 
 ## Unverändert im Workflow

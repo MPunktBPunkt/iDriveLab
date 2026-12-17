@@ -14,18 +14,32 @@ Stand: **17.12.2026** · App **0.4.9** · Gegenstand: Warum F20 **`setResource f
 
 ---
 
-## 1. Kurzantwort
+## 1. Evidenzstufen (GPT/Mistral-Review, 17.12.2026)
+
+| Aussage | Status |
+|---------|--------|
+| `checkResource` ≠ `verifyResource` ≠ `setResource` | **Desk FACT** |
+| `checkResource(true)` → kein Upload, weiter bis `initialize` | **Desk + Feld** (B3 / Music) |
+| SHA-256-Digests in APP-Zertifikat (`SAS.Digests.*`) | **Desk STRONG** |
+| AAIdrive **lädt** DESCRIPTION **immer** hoch | **REJECTED** — oft Cache-Hit, 0× `setResource` |
+| AAIdrive nutzt OEM-Bytes + Runtime-`setData` | **STRONG** (Code + Feldmuster) |
+| iDriveLab scheitert wegen Digest-Mismatch | **HYPOTHESIS** bis W0+W1 |
+| `smartthings.p7b` allein erklärt Lab-Reject | **HYPOTHESIS** (SAS-Slot ≠ RHMI-Ressourcen-Slot) |
+
+Feldplan und App-Tab: [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md).
+
+## 2. Kurzantwort
 
 | Frage | Antwort |
 |-------|---------|
-| Sind die „freigegebenen“ RHMI-Pakete bekannt? | **Ja, strukturell:** unter `assets/carapplications/<slot>/` in AAIdrive (siehe §3). Die **SHA-256-Digest-Listen** stecken in den BMW-**`*.p7b`**-Zertifikaten (`SAS.Digests.*`), werden **nicht** ins iDriveLab-Repo committed und sind am F20 nicht als vollständige Liste ausgelesen. |
-| Können wir dieselben Bytes in **iDriveLab** senden? | **Nur mit passender SAS-/Digest-Kette für genau diese Bytes** — typischerweise im **AAIdrive-Car-App-Slot** (z. B. `multimedia`), **nicht** unter beliebigem `rhmi_create`-Metadata **`lab.idrive.console.rhmi`**. iDriveLab-SAS mit **smartthings**-APP beweist Tunnel-Login, **ersetzt nicht** die Multimedia-RHMI-Freigabe. |
-| Dürfen/können wir XML/ZIPs **modifizieren**? | **Technisch:** jedes geänderte Byte → neuer SHA-256 → **nicht** auf der Whitelist → **`setResource failed.`** (wie Lab-XML). **Rechtlich:** OEM-`ui_description.xml` / ZIPs sind Connected-App-Extrakte; Umbau für eigenes Branding braucht **eigenes** BMW-Freigabe- oder Partner-Paket — nicht „AAIdrive-Asset + anderer Package-Name“. |
-| Brauchen wir eine „Apple-ID“ / extra Portal-Auth? | **Nein** für technology-audit oder Git. Gemeint ist fast immer **`applicationId`** / **Etch-App-Identität** + **myBMW `createSecurityContext`** (bereits für SAS) — **RHMI** hängt zusätzlich an **Ressourcen-Digests**, nicht an einem zweiten Login. |
+| Sind die „freigegebenen“ RHMI-Pakete bekannt? | **Ja, strukturell:** `assets/carapplications/<slot>/` in AAIdrive (§4). **Digest-Listen** in `*.p7b` — Extraktion am Host oft **OPEN** (ASCII-`strings` reicht nicht immer); Membership per Desk-Tool wenn Permissions lesbar sind. |
+| Können wir dieselben Bytes in **iDriveLab** senden? | **Nur mit passender Cert+Slot+Bytes-Kombination** — typisch AAIdrive **`multimedia`**-Etch, nicht automatisch unter **`lab.idrive.console.rhmi`** mit Lab-SAS. **FIELD TEST fehlt** für volles A-Paar. |
+| Dürfen/können wir XML/ZIPs **modifizieren**? | Geänderte Bytes → neuer SHA-256 → ohne neues Zertifikat **`setResource failed`** (**Desk STRONG**). OEM-Assets nicht blind in öffentliche App packen. |
+| „Apple-ID“? | **Nein** — **`applicationId`** / Digests / ggf. `createSecurityContext`. |
 
 ---
 
-## 2. Drei getrennte Ebenen (häufig verwechselt)
+## 3. Drei getrennte Ebenen (häufig verwechselt)
 
 ```mermaid
 flowchart TB
@@ -53,13 +67,13 @@ flowchart TB
   VI -->|Digest mismatch| FAIL[setResource failed.]
 ```
 
-### 2.1 Android-SAS (`applicationId`)
+### 3.1 Android-SAS (`applicationId`)
 
 - Jede installierte App nutzt **`createSecurityContext(packageName, appName)`** über myBMW/Connected-SecurityModule ([DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md)).
 - AAIdrive **labdbg** kann **`SecurityAccess.customPackageName = me.hufman.androidautoidrive`** setzen, obwohl die APK **`…labdbg`** heißt — Signatur muss trotzdem zur OEM-Zulassung passieren.
 - iDriveLab: eigenes **`lab.idrive.console`**, eigenes Debug-Keystore-Material / dist-`sas-app.p7b` (smartthings-APP für Kit-Merge). **Das allein autorisiert keine beliebige RHMI-DESCRIPTION.**
 
-### 2.2 Etch „Car-Application“-Slot (mehrfach pro Phone-App)
+### 3.2 Etch „Car-Application“-Slot (mehrfach pro Phone-App)
 
 AAIdrive öffnet **mehrere** Etch-Verbindungen mit **unterschiedlichen** `sas_certificate`-Bundles:
 
@@ -74,7 +88,7 @@ Quelle: `MusicApp.kt` (`rhmi_create` + `rhmi_setResourceCached`×3), `MapApp.kt`
 
 **Wichtig:** `am_registerApp` (Medienliste) und **Musik-RHMI** teilen sich nicht automatisch dieselbe SAS-Session — jeder Dienst loggt sich mit **seinem** PKCS#7 ein.
 
-### 2.3 RHMI-Ressourcen-Whitelist (DESCRIPTION / TEXTDB / IMAGEDB)
+### 3.3 RHMI-Ressourcen-Whitelist (DESCRIPTION / TEXTDB / IMAGEDB)
 
 Zwei Prüfungen auf der HU (Audit [bimmergestalt-rhmi-checkresource](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bimmergestalt-rhmi-checkresource-2026-11-17)):
 
@@ -98,7 +112,7 @@ if (!cached) {
 
 ---
 
-## 3. Inventar `carapplications/` (AAIdrive `18a19de`, im Repo)
+## 4. Inventar `carapplications/` (AAIdrive `18a19de`, im Repo)
 
 Öffentlich im AAIdrive-Tree unter `app/src/main/assets/carapplications/` (Extrakte aus Connected/MyBMW-APKs laut `external/README.md`). **Keine `.p7b`-Bodies in iDriveLab-Git.**
 
@@ -132,7 +146,11 @@ Layout der Pfade (`CarAppAssetResources.kt`):
 
 ---
 
-## 4. Referenz-Ablauf Musik (Feld-relevant)
+## 5. Referenz-Ablauf Musik (Upload nur bei Cache-Miss)
+
+Am F20 kann **Musik** mit **11× `checkResource` → true** und **0× `setResource`** laufen — die HU hat die **~86 KiB** DESCRIPTION bereits. AAIdrive manipuliert danach **Runtime-Modelle** (`setData`/`setProperty`), nicht zwingend einen frischen XML-Upload.
+
+## 5b. Referenz-Ablauf Musik (Code) (Feld-relevant)
 
 Aus `AAIdrive/.../music/MusicApp.kt` (gekürzt):
 
@@ -149,7 +167,7 @@ Parallel: **`AMAppList`** registriert Spotify/YouTube-Einträge in der Medienlis
 
 ---
 
-## 5. „Sneaky“- und Unsigned-Pfade (AAIdrive)
+## 6. „Sneaky“- und Unsigned-Pfade (AAIdrive)
 
 Manche Features senden **nur DESCRIPTION** (signed) und lassen TEXTDB/IMAGEDB weg, um Whitelist-Probleme zu vermeiden (`CarInfoApp.kt`: Kommentar „sneaky“). Optional:
 
@@ -160,7 +178,7 @@ Diese Abkürzungen erklären **nicht** iDriveLab: wir senden bereits **minimale*
 
 ---
 
-## 6. Entscheidungsmatrix: verwenden / modifizieren
+## 7. Entscheidungsmatrix: verwenden / modifizieren
 
 | Strategie | SAS | RHMI-Ressourcen | HU-Menü „iDriveLab“ | Empfehlung |
 |-----------|-----|-----------------|---------------------|------------|
@@ -176,7 +194,7 @@ Diese Abkürzungen erklären **nicht** iDriveLab: wir senden bereits **minimale*
 
 ---
 
-## 7. iDriveLab-Implementierung (0.4.9)
+## 8. iDriveLab-Implementierung (0.4.10)
 
 | Komponente | Verhalten |
 |------------|-----------|
@@ -193,7 +211,7 @@ Diese Abkürzungen erklären **nicht** iDriveLab: wir senden bereits **minimale*
 
 ---
 
-## 8. Offene Punkte
+## 9. Offene Punkte
 
 | ID | Thema | Status |
 |----|-------|--------|
@@ -204,7 +222,7 @@ Diese Abkürzungen erklären **nicht** iDriveLab: wir senden bereits **minimale*
 
 ---
 
-## 9. Repro (Quellen lesen)
+## 10. Repro (Quellen lesen)
 
 ```bash
 # Kit-Helfer

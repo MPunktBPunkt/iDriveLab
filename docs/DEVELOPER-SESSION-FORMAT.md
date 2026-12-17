@@ -63,6 +63,13 @@ Ereignisse, deren Name mit `cds_` beginnt. Keine Property-Idents. Die sechs Erge
 | `hu_am_onAppEvent` | HU hat Listen-Tap gemeldet (`amAppId`, `amEventDetail`, `labRhmiReady`) |
 | `hu_menu_blocked` | Keine Oberfläche gesendet (`reason=lab_rhmi_not_ready` …) |
 | `rhmi_description_fallback` | Lab-DESCRIPTION abgelehnt → erneuter Upload `rhmi_minimal_description.xml` (**0.4.5+**) |
+| `rhmi_experiment_bundle` | RHMI-Tab: gewähltes Bündel (`mode`, `descriptionSha256`, `descriptionBytes`) |
+| `rhmi_check_result` | Antwort auf `rhmi_checkResource` (`cached=true/false`, ggf. `exceptionText`) |
+| `rhmi_set_result` | Antwort auf `rhmi_setResource` (`exceptionText`) |
+| `rhmi_initialize_result` | Antwort auf `rhmi_initialize` |
+| `rhmi_bootstrap_ready` / `rhmi_bootstrap_failed` | Kette abgeschlossen oder abgebrochen |
+| `rhmi_am_register_start` | `am_create` für Connected-Drive-Eintrag angefordert |
+| `rhmi_am_register_skip` / `rhmi_am_register_timeout` | AM schon da oder keine HU-Antwort |
 | `cds_probe_f20_lab_overlay` | F20-Tunnel: CDS nutzt gebündeltes `probe-f20-lab.json` trotz Sim-Probe auf dem Gerät |
 | `auto_capabilities_write_failed` | `rhmi_getCapabilities` nach SAS nicht auf den Socket geschrieben (Retry folgt) |
 | `hu_menu_surface_opened` | `rhmi_triggerEvent` + `rhmi_setState` + Content raus |

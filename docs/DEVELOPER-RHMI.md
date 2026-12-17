@@ -1,6 +1,6 @@
 # RHMI & App Manager
 
-Stand: **0.4.9** (Feld **0.4.4/0.4.5**). Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md). **AAIdrive-Autorisierung (Ressourcen/Digests):** [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md).
+Stand: **0.4.9** (Feld **0.4.4/0.4.5**). Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md). **AAIdrive-Autorisierung:** [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). **Feld/W0–W2:** [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) (Tab **RHMI** ab 0.4.10).
 
 Der App Manager (AM) macht einen Eintrag auswählbar. Das Remote Human Machine Interface
 (RHMI) stellt die Oberfläche auf der Head Unit (HU) dar. Eine erfolgreiche Registrierung
