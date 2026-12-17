@@ -75,6 +75,7 @@ fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Uni
                         Text(stringResource(R.string.settings), style = MaterialTheme.typography.headlineMedium)
                         Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
                         UpdatePanel { accent = it }
+                        DiagnosticPanel(state)
                         Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
                     } else {
                         CarIllustration(if (state.authenticated) Color(0xFF52F3B7) else accent.color)

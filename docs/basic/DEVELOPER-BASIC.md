@@ -61,6 +61,11 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   und die lokale Konfiguration. [Release](../../app-basic/src/release/kotlin/lab/idrive/basic/)
   bietet dieselbe UI-Schnittstelle mit einem Play-Store-Link. Beide Source-Sets
   liefern `UpdatePanel` und `initialAccent`; nur eines wird pro Variante kompiliert.
+- Debug **Einstellungen → Diagnose senden:** Ringpuffer (`ConnectionDiagLog` in
+  `idrive-runtime`) für Zustandswechsel, Tunnel-Port und SAS-Phasen (ohne Secrets).
+  Upload per SFTP nach `idrive-lab/inbox/basic-status/status-<UTC>.json`
+  (Schema `idrive-basic-connection-status`, Version 1). Hilft bei „Tunnel verbunden,
+  nicht angemeldet“ auf dem F20.
 
 ## Verbindung und Anmeldung
 

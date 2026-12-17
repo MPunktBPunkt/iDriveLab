@@ -38,27 +38,41 @@ internal class TunnelLoop(
         check(owner.tryLock()) { "BasicConnection is already running" }
         try {
             while (isActive) {
-                status.value = try {
+                val next = try {
                     if (myBmwAvailable()) waitForTunnel() else ConnectionState.WAITING_MYBMW
                 } catch (_: CancellationException) {
                     currentCoroutineContext().ensureActive()
                     ConnectionState.ERROR // Only the client cancelled its own request.
-                } catch (_: Exception) {
+                } catch (failure: Exception) {
+                    ConnectionDiagLog.event(
+                        "loop",
+                        "error",
+                        mapOf("type" to failure::class.java.simpleName),
+                    )
                     ConnectionState.ERROR
                 }
+                setStatus(next)
                 // Never turn a rejection, unavailable client or ambiguous login into
                 // repeated login attempts. A new run requires an explicit restart.
                 if (status.value == ConnectionState.ERROR) awaitCancellation()
                 delay(retryMs)
             }
         } finally {
-            status.value = ConnectionState.WAITING_MYBMW
+            setStatus(ConnectionState.WAITING_MYBMW)
             owner.unlock()
         }
     }
 
+    private fun setStatus(next: ConnectionState) {
+        val previous = status.value
+        if (previous != next) {
+            ConnectionDiagLog.event("state", next.name, mapOf("from" to previous.name))
+        }
+        status.value = next
+    }
+
     private suspend fun waitForTunnel(): ConnectionState {
-        status.value = ConnectionState.CONNECTING
+        setStatus(ConnectionState.CONNECTING)
         for (port in MyBmwTunnelPorts.PROBE_ORDER) {
             currentCoroutineContext().ensureActive()
             newSocket().use { socket ->
@@ -73,23 +87,34 @@ internal class TunnelLoop(
                 }
                 // Keep the first connected socket. A separate probe would open a
                 // second connection to the car and race with the actual login.
-                status.value = ConnectionState.CONNECTED
+                ConnectionDiagLog.event("tunnel", "port_open", mapOf("port" to port.toString()))
+                setStatus(ConnectionState.CONNECTED)
                 return serve(socket)
             }
         }
+        ConnectionDiagLog.event("tunnel", "no_port")
         return ConnectionState.WAITING_CAR
     }
 
     private suspend fun serve(socket: Socket): ConnectionState {
-        val client = login ?: return ConnectionState.ERROR
+        val client = login ?: run {
+            ConnectionDiagLog.event("login", "client_missing")
+            return ConnectionState.ERROR
+        }
         // An interrupted login is ambiguous. Only reconnect after confirmed success.
+        ConnectionDiagLog.event("login", "start")
         val accepted = withTimeoutOrNull(loginTimeoutMs) {
             socket.closeOnCancellation { client.authenticate(socket) }
+        }
+        when (accepted) {
+            null -> ConnectionDiagLog.event("login", "timeout")
+            false -> ConnectionDiagLog.event("login", "rejected")
+            true -> ConnectionDiagLog.event("login", "accepted")
         }
         if (accepted != true) return ConnectionState.ERROR
 
         currentCoroutineContext().ensureActive()
-        status.value = ConnectionState.AUTHENTICATED
+        setStatus(ConnectionState.AUTHENTICATED)
         try {
             socket.closeOnCancellation {
                 val live = telemetry

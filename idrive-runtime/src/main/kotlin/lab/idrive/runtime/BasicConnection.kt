@@ -15,7 +15,7 @@ class BasicConnection(context: Context) {
     private val application = context.applicationContext
     private val telemetryState = MutableStateFlow(CarTelemetry())
     private val loop = TunnelLoop(
-        myBmwAvailable = { application.packageManager.hasMyBmw() },
+        myBmwAvailable = { application.packageManager.myBmwInstalled() },
         login = application as? MyBmwLogin,
         telemetry = telemetryState,
     )
@@ -41,7 +41,7 @@ fun interface MyBmwLogin {
 private val myBmwRegions = listOf("row", "eu", "na", "hm", "kr", "cn")
 
 @Suppress("DEPRECATION") // The integer overload also supports Android 8–12.
-private fun PackageManager.hasMyBmw(): Boolean = myBmwRegions.any { region ->
+internal fun PackageManager.myBmwInstalled(): Boolean = myBmwRegions.any { region ->
     try {
         getApplicationInfo("de.bmw.connected.mobile20.$region", 0).enabled
     } catch (_: PackageManager.NameNotFoundException) {

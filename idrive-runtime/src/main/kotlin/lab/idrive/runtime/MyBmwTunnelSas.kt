@@ -20,13 +20,25 @@ class MyBmwTunnelSas(context: Context) {
     private val security = OemSecurityBridge(app)
 
     suspend fun authenticate(socket: Socket): Boolean = withContext(Dispatchers.IO) {
+        ConnectionDiagLog.event("sas", "start")
         security.ensureBundledSasAppIfMissing()
         val strategies = security.buildVehicleCertStrategies(
             fieldSingleContext = !security.hasExternalAppBundle(),
-        ).getOrElse { return@withContext false }
+        ).getOrElse { reason ->
+            ConnectionDiagLog.event(
+                "sas",
+                "strategies_failed",
+                mapOf("reason" to (reason.message ?: reason::class.java.simpleName)),
+            )
+            return@withContext false
+        }
         val strategy: CertStrategy = strategies.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
             ?: strategies.firstOrNull()
-            ?: return@withContext false
+            ?: run {
+                ConnectionDiagLog.event("sas", "no_strategy")
+                return@withContext false
+            }
+        ConnectionDiagLog.event("sas", "strategy", mapOf("id" to strategy.strategyId))
         val cert = strategy.certBytes
         security.activateStrategy(strategy)
 
@@ -45,12 +57,17 @@ class MyBmwTunnelSas(context: Context) {
                     for (item in decoder.feed(buffer.copyOf(count))) {
                         when (item.name) {
                             "_result_sas_certificate" -> {
-                                if (item.semantic["authOutcome"] == "challenge") {
+                                val outcome = item.semantic["authOutcome"].orEmpty()
+                                if (outcome == "challenge") {
                                     challenge.set(item.semantic["challengeHex"])
+                                    ConnectionDiagLog.event("sas", "challenge")
+                                } else {
+                                    ConnectionDiagLog.event("sas", "cert_result", mapOf("outcome" to outcome))
                                 }
                             }
                             "_result_sas_login" -> {
-                                val outcome = item.semantic["authOutcome"]
+                                val outcome = item.semantic["authOutcome"].orEmpty()
+                                ConnectionDiagLog.event("sas", "login_result", mapOf("outcome" to outcome))
                                 loginOk.set(outcome == "accepted" || outcome == "authenticated")
                             }
                         }
@@ -71,6 +88,7 @@ class MyBmwTunnelSas(context: Context) {
         }
 
         if (!send(SasCalls.sasCertificate(nextId++, cert, LinkEncoding.TCP_ETCH))) {
+            ConnectionDiagLog.event("sas", "cert_send_failed")
             reader.interrupt()
             return@withContext false
         }
@@ -80,22 +98,38 @@ class MyBmwTunnelSas(context: Context) {
             Thread.sleep(30)
         }
         val challengeHex = challenge.get() ?: run {
+            ConnectionDiagLog.event("sas", "challenge_timeout")
             reader.interrupt()
             return@withContext false
         }
         val challengeBytes = challengeHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-        val signature = security.signChallenge(challengeBytes).getOrElse {
+        val signature = security.signChallenge(challengeBytes).getOrElse { failure ->
+            ConnectionDiagLog.event(
+                "sas",
+                "sign_failed",
+                mapOf("reason" to (failure.message ?: failure::class.java.simpleName)),
+            )
             reader.interrupt()
             return@withContext false
         }
         if (!send(SasCalls.sasLogin(nextId++, signature, LinkEncoding.TCP_ETCH))) {
+            ConnectionDiagLog.event("sas", "login_send_failed")
             reader.interrupt()
             return@withContext false
         }
         while (loginOk.get() == null && System.currentTimeMillis() < deadline) {
             Thread.sleep(30)
         }
+        if (loginOk.get() == null) {
+            ConnectionDiagLog.event("sas", "login_response_timeout")
+        }
         reader.interrupt()
-        loginOk.get() == true
+        val ok = loginOk.get() == true
+        val trace = security.lastDiagnostics?.traceLine().orEmpty()
+        if (trace.isNotBlank()) {
+            ConnectionDiagLog.event("sas", "oem_trace", mapOf("line" to trace))
+        }
+        ConnectionDiagLog.event("sas", "done", mapOf("ok" to ok.toString()))
+        ok
     }
 }

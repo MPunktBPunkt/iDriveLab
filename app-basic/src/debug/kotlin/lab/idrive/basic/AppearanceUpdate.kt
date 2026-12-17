@@ -38,7 +38,12 @@ internal fun readAccent(input: InputStream): Accent {
     return Accent.entries.single { line == "basic-theme-v1:${it.name}" }
 }
 
-internal suspend fun download(server: Server, password: String): Accent = coroutineScope {
+internal suspend fun <T> withSftp(
+    server: Server,
+    password: String,
+    timeoutMs: Long = 30_000,
+    block: suspend (ChannelSftp) -> T,
+): T = coroutineScope {
     require(server.valid && password.isNotEmpty())
     val port = server.port.toInt()
     val host = if (port == 22) server.host else "[${server.host}]:$port"
@@ -56,7 +61,7 @@ internal suspend fun download(server: Server, password: String): Accent = corout
             val channel = session.openChannel("sftp") as ChannelSftp
             try {
                 channel.connect(10_000)
-                channel.get(server.path).use(::readAccent)
+                block(channel)
             } finally {
                 channel.disconnect()
             }
@@ -65,9 +70,12 @@ internal suspend fun download(server: Server, password: String): Accent = corout
         }
     }
     try {
-        checkNotNull(withTimeoutOrNull(30_000) { transfer.await() })
+        checkNotNull(withTimeoutOrNull(timeoutMs) { transfer.await() })
     } finally {
         transfer.cancel()
         session.disconnect()
     }
 }
+
+internal suspend fun download(server: Server, password: String): Accent =
+    withSftp(server, password) { channel -> channel.get(server.path).use(::readAccent) }

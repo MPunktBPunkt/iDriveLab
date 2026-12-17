@@ -65,6 +65,8 @@ Pfade sind relativ zum Home des SSH-Kontos.
 ```
 idrive-lab/inbox/session-<id>/       das Session-Verzeichnis, unverändert
 idrive-lab/inbox/status/status-*.json App-Schnappschuss (Schema idrive-lab-app-status)
+
+idrive-lab/inbox/basic-status/status-*.json iDrive-Basic-Verbindungsdiagnose (Schema idrive-basic-connection-status)
 idrive-lab/dist/iDriveLab-debug.apk
 idrive-lab/dist/probe.json           optional, Plugin für Menü/Register
 ```

@@ -34,6 +34,11 @@
     <string name="updated">Darstellung aktualisiert</string>
     <string name="update_failed">Update fehlgeschlagen. Prüfe Hostschlüssel, Zugang und Dateiformat.</string>
     <string name="storage_failed">Geschützter Speicher nicht verfügbar. Es wurden keine Einstellungen übernommen.</string>
+    <string name="diag_title">Verbindungsdiagnose</string>
+    <string name="diag_hint">Letzte Verbindungs- und SAS-Schritte als JSON an den Forschungsserver senden (gleiche SSH-Zugangsdaten wie oben). Keine Rohpakete, kein Passwort in der Datei.</string>
+    <string name="diag_send">Diagnose senden</string>
+    <string name="diag_sent">Diagnose hochgeladen.</string>
+    <string name="diag_failed">Diagnose fehlgeschlagen. Hostschlüssel und Zugang prüfen.</string>
     <string name="gauge_rpm">Drehzahl</string>
     <string name="gauge_speed">Geschwindigkeit</string>
     <string name="gauge_fuel">Tank</string>
