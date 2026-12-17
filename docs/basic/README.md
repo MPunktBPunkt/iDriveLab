@@ -3,7 +3,7 @@
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
 **Aktueller Stand:** [Entwicklerhandbuch für Basic 0.1.0](DEVELOPER-BASIC.md).
-UI-Referenz (Verbindung-Tab, Zeiger, Burger-Menü): [1797535851072.jpg](1797535851072.jpg).
+UI-Referenz (Ziel): [1797535851072.jpg](1797535851072.jpg). App-Stand: [Screenshot_2026-12-17-21-30-15-82_a3e7323d69232834b75caca822113d52.jpg](Screenshot_2026-12-17-21-30-15-82_a3e7323d69232834b75caca822113d52.jpg).
 Die Module `:app-basic` und `:idrive-runtime` existieren. Ein freigegebener
 Anmeldeclient für die eigene App-ID und die Fahrzeugabnahme fehlen noch.
 Die folgenden Planungsdokumente beschreiben das Zielbild aus der Zeit von Lab 0.4.2.
