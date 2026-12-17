@@ -34,7 +34,7 @@ Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f2
 | [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) | Property-Namen (AAIdrive-Screens ↔ Probe ↔ Feldnachweis) |
 | [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md) | AM, RHMI-Shell, Lab-Menü auf der HU |
 | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) | RHMI-Whitelist, AAIdrive-`carapplications`, Evidenzstufen |
-| [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) | W0–W2 Desk/Feld, RHMI-Tab, A/B-Diskriminator |
+| [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) | W0–W2, Bündel-Matrix F20/Sim, AAIdrive-Spotify, RHMI-Tab |
 | [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
 | [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
 

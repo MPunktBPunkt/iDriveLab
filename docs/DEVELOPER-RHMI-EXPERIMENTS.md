@@ -1,6 +1,24 @@
 # RHMI-Feldexperimente (W0–W2)
 
-Stand: **17.12.2026**. Epistemik: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). App-UI: Tab **RHMI**.
+Stand: **17.12.2026** · App **0.4.12**. Epistemik: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). App-UI: Tab **RHMI**.
+
+## Bündel-Matrix: F20 vs. Sim (Spotify · Multimedia · Lab · Authorized)
+
+Kurz: **„Zertifiziert“** heißt SHA-256 der Ressourcen steht im **APP-PKCS#7 der aktiven SAS-Session** (`SAS.Digests.*`) und passt zu **unveränderten** Bytes — nicht „beliebige OEM-XML kopieren“.
+
+| Bündel | Quelle | `linkProfile` / Transport | SAS auf dem Wire (typisch) | `rhmi_create` metadata id | F20-HU | Sim (iDriveSim Feldprofil) | Menü-Eintrag AM |
+|--------|--------|---------------------------|----------------------------|---------------------------|--------|----------------------------|-----------------|
+| **Authorized** | `assets/rhmi-authorized/` (lokal, nicht im Git) | `vehicle-bmw`, Tunnel/RFCOMM | Lab- oder partner-spezifisches APP-P7B + Kit-Merge | `lab.idrive.console.rhmi` | **Zielpfad** (R-AUTH-03 offen) | Nur wenn Digest in Sim-Seed / Policy | Auto-HU-Menü / RHMI-Tab |
+| **Lab XML** | `assets/lab/rhmi_lab_menu_description.xml` | `idrivesim` oder Desk | Lab `sas-app.p7b` | `lab.idrive.console.rhmi` | **Reject** (FIELD FACT 0.4.x) | OK nach LAB_MINIMAL-Policy (Desk) | AM nach Bootstrap (Sim) |
+| **Minimal** | `assets/lab/rhmi_minimal_description.xml` | wie Lab | Lab SAS | `lab.idrive.console.rhmi` | **Reject** | Bootstrap-Test | optional |
+| **Import** | `files/rhmi/imported/description.xml` | wie gewählt | Lab SAS | `lab.idrive.console.rhmi` | **Reject** (eigene Bytes) | nur wenn Digest erlaubt | optional |
+| **AAIdrive Multimedia** | `AAIdrive/.../carapplications/multimedia/` | F20 Tunnel (eigene Session) | `multimedia.p7b` + `mergeBMWCert` | `me.hufman.androidautoidrive.music` | **Referenz** (Cache-Hit häufig) | Fixtures / golden | `AMAppList` + Musik-UI |
+| **AAIdrive Spotify-Layout** | `AAIdrive/.../carapplications/spotify/` | wie Musik, **ID5**-Pfad | **`spotify.p7b`** + Merge | **weiterhin** `…music` (nicht `com.spotify.music`) | **Referenz** (Hypothese: Digest in **merged** Wire-P7B) | Digest-Seed `LAB_MINIMAL` ≠ Spotify | **kein** Spotify-Icon in AM, wenn ID5-Shell aktiv |
+| **OEM Spotify Connected** (historisch) | Spotify-APK / myBMW | Tunnel | `com.spotify.music.p7b` | Spotify-Metadaten | OEM-App, nicht iDriveLab | — | OEM |
+
+**Parallele Apps (7T-Desk):** Nur **eine** Etch-Client-App mit offener Session (iDriveLab **oder** Basic); **AAIdrive** beenden. **myBMW** beim Tunnel **laufen lassen**; bei RFCOMM-Sim ggf. myBMW `force-stop` ([LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md)).
+
+**Was „Spotify-Vorlage übernehmen“ nicht bedeutet:** Die ~92 KiB `spotify/rhmi/ui_description.xml` in iDriveLab packen und unter `lab.idrive.console.rhmi` + Lab-`sas-app.p7b` senden — erwartbar dasselbe **`setResource failed.`** wie bei Lab-XML ([DEVELOPER-RHMI.md](DEVELOPER-RHMI.md)).
 
 ## Evidenzstufen (verbindlich)
 
@@ -73,7 +91,74 @@ Wenn Cache-Hit auf OEM-DESCRIPTION möglich ist (wie AAIdrive Musik):
 | Schalter **AM+Menü** | AM automatisch im selben Lauf wie Bootstrap |
 | Log-Zeilen | Spiegel der letzten `LAB_DIAG`-Schritte |
 
-Auto-HU-Menü (Lab-Tab) nutzt weiter **Authorized** am Fahrzeug bzw. **Lab XML** am Sim — unabhängig vom RHMI-Tab.
+Auto-HU-Menü (Lab-Tab): am F20 **Authorized**, am Sim-Tunnel **`127.0.0.1:4004–4008`** → Profil **`idrivesim`** und Bündel **LAB_MINIMAL** (ab 0.4.12) — unabhängig vom RHMI-Tab.
+
+## AAIdrive: Spotify-Implementierung (Code-Analyse)
+
+Quellen: AAIdrive `18a19de` auf dem Research-Host (`MusicAppService.kt`, `MusicApp.kt`, `CarAppAssetResources.kt`, `external.gradle`). Spotify ist **kein** zweites RHMI-Programm neben iDriveLab, sondern ein **Layout-Paket** für dieselbe **Musik-Car-App**.
+
+### Architektur (zusammengefasst)
+
+```mermaid
+flowchart LR
+  subgraph phone [Telefon]
+    MAS[MusicAppService]
+    MA[MusicApp eigene Etch-Session]
+    SAC[SpotifyAppController / Web API]
+    SPM[com.spotify.music]
+  end
+  subgraph hu [HU / Tunnel]
+    SAS[SAS mit merged APP-P7B]
+    RHMI[RHMI Handle + OEM DESCRIPTION]
+    AM[App Manager Liste]
+  end
+  MAS --> MA
+  MA --> SAS
+  SAS --> RHMI
+  MA --> AM
+  SAC --> SPM
+  MA -. Steuerung .-> SPM
+```
+
+1. **Eigene Verbindung:** `MusicApp` öffnet wie andere Car-Apps einen **eigenen** TCP-Etch-Client (`LabEtch.open`), **nicht** die iDriveLab-Hauptsession.
+2. **Asset-Slot wählen** (`MusicAppService.kt`): Unterstützt das Fahrzeug **ID5-Playback** (`supportsId5Playback()`), lädt AAIdrive **`CarAppAssetResources(context, "spotify")`** — sonst **`"multimedia"`**. Das betrifft **P7B + DESCRIPTION + TEXTDB + IMAGEDB**, nicht das Android-Paket `com.spotify.music` als RHMI-Id.
+3. **SAS:** `getAppCertificate(brand)` liefert `spotify/spotify.p7b` bzw. `multimedia.p7b`, immer **`mergeBMWCert(..., fetchBMWCerts(brand))`**, dann `sas_certificate` → `signChallenge` (myBMW) → `sas_login`.
+4. **RHMI-Bootstrap** (`MusicApp.createRhmiApp()`):
+   - `rhmi_create` mit **`me.hufman.androidautoidrive.music`** (fest, auch im Spotify-Layout).
+   - `rhmi_setResourceCached` für **DESCRIPTION, TEXTDB, IMAGEDB** aus dem gewählten Slot (`spotify` oder `multimedia`).
+   - `rhmi_initialize`, Action/HMI-Handler mit Ident **`me.hufman.androidautoidrive.music`**.
+   - `loadFromXML(ui_description)` auf dem Telefon für State/Action-Mapping.
+5. **Medienliste (AM):** `AMAppList` registriert entdeckte Player (`androidautoidrive.$packageName`). Im **Spotify-ID5-Modus** wird **`com.spotify.music` aus der AM-Liste gefiltert** — die HU nutzt die **Spotify-OEM-RHMI-Hülle** (Entry-Button); AAIdrive steuert Inhalt per **`rhmi_setData`** / Actions. Shortcut-Klicks auf den Spotify-Entry werden per **`ContextTracker`** von Medien-Tasten vs. Nutzer unterschieden (`isIntentionalSpotifyClick()`).
+6. **Spotify-APK:** App Remote + optionale Web API (Suche); **kein** separates `rhmi_create` für `com.spotify.music` in diesem Pfad.
+
+### Herkunft der Spotify-Assets
+
+`app/buildtools/external.gradle` extrahiert aus einer **Spotify Connected APK** (extern, nicht im AAIdrive-Git):
+
+- `spotify/spotify.p7b` ← `com.spotify.music.p7b`
+- `spotify/rhmi/ui_description.xml` ← BMW **basecore …/multimedia/id5/v3/ui_description.xml** (ID5-Spotify-Layout)
+- `spotify/rhmi/bmw/images.zip`, `texts.zip` ← Spotify-Paket
+
+Desk-Größen (AAIdrive-Tree): DESCRIPTION **92 085 B**, MD5 **e9e31c31…** (SHA-256 **8e1d0b21…**). Roh-`spotify.p7b` (7 404 B) zeigt per `rhmi-digest-matrix.py` **keine** lesbaren `SAS.Digests.*` in ASCII — die **merged Wire-P7B** nach `mergeBMWCert` ist für W0 relevant.
+
+### Was wir übernehmen können — und was nicht
+
+| Idee | F20-tauglich? | Anmerkung |
+|------|---------------|-----------|
+| Spotify-XML + `spotify.p7b` in **iDriveLab**-APK, Metadata **`lab.idrive.console.rhmi`**, Lab-SAS | **Nein** (erwartet Reject) | Digest-/Slot-Kopplung; Lizenz (Spotify-OEM-Extrakt) |
+| Wie AAIdrive: **eigene Etch-Session**, `spotify.p7b`-Merge-SAS, **`…music`**, Spotify-Bytes hochladen | **Experiment (W3)** | Hypothese: HU prüft Digests gegen **Wire-Zertifikat**, nicht gegen Android-Paketname; **kein** öffentliches Re-Packaging |
+| Nur **Architektur**: `rhmi_setResourceCached`-Kette, `rhmi_dispose` bei Reconnect, `AMAppList`-Gewichte, combinedAction/sync, Runtime-`setData` statt XML editieren | **Ja** (schrittweise) | iDriveLab hat bereits `RhmiInstallation` + Tab RHMI; Musik-Views fehlen |
+| **Authorized**-Ordner mit **für `lab.idrive.console` freigegebenem** Paket | **Ja** (Ziel) | Einziger seriennaher Weg ohne Spotify-Fork |
+| Spotify als **Menü-Icon** ohne OEM-RHMI | Teilweise | Nur AM-Eintrag reicht nicht für eigene HU-Oberfläche — braucht akzeptiertes DESCRIPTION |
+
+**Empfohlene Parity-Schritte für iDriveLab (engineering):**
+
+1. **W0:** `rhmi-digest-matrix.py` mit **merged** `spotify.p7b` (nach Kit-Merge wie am Wire) und Spotify-DESCRIPTION/IMAGEDB/TEXTDB — dokumentieren ob SHA-256 ∈ `SAS.Digests.*`.
+2. **W3 (neu, Desk/Sim):** Optionaler Lab-Modus „Referenz Musik-Session“ (nur Research-Build): zweite Session oder Script, das AAIdrive-Musikpfad spiegelt — **ohne** Spotify-Assets im öffentlichen APK.
+3. **W2:** Wenn einmal **irgendein** authorized DESCRIPTION durch ist: Menü **nur** per `rhmi_setData` / Actions pflegen ([DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md)), analog AAIdrive nach Cache-Hit.
+4. **Nicht** Spotify-Blobs in `idrivelab` git committen; Verweise auf AAIdrive `external/` + lokale W0-Tools.
+
+Detail-Inventar und Entscheidungsmatrix: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) §4–§7.
 
 ## Session-Triage
 

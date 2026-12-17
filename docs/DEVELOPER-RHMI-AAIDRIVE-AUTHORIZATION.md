@@ -150,6 +150,20 @@ Layout der Pfade (`CarAppAssetResources.kt`):
 
 Am F20 kann **Musik** mit **11× `checkResource` → true** und **0× `setResource`** laufen — die HU hat die **~86 KiB** DESCRIPTION bereits. AAIdrive manipuliert danach **Runtime-Modelle** (`setData`/`setProperty`), nicht zwingend einen frischen XML-Upload.
 
+## 5a. Spotify-Layout vs. Multimedia (AAIdrive)
+
+AAIdrive implementiert **keinen** separaten Etch-Client „Spotify RHMI“ mit `com.spotify.music` als `rhmi_create`-Id. Stattdessen:
+
+| Aspekt | ID5 + `supportsId5Playback()` | Sonst (ID4 / Fallback) |
+|--------|-------------------------------|-------------------------|
+| Asset-Slot (`CarAppAssetResources`) | **`spotify`** | **`multimedia`** |
+| APP-P7B | `carapplications/spotify/spotify.p7b` | `…/multimedia/rhmi/bmw/multimedia.p7b` |
+| DESCRIPTION | ~92 085 B (ID5-Spotify-Layout aus Connected/basecore) | ~86 307 B Musik-Layout |
+| `rhmi_create` metadata id | **`me.hufman.androidautoidrive.music`** (beide) | gleich |
+| Medienliste | Spotify-**App-Icon oft aus AM gefiltert**; OEM-Entry-Button steuert Fokus | normale `AMAppList` über entdeckte Apps |
+
+Telefonseitig steuert AAIdrive **`com.spotify.music`** über App Remote / Web API; die **HU-Oberfläche** kommt aus dem **whitelisted** RHMI-Paket des gewählten Slots. iDriveLab kann das **nicht** durch bloßes Kopieren der XML ersetzen — siehe [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) (Bündel-Matrix + W3).
+
 ## 5b. Referenz-Ablauf Musik (Code) (Feld-relevant)
 
 Aus `AAIdrive/.../music/MusicApp.kt` (gekürzt):
@@ -219,6 +233,7 @@ Diese Abkürzungen erklären **nicht** iDriveLab: wir senden bereits **minimale*
 | R-AUTH-02 | Korrelation `rhmi_create` metadata id ↔ SAS-APP-Slot ↔ Digest-Set | teilweise (Musik/Map getrennt belegt) |
 | R-AUTH-03 | Erfolgreicher iDriveLab-HU-Open mit `rhmi-authorized/` | offen — **C-POST-RHMI-002** |
 | R-AUTH-04 | `rhmi_getCapabilities` Write-Fail vor CDS-Batch (Scheduling) | offen — siehe [16.12. Feldlauf](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) |
+| R-AUTH-05 | Spotify-Slot: merged `spotify.p7b` + Spotify-DESCRIPTION unter `…music` metadata | offen — W0/W3 [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) |
 
 ---
 
