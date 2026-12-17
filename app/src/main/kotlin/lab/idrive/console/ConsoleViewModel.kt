@@ -47,7 +47,7 @@ import lab.idrive.domain.BluetoothEndpoint
 import lab.idrive.domain.CdsOutcome
 import lab.idrive.domain.Direction
 import lab.idrive.domain.PhoneInfo
-import lab.idrive.domain.CdsSubscribeCadence
+import lab.idrive.domain.CdsPropertyClassification
 import lab.idrive.domain.ProbePlan
 import lab.idrive.security.CertReferenceCompare
 import lab.idrive.security.SasWireReference
@@ -76,9 +76,12 @@ import lab.idrive.session.SessionStore
 import lab.idrive.session.SessionSummary
 import lab.idrive.session.StoredSession
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -247,6 +250,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private var pendingAmCreate: Long? = null
     private var wantRegisters = false
     private var pendingRegisterSubscribeHandle: Int? = null
+    private val cdsPropertyWaiters = ConcurrentHashMap<String, CompletableDeferred<Unit>>()
     private var wantAuth = false
     private var pendingLoginResponse = false
     private var sasAttemptId: String? = null
@@ -696,8 +700,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             autoLiveDataStarted = true
             uiState.update {
                 it.copy(
-                    notice = "Auto-Daten ($trigger): Capabilities, dann CDS-Live " +
-                        "(Intervall aus probe.json, Standard 1 s).",
+                    notice = "Auto-Daten ($trigger): Capabilities, dann CDS einmalig " +
+                        "(Pause/Timeout aus probe.json).",
                 )
             }
             logCdsProbeOverlayIfAny("auto_live_data")
@@ -1430,6 +1434,8 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             cdsHandle = null
             pendingAmCreate = null
             wantRegisters = false
+            cdsPropertyWaiters.values.forEach { it.cancel() }
+            cdsPropertyWaiters.clear()
             wantAuth = false
             pendingLoginResponse = false
             certWireStrategies = emptyList()
@@ -1442,6 +1448,14 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun wirePipelineEvents(opened: CapturePipeline) {
         opened.onEvent = { event ->
+            if (
+                event.direction == Direction.HU_TO_PHONE &&
+                event.name == "cds_onPropertyChangedEvent"
+            ) {
+                event.semantic["propertyName"]?.let { name ->
+                    cdsPropertyWaiters.remove(name)?.complete(Unit)
+                }
+            }
             followUp(opened, event)
             val subscribeHandle = synchronized(traffic) {
                 pendingRegisterSubscribeHandle.also { pendingRegisterSubscribeHandle = null }
@@ -1451,10 +1465,10 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 if (target != null) {
                     viewModelScope.launch(Dispatchers.IO) {
                         val count = registerNames().size
-                        if (writeRegisterSubscriptionsBatched(target, subscribeHandle)) {
+                        if (writeRegisterProbesSequential(target, subscribeHandle)) {
                             uiState.update {
                                 it.copy(
-                                    notice = "CDS-Subscribe für $count Properties (Kit-Katalog) ist raus — Werte unter Tab Daten.",
+                                    notice = "CDS-Einmal-Lesen für $count Properties abgeschlossen — Tab Daten.",
                                 )
                             }
                         }
@@ -2185,9 +2199,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             } else {
                 val handle = cdsHandle ?: return@launch
                 val count = registerNames().size
-                if (writeRegisterSubscriptionsBatched(current, handle)) {
+                if (writeRegisterProbesSequential(current, handle)) {
                     uiState.update {
-                        it.copy(notice = "CDS-Subscribe für $count Properties (Kit-Katalog) ist raus — Werte unter Tab Daten.")
+                        it.copy(
+                            notice = "CDS-Einmal-Lesen: $count Properties werden nacheinander abgefragt (Tab Daten).",
+                        )
                     }
                 } else {
                     uiState.update { it.copy(notice = "Die Registeranfragen konnten nicht vollständig geschrieben werden.") }
@@ -2289,9 +2305,11 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
     private fun readRemoteApkVersionLabel(
         channel: com.jcraft.jsch.ChannelSftp,
         cachedApk: File,
+        versionTxtRemote: String = LabPaths.APK_VERSION_TXT,
+        fallbackFileLabel: String = "iDriveLab-debug.apk",
     ): String {
         val fromTxt = runCatching {
-            channel.get(LabPaths.APK_VERSION_TXT).use { stream ->
+            channel.get(versionTxtRemote).use { stream ->
                 String(stream.readBytes()).trim().take(40)
             }
         }.getOrNull()
@@ -2306,7 +2324,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         return if (info != null) {
             "${info.versionName ?: "?"} (${info.longVersionCode})"
         } else {
-            "iDriveLab-debug.apk (${cachedApk.length()} B)"
+            "$fallbackFileLabel (${cachedApk.length()} B)"
         }
     }
 
@@ -2342,6 +2360,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             throw error
         }
         ApkInstall.start(getApplication(), destination)
+    }
+
+    fun fetchBasicLabUpdate() = transfer { channel ->
+        val app = getApplication<Application>()
+        val destination = File(app.cacheDir, "updates/iDriveBasic-debug.apk")
+        try {
+            channel.fetch(LabPaths.BASIC_APK, destination)
+        } catch (error: com.jcraft.jsch.SftpException) {
+            if (error.missingFile()) {
+                return@transfer "Auf dem Server fehlt ${LabPaths.BASIC_APK}. " +
+                    "Am Host: ./gradlew :app-basic:publishBasicDist"
+            }
+            throw error
+        }
+        val remoteVersion = readRemoteApkVersionLabel(
+            channel,
+            destination,
+            versionTxtRemote = LabPaths.BASIC_APK_VERSION_TXT,
+            fallbackFileLabel = "iDriveBasic-debug.apk",
+        )
+        ApkInstall.start(app, destination)
+        "iDrive Basic: $remoteVersion — Installationsdialog gestartet."
     }
 
     fun uploadStatus() = transfer { channel ->
@@ -3132,50 +3172,83 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private suspend fun writeRegisterSubscriptionsBatched(target: ResearchLink, handle: Int): Boolean {
+    private suspend fun writeRegisterProbesSequential(target: ResearchLink, handle: Int): Boolean {
         val names = registerNames()
-        val chunkSize = 48
-        var ok = true
-        val interBatchMs = if (names.size > 96) 150L else 80L
-        names.chunked(chunkSize).forEachIndexed { index, batch ->
-            if (index > 0) {
-                delay(interBatchMs)
-            }
-            val frames = synchronized(traffic) { registerFramesForNames(handle, batch) }
-            if (frames.isNotEmpty() && !writeFrames(target, frames)) {
-                ok = false
-            }
+        if (names.isEmpty()) {
+            return true
         }
-        return ok
-    }
-
-    private fun registerFramesForNames(handle: Int, names: List<String>): List<ByteArray> {
         val effective = cdsEffectiveProbe()
-        val slowMs = effective.cdsSubscribeIntervalMs ?: probe.cdsSubscribeIntervalMs ?: 1000
-        val fastMs = effective.cdsSubscribeFastIntervalMs ?: probe.cdsSubscribeFastIntervalMs ?: 300
-        val frames = ArrayList<ByteArray>(names.size * 2)
-        for (name in names) {
+        val staggerMs = (effective.cdsStaggerMs ?: probe.cdsStaggerMs ?: DEFAULT_CDS_STAGGER_MS).toLong()
+        val waitMs = (effective.cdsPropertyWaitMs ?: probe.cdsPropertyWaitMs ?: DEFAULT_CDS_PROPERTY_WAIT_MS).toLong()
+        link?.capture?.labDiag(
+            linkedMapOf(
+                "step" to "cds_probe_sequential_start",
+                "propertyCount" to names.size.toString(),
+                "staggerMs" to staggerMs.toString(),
+                "waitMs" to waitMs.toString(),
+            ),
+        )
+        var ok = true
+        names.forEachIndexed { index, name ->
+            if (link != target || uiState.value.phase != LinkPhase.CONNECTED) {
+                ok = false
+                return@forEachIndexed
+            }
             val ident = KnownRegisters.identFor(name, effective.registerIdent(name))
-            if (CdsSubscribeCadence.subscribe(name)) {
-                val interval = CdsSubscribeCadence.intervalLimitMs(name, slowMs, fastMs)
-                frames += MenuCalls.cdsAddPropertyChangedEventHandler(
+            val frame = synchronized(traffic) {
+                MenuCalls.cdsGet(
                     nextMessageId++,
                     handle,
                     name,
                     ident = ident,
-                    intervalLimitMs = interval,
                     encoding = activeLinkEncoding,
                 )
             }
-            frames += MenuCalls.cdsGet(
-                nextMessageId++,
-                handle,
-                name,
-                ident = ident,
-                encoding = activeLinkEncoding,
-            )
+            val waiter = CompletableDeferred<Unit>()
+            cdsPropertyWaiters[name] = waiter
+            if (!target.send(frame)) {
+                cdsPropertyWaiters.remove(name)
+                ok = false
+                return@forEachIndexed
+            }
+            val arrived = withTimeoutOrNull(waitMs) {
+                waiter.await()
+            } != null
+            cdsPropertyWaiters.remove(name)
+            if (!arrived) {
+                uiState.update { state ->
+                    val registers = state.registers.map { row ->
+                        if (row.name == name && row.outcome == CdsOutcome.UNKNOWN) {
+                            row.copy(outcome = CdsOutcome.NO_RESPONSE, reading = "Timeout")
+                        } else {
+                            row
+                        }
+                    }
+                    state.copy(registers = registers)
+                }
+            }
+            if (index == 0 || (index + 1) % 16 == 0 || index == names.lastIndex) {
+                uiState.update {
+                    it.copy(notice = "CDS Einmal-Lesen: ${index + 1} / ${names.size}…")
+                }
+            }
+            if (index < names.lastIndex) {
+                delay(staggerMs)
+            }
         }
-        return frames
+        link?.capture?.labDiag(
+            linkedMapOf(
+                "step" to "cds_probe_sequential_done",
+                "propertyCount" to names.size.toString(),
+                "ok" to ok.toString(),
+            ),
+        )
+        return ok
+    }
+
+    private companion object {
+        const val DEFAULT_CDS_STAGGER_MS = 150
+        const val DEFAULT_CDS_PROPERTY_WAIT_MS = 2_500
     }
 
     private fun labRhmiContentFrames(session: RhmiSession, handle: Int): List<ByteArray> {
@@ -3318,13 +3391,19 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             } else when (event.name) {
                 "cds_onPropertyChangedEvent" -> {
                     val ident = event.semantic["ident"]
-                    if (ident == "0") {
-                        row.copy(outcome = CdsOutcome.PLACEHOLDER, reading = "ident 0")
-                    } else {
-                        val reading = event.semantic["propertyValue"].orEmpty()
-                        valueForChart = reading
-                        row.copy(outcome = CdsOutcome.RESPONSE, reading = reading)
+                    val reading = event.semantic["propertyValue"].orEmpty()
+                    val quality = CdsPropertyClassification.classify(reading, ident)
+                    val outcome = CdsPropertyClassification.outcomeFor(quality, ident)
+                    val display = when {
+                        ident == "0" -> "ident 0"
+                        outcome == CdsOutcome.INVALID -> reading.ifBlank { "error" }
+                        reading.isBlank() && quality == CdsPropertyClassification.Quality.EMPTY -> "(leer)"
+                        else -> reading
                     }
+                    if (outcome == CdsOutcome.RESPONSE && reading.isNotBlank()) {
+                        valueForChart = reading
+                    }
+                    row.copy(outcome = outcome, reading = display)
                 }
                 "_result_cds_getPropertyAsync" -> {
                     if (row.outcome == CdsOutcome.RESPONSE || row.outcome == CdsOutcome.PLACEHOLDER) {

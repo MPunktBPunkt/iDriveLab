@@ -39,8 +39,9 @@ Compile-SDK 37.2. Vor Veröffentlichung die dann geltenden Play-Anforderungen pr
    Für die Auslieferung ein signiertes App Bundle über den eigenen Freigabeprozess
    erzeugen. Das Projekt enthält keine Veröffentlichungsschlüssel.
 
-Unter Linux oder macOS `./gradlew` statt `gradlew.bat` verwenden. Die Lab-Aufgabe
-`publishLabDist` ist **kein** Basic-Buildschritt.
+Unter Linux oder macOS `./gradlew` statt `gradlew.bat` verwenden. Lab-Dist:
+`./gradlew :app-basic:publishBasicDist` → `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
 
 ## Zuständigkeiten
 

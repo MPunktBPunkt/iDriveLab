@@ -277,6 +277,7 @@ fun ConsoleApp(model: ConsoleViewModel = viewModel()) {
                             onUpdate = model::fetchUpdate,
                             onFetchSasApp = model::fetchSasAppP7b,
                             onAaidriveLabUpdate = model::fetchAaidriveLabUpdate,
+                            onBasicLabUpdate = model::fetchBasicLabUpdate,
                             onStatus = model::uploadStatus,
                             onProbe = model::fetchProbe,
                             onProbeF20 = model::fetchProbeF20Lab,
@@ -1592,6 +1593,7 @@ private fun HostTab(
     onUpdate: () -> Unit,
     onFetchSasApp: () -> Unit,
     onAaidriveLabUpdate: () -> Unit,
+    onBasicLabUpdate: () -> Unit,
     onStatus: () -> Unit,
     onProbe: () -> Unit,
     onProbeF20: () -> Unit,
@@ -1625,6 +1627,7 @@ private fun HostTab(
             onUpdate = onUpdate,
             onFetchSasApp = onFetchSasApp,
             onAaidriveLabUpdate = onAaidriveLabUpdate,
+            onBasicLabUpdate = onBasicLabUpdate,
             onStatus = onStatus,
             onProbe = onProbe,
             onProbeF20 = onProbeF20,
@@ -1640,6 +1643,7 @@ private fun SettingsTab(
     onUpdate: () -> Unit,
     onFetchSasApp: () -> Unit,
     onAaidriveLabUpdate: () -> Unit,
+    onBasicLabUpdate: () -> Unit,
     onStatus: () -> Unit,
     onProbe: () -> Unit,
     onProbeF20: () -> Unit,
@@ -1727,6 +1731,14 @@ private fun SettingsTab(
             }
             Text(
                 "AAIdrive Lab holen — idrive-lab/dist/AAIdrive-labdbg-debug.apk (parallele SAS-Debug-App).",
+                color = Mist,
+                style = MaterialTheme.typography.bodySmall,
+            )
+            OutlinedButton(onClick = onBasicLabUpdate, modifier = Modifier.fillMaxWidth(), shape = ControlShape) {
+                Text("iDrive Basic holen")
+            }
+            Text(
+                "iDrive Basic holen — idrive-lab/dist/iDriveBasic-debug.apk (Produkt-Debug-APK, getrennt von iDriveLab).",
                 color = Mist,
                 style = MaterialTheme.typography.bodySmall,
             )

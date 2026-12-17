@@ -4,8 +4,8 @@
   "label": "F20 CDS vollständig (IDriveConnectKit / AAIdrive)",
   "minAppVersion": "0.4.3",
   "cdsUseFullCatalog": true,
-  "cdsSubscribeIntervalMs": 1000,
-  "cdsSubscribeFastIntervalMs": 300,
+  "cdsStaggerMs": 150,
+  "cdsPropertyWaitMs": 2500,
   "registerIdents": {},
   "registers": [],
   "lines": [

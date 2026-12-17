@@ -76,6 +76,25 @@ tasks.named("preBuild").configure {
     dependsOn(copyBundledSasAppAsset)
 }
 
+val basicDistDir = file("${System.getProperty("user.home")}/idrive-lab/dist")
+
+tasks.register<Copy>("publishBasicDist") {
+    dependsOn("assembleDebug")
+    from(layout.buildDirectory.file("outputs/apk/debug/app-basic-debug.apk")) {
+        rename { "iDriveBasic-debug.apk" }
+    }
+    into(basicDistDir)
+    doLast {
+        val apk = File(basicDistDir, "iDriveBasic-debug.apk")
+        val versionLine =
+            "${android.defaultConfig.versionName} (${android.defaultConfig.versionCode})"
+        File(basicDistDir, "iDriveBasic-debug.version.txt").writeText("$versionLine\n")
+        logger.lifecycle(
+            "Published Basic to ${basicDistDir.absolutePath} — $versionLine, ${apk.length()} bytes",
+        )
+    }
+}
+
 // Isolate the CLI tools from AGP's embedded Kotlin compiler.
 val styleCli by configurations.creating
 val analysisCli by configurations.creating

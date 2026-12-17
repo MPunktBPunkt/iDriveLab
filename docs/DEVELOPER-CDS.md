@@ -1,13 +1,14 @@
 # CDS (Car Data Service)
 
-Stand: **0.4.6**. Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), Tagesbericht [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
+Stand: **0.4.8**. Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), Tagesbericht [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
 
 ## Was die App tut
 
 - Sendet `cds_create`, wartet auf Handle aus `_result_cds_create`.
-- **Subscribe:** `cds_getPropertyAsync` mit Property-Name und numerischem **`ident`** (aus Probe `registerIdents` oder App-Defaults).
-- HU antwortet mit `cds_onPropertyChangedEvent`; Parser schreibt Zeilen in **`cds.jsonl`** und aktualisiert die UI (Tab **Daten**).
-- Subscribe-Rate: `cdsSubscribeIntervalMs` in `probe.json` (Standard **1000 ms** für die meisten Properties). Zusätzlich `cdsSubscribeFastIntervalMs` (Standard **300 ms**) für Geschwindigkeit/Drehzahl. Feste bzw. selten ändernde Keys (z. B. `vehicle.language`, `hmi.*`, Navigation/Entertainment) werden nur per **`cds_getPropertyAsync`** geholt — **kein** Dauer-Handler (`CdsSubscribeCadence` im Modul `domain`). Initial-Subscribe weiter in Blöcken à **48**, bei großem Katalog **150 ms** Pause zwischen Blöcken.
+- **Labor (iDriveLab):** nur **`cds_getPropertyAsync`** pro Property — **kein** `cds_addPropertyChangedEventHandler` (kein Dauer-Push). Nach SAS und `cds_create` fragt die App Register **nacheinander** ab: pro Name auf `cds_onPropertyChangedEvent` warten, dann Pause (`cdsStaggerMs`, Standard **150 ms**), Timeout (`cdsPropertyWaitMs`, Standard **2500 ms**). So entlastet ihr den HU-Bus; Live-CDS für Produkte gehört in **iDrive Basic** / AAIdrive-Parity-Apps.
+- Jeder Abruf nutzt Property-Name und numerisches **`ident`** (Probe `registerIdents` oder Kit-Katalog).
+- HU antwortet mit `cds_onPropertyChangedEvent`; Parser schreibt **`cds.jsonl`** und aktualisiert Tab **Daten**. `{"error":401}` usw. → UI-Outcome **INVALID** (`CdsPropertyClassification`).
+- Optionale Probe-Felder `cdsSubscribeIntervalMs` / `cdsSubscribeFastIntervalMs` bleiben für kompatible Dateien und andere Apps; iDriveLab ignoriert sie beim Einmal-Lesen.
 
 Kein Schreiben von Fahrzeugwerten aus der App, bevor ein Mitschnitt die Form gezeigt hat.
 
@@ -40,7 +41,7 @@ Kernfelder bleiben stabil: `vehicle.language`, `vehicle.country`, `driving.speed
 ## Property-Liste
 
 - **Register lesen** / **Auto-Daten** nutzen Namen aus `probe.json` (Labor: `docs/examples/probe-f20-lab.json`, Server: `~/idrive-lab/dist/probe-f20-lab.json`).
-- F20-Labor-Probe (`cdsUseFullCatalog: true`): **264** Properties aus `cds-property-catalog.json` (IDriveConnectKit `CDSProperty.kt`, gleiche Idents wie AAIdrive). Subscribe in Blöcken à **48** Etch-Paare.
+- F20-Labor-Probe (`cdsUseFullCatalog: true`): **264** Properties aus `cds-property-catalog.json` (Kit / AAIdrive-Idents). Einmal-Lesen sequenziell mit `cdsStaggerMs` / `cdsPropertyWaitMs` (ca. **1–2 min** für den vollen Katalog).
 - Matrix mit Keys, Idents und Beispiel/OPEN: [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) (generiert via `scripts/sync-cds-catalog-from-kit.py`).
 - Defaults in der App: language **83**, country **82**, speed **42**, exterior temp **78**. **VIN** ist bewusst ausgeschlossen.
 

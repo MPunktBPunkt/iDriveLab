@@ -103,6 +103,8 @@ object LabPaths {
     const val APK = "$DIST/iDriveLab-debug.apk"
     const val APK_VERSION_TXT = "$DIST/iDriveLab-debug.version.txt"
     const val AAIDRIVE_LAB_APK = "$DIST/AAIdrive-labdbg-debug.apk"
+    const val BASIC_APK = "$DIST/iDriveBasic-debug.apk"
+    const val BASIC_APK_VERSION_TXT = "$DIST/iDriveBasic-debug.version.txt"
     const val PROBE = "$DIST/probe.json"
     const val PROBE_F20_LAB = "$DIST/probe-f20-lab.json"
     const val SAS_APP_P7B = "$DIST/sas-app.p7b"

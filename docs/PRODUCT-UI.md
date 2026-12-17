@@ -9,7 +9,7 @@ Stand: **0.4.5** · **16. Dezember 2026**
 | **Lab** | Verbindung (myBMW-Tunnel / RFCOMM), SAS-Zeile, grüner Status bei `CONNECTED` + `AUTHENTICATED`, Schalter Auto-Anmelden / Auto-Daten / Auto-HU-Menü |
 | **Daten** | CDS-Sparklines (pinnbar), RHMI-/CDS-Aktionen, optionales SAS-Debug |
 | **Aufnahmen** | Sessions, Export, Senden |
-| **Host** | SSH, **Update holen**, Probe, Status senden |
+| **Host** | SSH, **Update holen**, **AAIdrive Lab holen**, **iDrive Basic holen**, Probe, Status senden |
 
 ## Live-Kurven
 

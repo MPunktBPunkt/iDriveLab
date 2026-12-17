@@ -17,6 +17,8 @@ data class ProbeFile(
     val cdsSubscribeIntervalMs: Int? = null,
     /** Faster `intervalLimit` for speed/RPM-style properties when cadence tier is FAST. */
     val cdsSubscribeFastIntervalMs: Int? = null,
+    val cdsStaggerMs: Int? = null,
+    val cdsPropertyWaitMs: Int? = null,
 )
 
 @Serializable
@@ -40,6 +42,8 @@ data class ProbePlan(
     val cdsSubscribeIntervalMs: Int? = null,
     /** Faster `intervalLimit` for speed/RPM-style properties when cadence tier is FAST. */
     val cdsSubscribeFastIntervalMs: Int? = null,
+    val cdsStaggerMs: Int? = null,
+    val cdsPropertyWaitMs: Int? = null,
 ) {
     companion object {
         val EMPTY = ProbePlan(lines = emptyList(), registers = emptyList())
@@ -83,6 +87,12 @@ data class ProbePlan(
             file.cdsSubscribeFastIntervalMs?.let { ms ->
                 require(ms in 50..10_000) { "cdsSubscribeFastIntervalMs out of range" }
             }
+            file.cdsStaggerMs?.let { ms ->
+                require(ms in 0..5_000) { "cdsStaggerMs out of range" }
+            }
+            file.cdsPropertyWaitMs?.let { ms ->
+                require(ms in 200..30_000) { "cdsPropertyWaitMs out of range" }
+            }
             val mergedIdents = if (file.registerIdents.isNotEmpty()) file.registerIdents else catalogIdents
             mergedIdents.forEach { (name, ident) ->
                 require(name.isNotBlank() && name.length <= 80) { "registerIdents key invalid" }
@@ -98,6 +108,8 @@ data class ProbePlan(
                 cdsUseFullCatalog = file.cdsUseFullCatalog,
                 cdsSubscribeIntervalMs = file.cdsSubscribeIntervalMs,
                 cdsSubscribeFastIntervalMs = file.cdsSubscribeFastIntervalMs,
+                cdsStaggerMs = file.cdsStaggerMs,
+                cdsPropertyWaitMs = file.cdsPropertyWaitMs,
             )
         }
     }
