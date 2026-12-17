@@ -2,15 +2,21 @@ package lab.idrive.runtime
 
 import android.content.Context
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.stream.ResearchStreamDecoder
+import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.StreamMode
 import lab.idrive.security.CertStrategy
 import lab.idrive.security.OemSecurityBridge
 import java.net.Socket
-import java.util.concurrent.atomic.AtomicReference
 
 /**
  * SAS over raw Etch on an open myBMW localhost tunnel socket — same wire as iDriveLab TCP mode.
@@ -20,116 +26,129 @@ class MyBmwTunnelSas(context: Context) {
     private val security = OemSecurityBridge(app)
 
     suspend fun authenticate(socket: Socket): Boolean = withContext(Dispatchers.IO) {
-        ConnectionDiagLog.event("sas", "start")
-        security.ensureBundledSasAppIfMissing()
-        val strategies = security.buildVehicleCertStrategies(
-            fieldSingleContext = !security.hasExternalAppBundle(),
-        ).getOrElse { reason ->
-            ConnectionDiagLog.event(
-                "sas",
-                "strategies_failed",
-                mapOf("reason" to (reason.message ?: reason::class.java.simpleName)),
-            )
-            return@withContext false
-        }
-        val strategy: CertStrategy = strategies.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
-            ?: strategies.firstOrNull()
-            ?: run {
-                ConnectionDiagLog.event("sas", "no_strategy")
-                return@withContext false
+        coroutineScope {
+            ConnectionDiagLog.event("sas", "start")
+            security.ensureBundledSasAppIfMissing()
+            val strategies = security.buildVehicleCertStrategies(
+                fieldSingleContext = !security.hasExternalAppBundle(),
+            ).getOrElse { reason ->
+                ConnectionDiagLog.event(
+                    "sas",
+                    "strategies_failed",
+                    mapOf("reason" to (reason.message ?: reason::class.java.simpleName)),
+                )
+                return@coroutineScope false
             }
-        ConnectionDiagLog.event("sas", "strategy", mapOf("id" to strategy.strategyId))
-        val cert = strategy.certBytes
-        security.activateStrategy(strategy)
+            val strategy: CertStrategy = strategies.firstOrNull { it.strategyId == "kit_merge_external_app_p7b" }
+                ?: strategies.firstOrNull()
+                ?: run {
+                    ConnectionDiagLog.event("sas", "no_strategy")
+                    return@coroutineScope false
+                }
+            ConnectionDiagLog.event("sas", "strategy", mapOf("id" to strategy.strategyId))
+            val cert = strategy.certBytes
+            security.activateStrategy(strategy)
 
-        var nextId = 1L
-        val decoder = ResearchStreamDecoder(StreamMode.TCP_ETCH)
-        val challenge = AtomicReference<String?>(null)
-        val loginOk = AtomicReference<Boolean?>(null)
-        val reader = Thread {
-            val buffer = ByteArray(8192)
-            try {
-                val input = socket.getInputStream()
-                while (!Thread.currentThread().isInterrupted) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    if (count <= 0) continue
-                    for (item in decoder.feed(buffer.copyOf(count))) {
-                        when (item.name) {
-                            "_result_sas_certificate" -> {
-                                val outcome = item.semantic["authOutcome"].orEmpty()
-                                if (outcome == "challenge") {
-                                    challenge.set(item.semantic["challengeHex"])
-                                    ConnectionDiagLog.event("sas", "challenge")
-                                } else {
-                                    ConnectionDiagLog.event("sas", "cert_result", mapOf("outcome" to outcome))
-                                }
-                            }
-                            "_result_sas_login" -> {
-                                val outcome = item.semantic["authOutcome"].orEmpty()
-                                ConnectionDiagLog.event("sas", "login_result", mapOf("outcome" to outcome))
-                                loginOk.set(outcome == "accepted" || outcome == "authenticated")
-                            }
+            var nextId = 1L
+            val decoder = ResearchStreamDecoder(StreamMode.TCP_ETCH)
+            val items = kotlinx.coroutines.channels.Channel<StreamItem>(
+                kotlinx.coroutines.channels.Channel.BUFFERED,
+            )
+            val reader = launch(Dispatchers.IO) {
+                val buffer = ByteArray(8192)
+                try {
+                    socket.soTimeout = 400
+                    val input = socket.getInputStream()
+                    while (isActive) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        if (count <= 0) continue
+                        for (item in decoder.feed(buffer.copyOf(count))) {
+                            items.send(item)
                         }
                     }
+                } catch (_: Exception) {
+                    currentCoroutineContext().ensureActive()
+                } finally {
+                    items.close()
                 }
-            } catch (_: Exception) {
             }
-        }.apply { start() }
 
-        fun send(frame: ByteArray): Boolean = try {
-            synchronized(socket) {
-                socket.getOutputStream().write(frame)
-                socket.getOutputStream().flush()
+            try {
+                fun send(frame: ByteArray): Boolean = try {
+                    synchronized(socket) {
+                        socket.getOutputStream().write(frame)
+                        socket.getOutputStream().flush()
+                    }
+                    true
+                } catch (_: Exception) {
+                    false
+                }
+
+                suspend fun waitChallenge(): String? = withTimeoutOrNull(20_000) {
+                    for (item in items) {
+                        if (item.name != "_result_sas_certificate") continue
+                        val outcome = item.semantic["authOutcome"].orEmpty()
+                        if (outcome == "challenge") {
+                            ConnectionDiagLog.event("sas", "challenge")
+                            return@withTimeoutOrNull item.semantic["challengeHex"]
+                        }
+                        ConnectionDiagLog.event("sas", "cert_result", mapOf("outcome" to outcome))
+                    }
+                    null
+                }
+
+                suspend fun waitLogin(): String? = withTimeoutOrNull(20_000) {
+                    for (item in items) {
+                        if (item.name != "_result_sas_login") continue
+                        val outcome = item.semantic["authOutcome"].orEmpty()
+                        ConnectionDiagLog.event("sas", "login_result", mapOf("outcome" to outcome))
+                        return@withTimeoutOrNull outcome
+                    }
+                    null
+                }
+
+                if (!send(SasCalls.sasCertificate(nextId++, cert, LinkEncoding.TCP_ETCH))) {
+                    ConnectionDiagLog.event("sas", "cert_send_failed")
+                    return@coroutineScope false
+                }
+
+                val challengeHex = waitChallenge() ?: run {
+                    ConnectionDiagLog.event("sas", "challenge_timeout")
+                    return@coroutineScope false
+                }
+                val challengeBytes = challengeHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
+                val signature = security.signChallenge(challengeBytes).getOrElse { failure ->
+                    ConnectionDiagLog.event(
+                        "sas",
+                        "sign_failed",
+                        mapOf("reason" to (failure.message ?: failure::class.java.simpleName)),
+                    )
+                    return@coroutineScope false
+                }
+                if (!send(SasCalls.sasLogin(nextId++, signature, LinkEncoding.TCP_ETCH))) {
+                    ConnectionDiagLog.event("sas", "login_send_failed")
+                    return@coroutineScope false
+                }
+
+                val loginOutcome = waitLogin()
+                if (loginOutcome == null) {
+                    ConnectionDiagLog.event("sas", "login_response_timeout")
+                }
+                val ok = loginOutcome == "accepted" || loginOutcome == "authenticated"
+                val trace = security.lastDiagnostics?.traceLine().orEmpty()
+                if (trace.isNotBlank()) {
+                    ConnectionDiagLog.event("sas", "oem_trace", mapOf("line" to trace))
+                }
+                ConnectionDiagLog.event("sas", "done", mapOf("ok" to ok.toString()))
+                ok
+            } finally {
+                reader.cancel()
+                // join must not block authenticate(): TunnelLoop uses a 15s login timeout.
+                withTimeoutOrNull(500) { reader.join() }
+                runCatching { socket.soTimeout = 0 }
+                ConnectionDiagLog.event("sas", "reader_stopped")
             }
-            true
-        } catch (_: Exception) {
-            false
         }
-
-        if (!send(SasCalls.sasCertificate(nextId++, cert, LinkEncoding.TCP_ETCH))) {
-            ConnectionDiagLog.event("sas", "cert_send_failed")
-            reader.interrupt()
-            return@withContext false
-        }
-
-        val deadline = System.currentTimeMillis() + 20_000
-        while (challenge.get() == null && System.currentTimeMillis() < deadline) {
-            Thread.sleep(30)
-        }
-        val challengeHex = challenge.get() ?: run {
-            ConnectionDiagLog.event("sas", "challenge_timeout")
-            reader.interrupt()
-            return@withContext false
-        }
-        val challengeBytes = challengeHex.chunked(2).map { it.toInt(16).toByte() }.toByteArray()
-        val signature = security.signChallenge(challengeBytes).getOrElse { failure ->
-            ConnectionDiagLog.event(
-                "sas",
-                "sign_failed",
-                mapOf("reason" to (failure.message ?: failure::class.java.simpleName)),
-            )
-            reader.interrupt()
-            return@withContext false
-        }
-        if (!send(SasCalls.sasLogin(nextId++, signature, LinkEncoding.TCP_ETCH))) {
-            ConnectionDiagLog.event("sas", "login_send_failed")
-            reader.interrupt()
-            return@withContext false
-        }
-        while (loginOk.get() == null && System.currentTimeMillis() < deadline) {
-            Thread.sleep(30)
-        }
-        if (loginOk.get() == null) {
-            ConnectionDiagLog.event("sas", "login_response_timeout")
-        }
-        reader.interrupt()
-        val ok = loginOk.get() == true
-        val trace = security.lastDiagnostics?.traceLine().orEmpty()
-        if (trace.isNotBlank()) {
-            ConnectionDiagLog.event("sas", "oem_trace", mapOf("line" to trace))
-        }
-        ConnectionDiagLog.event("sas", "done", mapOf("ok" to ok.toString()))
-        ok
     }
 }

@@ -66,7 +66,8 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   `ConnectionDiag`-Zeilen in logcat. Siehe
   `docs/lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md`.
 - Debug **Einstellungen → Diagnose senden:** Ringpuffer (`ConnectionDiagLog` in
-  `idrive-runtime`) für Zustandswechsel, Tunnel-Port und SAS-Phasen (ohne Secrets).
+  `idrive-runtime`) für Zustandswechsel, Tunnel-Port, SAS-Phasen und CDS
+  (`cds/handle`, `cds/first_event`, `cds/handle_timeout`, … — ohne Payloads).
   Upload per SFTP nach `idrive-lab/inbox/basic-status/status-<UTC>.json`
   (Schema `idrive-basic-connection-status`, Version 1). Hilft bei „Tunnel verbunden,
   nicht angemeldet“ auf dem F20.

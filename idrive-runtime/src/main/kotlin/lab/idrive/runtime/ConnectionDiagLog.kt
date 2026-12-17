@@ -24,7 +24,9 @@ object ConnectionDiagLog {
             entries.addLast(row)
         }
         val extra = if (fields.isEmpty()) "" else " $fields"
-        Log.i("ConnectionDiag", "${tag}/${message}$extra")
+        runCatching {
+            Log.i("ConnectionDiag", "${tag}/${message}$extra")
+        }
     }
 
     fun snapshot(): List<Entry> = synchronized(lock) { entries.toList() }

@@ -11,12 +11,17 @@ import lab.idrive.protocol.stream.StreamMode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.Socket
+
+/** Post-SAS pause before the first CDS write (F20 tunnel is sensitive right after login). */
+private const val CDS_SETTLE_MS = 400L
 
 /**
  * Minimal CDS subscribe for Basic gauges — only after SAS on the myBMW tunnel socket.
@@ -26,6 +31,8 @@ internal suspend fun runBasicCdsTelemetry(
     telemetry: MutableStateFlow<CarTelemetry>,
 ) = coroutineScope {
     telemetry.value = CarTelemetry()
+    ConnectionDiagLog.event("cds", "start")
+    delay(CDS_SETTLE_MS)
     val decoder = ResearchStreamDecoder(StreamMode.TCP_ETCH)
     val items = kotlinx.coroutines.channels.Channel<StreamItem>(kotlinx.coroutines.channels.Channel.BUFFERED)
     val reader = launch(Dispatchers.IO) {
@@ -61,17 +68,34 @@ internal suspend fun runBasicCdsTelemetry(
                 false
             }
 
-            if (!send(MenuCalls.cdsCreate(nextId++, encoding))) return@withContext
+            if (!send(MenuCalls.cdsCreate(nextId++, encoding))) {
+                ConnectionDiagLog.event("cds", "create_send_failed")
+                return@withContext
+            }
+            ConnectionDiagLog.event("cds", "create_sent")
 
             var handle: Int? = null
+            var waitEvents = 0
             val deadline = System.currentTimeMillis() + 8_000
             while (handle == null && System.currentTimeMillis() < deadline && isActive) {
                 val item = items.receive()
                 if (item.name == "_result_cds_create") {
                     handle = item.semantic["result"]?.toIntOrNull()
+                    val exception = item.semantic["exceptionText"].orEmpty()
+                    if (handle != null) {
+                        ConnectionDiagLog.event("cds", "handle", mapOf("id" to handle.toString()))
+                    } else if (exception.isNotBlank()) {
+                        ConnectionDiagLog.event("cds", "create_error", mapOf("text" to exception.take(120)))
+                    }
+                } else if (waitEvents < 5) {
+                    ConnectionDiagLog.event("cds", "while_waiting", mapOf("wire" to item.name))
+                    waitEvents++
                 }
             }
-            val cdsHandle = handle ?: return@withContext
+            val cdsHandle = handle ?: run {
+                ConnectionDiagLog.event("cds", "handle_timeout")
+                return@withContext
+            }
 
             val properties = listOf(
                 "engine.RPMSpeed",
@@ -87,31 +111,48 @@ internal suspend fun runBasicCdsTelemetry(
                 val ident = KnownRegisters.identFor(name)
                 if (CdsSubscribeCadence.subscribe(name)) {
                     val interval = CdsSubscribeCadence.intervalLimitMs(name, slowMs, fastMs)
-                    send(
-                        MenuCalls.cdsAddPropertyChangedEventHandler(
-                            nextId++,
-                            cdsHandle,
-                            name,
-                            ident = ident,
-                            intervalLimitMs = interval,
-                            encoding = encoding,
-                        ),
-                    )
+                    if (
+                        !send(
+                            MenuCalls.cdsAddPropertyChangedEventHandler(
+                                nextId++,
+                                cdsHandle,
+                                name,
+                                ident = ident,
+                                intervalLimitMs = interval,
+                                encoding = encoding,
+                            ),
+                        )
+                    ) {
+                        ConnectionDiagLog.event("cds", "subscribe_send_failed", mapOf("property" to name))
+                    }
                 }
-                send(MenuCalls.cdsGet(nextId++, cdsHandle, name, ident = ident, encoding = encoding))
+                if (!send(MenuCalls.cdsGet(nextId++, cdsHandle, name, ident = ident, encoding = encoding))) {
+                    ConnectionDiagLog.event("cds", "get_send_failed", mapOf("property" to name))
+                }
                 Thread.sleep(60)
             }
+            ConnectionDiagLog.event("cds", "subscribed", mapOf("count" to properties.size.toString()))
 
+            var loggedFirst = false
             for (item in items) {
                 ensureActive()
                 if (item.name != "cds_onPropertyChangedEvent") continue
                 val name = item.semantic["propertyName"] ?: continue
                 val raw = item.semantic["propertyValue"].orEmpty()
+                val had = telemetry.value.hasAny
                 updateTelemetry(telemetry, name, raw)
+                if (!loggedFirst && telemetry.value.hasAny && !had) {
+                    ConnectionDiagLog.event("cds", "first_event", mapOf("property" to name))
+                    loggedFirst = true
+                }
+            }
+            if (!loggedFirst) {
+                ConnectionDiagLog.event("cds", "ended_without_events")
             }
         }
     } finally {
         reader.cancel()
+        withTimeoutOrNull(500) { reader.join() }
     }
 }
 
