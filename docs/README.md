@@ -1,6 +1,6 @@
 # iDriveLab — technische Dokumentation
 
-Überblick über normative Doku im Repo. **Feldbefunde** stehen unter [`lab-results/`](lab-results/); **historische Pläne und SAS-Berichte** unter [`archive/`](archive/); **JSON-Beispiele** unter [`examples/`](examples/). Zwei vollständige F20-Referenz-Sessions (CDS/RHMI): [`examples/reference-sessions/`](examples/reference-sessions/).
+Überblick über normative Doku im Repo. **Feldbefunde** stehen unter [`lab-results/`](lab-results/); **historische Pläne und SAS-Berichte** unter [`archive/`](archive/); **JSON-Beispiele** unter [`examples/`](examples/). F20-Referenz-Sessions (CDS/RHMI, teils nur `cds.jsonl`+`metadata.json`): [`examples/reference-sessions/`](examples/reference-sessions/).
 
 Benennung auf Root-Ebene:
 
@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.10**, Basic **0.1.0** (Entwicklung, Dezember 2026).
+Stand App: **0.4.13**, Basic **0.1.16** (Entwicklung, Dezember 2026).
 
 ## Produkt & Feld
 

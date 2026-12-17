@@ -6,10 +6,10 @@ Nach **AUTHENTICATED** am myBMW-Tunnel liest iDriveLab **CDS** und optional **RH
 
 ## Was am F20 belegt ist
 
-| Mechanismus | Inhalt | Stand Feld (`080626`) |
+| Mechanismus | Inhalt | Stand Feld (`080626` / `074424`) |
 |-------------|--------|------------------------|
 | **`rhmi_getCapabilities`** | ~176 RHMI-Merkmale → `capabilities.json` | **offen** — 3× Schreibfehler nach SAS (`auto_capabilities_write_failed`) |
-| **CDS Subscribe** | Kit-Katalog (**264** Namen mit Overlay) | **179× RESPONSE** in ~44 s Session; Live u. a. Klima, GPS, Motor, Speed |
+| **CDS Subscribe** | Kit-Katalog (**264** Namen mit Overlay) | **179× RESPONSE** (`080626`, Subscribe); **167×** Einmallese **17.12.** (`074424`); Matrix **181** merged — siehe [DEVELOPER-CDS-PROPERTY-REFERENCE.md](DEVELOPER-CDS-PROPERTY-REFERENCE.md) |
 | **AM + RHMI** | Eintrag „iDriveLab“, Screens per DESCRIPTION | AM ok; **DESCRIPTION** (Lab + Minimal) **abgelehnt** |
 
 Mit **`probe-f20-lab.json`** / **0.4.5 Overlay** und Kit-**`ident`**s liefert der F20 weit mehr als den früheren **4er-Kern** — PLACEHOLDER in `080626` **0**. Ältere Läufe ohne vollen Katalog: Audit **A-2026-189**.

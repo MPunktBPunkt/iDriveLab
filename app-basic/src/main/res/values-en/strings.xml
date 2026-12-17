@@ -34,6 +34,11 @@
     <string name="updated">Appearance updated</string>
     <string name="update_failed">Update failed. Check the host key, credentials and file format.</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
+    <string name="diag_title">Connection diagnostics</string>
+    <string name="diag_hint">Send recent connection and SAS steps as JSON to the research server (same SSH credentials as above). No raw packets or passwords in the file.</string>
+    <string name="diag_send">Send diagnostics</string>
+    <string name="diag_sent">Diagnostics uploaded.</string>
+    <string name="diag_failed">Diagnostics failed. Check host key and credentials.</string>
     <string name="gauge_rpm">Engine speed</string>
     <string name="gauge_speed">Speed</string>
     <string name="gauge_fuel">Fuel</string>
@@ -48,4 +53,7 @@
     <string name="value_unknown">—</string>
     <string name="telemetry_hint">Gauges are placeholders until login shows authenticated.</string>
     <string name="telemetry_waiting">Logged in — waiting for first vehicle data (CDS) …</string>
+    <string name="gauge_gps">GPS position</string>
+    <string name="gps_latitude">Latitude %1$s</string>
+    <string name="gps_longitude">Longitude %1$s</string>
 </resources>

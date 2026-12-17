@@ -131,9 +131,13 @@ def load_measured(*roots: Path) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for cds_file in sorted({p for root in roots for p in root.rglob("cds.jsonl")}):
         meta = cds_file.with_name("metadata.json")
-        if not meta.is_file():
+        if not meta.is_file() or meta.stat().st_size == 0:
             continue
-        metadata = json.loads(meta.read_text(encoding="utf-8-sig"))
+        try:
+            metadata = json.loads(meta.read_text(encoding="utf-8-sig"))
+        except json.JSONDecodeError as exc:
+            print(f"{meta}: skipped ({exc})", file=sys.stderr)
+            continue
         if metadata.get("linkProfile") != "vehicle-bmw" or (
             metadata.get("headUnit", {}).get("evidence") != "OBSERVED"
         ):
@@ -199,7 +203,18 @@ def build_catalog(idents: dict[str, str], measured: dict[str, dict]) -> dict:
     }
 
 
-def write_markdown(catalog: dict) -> None:
+def session_contribution_summary(measured: dict[str, dict]) -> str:
+    by_session: dict[str, set[str]] = {}
+    for name, row in measured.items():
+        by_session.setdefault(row["session"], set()).add(name)
+    parts = [
+        f"**{sid}** ({len(names)} RESPONSE-Namen)"
+        for sid, names in sorted(by_session.items(), key=lambda item: item[0])
+    ]
+    return " · ".join(parts)
+
+
+def write_markdown(catalog: dict, measured: dict[str, dict]) -> None:
     props = catalog["properties"]
     counts = Counter(p["measuredClass"] for p in props)
     open_n = counts["OPEN"]
@@ -207,14 +222,15 @@ def write_markdown(catalog: dict) -> None:
     lines = [
         "# CDS — Property-Referenz (Kit / AAIdrive / iDriveLab)",
         "",
-        "Automatisch generiert aus Kit-IDs und [F20-Referenzfahrten](examples/reference-sessions/README.md). "
+        "Automatisch generiert aus Kit-IDs und [F20-Referenzfahrten](examples/reference-sessions/README.md)"
+        " sowie optional `--inbox` (F20 `vehicle-bmw`, `headUnit.evidence=OBSERVED`). "
         f"**{len(props)}** Properties (ohne `vehicle.VIN`), **{ui_n}** in AAIdrive „Fahrzeuginformationen“, "
         f"**{len(props) - open_n}** mit RESPONSE, **{open_n}** noch **OPEN**.",
         "",
         " · ".join(f"**{k}: {counts[k]}**" for k in ("VALUE", "ERROR", "SENTINEL", "EMPTY")),
         "",
-        "Letzte RESPONSE je Name nach UTC und Sequenz. 080626 liefert 179 Namen, 075256 vier, "
-        "davon drei überlappend. `vehicle.language` ergänzt den Referenzbestand. "
+        "Letzte RESPONSE je Property nach UTC und Sequenz. Beiträge: "
+        f"{session_contribution_summary(measured)}. "
         "Quelle ist das beobachtete Fahrzeugprofil der Session, nicht das "
         "teilweise widersprüchliche `evidence` des Decoders.",
         "",
@@ -278,7 +294,7 @@ def main() -> int:
     OUT_JSON.write_bytes(text.encode("utf-8"))
     DOMAIN_RES.parent.mkdir(parents=True, exist_ok=True)
     DOMAIN_RES.write_bytes(text.encode("utf-8"))
-    write_markdown(catalog)
+    write_markdown(catalog, measured)
     print(f"Wrote {len(catalog['properties'])} properties; measured {len(measured)} unique RESPONSE values")
     return 0
 

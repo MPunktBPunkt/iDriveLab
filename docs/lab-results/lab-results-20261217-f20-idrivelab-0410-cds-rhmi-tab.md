@@ -133,4 +133,17 @@ PY
 # RHMI lokal
 rg 'rhmi_blocked|rhmi_' ~/idrive-lab/inbox/session-20261217-075232/events.jsonl
 wc -l ~/idrive-lab/inbox/session-20261217-074424/rhmi/events.jsonl
+
+---
+
+## 6. Property-Referenz (Repo)
+
+`session-20261217-074424/cds.jsonl` liegt unter **`docs/examples/reference-sessions/`** (mit `metadata.json`). Regenerieren:
+
+```bash
+python3 scripts/sync-cds-catalog-from-kit.py
+python3 scripts/test_cds_reference.py
+```
+
+Ergebnis in [DEVELOPER-CDS-PROPERTY-REFERENCE.md](../DEVELOPER-CDS-PROPERTY-REFERENCE.md): **181** Properties mit **RESPONSE** (vorher **179** nur aus `080626`); neu belegt **`vehicle.fasStatus`** (ident **746**, VALUE, Beispiel redigiert). Einmal-Lesen liefert **13** Namen weniger als der Subscribe-Lauf `080626` (u. a. `communication.*`, `sensors.doors` nur dort).
 ```

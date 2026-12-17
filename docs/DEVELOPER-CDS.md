@@ -1,6 +1,6 @@
 # CDS (Car Data Service)
 
-Stand: **0.4.8**. Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), Tagesbericht [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
+Stand: **0.4.10+** (Referenzmatrix **17.12.2026**). Feldbefund F20 nach SAS: [technology-audit A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), Tagesberichte [16.12.](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) · [17.12. CDS-Einmallese](lab-results/lab-results-20261217-f20-idrivelab-0410-cds-rhmi-tab.md).
 
 ## Was die App tut
 
@@ -33,6 +33,10 @@ Jede Zeile bzw. UI-Zeile kann `ident`, `propertyName`, `outcome`, `evidence`, `t
 | `20261215-153319` | 0.3.48 | 31 | 4 | 25× **PLACEHOLDER** (fehlende/falsche `ident`) |
 | `20261216-075256` | 0.4.4 | 4 | 4 | Sim-Probe nur Kernfelder |
 | **`20261216-080626`** | **0.4.5** | **264** | **179** | Kit-Katalog-Overlay + korrekte Idents; **0** PLACEHOLDER in `cds.jsonl` |
+| **`20261217-074424`** | **0.4.10** | **264** (einmalig) | **167** | sequentiell `cds_getPropertyAsync`; in Git-Referenz für [Property-Matrix](DEVELOPER-CDS-PROPERTY-REFERENCE.md); neu **`vehicle.fasStatus`** |
+| **`20261217-162651`** | **0.4.10** | wie oben (Wiederholung) | **167** | gleiches Profil wie `074424`; nicht separat im Repo (Inbox) |
+
+Nach Merge der Referenz-Sessions (letzte RESPONSE gewinnt): **181** Properties mit Feldnachweis, **83** OPEN (regenerieren: `python3 scripts/sync-cds-catalog-from-kit.py`).
 
 Kernfelder bleiben stabil: `vehicle.language`, `vehicle.country`, `driving.speedActual`, `sensors.temperatureExterior`. Mit vollem Katalog kommen u. a. **climate.***, **navigation.***, **engine.***, **driving.*** (37 Namen) dazu — siehe Status `status-20261216-080920Z.json` (`registerSummary`).
 

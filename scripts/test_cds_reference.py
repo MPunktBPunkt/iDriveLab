@@ -30,6 +30,16 @@ class CdsReferenceTest(unittest.TestCase):
         self.assertEqual({"vehicle.language"}, first.keys() - second.keys())
         self.assertEqual({**first, **second}, load(later, earlier))
 
+    def test_dec17_extends_reference(self):
+        root = sync["REFERENCES"]
+        load = sync["load_measured"]
+        subscribe = root / "session-20261216-080626"
+        oneshot = root / "session-20261217-074424"
+        base = load(subscribe)
+        merged = load(subscribe, oneshot)
+        self.assertEqual(180, len(merged))
+        self.assertEqual({"vehicle.fasStatus"}, merged.keys() - base.keys())
+
     def test_generated_catalogs(self):
         data = sync["OUT_JSON"].read_bytes()
         self.assertEqual(data, sync["DOMAIN_RES"].read_bytes())

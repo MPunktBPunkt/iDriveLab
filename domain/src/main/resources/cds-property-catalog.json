@@ -12,7 +12,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":400}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -56,7 +56,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"ACCompressor\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -67,7 +67,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"ACMode\":{\"maxCool\":0,\"recirculation\":0,\"defrost\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -77,8 +77,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"ACSystemTemperatures\":{\"evaporator\":2,\"heatExchanger\":46}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"ACSystemTemperatures\":{\"evaporator\":2,\"heatExchanger\":11}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -89,7 +89,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"airConditionerCompressor\":{\"actualPower\":255,\"dualMode\":3,\"actualTorque\":255}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -111,7 +111,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"driverSettings\":{\"desiredTemperature\":22.0,\"program\":3,\"automaticBlower\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -133,7 +133,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"passengerSettings\":{\"desiredTemperature\":22.0,\"program\":63,\"automaticBlower\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -144,7 +144,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"residualHeat\":3}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -253,8 +253,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"seatHeatDriver\":2}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"seatHeatDriver\":0}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -276,7 +276,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"seatHeatPassenger\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -320,7 +320,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -331,7 +331,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -386,7 +386,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":400}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -441,7 +441,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -540,7 +540,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -606,7 +606,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -617,7 +617,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -639,7 +639,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -672,7 +672,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -683,7 +683,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"cruiseControl\":{\"desiredSpeed\":30,\"status\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -694,7 +694,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"defrostRear\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -705,7 +705,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"headlights\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -716,7 +716,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"lights\":{\"brights\":0,\"parking\":0,\"frontFog\":0,\"rearFog\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -738,7 +738,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"startStopLEDs\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -749,7 +749,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"startStopStatus\":130}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -771,7 +771,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -804,7 +804,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"turnSignal\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -815,7 +815,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -826,7 +826,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -837,7 +837,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -848,7 +848,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -859,7 +859,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"windshieldWiper\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -881,7 +881,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"FDRControl\":512}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -892,7 +892,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":400}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -902,8 +902,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"acceleration\":{\"lateral\":0.16,\"longitudinal\":0.03}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"acceleration\":{\"lateral\":-0.93,\"longitudinal\":65535.0}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -914,7 +914,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -924,8 +924,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"averageConsumption\":{\"averageConsumption1\":5.9,\"averageConsumption2\":6.6,\"unit\":1}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"averageConsumption\":{\"averageConsumption1\":5.9,\"averageConsumption2\":9.2,\"unit\":1}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -935,8 +935,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"averageSpeed\":{\"averageSpeed1\":52.9,\"averageSpeed2\":31.6,\"unit\":1}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"averageSpeed\":{\"averageSpeed1\":52.8,\"averageSpeed2\":28.0,\"unit\":1}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -946,8 +946,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"brakeContact\":23}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"brakeContact\":0}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -958,7 +958,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -980,7 +980,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"drivingStyle\":{\"accelerate\":0.0,\"brake\":0.0,\"shift\":0.0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -990,8 +990,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"ecoRange\":828}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"ecoRange\":815}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1002,7 +1002,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"ecoRangeWon\":0.0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1035,7 +1035,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -1046,7 +1046,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"gear\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1057,7 +1057,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"keyNumber\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1068,7 +1068,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1079,7 +1079,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"laneBoundaries\":{}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1090,7 +1090,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"laneBoundariesFrontLowFrq\":{}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1101,7 +1101,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"laneChange\":{}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1123,7 +1123,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -1134,7 +1134,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1145,7 +1145,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"orInfo\":15}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1156,7 +1156,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"orNPITextMessage\":7}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1167,7 +1167,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"parkingBrake\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1178,7 +1178,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"rsConfigStatus\":{\"CountryCodingSpeedSigns\":15,\"UnitSpeedLimit\":3}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1188,8 +1188,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"shiftIndicator\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"shiftIndicator\":2}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1200,7 +1200,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "EMPTY"
     },
@@ -1211,7 +1211,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"sliActualSpeedLimitInfo\":{\"actualClearingSpeedLimit\":3,\"actualSpeedLimit\":255}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1222,7 +1222,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"sliNextSpeedLimitRecognition\":{\"nextClearingSpeedLimit\":3,\"nextSpeedLimit\":255}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1233,7 +1233,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"sliTextMessage\":7}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1243,8 +1243,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"speedActual\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"speedActual\":76}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1265,8 +1265,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"steeringWheel\":{\"angle\":16.7,\"speed\":-0.0,\"error\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"steeringWheel\":{\"angle\":-26.6,\"speed\":22.9,\"error\":0}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -1277,7 +1277,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1288,7 +1288,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1299,7 +1299,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1310,7 +1310,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1321,7 +1321,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"trafficSignInfoVisibility\":3}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1331,8 +1331,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"RPMSpeed\":830}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"RPMSpeed\":1634}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1342,8 +1342,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"consumption\":39769}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"consumption\":11984}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1365,7 +1365,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"info\":{\"numberOfGears\":6,\"numberOfCylinders\":4,\"fuelType\":6,\"gearboxType\":0,\"displacement\":2000}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1387,7 +1387,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"status\":2}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1397,8 +1397,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"temperature\":{\"engine\":80,\"oil\":86}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"temperature\":{\"engine\":43,\"oil\":26}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1408,10 +1408,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"torque\":-1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"torque\":214}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "SENTINEL"
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "entertainment.descriptionCurrentSource",
@@ -1420,7 +1420,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1442,7 +1442,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1486,7 +1486,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1497,7 +1497,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1508,7 +1508,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1519,9 +1519,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.playList",
@@ -1541,7 +1541,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1552,7 +1552,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1563,7 +1563,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1574,9 +1574,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.subtitle",
@@ -1585,9 +1585,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.drive.videoAngle",
@@ -1596,7 +1596,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1607,9 +1607,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.md.controlPlayback",
@@ -1629,7 +1629,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1640,7 +1640,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1662,7 +1662,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1673,7 +1673,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1684,7 +1684,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1695,7 +1695,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1706,7 +1706,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1728,7 +1728,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1739,7 +1739,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1750,7 +1750,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1805,9 +1805,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.statusAvailableSources",
@@ -1816,9 +1816,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.tuner.coverArt",
@@ -1827,7 +1827,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1838,7 +1838,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1849,7 +1849,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1871,9 +1871,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.tuner.statusCurrentSource",
@@ -1882,7 +1882,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1893,7 +1893,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -1904,7 +1904,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1926,7 +1926,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1937,7 +1937,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1959,9 +1959,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.stationScan",
@@ -1981,7 +1981,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -1992,7 +1992,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2003,9 +2003,9 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
-      "measuredClass": "VALUE"
+      "measuredClass": "SENTINEL"
     },
     {
       "propertyName": "entertainment.video.subtitle",
@@ -2014,7 +2014,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -2025,7 +2025,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2047,7 +2047,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2058,7 +2058,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2080,7 +2080,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "EMPTY"
     },
@@ -2113,7 +2113,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2124,7 +2124,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2135,7 +2135,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2146,7 +2146,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2157,7 +2157,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2168,7 +2168,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2179,7 +2179,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2201,7 +2201,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2223,7 +2223,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2234,7 +2234,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2245,7 +2245,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2256,7 +2256,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2267,7 +2267,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2289,7 +2289,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2311,7 +2311,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2322,7 +2322,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2333,7 +2333,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2344,7 +2344,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2355,7 +2355,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2366,7 +2366,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2377,7 +2377,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2388,7 +2388,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2399,7 +2399,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2410,7 +2410,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2421,7 +2421,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2432,7 +2432,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2443,7 +2443,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2454,7 +2454,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2465,7 +2465,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2476,7 +2476,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":400}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2487,7 +2487,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "[redigiert]",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -2498,7 +2498,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"PDCRangeFront\":{\"outLeft\":254,\"left\":254,\"middleLeft\":254,\"middleRight\":254,\"right\":254,\"outRight\":254}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2519,8 +2519,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"PDCRangeRear\":{\"outLeft\":254,\"left\":149,\"middleLeft\":131,\"middleRight\":132,\"right\":132,\"outRight\":254}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"PDCRangeRear\":{\"outLeft\":254,\"left\":185,\"middleLeft\":143,\"middleRight\":138,\"right\":151,\"outRight\":254}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2541,8 +2541,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"PDCStatus\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"PDCStatus\":2}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2553,7 +2553,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"SOCBatteryHybrid\":255.0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "SENTINEL"
     },
@@ -2564,7 +2564,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"battery\":41}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2607,8 +2607,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"fuel\":{\"range\":742,\"reserve\":0,\"tanklevel\":45}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"fuel\":{\"range\":732,\"reserve\":0,\"tanklevel\":44}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2619,7 +2619,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"lid\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2630,7 +2630,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"seatOccupiedDriver\":4}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2641,7 +2641,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"seatOccupiedPassenger\":0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2652,7 +2652,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"seatOccupiedRearLeft\":4}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2663,7 +2663,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"seatOccupiedRearRight\":4}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2673,8 +2673,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "{\"seatbelt\":{\"driverFront\":0,\"passengerFront\":0,\"driverRear\":0,\"passengerRear\":0,\"centerRear\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"seatbelt\":{\"driverFront\":1,\"passengerFront\":0,\"driverRear\":0,\"passengerRear\":0,\"centerRear\":0}}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2684,8 +2684,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"temperatureExterior\":0.0}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"temperatureExterior\":2.0}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2695,8 +2695,8 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
-      "measuredExample": "{\"temperatureInterior\":13.2}",
-      "measuredSource": "session-20261216-080626",
+      "measuredExample": "{\"temperatureInterior\":10.0}",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2707,7 +2707,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"tirePressureWarning\":{\"status\":0}}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2729,7 +2729,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"error\":401}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "ERROR"
     },
@@ -2740,7 +2740,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": true,
       "measuredExample": "{\"country\":3}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2751,7 +2751,7 @@
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
       "measuredExample": "{\"dayNightChangeOver\":1}",
-      "measuredSource": "session-20261216-080626",
+      "measuredSource": "session-20261217-074424",
       "measuredOutcome": "RESPONSE",
       "measuredClass": "VALUE"
     },
@@ -2761,10 +2761,10 @@
       "etchGet": "cds_getPropertyAsync",
       "etchSubscribe": "cds_addPropertyChangedEventHandler",
       "aaidriveCarInfoUi": false,
-      "measuredExample": "OPEN",
-      "measuredSource": null,
-      "measuredOutcome": "OPEN",
-      "measuredClass": "OPEN"
+      "measuredExample": "[redigiert]",
+      "measuredSource": "session-20261217-074424",
+      "measuredOutcome": "RESPONSE",
+      "measuredClass": "VALUE"
     },
     {
       "propertyName": "vehicle.fastCharging",
