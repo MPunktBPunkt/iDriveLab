@@ -1,6 +1,6 @@
 # RHMI & App Manager
 
-Stand: **Entwicklung nach den F20-Läufen 0.4.4/0.4.5**. Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md).
+Stand: **0.4.9** (Feld **0.4.4/0.4.5**). Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md). **AAIdrive-Autorisierung (Ressourcen/Digests):** [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md).
 
 Der App Manager (AM) macht einen Eintrag auswählbar. Das Remote Human Machine Interface
 (RHMI) stellt die Oberfläche auf der Head Unit (HU) dar. Eine erfolgreiche Registrierung
@@ -19,14 +19,15 @@ ist weder eine Bestätigung für das Layout noch eine eigene Audioquelle.
   Auch die Minimalversion scheitert. Kein `rhmi_initialize`, kein belegter Tap in diesem Lauf.
   Damit wurde die Anzeige eines Bildes in **keiner** der beiden Aufnahmen getestet.
 
-**Arbeitshypothese:** Die HU akzeptiert nur für die Anwendung freigegebene Ressourcen.
-Der [Quellenvergleich zu `checkResource`, §4](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bimmergestalt-rhmi-checkresource-2026-11-17)
-beschreibt eine nach Ressourcentyp getrennte SHA-256-Freigabeliste (`verifyResource`).
-Die konkrete Freigabeliste und der interne Ablehnungsgrund sind aus den Sessions nicht
-ablesbar. Auch Format, Zuordnung zum Paket und Übertragung bleiben zu prüfen.
-Die B3-Referenz `iDriveSim/fixtures/b3_gateb_20261121/expected/resource_checks.json`
-enthält elf Cache-Treffer und keinen Upload. Sie belegt den Cache-Pfad einer anderen
-Aufzeichnung, **keine** Freigabe für iDriveLab. Die Anmeldung über myBMW bleibt unverändert.
+**Ursache (Quellenanalyse AAIdrive, 17.12.2026):** RHMI-Uploads werden HU-seitig gegen
+**SHA-256-Digests** im SAS-APP-Zertifikat (`SAS.Digests.*`) geprüft (`verifyResource`);
+`rhmi_checkResource` nutzt nur **MD5** als Cache. AAIdrive sendet **unveränderte**
+OEM-Pakete aus `assets/carapplications/<slot>/` mit dem **passenden** `*.p7b` pro Slot
+(Musik=`multimedia`, Karte=`smartthings`, …). iDriveLab-XML — auch minimal — steht in
+keiner Digest-Liste für `lab.idrive.console.rhmi`. Details, Inventar und Matrix
+„verwenden/modifizieren“: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md).
+Audit: [bimmergestalt-rhmi-checkresource](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bimmergestalt-rhmi-checkresource-2026-11-17).
+B3 `resource_checks.json` belegt nur Cache-Hits, **keine** iDriveLab-Freigabe.
 
 ## Zwei Pfade in iDriveLab
 

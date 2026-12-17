@@ -52,7 +52,7 @@ sequenceDiagram
 - Gleicher Fehler über **0.4.2 → 0.4.5** (Lab mit/ohne `focusEvent`, ohne `imageModel` am `entryButton`).
 - **0.4.5** (`080626`): nach Lab-Ablehnung **`LAB_DIAG rhmi_description_fallback`** → zweites `rhmi_setResource` (Minimal) → **ebenfalls** `setResource failed.` — Problem liegt nicht nur an der großen Lab-XML.
 - **AM** (`am_registerApp`) in früheren Läufen ok; in `080626` kein `am_onAppEvent` (kein Menü-Tap in der Aufzeichnung).
-- Referenz AAIdrive: **IMAGEDB/TEXTDB**, `rhmi_setResourceCached`, signierte Car-App-Pakete — offen (**A-2026-189** / **C-POST-RHMI-002**).
+- Referenz AAIdrive: **IMAGEDB/TEXTDB**, `rhmi_setResourceCached`, signierte Car-App-Pakete — analysiert in [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md); Feld-Erfolg iDriveLab offen (**A-2026-189** / **C-POST-RHMI-002**).
 
 ---
 
