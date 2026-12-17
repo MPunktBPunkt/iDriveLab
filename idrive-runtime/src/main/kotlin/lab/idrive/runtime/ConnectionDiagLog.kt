@@ -1,5 +1,6 @@
 package lab.idrive.runtime
 
+import android.util.Log
 import java.time.Instant
 import java.util.ArrayDeque
 
@@ -22,6 +23,8 @@ object ConnectionDiagLog {
             if (entries.size >= CAPACITY) entries.removeFirst()
             entries.addLast(row)
         }
+        val extra = if (fields.isEmpty()) "" else " $fields"
+        Log.i("ConnectionDiag", "${tag}/${message}$extra")
     }
 
     fun snapshot(): List<Entry> = synchronized(lock) { entries.toList() }

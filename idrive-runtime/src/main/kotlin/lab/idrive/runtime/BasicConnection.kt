@@ -41,7 +41,7 @@ fun interface MyBmwLogin {
 private val myBmwRegions = listOf("row", "eu", "na", "hm", "kr", "cn")
 
 @Suppress("DEPRECATION") // The integer overload also supports Android 8–12.
-internal fun PackageManager.myBmwInstalled(): Boolean = myBmwRegions.any { region ->
+fun PackageManager.myBmwInstalled(): Boolean = myBmwRegions.any { region ->
     try {
         getApplicationInfo("de.bmw.connected.mobile20.$region", 0).enabled
     } catch (_: PackageManager.NameNotFoundException) {
