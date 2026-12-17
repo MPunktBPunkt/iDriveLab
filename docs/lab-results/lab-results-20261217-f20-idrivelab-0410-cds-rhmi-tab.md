@@ -10,6 +10,7 @@
 |---------|-------------|-------------|
 | **`session-20261217-074424`** | 07:44:24 → 07:49:32 (~5 min) | CDS **sequentiell** 264 Properties, **167× RESPONSE** |
 | **`session-20261217-075232`** | ab 07:52:33 (kurz) | RHMI-Tab: **4× `rhmi_blocked`**, **kein** Etch-RHMI |
+| **`session-20261217-080345`** | ab 08:03:54 | RHMI-Tab **Minimal**: volle Kette → **`setResource failed.`** |
 
 Status-Snapshots (Upload): `status-20261217-075230Z.json`, `075246Z.json`, `075418Z.json`.
 
@@ -24,7 +25,8 @@ Status-Snapshots (Upload): `status-20261217-075230Z.json`, `075246Z.json`, `0754
 | **CDS Subscribe (Dauer)** | **nicht in diesem Lauf** | Kein Massen-`cds_addPropertyChangedEventHandler` wie `080626` |
 | **Capabilities** | **leer** | `capabilities.json` weiterhin `UNKNOWN`; **0×** `rhmi_getCapabilities` in `074424` |
 | **RHMI Etch** | **kein Wire** am 17.12. | `rhmi/events.jsonl` leer; `075232` endet lokal mit **`rhmi_blocked`** |
-| **Digest-Hypothese** | **unverändert OPEN** | Kein `rhmi_setResource` / `rhmi_check_result` in diesen Uploads — W1-B (Minimal/Import) noch nicht gefahren |
+| **RHMI Minimal (W1-B)** | **HU lehnt Upload ab** | `080345`: `checkResource` Miss → `setResource failed.` (**930 B**, sha256 `b7224f4f…`) |
+| **Digest / Autorisierung** | **FIELD STRONG** (nicht FORMAL) | Gleicher HU-Text wie 16.12.; jetzt mit `rhmi_experiment_bundle` + `rhmi_check_result cached=false` — noch **kein** OEM-multimedia-A-Paar |
 
 ---
 
@@ -68,20 +70,42 @@ LAB_DIAG  step=rhmi_blocked  reason=Ressourcen oder Statusbild ungültig
 
 ---
 
-## 4. Epistemik (RHMI)
+## 4. RHMI Minimal — W1-B (`080345`)
 
-| Aussage | Nach diesem Tag |
-|---------|-----------------|
-| Lab-XML wird von F20 per `setResource` abgelehnt | weiter **FIELD FACT** (16.12.), hier **nicht retestiert** |
-| Digest-Mismatch erklärt Ablehnung für `lab.idrive.console` | weiter **HYPOTHESIS** — bitte **RHMI-Tab → Minimal** + Bootstrap, dann `rhmi_check_result` / `rhmi_set_result` in Session prüfen |
-| `rhmi_blocked` ohne Wire | **FIELD FACT** (17.12., Authorized-Pfad ohne Bundle) |
+Auslöser: RHMI-Tab, Bündel **LAB_MINIMAL**, `trigger` `rhmi_tab` / `rhmi_tab_menu`.
+
+| Schritt | Ergebnis |
+|---------|----------|
+| `LAB_DIAG` `rhmi_experiment_bundle` | `mode=LAB_MINIMAL`, **930 B**, `descriptionSha256=b7224f4f962565b9…` |
+| `rhmi_create` | Handle **21** |
+| `rhmi_checkResource` (DESCRIPTION) | **`cached=false`** (`rhmi_check_result`) |
+| `rhmi_setResource` | HU: **`setResource failed.`** → `rhmi_bootstrap_failed` |
+| Folge-Versuche (~08:04) | `rhmi_create` → Exception **„RHMI application was already connected.“** (Handle noch belegt) |
+
+Damit ist **Experiment B** (eigene DESCRIPTION unter Lab-SAS) auf dem F20 **durchgelaufen**; Ergebnis **scheitert am Upload**, nicht an fehlendem `rhmi_create`. Das bestätigt den 16.12.-Befund für Minimal-XML und stützt die **Ressourcen-Autorisierung** (kein Digest in Lab-`sas-app.p7b` für diese Bytes). **Experiment A** (multimedia-P7B + OEM-Bytes, ggf. separater Etch) bleibt offen.
+
+```bash
+rg 'rhmi_experiment_bundle|rhmi_check_result|rhmi_set_result|setResource failed|already connected' \
+  ~/idrive-lab/inbox/session-20261217-080345/events.jsonl
+```
 
 ---
 
-## 5. Nächste Schritte (operator)
+## 5. Epistemik (RHMI)
 
-1. **RHMI-Tab:** Bündel **Minimal** oder **Lab XML** wählen → **Bootstrap starten** (AM optional separat **Menüeintrag**).
-2. Session senden; Triage:
+| Aussage | Nach diesem Tag |
+|---------|-----------------|
+| Lab-/Minimal-XML `setResource` abgelehnt | **FIELD FACT** (16.12. + **17.12.** `080345` mit Check-Miss) |
+| Digest ∉ Lab-Zertifikat erklärt Ablehnung | **FIELD STRONG** — formaler SHA∈Cert-Beweis weiter **W0 Desk** |
+| `rhmi_blocked` ohne Wire | **FIELD FACT** (`075232`) |
+
+---
+
+## 6. Nächste Schritte (operator)
+
+1. Nach fehlgeschlagenem RHMI **neue Verbindung** oder App-Neustart vor Retry (sonst `already connected`).
+2. **W0/W1-A:** Desk-Matrix + ggf. kontrolliertes OEM-Resource-Paar (multimedia) — separates Konzept.
+3. Session senden; Triage:
    ```bash
    rg 'rhmi_experiment_bundle|rhmi_check_result|rhmi_set_result|rhmi_initialize_result|setResource failed' \
      ~/idrive-lab/inbox/session-*/events.jsonl
@@ -90,7 +114,7 @@ LAB_DIAG  step=rhmi_blocked  reason=Ressourcen oder Statusbild ungültig
 
 ---
 
-## 6. Repro (Host)
+## 7. Repro (Host)
 
 ```bash
 # CDS
