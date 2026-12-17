@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.console"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 64
-        versionName = "0.4.12"
+        versionCode = 65
+        versionName = "0.4.13"
     }
 
     val labKeystore = file("${System.getProperty("user.home")}/.idrivelab/debug.keystore")

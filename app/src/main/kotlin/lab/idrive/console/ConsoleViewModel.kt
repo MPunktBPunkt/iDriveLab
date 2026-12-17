@@ -1470,12 +1470,7 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                     }
                     append("$host:$port")
                 }
-                val linkProfile =
-                    if (host == "127.0.0.1" && port in TUNNEL_SIM_PORT_MIN..TUNNEL_SIM_PORT_MAX) {
-                        LinkProfiles.IDRIVESIM
-                    } else {
-                        LinkProfiles.VEHICLE_BMW
-                    }
+                val linkProfile = resolveTunnelLinkProfile(host, port, brandHint)
                 uiState.update {
                     it.copy(
                         phase = LinkPhase.CONNECTING,
@@ -3466,6 +3461,28 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
             ),
         )
         return ok
+    }
+
+    /**
+     * myBMW and iDriveSim both listen on `127.0.0.1:4004–4008`; F20 field login needs
+     * [LinkProfiles.VEHICLE_BMW] (kit-merge SAS). Desk sim defaults to port 4004 without Car Accessory.
+     */
+    private fun resolveTunnelLinkProfile(host: String, port: Int, brandHint: String?): String {
+        if (!brandHint.isNullOrBlank()) {
+            if (brandHint.equals("idrivesim", ignoreCase = true) ||
+                brandHint.equals("sim", ignoreCase = true)
+            ) {
+                return LinkProfiles.IDRIVESIM
+            }
+            return LinkProfiles.VEHICLE_BMW
+        }
+        if (uiState.value.carAccessory.attached) {
+            return LinkProfiles.VEHICLE_BMW
+        }
+        if (host == "127.0.0.1" && port == ResearchServerStore.DEFAULT_TUNNEL_PORT) {
+            return LinkProfiles.IDRIVESIM
+        }
+        return LinkProfiles.VEHICLE_BMW
     }
 
     private companion object {

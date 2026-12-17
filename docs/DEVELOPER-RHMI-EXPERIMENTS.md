@@ -91,7 +91,7 @@ Wenn Cache-Hit auf OEM-DESCRIPTION möglich ist (wie AAIdrive Musik):
 | Schalter **AM+Menü** | AM automatisch im selben Lauf wie Bootstrap |
 | Log-Zeilen | Spiegel der letzten `LAB_DIAG`-Schritte |
 
-Auto-HU-Menü (Lab-Tab): am F20 **Authorized**, am Sim-Tunnel **`127.0.0.1:4004–4008`** → Profil **`idrivesim`** und Bündel **LAB_MINIMAL** (ab 0.4.12) — unabhängig vom RHMI-Tab.
+Auto-HU-Menü (Lab-Tab): am F20 **Authorized** (`vehicle-bmw`, myBMW-Tunnel z. B. **4007**); am Desk-Sim nur **`127.0.0.1:4004`** ohne Car Accessory → **`idrivesim`** und **LAB_MINIMAL** (ab **0.4.13**; nicht mehr „alle Ports 4004–8 = Sim“).
 
 ## AAIdrive: Spotify-Implementierung (Code-Analyse)
 
