@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.0 – Entwicklerhandbuch
+# iDrive Basic 0.1.16 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -13,10 +13,12 @@ liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem d
 Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
 `~/idrive-lab/dist/sas-app.p7b` in Assets). Ohne OEM-Signatur für `lab.idrive.basic`
 bleibt AUTHENTICATED auf dem F20 **unbelegt**. Die erfolgreichen F20-Aufnahmen stammen von Lab.
-Sie sind kein Abnahmetest für Basic. Es gibt aktuell keine Basic-Fahrtaufzeichnung,
-keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Ab **0.1.1** vier CDS-Werte
-nach AUTHENTICATED (RPM, Geschwindigkeit, Tank/Reichweite) — nur **drei** Properties,
-kein Vollkatalog.
+Sie sind kein Abnahmetest für Basic. Es gibt keine Fahrtaufzeichnung,
+keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Nach **AUTHENTICATED**
+abonniert Basic **fünf** CDS-Properties (kein Vollkatalog): `engine.RPMSpeed`,
+`driving.speedActual`, `sensors.fuel`, `driving.averageConsumption`,
+`navigation.GPSPosition`. Messwerte leben nur im `Dashboard`/`CarTelemetry` des
+ViewModels — keine lokale Historie.
 
 ## Einstieg und Build
 
@@ -91,27 +93,28 @@ Der Aufrufer beendet die Verbindung durch Abbruch und Abwarten der Coroutine.
    unerwarteter Fehler. Keine automatische Anmeldeschleife nach Ablehnung.
    Mit eingebundenem Client startet „Erneut versuchen“ einen neuen Lauf.
 
-### Anmeldeclient einbinden
+### Anmeldeclient
 
 [BasicConnection.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/BasicConnection.kt)
-definiert `MyBmwLogin.authenticate(tunnel: Socket): Boolean`. Der Android-Application-
-Kontext muss dieses Interface implementieren. Die Standard-Application tut das nicht.
-Für eine freigegebene Integration:
+definiert `MyBmwLogin.authenticate(tunnel: Socket): Boolean`. Im Debug- und
+Entwicklungsstand erfüllt [BasicApplication.kt](../../app-basic/src/main/kotlin/lab/idrive/basic/BasicApplication.kt)
+das Interface über delegiertes `MyBmwTunnelSas` (Etch-SAS wie Lab, Material
+`sas-app.p7b` in den Assets). `BasicScreen` prüft `applicationContext is MyBmwLogin`;
+ohne Implementierung erscheint „Client fehlt“.
+
+Für einen **Play-freigegebenen** OEM-Client gilt weiterhin:
 
 1. Den für `lab.idrive.basic` zugelassenen myBMW-Client als Build-Abhängigkeit
    integrieren und dessen Anforderungen an Paket, Signierung und Einwilligung prüfen.
-2. Eine `Application`-Klasse mit `MyBmwLogin` im Produktmodul bereitstellen und
-   unter `application android:name` im zugehörigen Manifest registrieren.
-3. Die Methode an den zugelassenen Client delegieren. Der Client muss die Gegenstelle
-   prüfen, den bereits geöffneten Socket nutzen und nur bei bestätigtem Erfolg `true`
-   melden. Pro Verbindung ein Versuch; Zeitbudget 15 Sekunden. Keine fremden
-   Anwendungsidentitäten, Diagnosevarianten oder Testbestätigungen im Produkt.
-4. Nach Abbruch alle Client-Ressourcen freigeben. Socket-Besitz bleibt bei
-   `TunnelLoop`. Keine Anmeldedaten, Fahrzeugkennungen oder Rohpakete protokollieren.
+2. Dieselbe `Application`-Registrierung beibehalten; `authenticate` an den
+   freigegebenen Client delegieren (Socket bleibt bei `TunnelLoop`).
+3. Nur bei bestätigtem Erfolg `true` melden. Pro Verbindung ein Versuch;
+   Zeitbudget 15 Sekunden. Keine fremden Anwendungsidentitäten oder Rohpaket-Logs.
+4. Nach Abbruch Client-Ressourcen freigeben.
 
-Der Anmeldeweg bleibt bei der offiziellen myBMW-Anwendung. Der Quellbaum enthält
-keine bestätigte SDK-Anbindung für Basic. Ein eingebundener Client muss auf einem
-echten Gerät separat verifiziert werden.
+Der Anmeldeweg läuft über die offizielle myBMW-Anwendung (`signChallenge`).
+F20-**AUTHENTICATED** für `lab.idrive.basic` ist mit dem Entwicklungs-SAS noch
+nicht abgenommen; iDriveSim-Proof siehe Lab-Resultat unten.
 
 ## Lebenszyklus und Bedienung
 
@@ -131,14 +134,27 @@ auf den Tunnel warten. Kein automatischer Neustart nach einem Prozessabbruch.
 Vor einer Play-Freigabe Berechtigungsbedarf und Eignung des Diensttyps für die
 tatsächlich angebundene Fahrzeugverbindung nachweisen.
 
-`BasicScreen` verwendet zwei Navigationseinträge. Der Status bleibt auch im
-Einstellungstab sichtbar. Farbe, Text und eine Accessibility-Live-Region vermitteln
-den Zustand. `CarIllustration` zeichnet eine skalierbare Vektorgrafik auf dem
-Telefon. Sie ist unabhängig vom JPEG auf dem Fahrzeugdisplay. Hell/Dunkel folgt
-dem Betriebssystem. Neue Texte in `res/values/strings.xml` (Deutsch, Fallback)
-und `res/values-en/strings.xml` eintragen, Formatargumente nummerieren. Keine
-neuen Benutzertexte direkt in Kotlin. Bei großen Schriftgrößen und im Querformat
-auf Lesbarkeit, Umbruch und erreichbare Schaltflächen prüfen.
+`BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`) mit zwei
+Bereichen: **Verbindung** (Hauptbildschirm) und **Einstellungen**. Die Kopfzeile
+zeigt App-Name und einen **Status-Chip** (Live-Region für Barrierefreiheit).
+`ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
+Drehzahl **0–7000** U/min, Geschwindigkeit **0–250** km/h, 270°-Skala, quadratische
+Zifferblätter, lila Nadeln), `FuelAndEnergyCard` (Tank, Reichweite, Verbrauch) und
+bei Live-Daten `GpsPositionCard`. Ausgegraut, solange nicht `AUTHENTICATED`.
+Mockup: [1797535851072.jpg](1797535851072.jpg). UI-Hilfsdateien:
+`BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;
+Akzent ICE/IRIS/AMBER wie zuvor. Texte in `res/values/strings.xml` und
+`res/values-en/strings.xml`, keine neuen Benutzertexte direkt in Kotlin.
+
+### CDS-Telemetrie
+
+Nach erfolgreicher Anmeldung startet `TunnelLoop` [BasicCdsTelemetry.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/BasicCdsTelemetry.kt):
+CDS-Handle anlegen, die fünf Properties subscriben, Events in `StateFlow<CarTelemetry>`
+schreiben. Decoder und Toleranz für HU-JSON liegen in
+[BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt).
+Bei Linkverlust werden Abonnements beendet und Anzeigen zurückgesetzt.
+Cadence: [CdsSubscribeCadence.kt](../../domain/src/main/kotlin/lab/idrive/domain/CdsSubscribeCadence.kt).
+Fehlerobjekte sind keine Messwerte — [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md).
 
 ## Update-Kanäle
 
@@ -175,16 +191,14 @@ Größenlimit, erlaubte Felder und Verhalten bei unbekannter Version zuerst test
 
 ## Erweiterungen
 
-1. **Neue Telefonansicht:** Funktionalität als eigenständige UI mit eigenem
-   Zustandsmodell entwerfen. Nur Tab-Eintrag und Navigation in `BasicScreen`
+1. **Neue Telefonansicht:** Funktionalität als eigenständige Composable mit eigenem
+   Zustandsmodell. Neuen `BasicSection`-Eintrag und Drawer-Zeile in `BasicScreen`
    ergänzen. Keine Socket-, Speicher- oder Netzwerkarbeit beim Zeichnen.
-2. **Erster Fahrzeugwert:** Vor dem ersten Feature den verwerfenden Reader im
-   Runtime-Modul durch einen einzigen Decoder mit typisierten Ereignissen ersetzen.
-   Danach eine Controller-Schnittstelle für An- und Abmeldung definieren. Erst bei
-   `AUTHENTICATED` starten, bei Linkverlust Abonnements und alte Werte löschen.
-   Kein zweiter Reader am selben Stream. Mit einem unkritischen Wert beginnen,
-   etwa `sensors.temperatureExterior`. [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md)
-   für ID und Antwortklasse nutzen. Ein Fehlerobjekt ist kein Messwert.
+2. **Weitere Fahrzeugwerte:** Basis-Pfad ist `BasicCdsTelemetry` plus
+   `BasicCdsValues`. Property in Abonnementliste und Decoder ergänzen, UI in
+   `DriveGauges` oder eigener Karte. Erst bei `AUTHENTICATED` starten; bei
+   Linkverlust Werte leeren. Kein zweiter Reader am Tunnel-Socket.
+   [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md) für ID und Antwortklasse.
 3. **Fahrzeugoberfläche:** Erst im Lab mit [freigegebenem Layout](../DEVELOPER-RHMI.md)
    und [statischer Grafik](../DEVELOPER-RHMI-GRAPHICS.md) abnehmen. Modell- und
    State-IDs gehören zur jeweiligen DESCRIPTION. Erst danach als optionales
