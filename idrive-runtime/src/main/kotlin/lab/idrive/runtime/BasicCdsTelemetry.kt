@@ -101,6 +101,8 @@ internal suspend fun runBasicCdsTelemetry(
                 "engine.RPMSpeed",
                 "driving.speedActual",
                 "driving.odometer",
+                "engine.torque",
+                "driving.acceleration",
                 "sensors.fuel",
                 "driving.averageConsumption",
                 "navigation.GPSPosition",
@@ -167,6 +169,14 @@ private fun updateTelemetry(
         "engine.RPMSpeed" -> prev.copy(rpm = BasicCdsValues.rpm(raw))
         "driving.speedActual" -> prev.copy(speedKmh = BasicCdsValues.speedKmh(raw))
         "driving.odometer" -> prev.copy(odometerKm = BasicCdsValues.odometerKm(raw))
+        "engine.torque" -> prev.copy(torqueNm = BasicCdsValues.torqueNm(raw))
+        "driving.acceleration" -> {
+            val (lateral, longitudinal) = BasicCdsValues.accelerationComponents(raw)
+            var next = prev
+            if (lateral != null) next = next.copy(accelLateralMps2 = lateral)
+            if (longitudinal != null) next = next.copy(accelLongitudinalMps2 = longitudinal)
+            next
+        }
         "sensors.fuel" -> {
             val fuel = BasicCdsValues.fuel(raw)
             prev.copy(

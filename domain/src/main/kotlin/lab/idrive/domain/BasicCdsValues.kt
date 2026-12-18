@@ -28,6 +28,28 @@ object BasicCdsValues {
         }.getOrNull()
     }
 
+    fun torqueNm(raw: String): Float? = numberField(raw, "torque")?.takeIf { it >= 0f }
+
+  /** Plausible lateral/longitudinal components; invalid HU sentinels are omitted. */
+    fun accelerationComponents(raw: String): Pair<Float?, Float?> {
+        if (raw.isBlank()) return null to null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null to null
+            val block = root["acceleration"] as? JsonObject ?: root
+            val lateral = block.float("lateral")?.takeIf { plausibleAccel(it) }
+            val longitudinal = block.float("longitudinal")?.takeIf { plausibleAccel(it) }
+            lateral to longitudinal
+        }.getOrDefault(null to null)
+    }
+
+    /** Trip fuel from distance and average consumption (L/100 km). */
+    fun tripFuelLiters(tripKm: Float, litersPer100Km: Float?): Float? {
+        if (tripKm <= 0f || litersPer100Km == null || litersPer100Km <= 0f) return null
+        return tripKm * litersPer100Km / 100f
+    }
+
+    private fun plausibleAccel(value: Float): Boolean = value < 65_000f
+
     /** [tanklevel] is fuel volume (typically liters), not a percent — see AAIdrive `CDSMetrics.fuelLevel`. */
     data class Fuel(val tankLiters: Int, val rangeKm: Int)
 

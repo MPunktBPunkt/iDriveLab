@@ -28,9 +28,10 @@ class CarService : Service() {
     private val continuing = MutableStateFlow(false)
     private val tripMeter = BasicTripMeter()
     private val tripDistance = MutableStateFlow(0f)
+    private val telemetryDisplay = MutableStateFlow(CarTelemetry())
     val background = continuing.asStateFlow()
     val state get() = connection.state
-    val telemetry: StateFlow<CarTelemetry> get() = connection.telemetry
+    val telemetry: StateFlow<CarTelemetry> = telemetryDisplay.asStateFlow()
     val tripDistanceKm: StateFlow<Float> = tripDistance.asStateFlow()
 
     inner class LocalBinder : Binder() {
@@ -50,14 +51,16 @@ class CarService : Service() {
             }
         }
         scope.launch {
+            connection.telemetry.collect { fresh ->
+                telemetryDisplay.update { it.retainPrevious(fresh) }
+            }
+        }
+        scope.launch {
             combine(connection.state, connection.telemetry) { status, sample ->
-                if (status != ConnectionState.AUTHENTICATED) {
-                    tripMeter.reset()
-                    0f
-                } else {
+                if (status == ConnectionState.AUTHENTICATED) {
                     tripMeter.onSpeedSample(sample.speedKmh)
-                    tripMeter.distanceKm
                 }
+                tripMeter.distanceKm
             }.collect { tripDistance.value = it }
         }
     }

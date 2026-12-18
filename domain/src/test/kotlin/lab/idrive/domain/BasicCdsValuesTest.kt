@@ -9,6 +9,18 @@ class BasicCdsValuesTest {
         assertEquals(830f, BasicCdsValues.rpm("""{"RPMSpeed":830}"""))
         assertEquals(72f, BasicCdsValues.speedKmh("""{"speedActual":72}"""))
         assertEquals(144640, BasicCdsValues.odometerKm("""{"odometer":144640}"""))
+        assertEquals(195f, BasicCdsValues.torqueNm("""{"torque":195}"""))
+        val partial = BasicCdsValues.accelerationComponents(
+            """{"acceleration":{"lateral":1.49,"longitudinal":65535.00}}""",
+        )
+        assertEquals(1.49f, partial.first)
+        assertEquals(null, partial.second)
+        val valid = BasicCdsValues.accelerationComponents(
+            """{"acceleration":{"lateral":1.5,"longitudinal":-0.8}}""",
+        )
+        assertEquals(1.5f, valid.first)
+        assertEquals(-0.8f, valid.second)
+        assertEquals(2.95f, BasicCdsValues.tripFuelLiters(50f, 5.9f) ?: 0f, 0.01f)
         val fuel = BasicCdsValues.fuel("""{"fuel":{"range":742,"reserve":0,"tanklevel":45}}""")
         assertEquals(45, fuel?.tankLiters)
         assertEquals(742, fuel?.rangeKm)

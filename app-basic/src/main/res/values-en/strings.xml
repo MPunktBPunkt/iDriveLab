@@ -58,7 +58,13 @@
     <string name="gps_longitude">Longitude %1$s</string>
     <string name="odometer_total">Total distance</string>
     <string name="odometer_total_value">%1$s km</string>
-    <string name="odometer_trip">Distance since connected</string>
+    <string name="odometer_trip">Distance</string>
     <string name="odometer_trip_value">%1$s km</string>
+    <string name="trip_fuel_label">Fuel used</string>
+    <string name="trip_fuel_value">%1$s L</string>
     <string name="trip_reset">Reset</string>
+    <string name="gauge_torque">Torque</string>
+    <string name="torque_value">%1$s Nm</string>
+    <string name="gauge_acceleration">Acceleration</string>
+    <string name="acceleration_long_lat">Long. %1$s · Lat. %2$s m/s²</string>
 </resources>
