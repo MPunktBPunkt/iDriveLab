@@ -37,6 +37,7 @@ Manuell: Tab **Daten** → Register abfragen; Capabilities-Button dort.
 
 ## Verweise
 
+- Verbindungsarchitektur (myBMW hält BT, App nutzt TCP): [DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md](DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md)
 - [lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) (**0.4.4** HU-Menü / CDS 16.12.2026)
 - [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md)
 - [lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md](lab-results/lab-results-20261215-f20-idrivelab-046-authenticated.md) (erster SAS-Erfolg)

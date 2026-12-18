@@ -32,6 +32,7 @@ Am **echten Fahrzeug im AAIdrive-Modus** → **myBMW-Tunnel**, nicht RFCOMM. Vor
 
 ## Referenzen
 
+- [DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md](DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md) — Schichten, AAIdrive-Setup-UI, Feld-Checkliste
 - [archive/AAIDRIVE-DEEP-ANALYSIS.md](archive/AAIDRIVE-DEEP-ANALYSIS.md)
 - [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md)
 - `AAIdrive/.../CarProber.kt` (`PORTS = 4004..4008`)
