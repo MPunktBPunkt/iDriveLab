@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.17 – Entwicklerhandbuch
+# iDrive Basic 0.1.20 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -13,9 +13,8 @@ liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem d
 Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
 `~/idrive-lab/dist/sas-app.p7b` in Assets). **F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
 keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Nach **AUTHENTICATED**
-abonniert Basic **sechs** CDS-Properties (kein Vollkatalog): `engine.RPMSpeed`,
-`driving.speedActual`, `driving.odometer`, `sensors.fuel`, `driving.averageConsumption`,
-`navigation.GPSPosition`. Messwerte leben im `Dashboard`/`CarTelemetry`; der
+liest Basic nur die CDS-Gruppen, die ein Tab anzeigt (kein Vollkatalog, siehe
+[CDS-Gruppen](#cds-gruppen-und-telemetrie)). Messwerte leben im `Dashboard`/`CarTelemetry`; der
 Streckenzähler seit Verbindung wird aus `driving.speedActual` integriert
 (`BasicTripMeter`) und ist per Reset zurücksetzbar — keine dauerhafte Historie.
 
@@ -51,8 +50,10 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   `BasicViewModel` kombiniert dessen Zustände zum unveränderlichen `Dashboard`.
   `BasicScreen` zeigt ausschließlich diesen Zustand und leitet Bedienaktionen weiter.
 - [idrive-runtime](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/) hat keine
-  Compose-Abhängigkeit. `BasicConnection` kapselt Android-Paketerkennung und den
-  Anmeldevertrag. `TunnelLoop` steuert genau eine Verbindung. Lab und Basic teilen
+  Compose-Abhängigkeit. `IdriveConnection` kapselt Android-Paketerkennung, den
+  Anmeldevertrag und die CDS-Abfrage. `TunnelLoop` steuert genau eine Verbindung,
+  `EtchSession` besitzt den einzigen Reader am Tunnel-Socket und `CdsClient` liest
+  darüber genau die angefragten Properties. Nichts davon kennt Basic-Anzeigen. Lab und Basic teilen
   die Portliste `MyBmwTunnelPorts` und die Paketsichtbarkeit; das Lab-ViewModel
   mit seinen Diagnosefunktionen ist nicht Teil von Basic.
 - `:capture` stellt transitiv `:protocol`, `:session` und `:domain` bereit.
@@ -69,14 +70,20 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
 - Debug **Einstellungen → Diagnose senden:** Ringpuffer (`ConnectionDiagLog` in
   `idrive-runtime`) für Zustandswechsel, Tunnel-Port, SAS-Phasen und CDS
   (`cds/handle`, `cds/first_event`, `cds/handle_timeout`, … — ohne Payloads).
+  Ausnahme ab 0.1.19 für die zwei unbelegten Werte: `cds/gear_code` (jeder neue Code)
+  und `cds/consumption_sample` (Rohwert und Rate, höchstens alle 10 s). Keine Positionen
+  oder Kennungen. Ab 0.1.20 zusätzlich `cds/vehicle_code` (Feld und Code, z. B.
+  `door.driver`, `trunk`, `seat.seatOccupiedDriver`, `belt.centerRear`, `pdcStatus`),
+  jeweils nur bei einem neuen Code; PDC-Abstände werden nicht protokolliert.
   Upload per SFTP nach `idrive-lab/inbox/basic-status/status-<UTC>.json`
   (Schema `idrive-basic-connection-status`, Version 1). Hilft bei „Tunnel verbunden,
   nicht angemeldet“ auf dem F20.
 
 ## Verbindung und Anmeldung
 
-Der Besitzer ruft `BasicConnection.run()` in einer Coroutine auf und beobachtet
-`state: StateFlow<ConnectionState>`. Ein zweiter gleichzeitiger Aufruf ist unzulässig.
+Der Besitzer erzeugt `IdriveConnection(context, cdsProperties)`, ruft `run()` in einer
+Coroutine auf und beobachtet `state: StateFlow<ConnectionState>` sowie
+`cdsEvents: SharedFlow<CdsEvent>`. Ein zweiter gleichzeitiger Aufruf ist unzulässig.
 Der Aufrufer beendet die Verbindung durch Abbruch und Abwarten der Coroutine.
 
 1. `WAITING_MYBMW`: Kein aktiviertes myBMW-Paket in den unterstützten Regionen
@@ -86,15 +93,16 @@ Der Aufrufer beendet die Verbindung durch Abbruch und Abwarten der Coroutine.
 3. `WAITING_CAR`: Kein Tunnel gefunden oder Verbindung verloren. Erneute Prüfung
    nach drei Sekunden. Das ist keine Aussage über Zündung oder Bluetooth-Kopplung.
 4. `CONNECTED`: Nur die TCP-Verbindung steht. Dieser Zustand ist nicht grün.
-5. `AUTHENTICATED`: Erst nach expliziter Bestätigung des Anmeldeclients. Der Reader
-   erkennt das Verbindungsende und verwirft die empfangenen Daten. Kein Payload-Log.
+5. `AUTHENTICATED`: Erst nach expliziter Bestätigung des Anmeldeclients. Die
+   `EtchSession` liest bis zum Verbindungsende; ohne angefragte Properties wird nur
+   gelesen und verworfen. Kein Payload-Log.
 6. `ERROR`: Anmeldeclient fehlt, Anmeldung abgelehnt, Zeitlimit überschritten oder
    unerwarteter Fehler. Keine automatische Anmeldeschleife nach Ablehnung.
    Mit eingebundenem Client startet „Erneut versuchen“ einen neuen Lauf.
 
 ### Anmeldeclient
 
-[BasicConnection.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/BasicConnection.kt)
+[IdriveConnection.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/IdriveConnection.kt)
 definiert `MyBmwLogin.authenticate(tunnel: Socket): Boolean`. Im Debug- und
 Entwicklungsstand erfüllt [BasicApplication.kt](../../app-basic/src/main/kotlin/lab/idrive/basic/BasicApplication.kt)
 das Interface über delegiertes `MyBmwTunnelSas` (Etch-SAS wie Lab, Material
@@ -132,27 +140,94 @@ auf den Tunnel warten. Kein automatischer Neustart nach einem Prozessabbruch.
 Vor einer Play-Freigabe Berechtigungsbedarf und Eignung des Diensttyps für die
 tatsächlich angebundene Fahrzeugverbindung nachweisen.
 
-`BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`) mit zwei
-Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`) und **Einstellungen**. Die Kopfzeile
-zeigt App-Name und einen **Status-Chip** (Live-Region für Barrierefreiheit).
+`BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`) mit drei
+Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`), **Fahrzeug** und **Einstellungen**.
+Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzeile
+zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 `ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
-Zifferblätter, lila Nadeln), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch) und
-bei Live-Daten `GpsPositionCard`. Ausgegraut, solange nicht `AUTHENTICATED`.
+Zifferblätter, lila Nadeln), darunter den **Gang-Code** (`driving.gear` roh, „Code,
+Zuordnung unbelegt“), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch),
+die Karte **Verbrauchszähler (experimentell)** (`engine.consumption` roh plus Anstieg pro
+Sekunde, „Einheit unbelegt“) und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
+in der Kilometerkarte ist Strecke × Ø-Verbrauch, kein Fahrzeugwert. Ausgegraut, solange nicht `AUTHENTICATED`.
 Mockup: [1797535851072.jpg](1797535851072.jpg). UI-Hilfsdateien:
 `BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;
 Akzent ICE/IRIS/AMBER wie zuvor. Texte in `res/values/strings.xml` und
 `res/values-en/strings.xml`, keine neuen Benutzertexte direkt in Kotlin.
 
-### CDS-Telemetrie
+### CDS-Gruppen und Telemetrie
 
-Nach erfolgreicher Anmeldung startet `TunnelLoop` [BasicCdsTelemetry.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/BasicCdsTelemetry.kt):
-CDS-Handle anlegen, die sechs Properties subscriben (u. a. `driving.odometer`), Events in `StateFlow<CarTelemetry>`
-schreiben. Decoder und Toleranz für HU-JSON liegen in
-[BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt).
-Bei Linkverlust werden Abonnements beendet und Anzeigen zurückgesetzt.
-Cadence: [CdsSubscribeCadence.kt](../../domain/src/main/kotlin/lab/idrive/domain/CdsSubscribeCadence.kt).
-Fehlerobjekte sind keine Messwerte — [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md).
+Gruppen stehen in [CdsGroup.kt](../../domain/src/main/kotlin/lab/idrive/domain/CdsGroup.kt):
+
+| Gruppe | Properties |
+|--------|------------|
+| `DRIVE` | `engine.RPMSpeed`, `driving.speedActual`, `driving.gear`, `engine.torque`, `driving.acceleration` |
+| `MILEAGE` | `driving.odometer` |
+| `FUEL` | `sensors.fuel`, `driving.averageConsumption`, `engine.consumption` |
+| `POSITION` | `navigation.GPSPosition` |
+| `PARKING` | `sensors.PDCStatus`, `sensors.PDCRangeFront`, `sensors.PDCRangeRear` |
+| `OPENINGS` | `sensors.doors`, `sensors.trunk` |
+| `OCCUPANCY` | `sensors.seatOccupiedDriver`, `…Passenger`, `…RearLeft`, `…RearRight`, `sensors.seatbelt` |
+| `CLIMATE` | `sensors.temperatureInterior`, `sensors.temperatureExterior` |
+
+Jeder `BasicSection`-Eintrag in `BasicScreen` nennt seine Gruppen (`cds`). **Fahrt** zeigt
+die ersten vier, **Fahrzeug** die letzten vier, **Einstellungen** keine (zusammen 22 Properties).
+Die drei `PARKING`-Register laufen mit 300 ms: `CarService` übergibt
+`CdsPolicy.F20.copy(fastProperties = …)`; alle anderen folgen `CdsSubscribeCadence`. `CarService` übergibt die Vereinigung
+(`BasicSection.cdsProperties`) einmal pro Anmeldung an `IdriveConnection`. Ein Abbestellen
+beim Tabwechsel gibt es nicht: das HU-Protokoll hat dafür keinen gemessenen Aufruf.
+
+Ablauf nach der Anmeldung ([CdsClient.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/CdsClient.kt)):
+400 ms warten, `cds_create`, bis 8 s auf das Handle warten, dann je Property Abo (wenn die
+[Cadence](../../domain/src/main/kotlin/lab/idrive/domain/CdsSubscribeCadence.kt) es erlaubt)
+und einmal `cds_getPropertyAsync`, 60 ms Abstand. Diese F20-Werte stehen in `CdsPolicy.F20`.
+Namen ohne Katalog-Ident werden übersprungen (`cds/unknown_property`). Ohne Handle wird bis
+zum Verbindungsende nur gelesen; ein neuer Versuch kommt erst mit der nächsten Verbindung.
+
+`CarTelemetry.withCdsEvent` in `app-basic` übernimmt nur Ereignisse der Klasse `VALUE`.
+Fehlerobjekte, leere Werte und Sentinels (-1/255) ändern nichts; ein nicht lesbares Feld
+behält seinen letzten Wert. Bei Linkverlust bleiben die letzten Werte sichtbar, nur die
+Zählerrate wird gelöscht. Decoder liegen in
+[BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt),
+Antwortklassen in der [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md).
+
+**Unbelegte Werte:** `driving.gear` wurde am F20 bisher nur als `{"gear":0}` gesehen; Basic
+zeigt den Code, keinen Gangbuchstaben. `engine.consumption` stieg in Feldsitzungen stetig
+(z. B. 39612 → 39769 in etwa 1,1 s) und ist damit vermutlich ein Zähler, **nicht** l/100 km.
+Einheit und Bedeutung sind offen; `CounterRate` liefert nur den Anstieg pro Sekunde.
+
+### Tab „Fahrzeug“ (Rohcode-Modus)
+
+`VehicleBody` zeigt oben die Top-Down-Grafik `VehicleHero` (`VehicleCanvas.kt`: Raster,
+PDC-Bögen, Karosserie, Türen, Sitze; Beschriftungen als Compose-Text aus den Ressourcen)
+und darunter vier Karten: Klima & Temperatur (mit Verlauf der letzten 60 Werte seit App-Start),
+Türen & Klappen, Sitzbelegung & Gurte, Parksensoren. Zustand und Reducer:
+`VehicleState.withCdsEvent` (nur `VALUE`), Decoder: `VehicleCdsValues` in `:domain`.
+
+Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb gilt:
+
+- Türen und Kofferraum: `0` ist der in allen Fahrten gemessene Ruhewert. Jeder andere Code
+  wird in Amber hervorgehoben und als „Code N“ angezeigt — das heißt **nicht** „offen“.
+- Sitze (`seatOccupied*`, gemessen `0` und `4`), Gurte (`seatbelt`, fünf Plätze einschließlich
+  `centerRear`) und `PDCStatus` (gemessen `1`, `2`) erscheinen als Code („S“ = Sitz, „G“ = Gurt).
+- PDC: sechs Segmente je Seite; `254` wurde ohne Hindernis gemeldet und gilt als frei.
+  Kleinere Rohwerte erleuchten mehr Ringe (`ringsFor`); angezeigt wird der kleinste Rohwert
+  mit „(roh)“, ohne Einheit.
+- Die Türzuordnung links/rechts in der Grafik folgt den Schlüsselnamen (`driver` links,
+  Linkslenker). Gurt-Schlüssel `driverRear`/`passengerRear` stehen bei hinten links/rechts.
+- Temperaturen in °C (gemessen 1,5 bis 10,0).
+
+**Messplan zur Belegung der Codes** (am stehenden Fahrzeug, Basic verbunden, danach
+„Diagnose senden“; Auswertung über `cds/vehicle_code`):
+
+1. Jede Tür einzeln öffnen und schließen, dann den Kofferraum; Reihenfolge und Uhrzeit notieren.
+2. Beifahrersitz und die hinteren Sitze nacheinander belegen und wieder freigeben.
+3. Gurte einzeln anlegen und lösen, auch Mitte hinten.
+4. PDC einschalten (Rückwärtsgang bzw. Taste); vorne und hinten ein Hindernis in bekanntem
+   Abstand (z. B. 50 cm, 100 cm) vor das mittlere Segment stellen und die Abstände notieren.
+   Für PDC-Abstände braucht es zusätzlich eine Lab-Session, weil `cds/vehicle_code` nur den Status loggt.
+5. Ergebnisse als Lab-Resultat ablegen; erst danach Klartexte („offen“, „belegt“, „cm“) einführen.
 
 ## Update-Kanäle
 
@@ -192,11 +267,15 @@ Größenlimit, erlaubte Felder und Verhalten bei unbekannter Version zuerst test
 1. **Neue Telefonansicht:** Funktionalität als eigenständige Composable mit eigenem
    Zustandsmodell. Neuen `BasicSection`-Eintrag und Drawer-Zeile in `BasicScreen`
    ergänzen. Keine Socket-, Speicher- oder Netzwerkarbeit beim Zeichnen.
-2. **Weitere Fahrzeugwerte:** Basis-Pfad ist `BasicCdsTelemetry` plus
-   `BasicCdsValues`. Property in Abonnementliste und Decoder ergänzen, UI in
-   `DriveGauges` oder eigener Karte. Erst bei `AUTHENTICATED` starten; bei
-   Linkverlust Werte leeren. Kein zweiter Reader am Tunnel-Socket.
-   [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md) für ID und Antwortklasse.
+2. **Weitere Fahrzeugwerte:** Property in der passenden `CdsGroup` ergänzen (sie muss im
+   `CdsPropertyCatalog` stehen, sonst schlägt `CdsGroupTest` fehl), Decoder in
+   `BasicCdsValues`, Feld und Zweig in `CarTelemetry.withCdsEvent`, Anzeige in
+   `DriveGauges` oder eigener Karte. Ein neuer Tab nennt seine Gruppen im
+   `BasicSection`-Eintrag. Kein zweiter Reader am Tunnel-Socket.
+   [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md) für ID und Antwortklasse;
+   Einheit nur angeben, wenn sie belegt ist.
+   Andere Apps nutzen dieselbe Schnittstelle: `IdriveConnection(context, properties)`
+   plus eigener Reducer auf `cdsEvents`.
 3. **Fahrzeugoberfläche:** Erst im Lab mit [freigegebenem Layout](../DEVELOPER-RHMI.md)
    und [statischer Grafik](../DEVELOPER-RHMI-GRAPHICS.md) abnehmen. Modell- und
    State-IDs gehören zur jeweiligen DESCRIPTION. Erst danach als optionales
@@ -209,8 +288,18 @@ Größenlimit, erlaubte Felder und Verhalten bei unbekannter Version zuerst test
 - Ohne SDK: `python scripts/test_basic_contract.py` prüft XML, Sprachschlüssel,
   Platzhalter und Varianten-Grenzen. `python scripts/test_cds_reference.py` prüft
   Kataloge und Quellzuordnung. Beide verwenden nur die Python-Standardbibliothek.
-- Mit SDK: `gradlew.bat :idrive-runtime:testDebugUnitTest :app-basic:testDebugUnitTest`
-  prüft Fake-Sockets, Fehler und Abbruch sowie Statuszuordnung und Updateformat.
+- Mit SDK: `./gradlew :domain:test :idrive-runtime:testDebugUnitTest :app-basic:testDebugUnitTest :app-basic:check`
+  prüft Gruppen, Decoder und Zählerrate, Fake-Sockets und Fake-`EtchSession`
+  (`CdsClientTest`: nur angefragte Namen werden geschrieben, Ende bei Linkverlust),
+  Reducer, Fehler und Abbruch sowie Statuszuordnung und Updateformat.
+- Abnahme mit iDriveSim: `scripts/lab-basic-idrivesim-verify.sh` (siehe oben). In logcat
+  `cds/subscribed count=22` und `cds/first_event` erwarten; Fahrt-Tab zeigt Drehzahl,
+  Geschwindigkeit, Gang-Code und Zählerkarte, Fahrzeug-Tab Temperaturen, Codes und PDC-Bögen.
+  Der iDriveSim-Feldprofil-Replay schwärzt Kilometerstand und GPS; dort leer bleibende
+  Felder sind kein Fehler.
+- Feldrisiko: Mit 22 Abos dauert die Abo-Schleife etwa 1,4 s. Wie das F20 auf diese Last
+  reagiert, ist ungemessen; bei der nächsten Fahrt `cds/subscribed`, `cds/first_event` und
+  fehlende Werte in der Diagnose prüfen.
   `gradlew.bat :app-basic:ktlintCheck :app-basic:detekt :app-basic:lint` prüft
   Stil, Komplexität und Android-Regeln. Konfiguration: `.editorconfig` und
   `detekt.yml` in `app-basic/`. Die [Build-Pipeline](../../.github/workflows/android.yml)

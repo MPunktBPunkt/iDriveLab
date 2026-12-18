@@ -22,6 +22,15 @@ Zeitschätzungen sind **grober Aufwand**, keine Termine. Jede Phase soll mergeba
 
 **Exit:** Zwei Zeilen Pseudocode außerhalb ViewModel können `connect(tunnel)` aufrufen.
 
+**Stand Basic 0.1.19 (teilweise erledigt):**
+
+- [x] `:idrive-runtime` ohne Compose: `IdriveConnection(context, cdsProperties)` mit
+  `state` und `cdsEvents`; `EtchSession` als einziger Tunnel-Reader; `CdsClient` mit `CdsPolicy.F20`
+- [x] CDS-Gruppen (`CdsGroup`) in `:domain`; Apps wählen Properties, die Runtime kennt keine Anzeigen
+- [x] Fake-Tests: `TunnelLoopTest`, `CdsClientTest`
+- [ ] RFCOMM-Transport und `LinkCoordinator`; Lab-`ConsoleViewModel` nutzt die Runtime noch nicht
+- [ ] Abbestellen einzelner Properties (kein gemessener HU-Aufruf)
+
 ## Phase 2 — Auth-Modul
 
 **Ziel:** SAS als injizierbare Komponente.
