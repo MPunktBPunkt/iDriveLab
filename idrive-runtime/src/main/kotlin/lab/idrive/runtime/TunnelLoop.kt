@@ -25,7 +25,7 @@ import java.net.SocketTimeoutException
 internal class TunnelLoop(
     private val myBmwAvailable: () -> Boolean,
     private val login: MyBmwLogin?,
-    private val telemetry: MutableStateFlow<CarTelemetry>? = null,
+    private val session: (suspend (EtchSession) -> Unit)? = null,
     private val newSocket: () -> Socket = { Socket(Proxy.NO_PROXY) },
     private val retryMs: Long = 3_000,
     private val loginTimeoutMs: Long = 15_000,
@@ -35,7 +35,7 @@ internal class TunnelLoop(
     val state = status.asStateFlow()
 
     suspend fun run() = withContext(Dispatchers.IO) {
-        check(owner.tryLock()) { "BasicConnection is already running" }
+        check(owner.tryLock()) { "IdriveConnection is already running" }
         try {
             while (isActive) {
                 val next = try {
@@ -117,9 +117,9 @@ internal class TunnelLoop(
         setStatus(ConnectionState.AUTHENTICATED)
         try {
             socket.closeOnCancellation {
-                val live = telemetry
-                if (live != null) {
-                    runBasicCdsTelemetry(socket, live)
+                val onSession = session
+                if (onSession != null) {
+                    SocketEtchSession.run(socket, onSession)
                 } else {
                     val input = socket.getInputStream()
                     val discard = ByteArray(4096)
@@ -130,8 +130,6 @@ internal class TunnelLoop(
             }
         } catch (_: IOException) {
             currentCoroutineContext().ensureActive()
-        } finally {
-            telemetry?.value = CarTelemetry()
         }
         return ConnectionState.WAITING_CAR
     }

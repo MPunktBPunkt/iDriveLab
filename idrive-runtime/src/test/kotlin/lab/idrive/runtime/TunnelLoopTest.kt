@@ -27,7 +27,7 @@ class TunnelLoopTest {
             myBmwAvailable = { checked.complete(Unit); false },
             login = null,
             newSocket = { throw AssertionError("Unexpected connection") },
-            telemetry = null,
+            session = null,
         )
         loop.exercise {
             checked.await()
@@ -128,6 +128,26 @@ class TunnelLoopTest {
             assertEquals(listOf(first, second), calls)
         }
         assertTrue(second.isClosed)
+    }
+
+    @Test
+    fun `session runs only after login and ends with the link`() {
+        val socket = FakeSocket()
+        val started = CompletableDeferred<ConnectionState>()
+        lateinit var loop: TunnelLoop
+        loop = TunnelLoop(
+            { true },
+            MyBmwLogin { true },
+            session = { started.complete(loop.state.value) },
+            newSocket = { socket },
+            retryMs = 60_000,
+        )
+        loop.exercise {
+            assertEquals(ConnectionState.AUTHENTICATED, started.await())
+            socket.readStarted.await()
+            socket.eof()
+            loop.state.first { it == ConnectionState.WAITING_CAR }
+        }
     }
 
     private fun TunnelLoop.exercise(checks: suspend (Job) -> Unit) = runBlocking {
