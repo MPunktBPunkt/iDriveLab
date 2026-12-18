@@ -2,6 +2,7 @@ package lab.idrive.basic
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
@@ -17,11 +18,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -64,46 +66,34 @@ internal val Seat.beltKey: String
         Seat.REAR_RIGHT -> "passengerRear"
     }
 
+/** Matches [R.drawable.vehicle_hero] (`docs/basic/auto_transparent_originalgroesse.png`). */
+private const val HERO_ASPECT = 1086f / 1448f
+
 @Composable
 fun VehicleHero(state: VehicleState, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val tone = if (live) accent else accent.copy(alpha = 0.35f)
     val track = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f)
     BasicCard(modifier.fillMaxWidth()) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f / 1.1f).padding(12.dp)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(HERO_ASPECT).padding(8.dp)) {
+            Image(
+                painter = painterResource(R.drawable.vehicle_hero),
+                contentDescription = stringResource(R.string.vehicle_hero_content_description),
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = if (live) 1f else 0.35f },
+                contentScale = ContentScale.Fit,
+            )
             Canvas(Modifier.fillMaxSize()) {
-                drawGridAndGlow(tone, track)
                 drawPdcArcs(state.pdcFront, front = true, tone, track)
                 drawPdcArcs(state.pdcRear, front = false, tone, track)
-                drawBody(tone, trunkDeviating = state.trunkDeviating)
                 for (door in DoorSlot.entries) {
                     val code = state.doorCodes[door.key]
-                    drawDoor(door, deviating = code != null && code != VehicleState.RESTING_CODE, tone)
+                    drawDoor(door, deviating = code != null && code != VehicleState.RESTING_CODE)
                 }
-                drawSeats(tone, track)
             }
             HeroLabels(state, tone)
         }
     }
-}
-
-private fun DrawScope.drawGridAndGlow(tone: Color, track: Color) {
-    val step = size.width / 12f
-    var x = step
-    while (x < size.width) {
-        drawLine(track.copy(alpha = 0.12f), Offset(x, 0f), Offset(x, size.height), 1f)
-        x += step
-    }
-    var y = step
-    while (y < size.height) {
-        drawLine(track.copy(alpha = 0.12f), Offset(0f, y), Offset(size.width, y), 1f)
-        y += step
-    }
-    val center = Offset(size.width / 2f, size.height / 2f)
-    drawCircle(
-        Brush.radialGradient(listOf(tone.copy(alpha = 0.16f), Color.Transparent), center, size.width * 0.45f),
-        radius = size.width * 0.45f,
-        center = center,
-    )
 }
 
 /** Six segments, left to right; more lit rings for smaller raw readings, none for [VehicleState.PDC_CLEAR]. */
@@ -144,57 +134,17 @@ internal fun ringsFor(raw: Int): Int {
     return ceil(closeness * CarFrame.PDC_RINGS).toInt().coerceIn(1, CarFrame.PDC_RINGS)
 }
 
-private fun DrawScope.drawBody(tone: Color, trunkDeviating: Boolean) {
-    val left = size.width * CarFrame.LEFT
-    val top = size.height * CarFrame.TOP
-    val bodySize = Size(size.width * (CarFrame.RIGHT - CarFrame.LEFT), size.height * (CarFrame.BOTTOM - CarFrame.TOP))
-    val corner = CornerRadius(size.width * 0.08f)
-    drawRoundRect(tone.copy(alpha = 0.07f), Offset(left, top), bodySize, corner)
-    drawRoundRect(tone, Offset(left, top), bodySize, corner, style = Stroke(size.width * 0.007f))
-    val inset = size.width * 0.03f
-    val windshield = size.height * (CarFrame.FRONT_DOOR_TOP - 0.02f)
-    val rearWindow = size.height * (CarFrame.REAR_DOOR_BOTTOM + 0.04f)
-    drawLine(tone, Offset(left + inset, windshield), Offset(left + bodySize.width - inset, windshield), 2f)
-    drawLine(tone, Offset(left + inset, rearWindow), Offset(left + bodySize.width - inset, rearWindow), 2f)
-    if (trunkDeviating) {
-        val trunkTop = rearWindow + size.height * 0.015f
-        drawRoundRect(
-            VehicleAmber.copy(alpha = 0.35f),
-            Offset(left + inset, trunkTop),
-            Size(bodySize.width - 2 * inset, top + bodySize.height - trunkTop - inset),
-            CornerRadius(size.width * 0.03f),
-        )
-    }
-}
-
-/** A resting door lies on the body; any other code swings it out in amber. */
-private fun DrawScope.drawDoor(door: DoorSlot, deviating: Boolean, tone: Color) {
+/** Non-resting door code: amber swing overlay on the hero bitmap. */
+private fun DrawScope.drawDoor(door: DoorSlot, deviating: Boolean) {
+    if (!deviating) return
     val x = size.width * if (door.left) CarFrame.LEFT else CarFrame.RIGHT
     val hingeY = size.height * if (door.front) CarFrame.FRONT_DOOR_TOP else CarFrame.DOOR_SPLIT
     val length = size.height * (CarFrame.DOOR_SPLIT - CarFrame.FRONT_DOOR_TOP) * 0.92f
     val stroke = size.width * 0.012f
-    if (!deviating) {
-        drawLine(tone, Offset(x, hingeY), Offset(x, hingeY + length), stroke, StrokeCap.Round)
-        return
-    }
     val angle = Math.toRadians(if (door.left) 125.0 else 55.0)
     val end = Offset(x + (cos(angle) * length).toFloat(), hingeY + (sin(angle) * length).toFloat())
     drawLine(VehicleAmber.copy(alpha = 0.3f), Offset(x, hingeY), end, stroke * 3, StrokeCap.Round)
     drawLine(VehicleAmber, Offset(x, hingeY), end, stroke, StrokeCap.Round)
-}
-
-private fun DrawScope.drawSeats(tone: Color, track: Color) {
-    val seatSize = Size(size.width * 0.085f, size.height * 0.075f)
-    val corner = CornerRadius(size.width * 0.02f)
-    for (seat in Seat.entries) {
-        val center = seatCenter(seat)
-        val topLeft = Offset(
-            size.width * center.x - seatSize.width / 2f,
-            size.height * center.y - seatSize.height / 2f,
-        )
-        drawRoundRect(track.copy(alpha = 0.25f), topLeft, seatSize, corner)
-        drawRoundRect(tone.copy(alpha = 0.7f), topLeft, seatSize, corner, style = Stroke(2f))
-    }
 }
 
 private fun seatCenter(seat: Seat): Offset = when (seat) {
