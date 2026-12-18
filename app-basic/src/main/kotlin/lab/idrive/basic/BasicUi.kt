@@ -1,6 +1,8 @@
 package lab.idrive.basic
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +33,8 @@ fun BasicCard(
         modifier,
         shape = RoundedCornerShape(22.dp),
         color = basicCardColor(),
-        content = content,
-    )
+    ) {
+        // Surface stacks children in a Box; cards need a vertical stack (gauges + dynamics row).
+        Column(Modifier.fillMaxWidth()) { content() }
+    }
 }
