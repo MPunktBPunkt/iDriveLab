@@ -35,6 +35,26 @@ class BasicCdsValuesTest {
     }
 
     @Test
+    fun parsesGearCodeAndConsumptionCounter() {
+        assertEquals(0, BasicCdsValues.gear("""{"gear":0}"""))
+        assertEquals(3, BasicCdsValues.gear("""{"gear":3}"""))
+        assertEquals(null, BasicCdsValues.gear("""{"gear":1.5}"""))
+        assertEquals(39769L, BasicCdsValues.consumptionCounter("""{"consumption":39769}"""))
+        assertEquals(null, BasicCdsValues.consumptionCounter("""{"consumption":"x"}"""))
+        assertEquals(null, BasicCdsValues.consumptionCounter(""))
+    }
+
+    @Test
+    fun errorObjectsAreNeverReadings() {
+        for (raw in listOf("""{"error":400}""", """{"child":{"error":401}}""", "830", "")) {
+            assertEquals(null, BasicCdsValues.rpm(raw), raw)
+            assertEquals(null, BasicCdsValues.speedKmh(raw), raw)
+            assertEquals(null, BasicCdsValues.gear(raw), raw)
+            assertEquals(null, BasicCdsValues.consumptionCounter(raw), raw)
+        }
+    }
+
+    @Test
     fun parsesGpsPositionNestedAndFlat() {
         val nested = BasicCdsValues.gpsPosition(
             """{"GPSPosition":{"latitude":47.975912,"longitude":10.189416}}""",

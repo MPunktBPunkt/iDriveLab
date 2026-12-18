@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /**
  * Parses a small fixed set of CDS JSON payloads for [iDrive Basic] gauges.
@@ -14,9 +15,24 @@ import kotlinx.serialization.json.jsonPrimitive
 object BasicCdsValues {
     private val json = Json { ignoreUnknownKeys = true }
 
-    fun rpm(raw: String): Float? = numberField(raw, "RPMSpeed") ?: firstNumber(raw)
+    fun rpm(raw: String): Float? = numberField(raw, "RPMSpeed")
 
-    fun speedKmh(raw: String): Float? = numberField(raw, "speedActual") ?: firstNumber(raw)
+    fun speedKmh(raw: String): Float? = numberField(raw, "speedActual")
+
+    /** CDS `driving.gear` — raw HU code; the mapping to a gear is not established. */
+    fun gear(raw: String): Int? = numberField(raw, "gear")?.takeIf { it % 1f == 0f }?.toInt()
+
+    /**
+     * CDS `engine.consumption` — raw reading. Field samples rise steadily within a
+     * session, so it looks like a counter; unit and meaning are not established.
+     */
+    fun consumptionCounter(raw: String): Long? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            (root["consumption"] as? JsonPrimitive)?.longOrNull
+        }.getOrNull()
+    }
 
     /** CDS `driving.odometer` — total distance in kilometers (integer). */
     fun odometerKm(raw: String): Int? {
@@ -115,21 +131,4 @@ object BasicCdsValues {
 
     private fun asFloat(element: JsonElement): Float? =
         (element as? JsonPrimitive)?.jsonPrimitive?.doubleOrNull?.toFloat()
-
-    private fun firstNumber(raw: String): Float? = runCatching {
-        walkForNumber(json.parseToJsonElement(raw.trim()))
-    }.getOrNull()
-
-    private fun walkForNumber(element: JsonElement): Float? {
-        when (element) {
-            is JsonPrimitive -> return element.jsonPrimitive.doubleOrNull?.toFloat()
-            is JsonObject -> {
-                for ((_, v) in element) {
-                    walkForNumber(v)?.let { return it }
-                }
-            }
-            else -> Unit
-        }
-        return null
-    }
 }
