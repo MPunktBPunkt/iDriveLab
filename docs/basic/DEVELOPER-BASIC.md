@@ -132,11 +132,11 @@ Vor einer Play-Freigabe Berechtigungsbedarf und Eignung des Diensttyps für die
 tatsächlich angebundene Fahrzeugverbindung nachweisen.
 
 `BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`) mit zwei
-Bereichen: **Verbindung** (Hauptbildschirm) und **Einstellungen**. Die Kopfzeile
+Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`) und **Einstellungen**. Die Kopfzeile
 zeigt App-Name und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 `ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–7000** U/min, Geschwindigkeit **0–250** km/h, 270°-Skala, quadratische
-Zifferblätter, lila Nadeln), `FuelAndEnergyCard` (Tank, Reichweite, Verbrauch) und
+Zifferblätter, lila Nadeln), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch) und
 bei Live-Daten `GpsPositionCard`. Ausgegraut, solange nicht `AUTHENTICATED`.
 Mockup: [1797535851072.jpg](1797535851072.jpg). UI-Hilfsdateien:
 `BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;

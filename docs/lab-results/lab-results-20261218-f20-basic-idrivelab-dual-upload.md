@@ -43,6 +43,10 @@ Vorgänger gleicher CDS-Breite: [lab-results-20261217-f20-idrivelab-0410-cds-rhm
 
 Operator-Sicht (grüner Hintergrund, Tachowerte) ist mit der Diagnose **konsistent**.
 
+Screenshots (18.12., `docs/basic/`): App zeigt u. a. **1930 U/min**, **74 km/h**, Tank **42** mit **709 km** Reichweite, Verbrauch **5,9 / 7,7 l/100 km**, GPS ~47,98° / 10,28°; Kombi-Foto ~**708 km** Reichweite, Tanknadel deutlich **über** 42 %.
+
+**Tank-Anzeige (Bugfix nach Auswertung):** CDS `sensors.fuel.tanklevel` ist bei BMW/AAIdrive **Volumen in Litern**, nicht Prozent (`CDSMetrics.fuelLevel` → `fuelUnits.fromCarUnit`). **42 l** bei ~6 l/100 km und **709 km** passt zur Physik; die App zeigte fälschlich **42 %**. Ab folgendem Build: Label **„42 l“**, Tank-Icon skaliert gegen ~65 l Nominalvolumen.
+
 ---
 
 ## 3. iDriveLab — Session `20261218-073811` (CDS)

@@ -1,5 +1,5 @@
 <resources>
-    <string name="connection">Connection</string>
+    <string name="connection">Drive</string>
     <string name="settings">Settings</string>
     <string name="menu_open">Open menu</string>
     <string name="wait_mybmw">Waiting for myBMW</string>
@@ -44,7 +44,7 @@
     <string name="gauge_fuel">Fuel</string>
     <string name="unit_rpm">rpm</string>
     <string name="unit_kmh">km/h</string>
-    <string name="fuel_level">%1$d%%</string>
+    <string name="fuel_level">%1$d L</string>
     <string name="fuel_range">%1$d km range</string>
     <string name="gauge_consumption">Consumption</string>
     <string name="consumption_1">Avg. 1</string>

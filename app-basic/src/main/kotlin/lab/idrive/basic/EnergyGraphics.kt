@@ -30,8 +30,9 @@ import androidx.compose.ui.unit.dp
 import kotlin.math.min
 
 @Composable
+/** [tankLiters] from CDS; illustration fill assumes ~65 L nominal diesel tank for gauge only. */
 fun FuelAndEnergyCard(
-    tankPercent: Int?,
+    tankLiters: Int?,
     rangeKm: Int?,
     consumption1: Float?,
     consumption2: Float?,
@@ -47,7 +48,7 @@ fun FuelAndEnergyCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 GasStationTankIllustration(
-                    tankPercent = tankPercent,
+                    tankLiters = tankLiters,
                     accent = accent,
                     track = track,
                     modifier = Modifier.width(118.dp).height(92.dp),
@@ -59,7 +60,7 @@ fun FuelAndEnergyCard(
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
-                        tankPercent?.let { stringResource(R.string.fuel_level, it) }
+                        tankLiters?.let { stringResource(R.string.fuel_level, it) }
                             ?: stringResource(R.string.value_unknown),
                         style = MaterialTheme.typography.headlineSmall,
                     )
@@ -83,12 +84,13 @@ fun FuelAndEnergyCard(
 
 @Composable
 private fun GasStationTankIllustration(
-    tankPercent: Int?,
+    tankLiters: Int?,
     accent: Color,
     track: Color,
     modifier: Modifier = Modifier,
 ) {
-    val level = tankPercent?.coerceIn(0, 100)?.div(100f) ?: 0f
+    val nominalTankLiters = 65f
+    val level = tankLiters?.coerceIn(0, 120)?.div(nominalTankLiters)?.coerceIn(0f, 1f) ?: 0f
     Canvas(modifier) {
         val u = min(size.width, size.height) / 100f
         fun sx(x: Float) = x * u

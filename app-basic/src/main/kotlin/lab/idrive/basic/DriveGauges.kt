@@ -53,7 +53,7 @@ fun DriveGauges(
             }
         }
         FuelAndEnergyCard(
-            tankPercent = telemetry.tankPercent,
+            tankLiters = telemetry.tankLiters,
             rangeKm = telemetry.rangeKm,
             consumption1 = telemetry.consumption1L100,
             consumption2 = telemetry.consumption2L100,

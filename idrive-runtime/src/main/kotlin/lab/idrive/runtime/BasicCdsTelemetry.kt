@@ -168,7 +168,7 @@ private fun updateTelemetry(
         "sensors.fuel" -> {
             val fuel = BasicCdsValues.fuel(raw)
             prev.copy(
-                tankPercent = fuel?.tankPercent,
+                tankLiters = fuel?.tankLiters,
                 rangeKm = fuel?.rangeKm,
             )
         }

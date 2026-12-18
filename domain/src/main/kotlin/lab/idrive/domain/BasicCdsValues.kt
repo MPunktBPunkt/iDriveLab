@@ -18,7 +18,8 @@ object BasicCdsValues {
 
     fun speedKmh(raw: String): Float? = numberField(raw, "speedActual") ?: firstNumber(raw)
 
-    data class Fuel(val tankPercent: Int, val rangeKm: Int)
+    /** [tanklevel] is fuel volume (typically liters), not a percent — see AAIdrive `CDSMetrics.fuelLevel`. */
+    data class Fuel(val tankLiters: Int, val rangeKm: Int)
 
     data class GpsPosition(val latitude: Double, val longitude: Double)
 
@@ -53,9 +54,9 @@ object BasicCdsValues {
         return runCatching {
             val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
             val fuelObj = root["fuel"] as? JsonObject ?: root
-            val level = fuelObj.int("tanklevel") ?: return@runCatching null
+            val liters = fuelObj.int("tanklevel") ?: return@runCatching null
             val range = fuelObj.int("range") ?: return@runCatching null
-            Fuel(level, range)
+            Fuel(liters, range)
         }.getOrNull()
     }
 

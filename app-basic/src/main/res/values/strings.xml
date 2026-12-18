@@ -1,6 +1,6 @@
 <resources>
     <string name="app_name" translatable="false">iDrive Basic</string>
-    <string name="connection">Verbindung</string>
+    <string name="connection">Fahrt</string>
     <string name="settings">Einstellungen</string>
     <string name="menu_open">Menü öffnen</string>
     <string name="wait_mybmw">Warte auf myBMW</string>
@@ -45,7 +45,7 @@
     <string name="gauge_fuel">Tank</string>
     <string name="unit_rpm">U/min</string>
     <string name="unit_kmh">km/h</string>
-    <string name="fuel_level">%1$d %%</string>
+    <string name="fuel_level">%1$d l</string>
     <string name="fuel_range">%1$d km Reichweite</string>
     <string name="gauge_consumption">Verbrauch</string>
     <string name="consumption_1">Ø 1</string>
