@@ -16,7 +16,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import lab.idrive.domain.BasicCdsValues
-import lab.idrive.runtime.CarTelemetry
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
 import java.text.NumberFormat
@@ -68,6 +67,11 @@ fun DriveGauges(
                     modifier = Modifier.weight(1f),
                 )
             }
+            GearCodeRow(
+                gearCode = telemetry.gearCode,
+                color = tone,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
             EngineDynamicsRow(
                 torqueNm = telemetry.torqueNm,
                 accelLongitudinal = telemetry.accelLongitudinalMps2,
@@ -83,6 +87,11 @@ fun DriveGauges(
             consumption1 = telemetry.consumption1L100,
             consumption2 = telemetry.consumption2L100,
             accent = tone,
+        )
+        ConsumptionCounterCard(
+            raw = telemetry.consumptionRaw,
+            ratePerS = telemetry.consumptionRatePerS,
+            color = tone,
         )
         if (live) {
             GpsPositionCard(
@@ -175,6 +184,77 @@ private fun MileageCard(
                 modifier = Modifier.padding(top = 2.dp),
             ) {
                 Text(stringResource(R.string.trip_reset))
+            }
+        }
+    }
+}
+
+/** `driving.gear` as raw HU code; F20 runs only ever showed 0, so no gear letter is derived. */
+@Composable
+private fun GearCodeRow(gearCode: Int?, color: Color, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                stringResource(R.string.gauge_gear),
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                stringResource(R.string.gear_code_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Text(
+            gearCode?.toString() ?: stringResource(R.string.value_unknown),
+            style = MaterialTheme.typography.headlineMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = color,
+        )
+    }
+}
+
+/** `engine.consumption` looks like a rising counter; neither unit nor meaning is established. */
+@Composable
+private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, modifier: Modifier = Modifier) {
+    val unknown = stringResource(R.string.value_unknown)
+    val locale = Locale.getDefault()
+    val rawText = raw?.let { NumberFormat.getIntegerInstance(locale).format(it) } ?: unknown
+    val rateText = ratePerS?.let { DecimalFormat("0.0", DecimalFormatSymbols.getInstance(locale)).format(it) }
+    BasicCard(modifier.fillMaxWidth()) {
+        Row(
+            Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(R.string.consumption_counter_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                Text(
+                    stringResource(R.string.consumption_counter_hint),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    rawText,
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
+                )
+                Text(
+                    rateText?.let { stringResource(R.string.consumption_counter_rate, it) } ?: unknown,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

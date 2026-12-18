@@ -13,25 +13,37 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import lab.idrive.runtime.BasicConnection
-import lab.idrive.runtime.BasicTripMeter
-import lab.idrive.runtime.CarTelemetry
+import lab.idrive.domain.CdsGroup
+import lab.idrive.domain.CounterRate
+import lab.idrive.runtime.CdsEvent
+import lab.idrive.runtime.CdsPolicy
+import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.ConnectionState
+import lab.idrive.runtime.IdriveConnection
 
 class CarService : Service() {
     private val scope = MainScope()
     private val attempts = MutableStateFlow(0)
-    private val connection by lazy { BasicConnection(applicationContext) }
+    private val connection by lazy {
+        IdriveConnection(
+            applicationContext,
+            BasicSection.cdsProperties,
+            CdsPolicy.F20.copy(fastProperties = CdsGroup.PARKING.properties.toSet()),
+        )
+    }
     private val continuing = MutableStateFlow(false)
     private val tripMeter = BasicTripMeter()
+    private val consumptionRate = CounterRate()
+    private var lastConsumptionLogMs: Long? = null
     private val tripDistance = MutableStateFlow(0f)
     private val telemetryDisplay = MutableStateFlow(CarTelemetry())
+    private val vehicleDisplay = MutableStateFlow(VehicleState())
     val background = continuing.asStateFlow()
     val state get() = connection.state
     val telemetry: StateFlow<CarTelemetry> = telemetryDisplay.asStateFlow()
+    val vehicle: StateFlow<VehicleState> = vehicleDisplay.asStateFlow()
     val tripDistanceKm: StateFlow<Float> = tripDistance.asStateFlow()
 
     inner class LocalBinder : Binder() {
@@ -48,20 +60,64 @@ class CarService : Service() {
         scope.launch {
             state.collect { status ->
                 if (continuing.value && status != ConnectionState.AUTHENTICATED) endBackground()
-            }
-        }
-        scope.launch {
-            connection.telemetry.collect { fresh ->
-                telemetryDisplay.update { it.retainPrevious(fresh) }
-            }
-        }
-        scope.launch {
-            combine(connection.state, connection.telemetry) { status, sample ->
-                if (status == ConnectionState.AUTHENTICATED) {
-                    tripMeter.onSpeedSample(sample.speedKmh)
+                if (status != ConnectionState.AUTHENTICATED) {
+                    // Old values stay visible; rates and trip integration need a live link.
+                    tripMeter.onSpeedSample(null)
+                    consumptionRate.reset()
+                    telemetryDisplay.update { it.copy(consumptionRatePerS = null) }
                 }
-                tripMeter.distanceKm
-            }.collect { tripDistance.value = it }
+            }
+        }
+        scope.launch {
+            connection.cdsEvents.collect { event ->
+                val now = System.currentTimeMillis()
+                val before = telemetryDisplay.value
+                val after = before.withCdsEvent(event, consumptionRate, now)
+                telemetryDisplay.value = after
+                logExperimental(event, before, after, now)
+                if (event.property == "driving.speedActual") {
+                    tripMeter.onSpeedSample(after.speedKmh, now)
+                    tripDistance.value = tripMeter.distanceKm
+                }
+                val vehicleBefore = vehicleDisplay.value
+                val vehicleAfter = vehicleBefore.withCdsEvent(event)
+                vehicleDisplay.value = vehicleAfter
+                logVehicleCodes(vehicleBefore, vehicleAfter)
+            }
+        }
+    }
+
+    /** Each new raw code once, as evidence for mapping it later; PDC distances are not logged. */
+    private fun logVehicleCodes(before: VehicleState, after: VehicleState) {
+        val changed = buildMap {
+            after.doorCodes.forEach { (key, code) -> if (before.doorCodes[key] != code) put("door.$key", code) }
+            if (after.trunkCode != before.trunkCode) after.trunkCode?.let { put("trunk", it) }
+            after.seatCodes.forEach { (seat, code) -> if (before.seatCodes[seat] != code) put("seat.${seat.key}", code) }
+            after.beltCodes.forEach { (key, code) -> if (before.beltCodes[key] != code) put("belt.$key", code) }
+            if (after.pdcStatus != before.pdcStatus) after.pdcStatus?.let { put("pdcStatus", it) }
+        }
+        changed.forEach { (field, code) ->
+            ConnectionDiagLog.event("cds", "vehicle_code", mapOf("field" to field, "code" to code.toString()))
+        }
+    }
+
+    /** Field evidence for values whose meaning is open; never logs positions or identities. */
+    private fun logExperimental(event: CdsEvent, before: CarTelemetry, after: CarTelemetry, nowMs: Long) {
+        val gear = after.gearCode
+        if (gear != null && gear != before.gearCode) {
+            ConnectionDiagLog.event("cds", "gear_code", mapOf("code" to gear.toString()))
+        }
+        val counter = after.consumptionRaw
+        val last = lastConsumptionLogMs
+        if (event.property == "engine.consumption" && counter != null && counter != before.consumptionRaw &&
+            (last == null || nowMs - last >= CONSUMPTION_LOG_MS)
+        ) {
+            lastConsumptionLogMs = nowMs
+            ConnectionDiagLog.event(
+                "cds",
+                "consumption_sample",
+                mapOf("raw" to counter.toString(), "perS" to (after.consumptionRatePerS?.toString() ?: "-")),
+            )
         }
     }
 
@@ -123,5 +179,6 @@ class CarService : Service() {
     private companion object {
         const val CHANNEL = "connection"
         const val STOP = "lab.idrive.basic.STOP"
+        const val CONSUMPTION_LOG_MS = 10_000L
     }
 }

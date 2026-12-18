@@ -1,12 +1,13 @@
 package lab.idrive.basic
 
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
@@ -49,8 +50,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import lab.idrive.domain.CdsGroup
 import lab.idrive.runtime.ConnectionState
 import lab.idrive.runtime.MyBmwLogin
 
@@ -60,9 +63,25 @@ enum class Accent(val color: Color) {
     AMBER(Color(0xFFFFC375))
 }
 
-private enum class BasicSection {
-    CONNECTION,
-    SETTINGS,
+/** Drawer tabs. [cds] lists the CDS groups the tab shows; only these are read from the car. */
+internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val icon: Int, val cds: Set<CdsGroup>) {
+    CONNECTION(
+        R.string.connection,
+        R.drawable.ic_signal,
+        setOf(CdsGroup.DRIVE, CdsGroup.MILEAGE, CdsGroup.FUEL, CdsGroup.POSITION),
+    ),
+    VEHICLE(
+        R.string.vehicle,
+        R.drawable.ic_car,
+        setOf(CdsGroup.PARKING, CdsGroup.OPENINGS, CdsGroup.OCCUPANCY, CdsGroup.CLIMATE),
+    ),
+    SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
+    ;
+
+    companion object {
+        /** Subscribed once per login; the HU offers no measured way to unsubscribe. */
+        val cdsProperties: Set<String> get() = CdsGroup.propertiesOf(entries.flatMap { it.cds })
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -115,18 +134,14 @@ private fun BasicDrawer(section: BasicSection, select: (BasicSection) -> Unit) {
             Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
             style = MaterialTheme.typography.titleLarge,
         )
-        NavigationDrawerItem(
-            label = { Text(stringResource(R.string.connection)) },
-            selected = section == BasicSection.CONNECTION,
-            onClick = { select(BasicSection.CONNECTION) },
-            icon = { Icon(painterResource(R.drawable.ic_signal), null, Modifier.size(28.dp)) },
-        )
-        NavigationDrawerItem(
-            label = { Text(stringResource(R.string.settings)) },
-            selected = section == BasicSection.SETTINGS,
-            onClick = { select(BasicSection.SETTINGS) },
-            icon = { Icon(painterResource(R.drawable.ic_settings), null, Modifier.size(28.dp)) },
-        )
+        for (entry in BasicSection.entries) {
+            NavigationDrawerItem(
+                label = { Text(stringResource(entry.title)) },
+                selected = section == entry,
+                onClick = { select(entry) },
+                icon = { Icon(painterResource(entry.icon), null, Modifier.size(28.dp)) },
+            )
+        }
     }
 }
 
@@ -149,10 +164,14 @@ private fun BasicMainScaffold(
                     .verticalScroll(scrollState).padding(horizontal = 18.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                BasicAppHeader(state, onMenuClick)
+                BasicAppHeader(state, section, onMenuClick)
                 when (section) {
                     BasicSection.SETTINGS -> SettingsBody(state, onAccent)
                     BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
+                    BasicSection.VEHICLE -> {
+                        VehicleBody(state.vehicle, accent.color, live = state.authenticated)
+                        ConnectionControls(state, retry, toggleBackground)
+                    }
                 }
             }
         }
@@ -196,7 +215,7 @@ private fun ConnectionBody(
 }
 
 @Composable
-private fun BasicAppHeader(state: Dashboard, onMenuClick: () -> Unit) {
+private fun BasicAppHeader(state: Dashboard, section: BasicSection, onMenuClick: () -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onMenuClick, modifier = Modifier.size(48.dp)) {
             Icon(
@@ -205,12 +224,20 @@ private fun BasicAppHeader(state: Dashboard, onMenuClick: () -> Unit) {
                 tint = MaterialTheme.colorScheme.onBackground,
             )
         }
-        Text(
-            stringResource(R.string.app_name),
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onBackground,
-        )
-        Spacer(Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(
+                stringResource(R.string.app_name),
+                style = MaterialTheme.typography.titleLarge,
+                color = MaterialTheme.colorScheme.onBackground,
+            )
+            Text(
+                stringResource(section.title),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
         ConnectionStatusChip(state)
     }
 }

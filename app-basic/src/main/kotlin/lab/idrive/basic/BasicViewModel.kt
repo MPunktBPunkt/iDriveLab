@@ -12,7 +12,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
-import lab.idrive.runtime.CarTelemetry
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(
@@ -20,6 +19,7 @@ data class Dashboard(
     val background: Boolean = false,
     val telemetry: CarTelemetry = CarTelemetry(),
     val tripDistanceKm: Float = 0f,
+    val vehicle: VehicleState = VehicleState(),
 ) {
     val authenticated get() = connection == ConnectionState.AUTHENTICATED
 
@@ -88,8 +88,9 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                     service.background,
                     service.telemetry,
                     service.tripDistanceKm,
-                ) { connection, background, telemetry, tripDistanceKm ->
-                    Dashboard(connection, background, telemetry, tripDistanceKm)
+                    service.vehicle,
+                ) { connection, background, telemetry, tripDistanceKm, vehicle ->
+                    Dashboard(connection, background, telemetry, tripDistanceKm, vehicle)
                 }.collect { snapshot.value = it }
             }
         }
