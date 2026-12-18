@@ -10,23 +10,28 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lab.idrive.runtime.BasicConnection
+import lab.idrive.runtime.BasicTripMeter
 import lab.idrive.runtime.CarTelemetry
 import lab.idrive.runtime.ConnectionState
-import kotlinx.coroutines.flow.StateFlow
 
 class CarService : Service() {
     private val scope = MainScope()
     private val attempts = MutableStateFlow(0)
     private val connection by lazy { BasicConnection(applicationContext) }
     private val continuing = MutableStateFlow(false)
+    private val tripMeter = BasicTripMeter()
+    private val tripDistance = MutableStateFlow(0f)
     val background = continuing.asStateFlow()
     val state get() = connection.state
     val telemetry: StateFlow<CarTelemetry> get() = connection.telemetry
+    val tripDistanceKm: StateFlow<Float> = tripDistance.asStateFlow()
 
     inner class LocalBinder : Binder() {
         val service get() = this@CarService
@@ -44,6 +49,22 @@ class CarService : Service() {
                 if (continuing.value && status != ConnectionState.AUTHENTICATED) endBackground()
             }
         }
+        scope.launch {
+            combine(connection.state, connection.telemetry) { status, sample ->
+                if (status != ConnectionState.AUTHENTICATED) {
+                    tripMeter.reset()
+                    0f
+                } else {
+                    tripMeter.onSpeedSample(sample.speedKmh)
+                    tripMeter.distanceKm
+                }
+            }.collect { tripDistance.value = it }
+        }
+    }
+
+    fun resetTripDistance() {
+        tripMeter.reset()
+        tripDistance.value = 0f
     }
 
     fun retry() {

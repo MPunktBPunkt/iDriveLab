@@ -67,7 +67,12 @@ private enum class BasicSection {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Unit) {
+fun BasicScreen(
+    state: Dashboard,
+    retry: () -> Unit,
+    toggleBackground: () -> Unit,
+    resetTrip: () -> Unit,
+) {
     var section by rememberSaveable { mutableStateOf(BasicSection.CONNECTION) }
     val context = LocalContext.current
     var accent by rememberSaveable { mutableStateOf(initialAccent(context)) }
@@ -96,6 +101,7 @@ fun BasicScreen(state: Dashboard, retry: () -> Unit, toggleBackground: () -> Uni
                 onAccent = { accent = it },
                 retry = retry,
                 toggleBackground = toggleBackground,
+                resetTrip = resetTrip,
             )
         }
     }
@@ -133,6 +139,7 @@ private fun BasicMainScaffold(
     onAccent: (Accent) -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
+    resetTrip: () -> Unit,
 ) {
     val scrollState = key(section) { rememberScrollState() }
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
@@ -145,7 +152,7 @@ private fun BasicMainScaffold(
                 BasicAppHeader(state, onMenuClick)
                 when (section) {
                     BasicSection.SETTINGS -> SettingsBody(state, onAccent)
-                    BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground)
+                    BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
                 }
             }
         }
@@ -166,14 +173,17 @@ private fun ConnectionBody(
     accent: Accent,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
+    resetTrip: () -> Unit,
 ) {
     BasicCard(Modifier.fillMaxWidth()) {
         CarIllustration(if (state.authenticated) BasicLiveGreen else accent.color)
     }
     DriveGauges(
         telemetry = state.telemetry,
+        tripDistanceKm = state.tripDistanceKm,
         accent = accent.color,
         live = state.authenticated,
+        onResetTrip = resetTrip,
     )
     if (state.authenticated && !state.telemetry.hasAny) {
         Text(

@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.16 – Entwicklerhandbuch
+# iDrive Basic 0.1.17 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -13,10 +13,11 @@ liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem d
 Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
 `~/idrive-lab/dist/sas-app.p7b` in Assets). **F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
 keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Nach **AUTHENTICATED**
-abonniert Basic **fünf** CDS-Properties (kein Vollkatalog): `engine.RPMSpeed`,
-`driving.speedActual`, `sensors.fuel`, `driving.averageConsumption`,
-`navigation.GPSPosition`. Messwerte leben nur im `Dashboard`/`CarTelemetry` des
-ViewModels — keine lokale Historie.
+abonniert Basic **sechs** CDS-Properties (kein Vollkatalog): `engine.RPMSpeed`,
+`driving.speedActual`, `driving.odometer`, `sensors.fuel`, `driving.averageConsumption`,
+`navigation.GPSPosition`. Messwerte leben im `Dashboard`/`CarTelemetry`; der
+Streckenzähler seit Verbindung wird aus `driving.speedActual` integriert
+(`BasicTripMeter`) und ist per Reset zurücksetzbar — keine dauerhafte Historie.
 
 ## Einstieg und Build
 
@@ -135,7 +136,7 @@ tatsächlich angebundene Fahrzeugverbindung nachweisen.
 Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`) und **Einstellungen**. Die Kopfzeile
 zeigt App-Name und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 `ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
-Drehzahl **0–7000** U/min, Geschwindigkeit **0–250** km/h, 270°-Skala, quadratische
+Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
 Zifferblätter, lila Nadeln), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch) und
 bei Live-Daten `GpsPositionCard`. Ausgegraut, solange nicht `AUTHENTICATED`.
 Mockup: [1797535851072.jpg](1797535851072.jpg). UI-Hilfsdateien:
@@ -146,7 +147,7 @@ Akzent ICE/IRIS/AMBER wie zuvor. Texte in `res/values/strings.xml` und
 ### CDS-Telemetrie
 
 Nach erfolgreicher Anmeldung startet `TunnelLoop` [BasicCdsTelemetry.kt](../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/BasicCdsTelemetry.kt):
-CDS-Handle anlegen, die fünf Properties subscriben, Events in `StateFlow<CarTelemetry>`
+CDS-Handle anlegen, die sechs Properties subscriben (u. a. `driving.odometer`), Events in `StateFlow<CarTelemetry>`
 schreiben. Decoder und Toleranz für HU-JSON liegen in
 [BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt).
 Bei Linkverlust werden Abonnements beendet und Anzeigen zurückgesetzt.

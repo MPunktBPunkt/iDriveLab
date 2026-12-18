@@ -18,6 +18,16 @@ object BasicCdsValues {
 
     fun speedKmh(raw: String): Float? = numberField(raw, "speedActual") ?: firstNumber(raw)
 
+    /** CDS `driving.odometer` — total distance in kilometers (integer). */
+    fun odometerKm(raw: String): Int? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            root.int("odometer")
+                ?: (root["odometer"] as? JsonPrimitive)?.jsonPrimitive?.doubleOrNull?.toInt()
+        }.getOrNull()
+    }
+
     /** [tanklevel] is fuel volume (typically liters), not a percent — see AAIdrive `CDSMetrics.fuelLevel`. */
     data class Fuel(val tankLiters: Int, val rangeKm: Int)
 

@@ -8,6 +8,7 @@ class BasicCdsValuesTest {
     fun parsesRpmSpeedAndFuel() {
         assertEquals(830f, BasicCdsValues.rpm("""{"RPMSpeed":830}"""))
         assertEquals(72f, BasicCdsValues.speedKmh("""{"speedActual":72}"""))
+        assertEquals(144640, BasicCdsValues.odometerKm("""{"odometer":144640}"""))
         val fuel = BasicCdsValues.fuel("""{"fuel":{"range":742,"reserve":0,"tanklevel":45}}""")
         assertEquals(45, fuel?.tankLiters)
         assertEquals(742, fuel?.rangeKm)

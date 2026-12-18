@@ -3,6 +3,8 @@ package lab.idrive.runtime
 data class CarTelemetry(
     val rpm: Float? = null,
     val speedKmh: Float? = null,
+    /** CDS `driving.odometer` — total kilometers. */
+    val odometerKm: Int? = null,
     /** CDS `sensors.fuel.tanklevel` — volume in liters (not percent). */
     val tankLiters: Int? = null,
     val rangeKm: Int? = null,
@@ -12,7 +14,7 @@ data class CarTelemetry(
     val gpsLongitude: Double? = null,
 ) {
     val hasAny: Boolean
-        get() = rpm != null || speedKmh != null || tankLiters != null || rangeKm != null ||
-            consumption1L100 != null || consumption2L100 != null ||
+        get() = rpm != null || speedKmh != null || odometerKm != null || tankLiters != null ||
+            rangeKm != null || consumption1L100 != null || consumption2L100 != null ||
             gpsLatitude != null || gpsLongitude != null
 }

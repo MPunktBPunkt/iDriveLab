@@ -57,4 +57,9 @@
     <string name="gauge_gps">GPS-Position</string>
     <string name="gps_latitude">Breite %1$s</string>
     <string name="gps_longitude">Länge %1$s</string>
+    <string name="odometer_total">Gesamt-km</string>
+    <string name="odometer_total_value">%1$s km</string>
+    <string name="odometer_trip">Strecke seit Verbindung</string>
+    <string name="odometer_trip_value">%1$s km</string>
+    <string name="trip_reset">Reset</string>
 </resources>

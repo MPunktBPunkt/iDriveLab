@@ -21,10 +21,10 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
 
-/** F20 HU `engine.RPMSpeed` — most F20 petrol/diesel redlines ~6500–7000; not 9000 (M-specific). */
-const val GAUGE_MAX_RPM = 7_000f
+/** F20 Kombi-Skalierung (CPH2581-Feld): Drehzahl bis 6, Tacho bis 260 km/h. */
+const val GAUGE_MAX_RPM = 6_000f
 
-const val GAUGE_MAX_SPEED_KMH = 250f
+const val GAUGE_MAX_SPEED_KMH = 260f
 
 /** Degrees: Android canvas, 0° = 3 o'clock, clockwise. */
 private const val DIAL_START_DEG = 135f

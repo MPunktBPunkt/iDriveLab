@@ -19,6 +19,7 @@ data class Dashboard(
     val connection: ConnectionState = ConnectionState.WAITING_MYBMW,
     val background: Boolean = false,
     val telemetry: CarTelemetry = CarTelemetry(),
+    val tripDistanceKm: Float = 0f,
 ) {
     val authenticated get() = connection == ConnectionState.AUTHENTICATED
 
@@ -72,14 +73,24 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         service?.endBackground()
     }
 
+    fun resetTripDistance() {
+        service?.resetTripDistance()
+    }
+
     private fun observe(service: CarService?) {
         this.service = service
         subscription?.cancel()
         snapshot.value = Dashboard()
         if (service != null) {
             subscription = viewModelScope.launch {
-                combine(service.state, service.background, service.telemetry, ::Dashboard)
-                    .collect { snapshot.value = it }
+                combine(
+                    service.state,
+                    service.background,
+                    service.telemetry,
+                    service.tripDistanceKm,
+                ) { connection, background, telemetry, tripDistanceKm ->
+                    Dashboard(connection, background, telemetry, tripDistanceKm)
+                }.collect { snapshot.value = it }
             }
         }
     }

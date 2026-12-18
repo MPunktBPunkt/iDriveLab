@@ -26,7 +26,8 @@ class MainActivity : ComponentActivity() {
             BasicScreen(
                 model.dashboard.collectAsStateWithLifecycle().value,
                 retry = model::retry,
-                toggleBackground = ::toggleBackground
+                toggleBackground = ::toggleBackground,
+                resetTrip = model::resetTripDistance,
             )
         }
     }

@@ -100,6 +100,7 @@ internal suspend fun runBasicCdsTelemetry(
             val properties = listOf(
                 "engine.RPMSpeed",
                 "driving.speedActual",
+                "driving.odometer",
                 "sensors.fuel",
                 "driving.averageConsumption",
                 "navigation.GPSPosition",
@@ -165,6 +166,7 @@ private fun updateTelemetry(
     val next = when (propertyName) {
         "engine.RPMSpeed" -> prev.copy(rpm = BasicCdsValues.rpm(raw))
         "driving.speedActual" -> prev.copy(speedKmh = BasicCdsValues.speedKmh(raw))
+        "driving.odometer" -> prev.copy(odometerKm = BasicCdsValues.odometerKm(raw))
         "sensors.fuel" -> {
             val fuel = BasicCdsValues.fuel(raw)
             prev.copy(
