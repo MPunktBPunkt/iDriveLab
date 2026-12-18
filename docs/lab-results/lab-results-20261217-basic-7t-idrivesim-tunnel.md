@@ -19,8 +19,8 @@
 
 ## Bedeutung für F20
 
-Dieser Lauf beweist die **Basic-SAS-Kette + Diagnose-Log** gegen **iDriveSim Pfad B** (ohne echtes myBMW-Tunnel-Probing am Auto).  
-**Nicht** belegt: `lab.idrive.basic` **AUTHENTICATED** am F20 — dort kann dieselbe P7B mit anderer Paket-ID an der HU scheitern; dafür **`Diagnose senden`** nach Repro im Auto.
+Dieser Lauf beweist die **Basic-SAS-Kette + Diagnose-Log** gegen **iDriveSim Pfad B**.  
+**F20 am selben Tag:** [lab-results-20261217-f20-idrive-basic-authenticated.md](lab-results-20261217-f20-idrive-basic-authenticated.md) (`basic-status` in Inbox, Port **4007**, `pkg=lab.idrive.basic`).
 
 ## Wiederholung
 

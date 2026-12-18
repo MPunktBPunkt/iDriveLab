@@ -11,9 +11,7 @@ liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem d
 **TCP-Etch-SAS-Kette** wie iDriveLab (`MyBmwTunnelSas`: `sas_certificate` → Challenge →
 `signChallenge` über myBMW → `sas_login` auf dem bereits geöffneten Tunnel-Socket).
 Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
-`~/idrive-lab/dist/sas-app.p7b` in Assets). Ohne OEM-Signatur für `lab.idrive.basic`
-bleibt AUTHENTICATED auf dem F20 **unbelegt**. Die erfolgreichen F20-Aufnahmen stammen von Lab.
-Sie sind kein Abnahmetest für Basic. Es gibt keine Fahrtaufzeichnung,
+`~/idrive-lab/dist/sas-app.p7b` in Assets). **F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
 keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Nach **AUTHENTICATED**
 abonniert Basic **fünf** CDS-Properties (kein Vollkatalog): `engine.RPMSpeed`,
 `driving.speedActual`, `sensors.fuel`, `driving.averageConsumption`,
@@ -113,8 +111,7 @@ Für einen **Play-freigegebenen** OEM-Client gilt weiterhin:
 4. Nach Abbruch Client-Ressourcen freigeben.
 
 Der Anmeldeweg läuft über die offizielle myBMW-Anwendung (`signChallenge`).
-F20-**AUTHENTICATED** für `lab.idrive.basic` ist mit dem Entwicklungs-SAS noch
-nicht abgenommen; iDriveSim-Proof siehe Lab-Resultat unten.
+Weitere F20-Fahrten mit neueren **versionName**-Builds sollten erneut per **Diagnose senden** dokumentiert werden (siehe Lab-Resultat F20 + Sim unten).
 
 ## Lebenszyklus und Bedienung
 

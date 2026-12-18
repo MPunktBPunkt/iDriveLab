@@ -57,8 +57,8 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. Die Freigabe für
-den myBMW-Client der neuen App und der Fahrzeugtest stehen noch aus.
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **F20 AUTHENTICATED**
+(17.12.2026, Diagnose in Inbox): [lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md](lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Store-/OEM-Freigabe bleibt offen.
 
 - [Entwicklerhandbuch](basic/DEVELOPER-BASIC.md) — Build, Status, Update-Kanäle, Tests und Erweiterungen
 - [`basic/`](basic/) — Vision, Wiederverwendbarkeit Verbindung, Soll-Module, Roadmap

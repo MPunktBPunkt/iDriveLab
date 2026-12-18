@@ -7,8 +7,8 @@ myBMW-Tunnel, Etch-SAS (`MyBmwTunnelSas`), fünf CDS-Livewerte, Burger-UI mit
 Rundinstrumenten (250 km/h / 7000 U/min), Debug-SFTP (Theme + Diagnose-Upload).
 UI-Referenz: [1797535851072.jpg](1797535851072.jpg). App-Screenshot:
 [Screenshot_2026-12-17-21-30-15-82_a3e7323d69232834b75caca822113d52.jpg](Screenshot_2026-12-17-21-30-15-82_a3e7323d69232834b75caca822113d52.jpg).
-F20-Abnahme für `lab.idrive.basic` ist weiter offen; iDriveSim-Nachweis:
-[lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
+**F20:** AUTHENTICATED + Tunnel **4007** (17.12.2026): [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md).  
+**Sim:** [lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
 Planungsdokumente unten = Zielbild (teils älter als Lab **0.4.13**).
 
 ## Lesereihenfolge
