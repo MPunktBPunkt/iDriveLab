@@ -69,10 +69,12 @@
     <string name="gauge_acceleration">Beschleunigung</string>
     <string name="acceleration_long_lat">Längs %1$s · Quer %2$s m/s²</string>
     <string name="gauge_gear">Gang</string>
-    <string name="gear_code_hint">Code, Zuordnung unbelegt</string>
+    <string name="gear_code_hint">Code 0 sonst (Gang unbelegt), 2 = Rückwärts am F20</string>
+    <string name="gear_reverse_display">Rückwärts</string>
     <string name="consumption_counter_label">Verbrauchszähler (experimentell)</string>
-    <string name="consumption_counter_hint">Rohwert, Einheit unbelegt</string>
-    <string name="consumption_counter_rate">+%1$s/s</string>
+    <string name="consumption_counter_hint">Rohzähler unbelegt; Momentanwert ≈ ml/100 km (Feld)</string>
+    <string name="consumption_counter_instant_l100">%1$s l/100 km</string>
+    <string name="consumption_counter_rate_raw">Anstieg %1$s/s</string>
     <string name="vehicle">Fahrzeug</string>
     <string name="vehicle_pdc_front">PDC Front</string>
     <string name="vehicle_pdc_rear">PDC Heck</string>

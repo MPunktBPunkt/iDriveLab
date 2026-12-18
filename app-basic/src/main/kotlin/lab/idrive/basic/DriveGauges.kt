@@ -189,7 +189,6 @@ private fun MileageCard(
     }
 }
 
-/** `driving.gear` as raw HU code; F20 runs only ever showed 0, so no gear letter is derived. */
 @Composable
 private fun GearCodeRow(gearCode: Int?, color: Color, modifier: Modifier = Modifier) {
     Row(
@@ -209,8 +208,13 @@ private fun GearCodeRow(gearCode: Int?, color: Color, modifier: Modifier = Modif
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
+        val label = when {
+            gearCode == null -> stringResource(R.string.value_unknown)
+            BasicCdsValues.gearIsReverse(gearCode) -> stringResource(R.string.gear_reverse_display)
+            else -> gearCode.toString()
+        }
         Text(
-            gearCode?.toString() ?: stringResource(R.string.value_unknown),
+            label,
             style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.SemiBold,
             color = color,
@@ -224,7 +228,10 @@ private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, m
     val unknown = stringResource(R.string.value_unknown)
     val locale = Locale.getDefault()
     val rawText = raw?.let { NumberFormat.getIntegerInstance(locale).format(it) } ?: unknown
-    val rateText = ratePerS?.let { DecimalFormat("0.0", DecimalFormatSymbols.getInstance(locale)).format(it) }
+    val decOne = DecimalFormat("0.0", DecimalFormatSymbols.getInstance(locale))
+    val instantL100 = ratePerS?.let { BasicCdsValues.consumptionInstantLitersPer100Km(it) }
+    val instantText = instantL100?.let { decOne.format(it) }
+    val rateRawText = ratePerS?.let { decOne.format(it) }
     BasicCard(modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -251,10 +258,19 @@ private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, m
                     color = color,
                 )
                 Text(
-                    rateText?.let { stringResource(R.string.consumption_counter_rate, it) } ?: unknown,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    instantText?.let { stringResource(R.string.consumption_counter_instant_l100, it) }
+                        ?: unknown,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = color,
                 )
+                if (rateRawText != null) {
+                    Text(
+                        stringResource(R.string.consumption_counter_rate_raw, rateRawText),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
     }

@@ -19,8 +19,11 @@ object BasicCdsValues {
 
     fun speedKmh(raw: String): Float? = numberField(raw, "speedActual")
 
-    /** CDS `driving.gear` — raw HU code; the mapping to a gear is not established. */
+    /** CDS `driving.gear` — raw HU code; forward/neutral/park are not separated yet. */
     fun gear(raw: String): Int? = numberField(raw, "gear")?.takeIf { it % 1f == 0f }?.toInt()
+
+    /** F20 field (Dec 2026): reverse reports `2`; other positions were `0` in the same sessions. */
+    fun gearIsReverse(code: Int): Boolean = code == 2
 
     /**
      * CDS `engine.consumption` — raw reading. Field samples rise steadily within a
@@ -33,6 +36,13 @@ object BasicCdsValues {
             (root["consumption"] as? JsonPrimitive)?.longOrNull
         }.getOrNull()
     }
+
+    /**
+     * Field hypothesis (F20 Dec 2026): the derivative shown under `engine.consumption`
+     * tracks the cockpit instant-consuption needle in **ml/100 km**; divide by 1000 for l/100 km.
+     * The value is still computed as a counter delta per second in the app until the HU unit is proven.
+     */
+    fun consumptionInstantLitersPer100Km(rateMlPer100Km: Float): Float = rateMlPer100Km / 1000f
 
     /** CDS `driving.odometer` — total distance in kilometers (integer). */
     fun odometerKm(raw: String): Int? {

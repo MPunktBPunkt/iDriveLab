@@ -20,7 +20,7 @@ data class CarTelemetry(
     val torqueNm: Float? = null,
     val accelLongitudinalMps2: Float? = null,
     val accelLateralMps2: Float? = null,
-    /** CDS `driving.gear` — raw HU code; which gear it stands for is not established. */
+    /** CDS `driving.gear` — raw HU code; F20 reverse measured as `2`, otherwise often `0`. */
     val gearCode: Int? = null,
     /** CDS `engine.consumption` — raw counter reading; unit not established. */
     val consumptionRaw: Long? = null,

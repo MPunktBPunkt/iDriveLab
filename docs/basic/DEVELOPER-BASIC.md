@@ -192,10 +192,14 @@ Zählerrate wird gelöscht. Decoder liegen in
 [BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt),
 Antwortklassen in der [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md).
 
-**Unbelegte Werte:** `driving.gear` wurde am F20 bisher nur als `{"gear":0}` gesehen; Basic
-zeigt den Code, keinen Gangbuchstaben. `engine.consumption` stieg in Feldsitzungen stetig
+**Gang-Code:** Am F20 (Feld Dez 2026, CPH2581) meldet `driving.gear` in Rückwärts **2**, sonst
+durchgehend **0** (Vorwärtsgänge/Neutral/P nicht getrennt). Basic zeigt für **2**
+„Rückwärts“, sonst den Rohcode. `engine.consumption` stieg in Feldsitzungen stetig
 (z. B. 39612 → 39769 in etwa 1,1 s) und ist damit vermutlich ein Zähler, **nicht** l/100 km.
-Einheit und Bedeutung sind offen; `CounterRate` liefert nur den Anstieg pro Sekunde.
+Einheit und Bedeutung des Rohzählers sind offen. `CounterRate` berechnet weiterhin ΔZähler/s;
+Feldvergleich mit dem Kombi-Momentanzeiger (Dez 2026) legt nahe, dass diese Ableitung
+numerisch **ml/100 km** entspricht — Basic zeigt daraus **l/100 km** (÷ 1000) plus den
+rohen Anstieg/s zum Weiterbeobachten.
 
 ### Tab „Fahrzeug“ (Rohcode-Modus)
 

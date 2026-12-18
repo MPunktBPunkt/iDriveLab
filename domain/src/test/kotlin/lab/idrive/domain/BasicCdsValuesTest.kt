@@ -37,9 +37,13 @@ class BasicCdsValuesTest {
     @Test
     fun parsesGearCodeAndConsumptionCounter() {
         assertEquals(0, BasicCdsValues.gear("""{"gear":0}"""))
+        assertEquals(2, BasicCdsValues.gear("""{"gear":2}"""))
+        assertEquals(true, BasicCdsValues.gearIsReverse(2))
+        assertEquals(false, BasicCdsValues.gearIsReverse(0))
         assertEquals(3, BasicCdsValues.gear("""{"gear":3}"""))
         assertEquals(null, BasicCdsValues.gear("""{"gear":1.5}"""))
         assertEquals(39769L, BasicCdsValues.consumptionCounter("""{"consumption":39769}"""))
+        assertEquals(0.5427f, BasicCdsValues.consumptionInstantLitersPer100Km(542.7f), 0.0001f)
         assertEquals(null, BasicCdsValues.consumptionCounter("""{"consumption":"x"}"""))
         assertEquals(null, BasicCdsValues.consumptionCounter(""))
     }
