@@ -67,7 +67,8 @@
     <string name="gauge_torque">Drehmoment</string>
     <string name="torque_value">%1$s Nm</string>
     <string name="gauge_acceleration">Beschleunigung</string>
-    <string name="acceleration_long_lat">Längs %1$s · Quer %2$s m/s²</string>
+    <string name="acceleration_longitudinal">Längs %1$s m/s²</string>
+    <string name="acceleration_lateral">Quer %1$s m/s²</string>
     <string name="gauge_gear">Gang</string>
     <string name="gear_reverse_letter">R</string>
     <string name="consumption_counter_label">Verbrauchszähler (experimentell)</string>

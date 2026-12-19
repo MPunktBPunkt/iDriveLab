@@ -66,7 +66,8 @@
     <string name="gauge_torque">Torque</string>
     <string name="torque_value">%1$s Nm</string>
     <string name="gauge_acceleration">Acceleration</string>
-    <string name="acceleration_long_lat">Long. %1$s · Lat. %2$s m/s²</string>
+    <string name="acceleration_longitudinal">Long. %1$s m/s²</string>
+    <string name="acceleration_lateral">Lat. %1$s m/s²</string>
     <string name="gauge_gear">Gear</string>
     <string name="gear_reverse_letter">R</string>
     <string name="consumption_counter_label">Consumption counter (experimental)</string>
