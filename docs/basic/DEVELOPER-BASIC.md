@@ -206,10 +206,11 @@ rohen Anstieg/s zum Weiterbeobachten.
 
 ### Tab „Fahrzeug“ (Rohcode-Modus)
 
-`VehicleBody` zeigt oben die Top-Down-Grafik `VehicleHero`: Bitmap
+`VehicleBody` zeigt oben die Frontansicht `VehicleHero`: Bitmap
 `res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/vehicle_hero_source.png`,
-1086×1448 RGBA ohne PDC/Text), darüber live PDC-Bögen, Tür-Amber bei abweichendem Code und
-Compose-Badges (`VehicleCanvas.kt`; Beschriftungen aus den Ressourcen)
+746×488 RGBA, weiße Luminanz-Maske auf transparentem Grund), eingefärbt mit dem
+Accent (`ColorFilter.tint`, `SrcIn`), plus Temperatur- und Kofferraum-Badges
+(`VehicleCanvas.kt`). PDC- und Türdetails stehen in den Karten darunter, nicht in der Grafik.
 und darunter vier Karten: Klima & Temperatur (mit Verlauf der letzten 60 Werte seit App-Start),
 Türen & Klappen, Sitzbelegung & Gurte, Parksensoren. Zustand und Reducer:
 `VehicleState.withCdsEvent` (nur `VALUE`), Decoder: `VehicleCdsValues` in `:domain`.

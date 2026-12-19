@@ -75,7 +75,7 @@
     <string name="consumption_counter_instant_l100">%1$s l/100 km</string>
     <string name="consumption_counter_rate_raw">Rise %1$s/s</string>
     <string name="vehicle">Vehicle</string>
-    <string name="vehicle_hero_content_description">Top-down schematic vehicle</string>
+    <string name="vehicle_hero_content_description">Front schematic vehicle outline</string>
     <string name="vehicle_pdc_front">PDC front</string>
     <string name="vehicle_pdc_rear">PDC rear</string>
     <string name="vehicle_exterior">Outside: %1$s</string>
