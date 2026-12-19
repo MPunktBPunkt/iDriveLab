@@ -146,13 +146,13 @@ Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzei
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 `ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
-PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/*_transparent.png`),
+PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/gauge_*_dial.png`),
 lila Nadel in Compose), darunter den **Gang-Code** (`driving.gear` roh, „Code,
 Zuordnung unbelegt“), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch),
 die Karte **Verbrauchszähler (experimentell)** (`engine.consumption` roh plus Anstieg pro
 Sekunde, „Einheit unbelegt“) und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
 in der Kilometerkarte ist Strecke × Ø-Verbrauch, kein Fahrzeugwert. Ausgegraut, solange nicht `AUTHENTICATED`.
-Mockup: [1797535851072.jpg](1797535851072.jpg). UI-Hilfsdateien:
+Mockup: [mockup-drive-ui.jpg](mockup-drive-ui.jpg). UI-Hilfsdateien:
 `BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;
 Akzent ICE/IRIS/AMBER wie zuvor. Texte in `res/values/strings.xml` und
 `res/values-en/strings.xml`, keine neuen Benutzertexte direkt in Kotlin.
@@ -205,7 +205,7 @@ rohen Anstieg/s zum Weiterbeobachten.
 ### Tab „Fahrzeug“ (Rohcode-Modus)
 
 `VehicleBody` zeigt oben die Top-Down-Grafik `VehicleHero`: Bitmap
-`res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/auto_transparent_originalgroesse.png`,
+`res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/vehicle_hero_source.png`,
 1086×1448 RGBA ohne PDC/Text), darüber live PDC-Bögen, Tür-Amber bei abweichendem Code und
 Compose-Badges (`VehicleCanvas.kt`; Beschriftungen aus den Ressourcen)
 und darunter vier Karten: Klima & Temperatur (mit Verlauf der letzten 60 Werte seit App-Start),
