@@ -47,11 +47,11 @@ private object CarFrame {
     const val DOOR_SPLIT = 0.52f
     const val REAR_DOOR_BOTTOM = 0.64f
     const val PDC_RINGS = 3
-    /** Arc pivot at the bumper, slightly outside the outline so rings read as distance zones. */
-    const val PDC_FRONT_Y = TOP - 0.04f
-    const val PDC_REAR_Y = BOTTOM + 0.04f
-    const val PDC_RADIUS_BASE = 0.28f
-    const val PDC_RADIUS_STEP = 0.05f
+    /** Arc pivot at the bumper line; rings grow outward without a large gap to the silhouette. */
+    const val PDC_FRONT_Y = TOP + 0.02f
+    const val PDC_REAR_Y = BOTTOM - 0.02f
+    const val PDC_RADIUS_BASE = 0.24f
+    const val PDC_RADIUS_STEP = 0.048f
 }
 
 /** `sensors.doors` keys with their side and row in the top-down view (left-hand drive). */
