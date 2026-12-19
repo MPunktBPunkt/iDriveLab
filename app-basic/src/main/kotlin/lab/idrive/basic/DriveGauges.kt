@@ -14,7 +14,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import lab.idrive.domain.BasicCdsValues
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -193,28 +195,28 @@ private fun MileageCard(
 
 @Composable
 private fun GearCodeRow(gearCode: Int?, color: Color, modifier: Modifier = Modifier) {
+    if (gearCode != null && BasicCdsValues.gearIsReverse(gearCode)) {
+        Text(
+            stringResource(R.string.gear_reverse_letter),
+            modifier = modifier.fillMaxWidth(),
+            style = MaterialTheme.typography.displayMedium.copy(fontSize = 56.sp, lineHeight = 60.sp),
+            fontWeight = FontWeight.Bold,
+            color = color,
+            textAlign = TextAlign.Center,
+        )
+        return
+    }
     Row(
         modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                stringResource(R.string.gauge_gear),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-            Text(
-                stringResource(R.string.gear_code_hint),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        val label = when {
-            gearCode == null -> stringResource(R.string.value_unknown)
-            BasicCdsValues.gearIsReverse(gearCode) -> stringResource(R.string.gear_reverse_display)
-            else -> gearCode.toString()
-        }
+        Text(
+            stringResource(R.string.gauge_gear),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        val label = gearCode?.toString() ?: stringResource(R.string.value_unknown)
         Text(
             label,
             style = MaterialTheme.typography.headlineMedium,
