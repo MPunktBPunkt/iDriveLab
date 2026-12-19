@@ -44,7 +44,7 @@ fun CarIllustration(accent: Color) {
         )
         Canvas(Modifier.fillMaxSize()) {
             val centerX = size.width / 2f
-            val pivotY = size.height * 0.21f
+            val pivotY = size.height * 0.38f
             val unit = size.width / 320f
             repeat(3) { index ->
                 val r = (24f + 17f * index) * unit
@@ -65,7 +65,7 @@ fun CarIllustration(accent: Color) {
             modifier = Modifier
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth(DRIVE_CAR_WIDTH_FRACTION)
-                .padding(bottom = 10.dp)
+                .padding(bottom = 12.dp)
                 .aspectRatio(DRIVE_CAR_ASPECT),
             contentScale = ContentScale.Fit,
             colorFilter = ColorFilter.tint(accent, BlendMode.SrcIn),
@@ -77,6 +77,6 @@ fun CarIllustration(accent: Color) {
 private const val DRIVE_CAR_ASPECT = 746f / 488f
 
 /** Taller card so connection arcs sit above a scaled-down front graphic. */
-private const val DRIVE_CARD_ASPECT = 1.68f
+private const val DRIVE_CARD_ASPECT = 1.72f
 
-private const val DRIVE_CAR_WIDTH_FRACTION = 0.78f
+private const val DRIVE_CAR_WIDTH_FRACTION = 0.68f
