@@ -71,10 +71,8 @@
     <string name="acceleration_lateral">Quer %1$s m/s²</string>
     <string name="gauge_gear">Gang</string>
     <string name="gear_reverse_letter">R</string>
-    <string name="consumption_counter_label">Verbrauchszähler (experimentell)</string>
-    <string name="consumption_counter_hint">Rohzähler unbelegt; Momentanwert ≈ ml/100 km (Feld)</string>
-    <string name="consumption_counter_instant_l100">%1$s l/100 km</string>
-    <string name="consumption_counter_rate_raw">Anstieg %1$s/s</string>
+    <string name="consumption_counter_label">Verbrauchszähler</string>
+    <string name="consumption_counter_unit">ml/100 km</string>
     <string name="vehicle">Fahrzeug</string>
     <string name="vehicle_hero_content_description">Fahrzeug von oben, schematische Darstellung</string>
     <string name="drive_car_content_description">Fahrzeug von vorn, Verbindungsanzeige</string>

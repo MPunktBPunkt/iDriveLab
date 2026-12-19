@@ -153,8 +153,8 @@ Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quad
 PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/gauge_*_dial.png`),
 lila Nadel in Compose), darunter den **Gang-Code** (`driving.gear` roh, „Code,
 Zuordnung unbelegt“), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch),
-die Karte **Verbrauchszähler (experimentell)** (`engine.consumption` roh plus Anstieg pro
-Sekunde, „Einheit unbelegt“) und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
+die Karte **Verbrauchszähler** (`engine.consumption` roh, Momentanwert in ml/100 km aus ΔZähler/s)
+und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
 in der Kilometerkarte ist Strecke × Ø-Verbrauch, kein Fahrzeugwert. Ausgegraut, solange nicht `AUTHENTICATED`.
 Mockup: [mockup-drive-ui.jpg](mockup-drive-ui.jpg). UI-Hilfsdateien:
 `BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;
