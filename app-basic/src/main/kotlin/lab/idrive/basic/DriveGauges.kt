@@ -56,6 +56,7 @@ fun DriveGauges(
                     max = GAUGE_MAX_RPM,
                     unit = stringResource(R.string.unit_rpm),
                     needleColor = needle,
+                    dialBackground = R.drawable.gauge_rpm_dial,
                     modifier = Modifier.weight(1f),
                 )
                 RoundGauge(
@@ -64,6 +65,7 @@ fun DriveGauges(
                     max = GAUGE_MAX_SPEED_KMH,
                     unit = stringResource(R.string.unit_kmh),
                     needleColor = needle,
+                    dialBackground = R.drawable.gauge_speed_dial,
                     modifier = Modifier.weight(1f),
                 )
             }

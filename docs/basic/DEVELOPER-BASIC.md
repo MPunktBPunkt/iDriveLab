@@ -146,7 +146,8 @@ Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzei
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 `ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
-Zifferblätter, lila Nadeln), darunter den **Gang-Code** (`driving.gear` roh, „Code,
+PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/*_transparent.png`),
+lila Nadel in Compose), darunter den **Gang-Code** (`driving.gear` roh, „Code,
 Zuordnung unbelegt“), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch),
 die Karte **Verbrauchszähler (experimentell)** (`engine.consumption` roh plus Anstieg pro
 Sekunde, „Einheit unbelegt“) und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
