@@ -68,8 +68,7 @@
     <string name="gauge_acceleration">Acceleration</string>
     <string name="acceleration_long_lat">Long. %1$s · Lat. %2$s m/s²</string>
     <string name="gauge_gear">Gear</string>
-    <string name="gear_code_hint">Code 0 otherwise (gear unmapped), 2 = reverse on F20</string>
-    <string name="gear_reverse_display">Reverse</string>
+    <string name="gear_reverse_letter">R</string>
     <string name="consumption_counter_label">Consumption counter (experimental)</string>
     <string name="consumption_counter_hint">Raw counter unmapped; instant value ≈ ml/100 km (field)</string>
     <string name="consumption_counter_instant_l100">%1$s l/100 km</string>
