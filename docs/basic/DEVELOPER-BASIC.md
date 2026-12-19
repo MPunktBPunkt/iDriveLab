@@ -146,7 +146,9 @@ tatsächlich angebundene Fahrzeugverbindung nachweisen.
 Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`), **Fahrzeug** und **Einstellungen**.
 Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzeile
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
-`ConnectionBody` kombiniert `CarIllustration`, `DriveGauges` (zwei `RoundGauge`:
+`ConnectionBody` kombiniert `CarIllustration` (Front-Neon `drive_car_front.png`, Quelle
+`docs/basic/drive_car_front_source.png`, `ColorFilter.tint`: Accent sonst, **`BasicLiveGreen`** bei
+`AUTHENTICATED`), `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
 PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/gauge_*_dial.png`),
 lila Nadel in Compose), darunter den **Gang-Code** (`driving.gear` roh, „Code,
@@ -206,11 +208,10 @@ rohen Anstieg/s zum Weiterbeobachten.
 
 ### Tab „Fahrzeug“ (Rohcode-Modus)
 
-`VehicleBody` zeigt oben die Frontansicht `VehicleHero`: Bitmap
+`VehicleBody` zeigt oben die Top-Down-Grafik `VehicleHero`: Bitmap
 `res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/vehicle_hero_source.png`,
-746×488 RGBA, weiße Luminanz-Maske auf transparentem Grund), eingefärbt mit dem
-Accent (`ColorFilter.tint`, `SrcIn`), plus Temperatur- und Kofferraum-Badges
-(`VehicleCanvas.kt`). PDC- und Türdetails stehen in den Karten darunter, nicht in der Grafik.
+1086×1448 RGBA ohne PDC/Text), darüber live PDC-Bögen, Tür-Amber bei abweichendem Code und
+Compose-Badges (`VehicleCanvas.kt`; Beschriftungen aus den Ressourcen)
 und darunter vier Karten: Klima & Temperatur (mit Verlauf der letzten 60 Werte seit App-Start),
 Türen & Klappen, Sitzbelegung & Gurte, Parksensoren. Zustand und Reducer:
 `VehicleState.withCdsEvent` (nur `VALUE`), Decoder: `VehicleCdsValues` in `:domain`.

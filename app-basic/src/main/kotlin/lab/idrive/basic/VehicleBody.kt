@@ -29,7 +29,7 @@ import java.util.Locale
 
 private val CardAmber = Accent.AMBER.color
 
-/** Vehicle tab: front hero graphic and four status cards. Codes stay raw until their meaning is measured. */
+/** Vehicle tab: top-down hero and four status cards. Codes stay raw until their meaning is measured. */
 @Composable
 fun VehicleBody(state: VehicleState, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val tone = if (live) accent else accent.copy(alpha = 0.35f)
