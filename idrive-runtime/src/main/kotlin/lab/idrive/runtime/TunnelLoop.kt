@@ -26,8 +26,10 @@ internal class TunnelLoop(
     private val myBmwAvailable: () -> Boolean,
     private val login: MyBmwLogin?,
     private val session: (suspend (EtchSession) -> Unit)? = null,
+    private val tunnelAnnouncement: () -> CarAccessoryListener.Announcement? = { null },
     private val newSocket: () -> Socket = { Socket(Proxy.NO_PROXY) },
     private val retryMs: Long = 3_000,
+    private val connectTimeoutMs: Int = 2_500,
     private val loginTimeoutMs: Long = 15_000,
 ) {
     private val owner = Mutex()
@@ -66,19 +68,32 @@ internal class TunnelLoop(
     private fun setStatus(next: ConnectionState) {
         val previous = status.value
         if (previous != next) {
+            if (previous == ConnectionState.CONNECTING && next == ConnectionState.WAITING_CAR) {
+                ConnectionDiagLog.event("tunnel", "no_port")
+            }
             ConnectionDiagLog.event("state", next.name, mapOf("from" to previous.name))
         }
         status.value = next
     }
 
+    private fun probeTargets(): List<InetSocketAddress> {
+        val hint = tunnelAnnouncement()
+        val host = hint?.host?.takeIf { it.isNotBlank() } ?: "127.0.0.1"
+        val ports = LinkedHashSet<Int>()
+        hint?.port?.takeIf { it > 0 }?.let { ports.add(it) }
+        MyBmwTunnelPorts.PROBE_ORDER.forEach { ports.add(it) }
+        return ports.map { InetSocketAddress(host, it) }
+    }
+
     private suspend fun waitForTunnel(): ConnectionState {
         setStatus(ConnectionState.CONNECTING)
-        for (port in MyBmwTunnelPorts.PROBE_ORDER) {
+        val hint = tunnelAnnouncement()
+        for (endpoint in probeTargets()) {
             currentCoroutineContext().ensureActive()
             newSocket().use { socket ->
                 try {
                     socket.closeOnCancellation {
-                        socket.connect(InetSocketAddress("127.0.0.1", port), 750)
+                        socket.connect(endpoint, connectTimeoutMs)
                     }
                 } catch (_: ConnectException) {
                     return@use
@@ -87,12 +102,18 @@ internal class TunnelLoop(
                 }
                 // Keep the first connected socket. A separate probe would open a
                 // second connection to the car and race with the actual login.
-                ConnectionDiagLog.event("tunnel", "port_open", mapOf("port" to port.toString()))
+                val fields = buildMap {
+                    put("port", endpoint.port.toString())
+                    put("host", endpoint.hostString)
+                    if (hint != null && hint.port == endpoint.port && hint.host == endpoint.hostString) {
+                        put("source", "accessory")
+                    }
+                }
+                ConnectionDiagLog.event("tunnel", "port_open", fields)
                 setStatus(ConnectionState.CONNECTED)
                 return serve(socket)
             }
         }
-        ConnectionDiagLog.event("tunnel", "no_port")
         return ConnectionState.WAITING_CAR
     }
 

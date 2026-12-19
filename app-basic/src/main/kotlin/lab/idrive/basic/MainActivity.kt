@@ -55,7 +55,6 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun keepConnected() {
-        if (!model.dashboard.value.authenticated) return
         try {
             startForegroundService(Intent(this, CarService::class.java))
         } catch (_: IllegalStateException) {

@@ -54,12 +54,20 @@ class CarService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        try {
+            continuing.value = true
+            updateForegroundNotification(state.value)
+        } catch (_: SecurityException) {
+            continuing.value = false
+        }
         scope.launch {
             attempts.collectLatest { connection.run() }
         }
         scope.launch {
             state.collect { status ->
-                if (continuing.value && status != ConnectionState.AUTHENTICATED) endBackground()
+                if (continuing.value) {
+                    runCatching { updateForegroundNotification(status) }
+                }
                 if (status != ConnectionState.AUTHENTICATED) {
                     // Old values stay visible; rates and trip integration need a live link.
                     tripMeter.onSpeedSample(null)
@@ -135,8 +143,8 @@ class CarService : Service() {
             endBackground()
         } else {
             try {
-                showNotification()
                 continuing.value = true
+                updateForegroundNotification(state.value)
             } catch (_: SecurityException) {
                 endBackground()
             }
@@ -144,11 +152,21 @@ class CarService : Service() {
         return START_NOT_STICKY
     }
 
-    private fun showNotification() {
+    private fun statusNotificationText(status: ConnectionState): Int =
+        when (status) {
+            ConnectionState.WAITING_MYBMW -> R.string.wait_mybmw
+            ConnectionState.WAITING_CAR -> R.string.wait_car
+            ConnectionState.CONNECTING -> R.string.connecting
+            ConnectionState.CONNECTED -> R.string.connected
+            ConnectionState.AUTHENTICATED -> R.string.authenticated
+            ConnectionState.ERROR -> R.string.failed
+        }
+
+    private fun updateForegroundNotification(status: ConnectionState) {
         val channel = NotificationChannel(
             CHANNEL,
             getString(R.string.connection),
-            NotificationManager.IMPORTANCE_LOW
+            NotificationManager.IMPORTANCE_LOW,
         )
         getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         val flags = PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
@@ -157,7 +175,7 @@ class CarService : Service() {
         val notification = NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(R.drawable.ic_signal)
             .setContentTitle(getString(R.string.app_name))
-            .setContentText(getString(R.string.keep_connection))
+            .setContentText(getString(statusNotificationText(status)))
             .setContentIntent(open)
             .setOngoing(true)
             .addAction(0, getString(R.string.end_background), stop)

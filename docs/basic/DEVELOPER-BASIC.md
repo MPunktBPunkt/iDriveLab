@@ -88,10 +88,12 @@ Der Aufrufer beendet die Verbindung durch Abbruch und Abwarten der Coroutine.
 
 1. `WAITING_MYBMW`: Kein aktiviertes myBMW-Paket in den unterstützten Regionen
    sichtbar. Installation und Aktivierung prüfen. Die App liest keinen Kontostatus aus.
-2. `CONNECTING`: `127.0.0.1`, Ports 4004 bis 4008, maximal 750 ms pro Versuch.
-   Kein Netzwerkscan und kein Proxy. Der erste erfolgreiche Socket wird weiterverwendet.
+2. `CONNECTING`: Zuerst ggf. Host/Port aus myBMW **Car Accessory** (`CarAccessoryListener`
+   in `:idrive-runtime`), sonst `127.0.0.1`, Ports 4004 bis 4008, bis **2,5 s** pro Versuch.
+   Der erste erfolgreiche Socket wird weiterverwendet.
 3. `WAITING_CAR`: Kein Tunnel gefunden oder Verbindung verloren. Erneute Prüfung
-   nach drei Sekunden. Das ist keine Aussage über Zündung oder Bluetooth-Kopplung.
+   nach drei Sekunden; `tunnel/no_port` nur beim Übergang CONNECTING→WAITING_CAR (Diagnose-Ring).
+   `CarService` läuft als Foreground schon während CONNECTING (nicht erst nach Auth).
 4. `CONNECTED`: Nur die TCP-Verbindung steht. Dieser Zustand ist nicht grün.
 5. `AUTHENTICATED`: Erst nach expliziter Bestätigung des Anmeldeclients. Die
    `EtchSession` liest bis zum Verbindungsende; ohne angefragte Properties wird nur

@@ -23,9 +23,11 @@ class IdriveConnection(
 ) {
     private val application = context.applicationContext
     private val events = MutableSharedFlow<CdsEvent>(extraBufferCapacity = 64)
+    private val carAccessory = CarAccessoryListener(application)
     private val loop = TunnelLoop(
         myBmwAvailable = { application.packageManager.myBmwInstalled() },
         login = application as? MyBmwLogin,
+        tunnelAnnouncement = { carAccessory.announcement.value },
         session = { session ->
             if (cdsProperties.isNotEmpty()) {
                 CdsClient(session, cdsPolicy).subscribe(cdsProperties).collect { events.emit(it) }
@@ -39,7 +41,14 @@ class IdriveConnection(
     val cdsEvents: SharedFlow<CdsEvent> = events.asSharedFlow()
 
     /** One owner at a time. Cancel and join the caller to release the tunnel. */
-    suspend fun run() = loop.run()
+    suspend fun run() {
+        carAccessory.start()
+        try {
+            loop.run()
+        } finally {
+            carAccessory.stop()
+        }
+    }
 }
 
 /**
