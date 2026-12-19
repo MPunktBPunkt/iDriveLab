@@ -233,9 +233,8 @@ private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, m
     val locale = Locale.getDefault()
     val rawText = raw?.let { NumberFormat.getIntegerInstance(locale).format(it) } ?: unknown
     val decOne = DecimalFormat("0.0", DecimalFormatSymbols.getInstance(locale))
-    val instantL100 = ratePerS?.let { BasicCdsValues.consumptionInstantLitersPer100Km(it) }
-    val instantText = instantL100?.let { decOne.format(it) }
-    val rateRawText = ratePerS?.let { decOne.format(it) }
+    val instantMlPer100Km = ratePerS?.let { BasicCdsValues.consumptionInstantLitersPer100Km(it) * 1000f }
+    val instantText = instantMlPer100Km?.let { decOne.format(it) }
     BasicCard(modifier.fillMaxWidth()) {
         Row(
             Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
@@ -249,7 +248,7 @@ private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, m
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    stringResource(R.string.consumption_counter_hint),
+                    stringResource(R.string.consumption_counter_unit),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -262,19 +261,11 @@ private fun ConsumptionCounterCard(raw: Long?, ratePerS: Float?, color: Color, m
                     color = color,
                 )
                 Text(
-                    instantText?.let { stringResource(R.string.consumption_counter_instant_l100, it) }
-                        ?: unknown,
+                    instantText ?: unknown,
                     style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
                     color = color,
                 )
-                if (rateRawText != null) {
-                    Text(
-                        stringResource(R.string.consumption_counter_rate_raw, rateRawText),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
             }
         }
     }
