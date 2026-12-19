@@ -47,6 +47,11 @@ private object CarFrame {
     const val DOOR_SPLIT = 0.52f
     const val REAR_DOOR_BOTTOM = 0.64f
     const val PDC_RINGS = 3
+    /** Arc pivot at the bumper, slightly outside the outline so rings read as distance zones. */
+    const val PDC_FRONT_Y = TOP - 0.04f
+    const val PDC_REAR_Y = BOTTOM + 0.04f
+    const val PDC_RADIUS_BASE = 0.28f
+    const val PDC_RADIUS_STEP = 0.05f
 }
 
 /** `sensors.doors` keys with their side and row in the top-down view (left-hand drive). */
@@ -98,7 +103,8 @@ fun VehicleHero(state: VehicleState, accent: Color, live: Boolean, modifier: Mod
 
 /** Six segments, left to right; more lit rings for smaller raw readings, none for [VehicleState.PDC_CLEAR]. */
 private fun DrawScope.drawPdcArcs(segments: List<Int>?, front: Boolean, tone: Color, track: Color) {
-    val center = Offset(size.width / 2f, size.height * if (front) CarFrame.TOP + 0.14f else CarFrame.BOTTOM - 0.14f)
+    val centerY = size.height * if (front) CarFrame.PDC_FRONT_Y else CarFrame.PDC_REAR_Y
+    val center = Offset(size.width / 2f, centerY)
     val sweep = 18f
     val gap = 2f
     // Canvas angles grow clockwise from 3 o'clock; the front arc spans the top, the rear arc the bottom.
@@ -107,7 +113,7 @@ private fun DrawScope.drawPdcArcs(segments: List<Int>?, front: Boolean, tone: Co
         val start = if (front) firstStart + index * (sweep + gap) else firstStart - index * (sweep + gap)
         val lit = segments?.get(index)?.let { ringsFor(it) } ?: 0
         for (ring in 0 until CarFrame.PDC_RINGS) {
-            val radius = size.width * (0.2f + ring * 0.045f)
+            val radius = size.width * (CarFrame.PDC_RADIUS_BASE + ring * CarFrame.PDC_RADIUS_STEP)
             val color = when {
                 ring >= lit -> track
                 lit == CarFrame.PDC_RINGS -> VehicleAmber
