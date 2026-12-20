@@ -72,6 +72,15 @@ class VehicleStateTest {
     }
 
     @Test
+    fun seatOccupantVisualFollowsWhichSignalsArrived() {
+        assertEquals(SeatOccupantVisual.None, seatOccupantVisual(null, null))
+        assertEquals(SeatOccupantVisual.BeltOpen, seatOccupantVisual(4, null))
+        assertEquals(SeatOccupantVisual.BeltFastened, seatOccupantVisual(4, 0))
+        assertEquals(SeatOccupantVisual.None, centerRearOccupantVisual(null))
+        assertEquals(SeatOccupantVisual.BeltFastened, centerRearOccupantVisual(0))
+    }
+
+    @Test
     fun beltsKeepAllReportedKeys() {
         val state = VehicleState().with(
             "sensors.seatbelt",

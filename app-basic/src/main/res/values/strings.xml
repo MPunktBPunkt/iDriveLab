@@ -75,6 +75,7 @@
     <string name="consumption_counter_unit">ml/100 km</string>
     <string name="vehicle">Fahrzeug</string>
     <string name="vehicle_hero_content_description">Fahrzeug von oben, schematische Darstellung</string>
+    <string name="seat_occupant_content_description">Sitzbelegung und Gurtstatus</string>
     <string name="drive_car_content_description">Fahrzeug von vorn, Verbindungsanzeige</string>
     <string name="vehicle_pdc_front">PDC Front</string>
     <string name="vehicle_pdc_rear">PDC Heck</string>
