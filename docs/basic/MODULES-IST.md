@@ -16,6 +16,7 @@ flowchart LR
   runtime[:idrive-runtime]
   cds[:feature-cds]
   basic[:app-basic]
+  demo[:app-demo]
   lab[:app]
 
   domain --> protocol
@@ -49,13 +50,14 @@ flowchart LR
 | `:idrive-runtime` | `lab.idrive.runtime`, `lab.idrive.console.link` | `IdriveConnection`, `TunnelLoop`, `CdsClient`, `MyBmwTunnelSas`, `ConnectionDiagLog`, `BasicTripMeter` |
 | `:feature-cds` | `lab.idrive.feature.cds` | `CarTelemetry`, `VehicleState`, `CdsDashboard` + Reducer |
 | `:app-basic` | `lab.idrive.basic` | Compose-UI, `CarService`, Dist `publishBasicDist` |
+| `:app-demo` | `lab.idrive.demo` | Baukasten-Muster: 2 CDS, Status + Tacho (siehe `app-demo/README.md`) |
 | `:app` | `lab.idrive.console` | iDriveLab (`ConsoleViewModel`, RHMI, SFTP, …) |
 
 ### Abhängigkeiten (Konsument)
 
 | App / Lib | `implementation` typisch |
 |-----------|---------------------------|
-| Neue Minimal-App | `:idrive-runtime` + `:feature-cds` |
+| Neue Minimal-App | `:app-demo` als Vorlage oder `:idrive-runtime` + `:feature-cds` |
 | Nur SAS/Zertifikat testen | `:idrive-auth-sas` |
 | Lab | `:capture` + `:idrive-runtime` (+ heute noch viel in `:app`) |
 

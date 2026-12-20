@@ -19,5 +19,6 @@ fi
   :idrive-runtime:test \
   :feature-cds:test \
   :app-basic:testDebugUnitTest \
+  :app-demo:assembleDebug \
   --quiet
 echo "check-basic-release: OK"

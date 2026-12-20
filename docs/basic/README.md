@@ -6,7 +6,8 @@ Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem
 [Baukasten — neue App](BAUKASTEN.md), [Module Ist](MODULES-IST.md), [Changelog](CHANGELOG.md),
 [Backlog](BACKLOG.md), [Release-Checkliste](RELEASE-CHECKLIST.md).
 myBMW-Tunnel (Accessory-first), Etch-SAS (`MyBmwTunnelSas`), **22** CDS-Properties in
-acht Gruppen, drei Drawer-Tabs (**Fahrt** / **Fahrzeug** / **Einstellungen**), Debug-SFTP
+acht Gruppen, drei Drawer-Tabs (**Fahrt** / **Fahrzeug** / **Einstellungen**), Debug-SFTP.
+Minimales Muster: **[`:app-demo`](../../app-demo/)** (`lab.idrive.demo`)
 (Theme + Diagnose-Upload). Gradle-Modul **`:idrive-runtime`** teilt Tunnel, Etch-Reader und
 OEM-SAS mit dem Lab-Client.
 

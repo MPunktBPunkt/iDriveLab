@@ -78,7 +78,7 @@ iDriveLab = `runtime + auth + cds + rhmi + research + ui-kit`.
 
 - Öffentliche KDoc für `IdriveConnection` / Feature-Entry-Points
 - Versionierung runtime API (semver light)
-- Beispiel: `samples/basic-speed/` im Repo
+- Beispiel: **`:app-demo`** im Repo (0.0.1, Speed + RPM)
 
 ## Risiken
 

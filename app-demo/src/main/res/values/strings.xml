@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">iDrive Demo</string>
+    <string name="connection">Verbindung</string>
+    <string name="wait_mybmw">myBMW fehlt</string>
+    <string name="wait_car">Warte auf Fahrzeug</string>
+    <string name="connecting">Verbinde</string>
+    <string name="connected">Verbunden</string>
+    <string name="authenticated">Angemeldet</string>
+    <string name="failed">Fehler</string>
+    <string name="retry">Erneut versuchen</string>
+    <string name="speed_label">Geschwindigkeit</string>
+    <string name="rpm_label">Drehzahl</string>
+    <string name="value_unknown">—</string>
+    <string name="speed_kmh">%1$d km/h</string>
+    <string name="rpm_value">%1$d U/min</string>
+    <string name="baukasten_hint">Baukasten-Referenz: nur Status, Drehzahl und Geschwindigkeit.</string>
+</resources>

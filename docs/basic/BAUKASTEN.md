@@ -15,9 +15,12 @@ Normative API-Details: [RUNTIME-API.md](RUNTIME-API.md). Modul-Inventar: [MODULE
 | `:idrive-auth-sas` | OEM `OemSecurityBridge`, Zertifikatsstrategien |
 | `:idrive-runtime` | Tunnel, SAS-Aufruf über `MyBmwLogin`, CDS-Subscribe |
 | `:feature-cds` | Reducer (`CarTelemetry`, `VehicleState`, `CdsDashboard`) |
-| `:app-basic` | Referenz-App |
+| `:app-basic` | Vollständige Referenz-App |
+| `:app-demo` | **Minimale** Referenz (`lab.idrive.demo`) — Status + Speed + RPM |
 
-Neue App z. B. `:app-demo`:
+**Schnellstart:** Quellen in [`app-demo/`](../../app-demo/) kopieren oder mitlesen; README dort.
+
+Neue App z. B. `:app-demo` klonen:
 
 ```kotlin
 // app-demo/build.gradle.kts
