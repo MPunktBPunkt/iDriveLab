@@ -14,6 +14,7 @@ import lab.idrive.protocol.etch.SasCalls
 import lab.idrive.protocol.stream.ResearchStreamDecoder
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.StreamMode
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
@@ -33,14 +34,18 @@ class MyBmwTunnelSas(
 ) {
     private val app = context.applicationContext
     private val security = OemSecurityBridge(app)
-    private val events = MutableSharedFlow<SasAuthEvent>(extraBufferCapacity = 16)
+    private val events = MutableSharedFlow<SasAuthEvent>(
+        extraBufferCapacity = 16,
+        onBufferOverflow = BufferOverflow.DROP_OLDEST,
+    )
 
     /** Login steps without secret material; same timeline as `ConnectionDiagLog` tag `sas`. */
     val authEvents: SharedFlow<SasAuthEvent> = events.asSharedFlow()
 
-    private suspend fun publish(phase: SasAuthPhase, fields: Map<String, String> = emptyMap()) {
+    /** Must never suspend — SAS runs under [TunnelLoop] login timeout. */
+    private fun publish(phase: SasAuthPhase, fields: Map<String, String> = emptyMap()) {
         val event = SasAuthEvent(phase, fields)
-        events.emit(event)
+        events.tryEmit(event)
         authListener?.onEvent(event)
     }
 

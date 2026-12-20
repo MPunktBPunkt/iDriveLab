@@ -53,7 +53,8 @@ Neue App: siehe [BAUKASTEN.md](BAUKASTEN.md). Modul-README: [`feature-cds/README
 | `SasAuthEvent` / `SasAuthPhase` / `SasAuthListener` | UI-taugliche Login-Schritte (ohne Zertifikatsbytes) |
 | `CertStrategy`, `WireQueuePlanner` | vor allem iDriveLab; von Bridge genutzt |
 
-`MyBmwTunnelSas` (`:idrive-runtime`) delegiert an die Bridge und publiziert `authEvents`.
+`MyBmwTunnelSas` (`:idrive-runtime`) delegiert an die Bridge und publiziert `authEvents`
+(**non-blocking**, auch ohne Collector — darf den Login nicht verzögern).
 Typisches Muster: `class App : Application(), MyBmwLogin, SasAuthEventsProvider` mit lazy
 `MyBmwTunnelSas`; `IdriveConnection.sasAuthEvents` weiterleiten. Modul-README:
 [`idrive-auth-sas/README.md`](../../idrive-auth-sas/README.md).

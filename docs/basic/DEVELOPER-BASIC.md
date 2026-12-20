@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.30 – Entwicklerhandbuch
+# iDrive Basic 0.1.31 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
