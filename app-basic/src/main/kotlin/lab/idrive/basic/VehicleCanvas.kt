@@ -71,7 +71,7 @@ internal val Seat.beltKey: String
         Seat.REAR_RIGHT -> "passengerRear"
     }
 
-/** Matches [R.drawable.vehicle_hero] (`docs/basic/vehicle_hero_source.png`). */
+/** Matches [R.drawable.vehicle_hero] (`docs/basic/assets/vehicle_hero_source.png`). */
 private const val HERO_ASPECT = 1086f / 1448f
 
 @Composable

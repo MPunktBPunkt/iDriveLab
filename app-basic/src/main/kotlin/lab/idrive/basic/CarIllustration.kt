@@ -73,7 +73,7 @@ fun CarIllustration(accent: Color) {
     }
 }
 
-/** Matches [R.drawable.drive_car_front] (`docs/basic/drive_car_front_source.png`). */
+/** Matches [R.drawable.drive_car_front] (`docs/basic/assets/drive_car_front_source.png`). */
 private const val DRIVE_CAR_ASPECT = 746f / 488f
 
 /** Taller card so connection arcs sit above a scaled-down front graphic. */

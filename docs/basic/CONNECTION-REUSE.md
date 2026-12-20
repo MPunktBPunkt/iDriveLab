@@ -1,4 +1,9 @@
-# Verbindungsanteil — Wiederverwendbarkeit (Ist-Stand 0.4.2)
+# Verbindungsanteil — Wiederverwendbarkeit
+
+**Kurz (Dez. 2026):** iDrive Basic nutzt bereits **`:idrive-runtime`** (`IdriveConnection`,
+`TunnelLoop`, `MyBmwTunnelSas`, `CdsClient`). iDriveLab (**0.4.13**) hängt Transport und SAS
+weiterhin vor allem an **`ConsoleViewModel`** und **`:app`** — unten beschriebenes
+Schichtenmodell für den Lab-Monolithen (Ist-Analyse **0.4.2**, noch zutreffend für `:app`).
 
 ## Schichtenmodell
 

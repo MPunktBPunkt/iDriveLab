@@ -2,13 +2,31 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Aktueller Stand (Dez. 2026):** [Entwicklerhandbuch **0.1.17**](DEVELOPER-BASIC.md) —
-myBMW-Tunnel, Etch-SAS (`MyBmwTunnelSas`), fünf CDS-Livewerte, Burger-UI mit
-Rundinstrumenten (260 km/h / 6000 U/min), Debug-SFTP (Theme + Diagnose-Upload).
-UI-Referenz: [mockup-drive-ui.jpg](mockup-drive-ui.jpg). F20-Live (18.12.2026, **0.1.16**): [Tank/Reichweite](f20-field-20261218-app-tank.jpg), [Instrumente](f20-field-20261218-app-gauges.jpg); Kombi [f20-field-20261218-cluster.jpg](f20-field-20261218-cluster.jpg). Älter: [screenshot-20261217-drive-tab.jpg](screenshot-20261217-drive-tab.jpg). Zifferblätter (Quelle): [gauge_rpm_dial.png](gauge_rpm_dial.png), [gauge_speed_dial.png](gauge_speed_dial.png); Fahrzeug (Top-Down): [vehicle_hero_source.png](vehicle_hero_source.png); Fahrt-Tab (Front): [drive_car_front_source.png](drive_car_front_source.png).
-**F20:** AUTHENTICATED + Tunnel **4007** (17.12. **0.1.10**, 18.12. **0.1.16** mit Live-CDS): [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md), Dual-Fahrt mit Lab: [lab-results-20261218-f20-basic-idrivelab-dual-upload.md](../lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md).  
+**Aktueller Stand (Dez. 2026):** App **0.1.27** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ).
+myBMW-Tunnel (Accessory-first), Etch-SAS (`MyBmwTunnelSas`), **22** CDS-Properties in
+acht Gruppen, drei Drawer-Tabs (**Fahrt** / **Fahrzeug** / **Einstellungen**), Debug-SFTP
+(Theme + Diagnose-Upload). Gradle-Modul **`:idrive-runtime`** teilt Tunnel, Etch-Reader und
+OEM-SAS mit dem Lab-Client.
+
+| Medien | Ort |
+|--------|-----|
+| Drawable-Quellen (PNG) | [`assets/`](assets/README.md) |
+| Mockups & Feld-Screenshots | [`screenshots/`](screenshots/) |
+
+UI-Referenz: [mockup-drive-ui.jpg](screenshots/mockup-drive-ui.jpg).
+F20-Live (18.12.2026, **0.1.16** Build): [Tank/Reichweite](screenshots/f20-field-20261218-app-tank.jpg),
+[Instrumente](screenshots/f20-field-20261218-app-gauges.jpg),
+[Kombi](screenshots/f20-field-20261218-cluster.jpg).
+Älter: [screenshot-20261217-drive-tab.jpg](screenshots/screenshot-20261217-drive-tab.jpg).
+
+**F20:** AUTHENTICATED + Tunnel **4007** (17.12. **0.1.10**, 18.12. **0.1.16** mit Live-CDS):
+[lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md),
+Dual-Fahrt mit Lab:
+[lab-results-20261218-f20-basic-idrivelab-dual-upload.md](../lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md).
 **Sim:** [lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
-Planungsdokumente unten = Zielbild (teils älter als Lab **0.4.13**).
+
+Planungsdokumente unten = Zielbild und Extraktionspfad (teilweise älter als der
+ausgelieferte MVP). Lab-App-Stand siehe [docs/README.md](../README.md).
 
 ## Lesereihenfolge
 

@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.20 – Entwicklerhandbuch
+# iDrive Basic 0.1.27 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -39,7 +39,9 @@ Compile-SDK 37.2. Vor Veröffentlichung die dann geltenden Play-Anforderungen pr
    Für die Auslieferung ein signiertes App Bundle über den eigenen Freigabeprozess
    erzeugen. Das Projekt enthält keine Veröffentlichungsschlüssel.
 
-Unter Linux oder macOS `./gradlew` statt `gradlew.bat` verwenden. Lab-Dist:
+Unter Linux oder macOS `./gradlew` statt `gradlew.bat` verwenden. PNG-Zifferblätter
+und Fahrzeuggrafiken: Quellen in [`docs/basic/assets/`](assets/README.md), nach Änderung
+`./scripts/sync-basic-drawable-sources.sh`, dann neu bauen. Lab-Dist:
 `./gradlew :app-basic:publishBasicDist` → `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
 
@@ -133,7 +135,10 @@ Dienst nach der letzten Entbindung in `onStop` bzw. `onCleared`.
 `collectLatest` beendet beim manuellen Neustart den alten Lauf vor dem neuen.
 `onDestroy` bricht den Dienst-Scope ab. Der Dienst ist nicht exportiert.
 
-Erst nach Anmeldung kann der Nutzer den Vordergrunddienst `connectedDevice` aktivieren.
+Solange die Activity gebunden ist, läuft `CarService` als Vordergrunddienst mit
+Status-Benachrichtigung (auch während `CONNECTING`). Der Schalter **Verbindung im
+Hintergrund halten** in den Einstellungen erscheint erst nach **AUTHENTICATED** und
+startet bei Bedarf erneut den Dienst mit den nötigen Berechtigungen.
 Je nach Android-Version fragt Basic nach Gerätezugriff (ab API 31) und Benachrichtigungen
 (ab API 33). Ablehnung verhindert nicht den Betrieb bei sichtbarer App.
 Die laufende Benachrichtigung bietet „Hintergrundbetrieb beenden“. Bei Linkverlust
@@ -146,17 +151,20 @@ tatsächlich angebundene Fahrzeugverbindung nachweisen.
 Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`), **Fahrzeug** und **Einstellungen**.
 Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzeile
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
+Drawable-Quellen liegen unter [`docs/basic/assets/`](assets/README.md); nach Bearbeitung
+`./scripts/sync-basic-drawable-sources.sh` ausführen.
+
 `ConnectionBody` kombiniert `CarIllustration` (Front-Neon `drive_car_front.png`, Quelle
-`docs/basic/drive_car_front_source.png`, `ColorFilter.tint`: Accent sonst, **`BasicLiveGreen`** bei
+`docs/basic/assets/drive_car_front_source.png`, `ColorFilter.tint`: Accent sonst, **`BasicLiveGreen`** bei
 `AUTHENTICATED`), `DriveGauges` (zwei `RoundGauge`:
 Drehzahl **0–6000** U/min, Geschwindigkeit **0–260** km/h, 270°-Skala, quadratische
-PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/gauge_*_dial.png`),
+PNG-Zifferblätter `gauge_rpm_dial` / `gauge_speed_dial` (Quelle `docs/basic/assets/gauge_*_dial_source.png`),
 lila Nadel in Compose), darunter den **Gang-Code** (`driving.gear` roh, „Code,
 Zuordnung unbelegt“), `FuelAndEnergyCard` (Tank **Liter** aus CDS `tanklevel`, Reichweite, Verbrauch),
 die Karte **Verbrauchszähler** (`engine.consumption` roh, Momentanwert in ml/100 km aus ΔZähler/s)
 und bei Live-Daten `GpsPositionCard`. „Verbrauch (geschätzt)“
 in der Kilometerkarte ist Strecke × Ø-Verbrauch, kein Fahrzeugwert. Ausgegraut, solange nicht `AUTHENTICATED`.
-Mockup: [mockup-drive-ui.jpg](mockup-drive-ui.jpg). UI-Hilfsdateien:
+Mockup: [mockup-drive-ui.jpg](screenshots/mockup-drive-ui.jpg). UI-Hilfsdateien:
 `BasicUi.kt`, `RoundGauge.kt`, `DriveGauges.kt`. Hell/Dunkel folgt dem System;
 Akzent ICE/IRIS/AMBER wie zuvor. Texte in `res/values/strings.xml` und
 `res/values-en/strings.xml`, keine neuen Benutzertexte direkt in Kotlin.
@@ -209,7 +217,7 @@ rohen Anstieg/s zum Weiterbeobachten.
 ### Tab „Fahrzeug“ (Rohcode-Modus)
 
 `VehicleBody` zeigt oben die Top-Down-Grafik `VehicleHero`: Bitmap
-`res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/vehicle_hero_source.png`,
+`res/drawable-nodpi/vehicle_hero.png` (Quelle `docs/basic/assets/vehicle_hero_source.png`,
 1086×1448 RGBA ohne PDC/Text), darüber live PDC-Bögen, Tür-Amber bei abweichendem Code und
 Compose-Badges (`VehicleCanvas.kt`; Beschriftungen aus den Ressourcen)
 und darunter vier Karten: Klima & Temperatur (mit Verlauf der letzten 60 Werte seit App-Start),
@@ -220,9 +228,11 @@ Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb g
 
 - Türen und Kofferraum: `0` ist der in allen Fahrten gemessene Ruhewert. Jeder andere Code
   wird in Amber hervorgehoben und als „Code N“ angezeigt — das heißt **nicht** „offen“.
-- Sitze und Gurte: in der Grafik Personen-Symbole (ohne Sitz-CDS leer, nur `seatOccupied*`
-  → roter Gurt, zusätzlich `seatbelt`-Key → grüner Gurt; Mitte hinten nur über `centerRear`);
-  Rohcodes weiterhin in der Karte „Sitzbelegung & Gurte“.
+- Sitze und Gurte: PNG-Figuren `seat_occupant_belt_open` / `seat_occupant_belt_fastened`
+  (Quellen in `docs/basic/assets/`, Logik `seatOccupantVisual` in `VehicleCanvas.kt`):
+  ohne Sitz-CDS leer, nur `seatOccupied*` → offener Gurt, zusätzlich `seatbelt`-Key →
+  angelegter Gurt; Mitte hinten nur über `centerRear`. Rohcodes weiterhin in der Karte
+  „Sitzbelegung & Gurte“.
 - `PDCStatus` (gemessen `1`, `2`) und übrige Sensoren wie zuvor.
 - PDC: sechs Segmente je Seite; `254` wurde ohne Hindernis gemeldet und gilt als frei.
   Kleinere Rohwerte erleuchten mehr Ringe (`ringsFor`); angezeigt wird der kleinste Rohwert

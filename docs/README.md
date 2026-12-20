@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.13**, Basic **0.1.16** (Entwicklung, Dezember 2026).
+Stand App: **0.4.13** (iDriveLab), **0.1.27** (iDrive Basic), Dezember 2026.
 
 ## Produkt & Feld
 

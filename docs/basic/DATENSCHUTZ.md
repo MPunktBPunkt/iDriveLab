@@ -1,4 +1,4 @@
-# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.16
+# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.27
 
 Dieser Entwurf beschreibt Basic, nicht die separate Laboranwendung iDriveLab.
 Vor einer Veröffentlichung müssen Betreiber, Kontakt, Rechtsgrundlagen,
@@ -15,11 +15,15 @@ Das Verhalten der separaten myBMW-App unterliegt deren eigenen Datenschutzhinwei
 
 ## Fahrzeugdaten auf dem Bildschirm
 
-Nach bestätigter Anmeldung kann Basic ausgewählte Fahrzeugsignale (z. B. Drehzahl,
-Geschwindigkeit, Tankstand, Verbrauch, GPS-Koordinaten vom Headunit) **nur zur
-unmittelbaren Anzeige** aus dem lokalen myBMW-Tunnel beziehen. Die Werte werden
-nicht als Fahrtprotokoll gespeichert und nicht an einen App-Betreiber übermittelt.
-Beim Verbindungsabbruch oder Schließen der App entfallen sie aus dem Arbeitsspeicher.
+Nach bestätigter Anmeldung kann Basic ausgewählte Fahrzeugsignale **nur zur
+unmittelbaren Anzeige** aus dem lokalen myBMW-Tunnel beziehen (u. a. Drehzahl,
+Geschwindigkeit, Gang-Code, Tankstand und Reichweite, Verbrauch, GPS vom Headunit;
+im Tab Fahrzeug zusätzlich Türen/Kofferraum, Sitzbelegung und Gurte, PDC-Rohwerte,
+Innen-/Außentemperatur — jeweils als Rohcodes oder dekodierte Anzeigewerte ohne
+dauerhafte Historie außer einem kurzen Temperaturverlauf im Arbeitsspeicher).
+Die Werte werden nicht als Fahrtprotokoll gespeichert und nicht an einen App-Betreiber
+übermittelt. Beim Verbindungsabbruch oder Schließen der App entfallen sie aus dem
+Arbeitsspeicher.
 
 Bei aktivierter Hintergrundverbindung wird eine laufende Benachrichtigung angezeigt.
 Die Funktion ist freiwillig. Sie kann in der App oder über die Benachrichtigung
