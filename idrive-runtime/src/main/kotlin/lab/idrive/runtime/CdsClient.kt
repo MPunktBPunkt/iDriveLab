@@ -1,10 +1,17 @@
 package lab.idrive.runtime
 
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
+import java.util.concurrent.atomic.AtomicInteger
 import lab.idrive.domain.CdsPropertyClassification
 import lab.idrive.domain.CdsPropertyClassification.Quality
 import lab.idrive.domain.CdsSubscribeCadence
@@ -49,6 +56,8 @@ class CdsClient(
     private val policy: CdsPolicy = CdsPolicy.F20,
     private val encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
 ) {
+    private val cdsHandle = AtomicInteger(-1)
+    private val adHocRead = Mutex()
     /**
      * Creates a CDS handle, subscribes to [properties] and emits their change events
      * until the link closes. Names without a catalog ident are skipped.
@@ -82,6 +91,8 @@ class CdsClient(
             forward.cancel()
             return@channelFlow
         }
+        cdsHandle.set(handle)
+        try {
         for (name in wanted) {
             val ident = KnownRegisters.identFor(name)
             val interval = policy.intervalFor(name)
@@ -108,6 +119,49 @@ class CdsClient(
         session.awaitClosed()
         forward.cancel()
         if (waitingForFirst.get()) ConnectionDiagLog.event("cds", "ended_without_events")
+        } finally {
+            cdsHandle.set(-1)
+        }
+    }
+
+    /**
+     * One `cds_getPropertyAsync` on the active CDS handle (while [subscribe] is running).
+     * Does not add a change handler; the dashboard subscription is unchanged.
+     */
+    suspend fun readProperty(name: String, responseTimeoutMs: Long = 8_000): CdsEvent? = adHocRead.withLock {
+        val handle = cdsHandle.get().takeIf { it >= 0 } ?: return@withLock null
+        val ident = KnownRegisters.identFor(name)
+        if (ident == "0") {
+            ConnectionDiagLog.event("cds", "unknown_property", mapOf("property" to name))
+            return@withLock null
+        }
+        coroutineScope {
+            val reply = async(start = CoroutineStart.UNDISPATCHED) {
+                withTimeoutOrNull(responseTimeoutMs) {
+                    session.incoming.first { item ->
+                        item.name == "cds_onPropertyChangedEvent" &&
+                            item.semantic["propertyName"] == name
+                    }
+                }
+            }
+            if (!session.send(MenuCalls.cdsGet(session.nextId(), handle, name, ident = ident, encoding = encoding))) {
+                reply.cancel()
+                ConnectionDiagLog.event("cds", "get_send_failed", mapOf("property" to name))
+                return@coroutineScope null
+            }
+            val item = reply.await() ?: run {
+                ConnectionDiagLog.event("cds", "read_timeout", mapOf("property" to name))
+                return@coroutineScope null
+            }
+            val raw = item.semantic["propertyValue"].orEmpty()
+            val quality = CdsPropertyClassification.classify(raw, item.semantic["ident"])
+            ConnectionDiagLog.event(
+                "cds",
+                "expert_read",
+                mapOf("property" to name, "quality" to quality.name),
+            )
+            CdsEvent(name, raw, quality)
+        }
     }
 
     private suspend fun createHandle(): Int? {

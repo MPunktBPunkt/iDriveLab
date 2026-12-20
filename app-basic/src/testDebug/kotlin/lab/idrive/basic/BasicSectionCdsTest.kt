@@ -15,5 +15,6 @@ class BasicSectionCdsTest {
         assertTrue("sensors.PDCRangeRear" in properties && "sensors.seatbelt" in properties)
         assertEquals(BasicSection.VEHICLE, BasicSection.entries[1])
         assertTrue(BasicSection.SETTINGS.cds.isEmpty())
+        assertTrue(BasicSection.EXPERT.cds.isEmpty())
     }
 }

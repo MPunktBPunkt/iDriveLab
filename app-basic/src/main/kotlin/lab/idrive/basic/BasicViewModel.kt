@@ -7,11 +7,13 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.runtime.ConnectionState
@@ -39,12 +41,38 @@ data class Dashboard(
 class BasicViewModel : ViewModel(), ServiceConnection {
     private val snapshot = MutableStateFlow(Dashboard())
     val dashboard = snapshot.asStateFlow()
+    private val expertRead = MutableStateFlow(ExpertCdsReadState())
+    val expertReadState = expertRead.asStateFlow()
+    private val expertMode = MutableStateFlow(false)
+    val expertModeState = expertMode.asStateFlow()
     private var subscription: Job? = null
     private var boundContext: Context? = null
     private var service: CarService? = null
 
+    fun setExpertMode(context: Context, enabled: Boolean) {
+        expertMode.value = enabled
+        BasicPrefs.setExpertMode(context, enabled)
+    }
+
+    fun readExpertProperty(propertyName: String) {
+        val service = service ?: run {
+            expertRead.value = ExpertCdsReadState(errorRes = R.string.expert_not_connected)
+            return
+        }
+        viewModelScope.launch {
+            expertRead.value = ExpertCdsReadState(busy = true)
+            val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyName) }
+            expertRead.value = when {
+                event != null -> ExpertCdsReadState(last = event)
+                snapshot.value.authenticated -> ExpertCdsReadState(errorRes = R.string.expert_read_failed)
+                else -> ExpertCdsReadState(errorRes = R.string.expert_need_auth)
+            }
+        }
+    }
+
     fun bind(context: Context) {
         if (boundContext != null) return
+        expertMode.value = BasicPrefs.expertMode(context)
         val app = context.applicationContext
         if (app.bindService(Intent(app, CarService::class.java), this, Context.BIND_AUTO_CREATE)) {
             boundContext = app

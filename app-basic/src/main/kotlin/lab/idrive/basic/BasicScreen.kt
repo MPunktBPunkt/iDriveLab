@@ -35,6 +35,7 @@ import androidx.compose.material3.rememberDrawerState
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -76,11 +77,15 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         setOf(CdsGroup.PARKING, CdsGroup.OPENINGS, CdsGroup.OCCUPANCY, CdsGroup.CLIMATE),
     ),
     SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
+    EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
     ;
 
     companion object {
         /** Subscribed once per login; the HU offers no measured way to unsubscribe. */
         val cdsProperties: Set<String> get() = CdsGroup.propertiesOf(entries.flatMap { it.cds })
+
+        fun drawerEntries(expertMode: Boolean): List<BasicSection> =
+            entries.filter { section -> section != EXPERT || expertMode }
     }
 }
 
@@ -88,12 +93,19 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
 @Composable
 fun BasicScreen(
     state: Dashboard,
+    expertMode: Boolean,
+    expertRead: ExpertCdsReadState,
+    onExpertMode: (Boolean) -> Unit,
+    onExpertRead: (String) -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
 ) {
     var section by rememberSaveable { mutableStateOf(BasicSection.CONNECTION) }
     val context = LocalContext.current
+    LaunchedEffect(expertMode) {
+        if (!expertMode && section == BasicSection.EXPERT) section = BasicSection.SETTINGS
+    }
     var accent by rememberSaveable { mutableStateOf(initialAccent(context)) }
     val colors = if (isSystemInDarkTheme()) {
         darkColorScheme(primary = accent.color, background = Color(0xFF0A101A))
@@ -106,7 +118,7 @@ fun BasicScreen(
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
-                BasicDrawer(section) { picked ->
+                BasicDrawer(section, expertMode) { picked ->
                     section = picked
                     scope.launch { drawerState.close() }
                 }
@@ -118,6 +130,10 @@ fun BasicScreen(
                 accent = accent,
                 onMenuClick = { scope.launch { drawerState.open() } },
                 onAccent = { accent = it },
+                expertMode = expertMode,
+                expertRead = expertRead,
+                onExpertMode = onExpertMode,
+                onExpertRead = onExpertRead,
                 retry = retry,
                 toggleBackground = toggleBackground,
                 resetTrip = resetTrip,
@@ -127,14 +143,14 @@ fun BasicScreen(
 }
 
 @Composable
-private fun BasicDrawer(section: BasicSection, select: (BasicSection) -> Unit) {
+private fun BasicDrawer(section: BasicSection, expertMode: Boolean, select: (BasicSection) -> Unit) {
     ModalDrawerSheet {
         Text(
             stringResource(R.string.app_name),
             Modifier.padding(horizontal = 28.dp, vertical = 24.dp),
             style = MaterialTheme.typography.titleLarge,
         )
-        for (entry in BasicSection.entries) {
+        for (entry in BasicSection.drawerEntries(expertMode)) {
             NavigationDrawerItem(
                 label = { Text(stringResource(entry.title)) },
                 selected = section == entry,
@@ -152,6 +168,10 @@ private fun BasicMainScaffold(
     accent: Accent,
     onMenuClick: () -> Unit,
     onAccent: (Accent) -> Unit,
+    expertMode: Boolean,
+    expertRead: ExpertCdsReadState,
+    onExpertMode: (Boolean) -> Unit,
+    onExpertRead: (String) -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -166,7 +186,8 @@ private fun BasicMainScaffold(
             ) {
                 BasicAppHeader(state, section, onMenuClick)
                 when (section) {
-                    BasicSection.SETTINGS -> SettingsBody(state, onAccent)
+                    BasicSection.SETTINGS -> SettingsBody(state, expertMode, onAccent, onExpertMode)
+                    BasicSection.EXPERT -> ExpertPanel(state.authenticated, expertRead, onExpertRead)
                     BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
                     BasicSection.VEHICLE -> {
                         VehicleBody(state.vehicle, accent.color, live = state.authenticated)
@@ -179,8 +200,14 @@ private fun BasicMainScaffold(
 }
 
 @Composable
-private fun SettingsBody(state: Dashboard, onAccent: (Accent) -> Unit) {
+private fun SettingsBody(
+    state: Dashboard,
+    expertMode: Boolean,
+    onAccent: (Accent) -> Unit,
+    onExpertMode: (Boolean) -> Unit,
+) {
     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
+    ExpertModeCheckbox(expertMode, onExpertMode)
     UpdatePanel { onAccent(it) }
     DiagnosticPanel(state)
     Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)

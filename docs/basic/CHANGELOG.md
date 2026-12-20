@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.32
+
+- **Experte:** Einstellungen → Checkbox „Experte“ → Tab mit CDS-Katalog-Dropdowns und **Lesen**
+  (Ad-hoc `getPropertyAsync`, Katalog wie DEVELOPER-CDS-PROPERTY-REFERENCE).
+
 ## 0.1.31
 
 - **Fix:** SAS-Login blockierte nach Reconnects, wenn niemand `sasAuthEvents` sammelt

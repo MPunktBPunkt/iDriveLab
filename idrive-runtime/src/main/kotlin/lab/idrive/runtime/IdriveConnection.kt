@@ -26,6 +26,9 @@ class IdriveConnection(
     private val application = context.applicationContext
     private val events = MutableSharedFlow<CdsEvent>(extraBufferCapacity = 64)
     private val carAccessory = CarAccessoryListener(application)
+    @Volatile
+    private var activeCds: CdsClient? = null
+
     private val loop = TunnelLoop(
         myBmwAvailable = { application.packageManager.myBmwInstalled() },
         login = application as? MyBmwLogin,
@@ -34,8 +37,16 @@ class IdriveConnection(
         connectTimeoutMs = options.connectTimeoutMs,
         loginTimeoutMs = options.loginTimeoutMs,
         session = { session ->
-            if (cdsProperties.isNotEmpty()) {
-                CdsClient(session, cdsPolicy).subscribe(cdsProperties).collect { events.emit(it) }
+            val client = CdsClient(session, cdsPolicy)
+            activeCds = client
+            try {
+                if (cdsProperties.isNotEmpty()) {
+                    client.subscribe(cdsProperties).collect { events.emit(it) }
+                } else {
+                    session.awaitClosed()
+                }
+            } finally {
+                activeCds = null
             }
         },
     )
@@ -51,6 +62,10 @@ class IdriveConnection(
      */
     val sasAuthEvents: SharedFlow<SasAuthEvent> =
         (application as? SasAuthEventsProvider)?.sasAuthEvents ?: emptySasAuthEvents
+
+    /** Ad-hoc CDS read while [state] is [ConnectionState.AUTHENTICATED] and [subscribe] is active. */
+    suspend fun readCdsProperty(propertyName: String): CdsEvent? =
+        activeCds?.readProperty(propertyName)
 
     /** One owner at a time. Cancel and join the caller to release the tunnel. */
     suspend fun run() {

@@ -137,6 +137,9 @@ class CarService : Service() {
         tripDistance.value = 0f
     }
 
+    suspend fun readExpertProperty(propertyName: String): CdsEvent? =
+        connection.readCdsProperty(propertyName)
+
     fun retry() {
         if (state.value == ConnectionState.ERROR) attempts.update { it + 1 }
     }

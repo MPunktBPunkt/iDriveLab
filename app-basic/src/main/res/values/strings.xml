@@ -2,6 +2,17 @@
     <string name="app_name" translatable="false">iDrive Basic</string>
     <string name="connection">Fahrt</string>
     <string name="settings">Einstellungen</string>
+    <string name="expert_mode">Experte</string>
+    <string name="expert_tab">Experte</string>
+    <string name="expert_hint">CDS-Register aus dem Kit-Katalog lesen (Ad-hoc getPropertyAsync). Standard-Abos der App bleiben unverändert.</string>
+    <string name="expert_group">Bereich</string>
+    <string name="expert_register">Register</string>
+    <string name="expert_read">Lesen</string>
+    <string name="expert_need_auth">Zuerst mit dem Fahrzeug authentifizieren.</string>
+    <string name="expert_not_connected">Verbindungsdienst nicht bereit.</string>
+    <string name="expert_read_failed">Keine Antwort (Timeout oder unbekanntes Register).</string>
+    <string name="expert_quality">Qualität: %1$s</string>
+    <string name="expert_empty">(leer)</string>
     <string name="menu_open">Menü öffnen</string>
     <string name="wait_mybmw">Warte auf myBMW</string>
     <string name="wait_car">Warte auf BMW</string>

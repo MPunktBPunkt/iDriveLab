@@ -11,6 +11,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
@@ -23,8 +24,15 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            val dashboard by model.dashboard.collectAsStateWithLifecycle()
+            val expertMode by model.expertModeState.collectAsStateWithLifecycle()
+            val expertRead by model.expertReadState.collectAsStateWithLifecycle()
             BasicScreen(
-                model.dashboard.collectAsStateWithLifecycle().value,
+                state = dashboard,
+                expertMode = expertMode,
+                expertRead = expertRead,
+                onExpertMode = { model.setExpertMode(this, it) },
+                onExpertRead = model::readExpertProperty,
                 retry = model::retry,
                 toggleBackground = ::toggleBackground,
                 resetTrip = model::resetTripDistance,
