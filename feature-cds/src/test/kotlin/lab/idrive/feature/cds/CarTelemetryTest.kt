@@ -1,28 +1,15 @@
-package lab.idrive.basic
+package lab.idrive.feature.cds
 
-import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CdsPropertyClassification
 import lab.idrive.domain.CounterRate
 import lab.idrive.runtime.CdsEvent
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class CarTelemetryTest {
     private fun event(property: String, raw: String) =
         CdsEvent(property, raw, CdsPropertyClassification.classify(raw))
-
-    @Test
-    fun readsOnlyTheShownGroupsOnce() {
-        val properties = BasicSection.cdsProperties
-        assertEquals(CdsGroup.propertiesOf(CdsGroup.entries), properties)
-        assertEquals(22, properties.size)
-        assertTrue("driving.gear" in properties && "engine.consumption" in properties)
-        assertTrue("sensors.PDCRangeRear" in properties && "sensors.seatbelt" in properties)
-        assertEquals(BasicSection.VEHICLE, BasicSection.entries[1])
-        assertTrue(BasicSection.SETTINGS.cds.isEmpty())
-    }
 
     @Test
     fun errorsKeepTheLastReading() {

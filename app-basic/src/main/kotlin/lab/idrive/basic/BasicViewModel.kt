@@ -12,6 +12,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
+import lab.idrive.feature.cds.CarTelemetry
+import lab.idrive.feature.cds.VehicleState
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(

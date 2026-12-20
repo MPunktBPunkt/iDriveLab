@@ -21,16 +21,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import lab.idrive.domain.VehicleOccupancy
+import lab.idrive.domain.VehicleOccupancy.SeatOccupantVisual
+import lab.idrive.feature.cds.Seat
+import lab.idrive.feature.cds.VehicleState
 import kotlin.math.ceil
 import kotlin.math.cos
 import kotlin.math.sin
@@ -61,15 +65,6 @@ internal enum class DoorSlot(val key: String, @StringRes val label: Int, val lef
     DRIVER_REAR("driverRear", R.string.door_rear_left, left = true, front = false),
     PASSENGER_REAR("passengerRear", R.string.door_rear_right, left = false, front = false),
 }
-
-/** `sensors.seatbelt` key belonging to each seat; centerRear has no seat of its own. */
-internal val Seat.beltKey: String
-    get() = when (this) {
-        Seat.DRIVER -> "driverFront"
-        Seat.PASSENGER -> "passengerFront"
-        Seat.REAR_LEFT -> "driverRear"
-        Seat.REAR_RIGHT -> "passengerRear"
-    }
 
 /** Matches [R.drawable.vehicle_hero] (`docs/basic/assets/vehicle_hero_source.png`). */
 private const val HERO_ASPECT = 1086f / 1448f
@@ -153,23 +148,6 @@ private fun DrawScope.drawDoor(door: DoorSlot, deviating: Boolean) {
     drawLine(VehicleAmber, Offset(x, hingeY), end, stroke, StrokeCap.Round)
 }
 
-/** Which occupant icon to draw from raw CDS presence (codes stay unmapped). */
-internal enum class SeatOccupantVisual {
-    None,
-    BeltOpen,
-    BeltFastened,
-}
-
-/** No seat reading → empty; seat only → red belt art; seatbelt key present → green belt art. */
-internal fun seatOccupantVisual(seatCode: Int?, beltCode: Int?): SeatOccupantVisual = when {
-    seatCode == null -> SeatOccupantVisual.None
-    beltCode != null -> SeatOccupantVisual.BeltFastened
-    else -> SeatOccupantVisual.BeltOpen
-}
-
-internal fun centerRearOccupantVisual(beltCode: Int?): SeatOccupantVisual =
-    if (beltCode == null) SeatOccupantVisual.None else SeatOccupantVisual.BeltFastened
-
 private object HeroSeatLayout {
     const val FRONT_ICON_WIDTH = 0.13f
     const val REAR_ICON_WIDTH = 0.105f
@@ -241,35 +219,35 @@ private fun BoxScope.HeroLabels(state: VehicleState, tone: Color, live: Boolean)
         }
     }
     SeatOccupantIcon(
-        seatOccupantVisual(state.seatCodes[Seat.DRIVER], state.beltCodes[Seat.DRIVER.beltKey]),
+        VehicleOccupancy.occupantVisual(state.seatCodes[Seat.DRIVER], state.beltCodes[Seat.DRIVER.beltKey]),
         x = 0.44f,
         y = 0.44f,
         widthFraction = HeroSeatLayout.FRONT_ICON_WIDTH,
         live = live,
     )
     SeatOccupantIcon(
-        seatOccupantVisual(state.seatCodes[Seat.PASSENGER], state.beltCodes[Seat.PASSENGER.beltKey]),
+        VehicleOccupancy.occupantVisual(state.seatCodes[Seat.PASSENGER], state.beltCodes[Seat.PASSENGER.beltKey]),
         x = 0.56f,
         y = 0.44f,
         widthFraction = HeroSeatLayout.FRONT_ICON_WIDTH,
         live = live,
     )
     SeatOccupantIcon(
-        seatOccupantVisual(state.seatCodes[Seat.REAR_LEFT], state.beltCodes[Seat.REAR_LEFT.beltKey]),
+        VehicleOccupancy.occupantVisual(state.seatCodes[Seat.REAR_LEFT], state.beltCodes[Seat.REAR_LEFT.beltKey]),
         x = 0.40f,
         y = 0.62f,
         widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,
         live = live,
     )
     SeatOccupantIcon(
-        centerRearOccupantVisual(state.beltCodes["centerRear"]),
+        VehicleOccupancy.centerRearVisual(state.beltCodes["centerRear"]),
         x = 0.50f,
         y = 0.62f,
         widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,
         live = live,
     )
     SeatOccupantIcon(
-        seatOccupantVisual(state.seatCodes[Seat.REAR_RIGHT], state.beltCodes[Seat.REAR_RIGHT.beltKey]),
+        VehicleOccupancy.occupantVisual(state.seatCodes[Seat.REAR_RIGHT], state.beltCodes[Seat.REAR_RIGHT.beltKey]),
         x = 0.60f,
         y = 0.62f,
         widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,

@@ -1,4 +1,4 @@
-package lab.idrive.basic
+package lab.idrive.feature.cds
 
 import lab.idrive.domain.BasicCdsValues
 import lab.idrive.domain.CdsPropertyClassification.Quality
@@ -8,9 +8,7 @@ import lab.idrive.runtime.CdsEvent
 data class CarTelemetry(
     val rpm: Float? = null,
     val speedKmh: Float? = null,
-    /** CDS `driving.odometer` — total kilometers. */
     val odometerKm: Int? = null,
-    /** CDS `sensors.fuel.tanklevel` — volume in liters (not percent). */
     val tankLiters: Int? = null,
     val rangeKm: Int? = null,
     val consumption1L100: Float? = null,
@@ -20,11 +18,8 @@ data class CarTelemetry(
     val torqueNm: Float? = null,
     val accelLongitudinalMps2: Float? = null,
     val accelLateralMps2: Float? = null,
-    /** CDS `driving.gear` — raw HU code; F20 reverse measured as `2`, otherwise often `0`. */
     val gearCode: Int? = null,
-    /** CDS `engine.consumption` — raw counter reading; unit not established. */
     val consumptionRaw: Long? = null,
-    /** Rise of [consumptionRaw] per second between the last two samples. */
     val consumptionRatePerS: Float? = null,
 ) {
     val hasAny: Boolean
@@ -33,13 +28,25 @@ data class CarTelemetry(
             gpsLatitude != null || gpsLongitude != null || torqueNm != null ||
             accelLongitudinalMps2 != null || accelLateralMps2 != null ||
             gearCode != null || consumptionRaw != null
+
+    fun retainPrevious(incoming: CarTelemetry): CarTelemetry = CarTelemetry(
+        rpm = incoming.rpm ?: rpm,
+        speedKmh = incoming.speedKmh ?: speedKmh,
+        odometerKm = incoming.odometerKm ?: odometerKm,
+        tankLiters = incoming.tankLiters ?: tankLiters,
+        rangeKm = incoming.rangeKm ?: rangeKm,
+        consumption1L100 = incoming.consumption1L100 ?: consumption1L100,
+        consumption2L100 = incoming.consumption2L100 ?: consumption2L100,
+        gpsLatitude = incoming.gpsLatitude ?: gpsLatitude,
+        gpsLongitude = incoming.gpsLongitude ?: gpsLongitude,
+        torqueNm = incoming.torqueNm ?: torqueNm,
+        accelLongitudinalMps2 = incoming.accelLongitudinalMps2 ?: accelLongitudinalMps2,
+        accelLateralMps2 = incoming.accelLateralMps2 ?: accelLateralMps2,
+        gearCode = incoming.gearCode ?: gearCode,
+        consumptionRaw = incoming.consumptionRaw ?: consumptionRaw,
+    )
 }
 
-/**
- * Applies one CDS change. Only [Quality.VALUE] payloads count: error, empty and
- * sentinel (-1/255) payloads change nothing, and a field the decoder cannot read
- * keeps its last value.
- */
 fun CarTelemetry.withCdsEvent(event: CdsEvent, consumptionRate: CounterRate, nowMs: Long): CarTelemetry {
     if (event.quality != Quality.VALUE) return this
     return withDrivingValue(event.property, event.raw)
@@ -47,7 +54,6 @@ fun CarTelemetry.withCdsEvent(event: CdsEvent, consumptionRate: CounterRate, now
         ?: this
 }
 
-/** Null when [property] is not a driving or position value. */
 private fun CarTelemetry.withDrivingValue(property: String, raw: String): CarTelemetry? = when (property) {
     "engine.RPMSpeed" -> copy(rpm = BasicCdsValues.rpm(raw) ?: rpm)
     "driving.speedActual" -> copy(speedKmh = BasicCdsValues.speedKmh(raw) ?: speedKmh)
@@ -71,7 +77,6 @@ private fun CarTelemetry.withDrivingValue(property: String, raw: String): CarTel
     else -> null
 }
 
-/** Null when [property] is not a fuel value. */
 private fun CarTelemetry.withFuelValue(
     property: String,
     raw: String,

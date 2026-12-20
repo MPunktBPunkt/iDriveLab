@@ -2,7 +2,8 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Aktueller Stand (Dez. 2026):** App **0.1.27** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ).
+**Aktueller Stand (Dez. 2026):** App **0.1.28** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
+[Changelog](CHANGELOG.md), [Backlog](BACKLOG.md), [Release-Checkliste](RELEASE-CHECKLIST.md).
 myBMW-Tunnel (Accessory-first), Etch-SAS (`MyBmwTunnelSas`), **22** CDS-Properties in
 acht Gruppen, drei Drawer-Tabs (**Fahrt** / **Fahrzeug** / **Einstellungen**), Debug-SFTP
 (Theme + Diagnose-Upload). Gradle-Modul **`:idrive-runtime`** teilt Tunnel, Etch-Reader und
@@ -36,6 +37,8 @@ ausgelieferte MVP). Lab-App-Stand siehe [docs/README.md](../README.md).
 | [CONNECTION-REUSE.md](CONNECTION-REUSE.md) | Ist der Verbindungsanteil heute wiederverwendbar? |
 | [MODULE-GRAPH.md](MODULE-GRAPH.md) | Soll-Module, Grenzen, Abhängigkeiten |
 | [ROADMAP.md](ROADMAP.md) | Phasen von Jetzt → extrahierter Core → Basic-App → Plugins |
+| [RUNTIME-API.md](RUNTIME-API.md) | `IdriveConnection`, `:feature-cds` Reducer |
+| [BACKLOG.md](BACKLOG.md) | Priorisierte Produkt- und Baukasten-Maßnahmen |
 
 Normative Technik der bestehenden App: [../DEVELOPER-ARCHITECTURE.md](../DEVELOPER-ARCHITECTURE.md), SAS [../DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md), Transport [../LAB-TRANSPORT-TUNNEL.md](../LAB-TRANSPORT-TUNNEL.md).
 

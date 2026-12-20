@@ -1,5 +1,8 @@
 package lab.idrive.basic
 
+import lab.idrive.feature.cds.Seat
+import lab.idrive.feature.cds.VehicleState
+
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column

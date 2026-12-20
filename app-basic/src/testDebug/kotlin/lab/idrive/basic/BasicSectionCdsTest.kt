@@ -1,0 +1,19 @@
+package lab.idrive.basic
+
+import lab.idrive.domain.CdsGroup
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class BasicSectionCdsTest {
+    @Test
+    fun readsOnlyTheShownGroupsOnce() {
+        val properties = BasicSection.cdsProperties
+        assertEquals(CdsGroup.propertiesOf(CdsGroup.entries), properties)
+        assertEquals(22, properties.size)
+        assertTrue("driving.gear" in properties && "engine.consumption" in properties)
+        assertTrue("sensors.PDCRangeRear" in properties && "sensors.seatbelt" in properties)
+        assertEquals(BasicSection.VEHICLE, BasicSection.entries[1])
+        assertTrue(BasicSection.SETTINGS.cds.isEmpty())
+    }
+}

@@ -1,0 +1,22 @@
+# iDrive Basic — Changelog (Debug / Lab-Dist)
+
+Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
+0.1.x-Zeilen; vollständige Git-Historie auf `main`.
+
+## 0.1.28 (unreleased)
+
+- **Baukasten:** Neues Modul `:feature-cds` mit `CarTelemetry`/`VehicleState`-Reducern; Basic-App dünner.
+- **Produkt:** Sitz-Icons nur bei Belegung (vorläufig F20: Code `0` leer, `4` belegt); Gurt `1` = angelegt.
+- **Doku/Betrieb:** BACKLOG, RELEASE-CHECKLIST, Feldmessplan-Vorlage, RUNTIME-API; CI-Tests für Runtime/CDS.
+
+## 0.1.27
+
+- Drawable-Quellen unter `docs/basic/assets/`, Doku auf 0.1.27, Sitz-PNGs auf Fahrzeug-Tab (PR #10).
+
+## 0.1.26
+
+- TunnelLoop Accessory-first, Foreground während CONNECTING, `no_port`-Semantik.
+
+## 0.1.25 / 0.1.24
+
+- PNG-Zifferblätter, `vehicle_hero` Bitmap Fahrzeug-Tab.

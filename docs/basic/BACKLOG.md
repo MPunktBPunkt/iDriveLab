@@ -1,0 +1,47 @@
+# iDrive Basic — priorisierte Maßnahmen (ab 0.1.28)
+
+Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
+Status: **erledigt** | **teilweise** | **offen**.
+
+## 1. Produkt & Datenqualität
+
+| Prio | Maßnahme | Status | Anker im Repo |
+|------|----------|--------|----------------|
+| 1 | Feldmessplan Rohcodes (Türen, Sitze, PDC, Gang) | offen | [Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-vehicle-codes.md), Messplan in DEVELOPER-BASIC |
+| 1 | Sitz/Gurt-Grafik: Belegung vs. leer | **teilweise** | `domain/VehicleOccupancy.kt` (F20: 0 leer, 4 belegt, Gurt 1 = angelegt) |
+| 1 | Verbrauch/Gang Klartext nach Feldbeweis | offen | `DriveGauges`, `BasicCdsValues` |
+| 2 | Occupant-PNGs verkleinern / vereinfachen | offen | `docs/basic/assets/seat_occupant_*` |
+
+## 2. Stabilität & Testbarkeit
+
+| Prio | Maßnahme | Status | Anker |
+|------|----------|--------|--------|
+| 2 | JVM/Runtime-Tests in CI | **teilweise** | `.github/workflows/android.yml` → `runtime-cds-tests` |
+| 2 | 7T + iDriveSim vor Dist | offen | [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md), `scripts/lab-basic-idrivesim-verify.sh` |
+| 2 | F20-Smoke pro relevanter 0.1.x | offen | `basic-status/`, Lab-Resultat nach Vorlage |
+| 2 | Mapper-Tests | **teilweise** | `:domain`, `:feature-cds:test`, `VehicleOccupancyTest` |
+
+## 3. Architektur (Baukasten)
+
+| Prio | Maßnahme | Status | Anker |
+|------|----------|--------|--------|
+| 3 | `:feature-cds` | **teilweise** | `feature-cds/` — `CarTelemetry`, `VehicleState` Reducer |
+| 4 | `:idrive-auth-sas` | offen | `MyBmwTunnelSas`, `OemSecurityBridge` noch in runtime |
+| 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md) |
+| 5 | Lab → `:idrive-runtime` | offen | `ConsoleViewModel` |
+
+## 4. Betrieb
+
+| Prio | Maßnahme | Status |
+|------|----------|--------|
+| — | `publishBasicDist` + Changelog | [CHANGELOG](CHANGELOG.md) |
+| — | DATENSCHUTZ vs. Diagnose-JSON | bei neuen `cds/*`-Tags prüfen |
+| — | Play / OEM-Client | Roadmap Phase 2/Release |
+
+## Empfohlene Reihenfolge (unverändert)
+
+1. Feld-Messplan → Mapper in `:domain`
+2. Sim-/F20-Smoke (Checkliste + CI-Hilfen)
+3. `:feature-cds` ausbauen (weitere Reducer, öffentliche API)
+4. Auth-Modul + Runtime-Verträge
+5. Lab an Runtime

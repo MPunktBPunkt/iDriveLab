@@ -1,6 +1,8 @@
 # Soll-Modulgraph (Baukasten)
 
-Ausgangslage Gradle heute: `:protocol`, `:domain`, `:session`, `:capture`, `:app`.
+Ausgangslage Gradle heute: `:protocol`, `:domain`, `:session`, `:capture`, `:app`,
+`:idrive-runtime`, `:feature-cds`, `:app-basic` (mit SDK). Soll-Modul `:feature-cds` ist angelegt
+(Reducer); RHMI/Research noch offen.
 
 Zielbild (Namen diskutierbar — hier ein konsistenter Vorschlag):
 

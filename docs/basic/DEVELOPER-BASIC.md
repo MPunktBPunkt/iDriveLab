@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.27 – Entwicklerhandbuch
+# iDrive Basic 0.1.28 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -58,6 +58,9 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   darüber genau die angefragten Properties. Nichts davon kennt Basic-Anzeigen. Lab und Basic teilen
   die Portliste `MyBmwTunnelPorts` und die Paketsichtbarkeit; das Lab-ViewModel
   mit seinen Diagnosefunktionen ist nicht Teil von Basic.
+- [feature-cds](../../feature-cds/src/main/kotlin/lab/idrive/feature/cds/) enthält CDS-Reducer
+  (`CarTelemetry`, `VehicleState`) ohne Compose — erste Baukasten-Schicht für zweite Apps;
+  Vertrag: [RUNTIME-API.md](RUNTIME-API.md).
 - `:capture` stellt transitiv `:protocol`, `:session` und `:domain` bereit.
   Das sind Bausteine, keine automatisch laufenden Dienste. Basic legt keine
   `RecordingSession` an. Keine zweite Socket-Leseschleife aus einer UI starten.
@@ -198,7 +201,7 @@ und einmal `cds_getPropertyAsync`, 60 ms Abstand. Diese F20-Werte stehen in `Cds
 Namen ohne Katalog-Ident werden übersprungen (`cds/unknown_property`). Ohne Handle wird bis
 zum Verbindungsende nur gelesen; ein neuer Versuch kommt erst mit der nächsten Verbindung.
 
-`CarTelemetry.withCdsEvent` in `app-basic` übernimmt nur Ereignisse der Klasse `VALUE`.
+`CarTelemetry.withCdsEvent` in `:feature-cds` übernimmt nur Ereignisse der Klasse `VALUE`.
 Fehlerobjekte, leere Werte und Sentinels (-1/255) ändern nichts; ein nicht lesbares Feld
 behält seinen letzten Wert. Bei Linkverlust bleiben die letzten Werte sichtbar, nur die
 Zählerrate wird gelöscht. Decoder liegen in
@@ -229,10 +232,10 @@ Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb g
 - Türen und Kofferraum: `0` ist der in allen Fahrten gemessene Ruhewert. Jeder andere Code
   wird in Amber hervorgehoben und als „Code N“ angezeigt — das heißt **nicht** „offen“.
 - Sitze und Gurte: PNG-Figuren `seat_occupant_belt_open` / `seat_occupant_belt_fastened`
-  (Quellen in `docs/basic/assets/`, Logik `seatOccupantVisual` in `VehicleCanvas.kt`):
-  ohne Sitz-CDS leer, nur `seatOccupied*` → offener Gurt, zusätzlich `seatbelt`-Key →
-  angelegter Gurt; Mitte hinten nur über `centerRear`. Rohcodes weiterhin in der Karte
-  „Sitzbelegung & Gurte“.
+  (Quellen in `docs/basic/assets/`, Logik `VehicleOccupancy` in `:domain`):
+  Icon nur bei vorläufiger Belegung (F20: Code `0` leer, `4` belegt); Gurt Code `1` = angelegt.
+  Mitte hinten nur über `centerRear`. Rohcodes weiterhin in der Karte „Sitzbelegung & Gurte“.
+  Feldmessplan: [Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-vehicle-codes.md).
 - `PDCStatus` (gemessen `1`, `2`) und übrige Sensoren wie zuvor.
 - PDC: sechs Segmente je Seite; `254` wurde ohne Hindernis gemeldet und gilt als frei.
   Kleinere Rohwerte erleuchten mehr Ringe (`ringsFor`); angezeigt wird der kleinste Rohwert
