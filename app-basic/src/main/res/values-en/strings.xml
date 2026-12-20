@@ -12,6 +12,14 @@
     <string name="expert_read_failed">No response (timeout or unknown property).</string>
     <string name="expert_quality">Quality: %1$s</string>
     <string name="expert_empty">(empty)</string>
+    <string name="expert_mode_single">Single</string>
+    <string name="expert_mode_interval">Interval</string>
+    <string name="expert_interval_ms">Interval (ms)</string>
+    <string name="expert_start_watch">Start watch</string>
+    <string name="expert_stop_watch">Stop watch</string>
+    <string name="expert_chart_waiting">Need at least two numeric samples for the chart …</string>
+    <string name="expert_chart_range">Scale: %1$s … %2$s</string>
+    <string name="expert_scalar">Scalar (chart): %1$s</string>
     <string name="menu_open">Open menu</string>
     <string name="wait_mybmw">Waiting for myBMW</string>
     <string name="wait_car">Waiting for BMW</string>

@@ -76,8 +76,8 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         R.drawable.ic_car,
         setOf(CdsGroup.PARKING, CdsGroup.OPENINGS, CdsGroup.OCCUPANCY, CdsGroup.CLIMATE),
     ),
-    SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
     EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
+    SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
     ;
 
     companion object {
@@ -96,7 +96,9 @@ fun BasicScreen(
     expertMode: Boolean,
     expertRead: ExpertCdsReadState,
     onExpertMode: (Boolean) -> Unit,
-    onExpertRead: (String) -> Unit,
+    onExpertReadOnce: (String) -> Unit,
+    onExpertStartWatch: (String, Long) -> Unit,
+    onExpertStopWatch: () -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -133,7 +135,9 @@ fun BasicScreen(
                 expertMode = expertMode,
                 expertRead = expertRead,
                 onExpertMode = onExpertMode,
-                onExpertRead = onExpertRead,
+                onExpertReadOnce = onExpertReadOnce,
+                onExpertStartWatch = onExpertStartWatch,
+                onExpertStopWatch = onExpertStopWatch,
                 retry = retry,
                 toggleBackground = toggleBackground,
                 resetTrip = resetTrip,
@@ -171,7 +175,9 @@ private fun BasicMainScaffold(
     expertMode: Boolean,
     expertRead: ExpertCdsReadState,
     onExpertMode: (Boolean) -> Unit,
-    onExpertRead: (String) -> Unit,
+    onExpertReadOnce: (String) -> Unit,
+    onExpertStartWatch: (String, Long) -> Unit,
+    onExpertStopWatch: () -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -187,7 +193,13 @@ private fun BasicMainScaffold(
                 BasicAppHeader(state, section, onMenuClick)
                 when (section) {
                     BasicSection.SETTINGS -> SettingsBody(state, expertMode, onAccent, onExpertMode)
-                    BasicSection.EXPERT -> ExpertPanel(state.authenticated, expertRead, onExpertRead)
+                    BasicSection.EXPERT -> ExpertPanel(
+                        authenticated = state.authenticated,
+                        readState = expertRead,
+                        onReadOnce = onExpertReadOnce,
+                        onStartWatch = onExpertStartWatch,
+                        onStopWatch = onExpertStopWatch,
+                    )
                     BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
                     BasicSection.VEHICLE -> {
                         VehicleBody(state.vehicle, accent.color, live = state.authenticated)

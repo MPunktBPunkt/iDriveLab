@@ -13,6 +13,14 @@
     <string name="expert_read_failed">Keine Antwort (Timeout oder unbekanntes Register).</string>
     <string name="expert_quality">Qualität: %1$s</string>
     <string name="expert_empty">(leer)</string>
+    <string name="expert_mode_single">Einzel</string>
+    <string name="expert_mode_interval">Intervall</string>
+    <string name="expert_interval_ms">Intervall (ms)</string>
+    <string name="expert_start_watch">Beobachtung starten</string>
+    <string name="expert_stop_watch">Beobachtung stoppen</string>
+    <string name="expert_chart_waiting">Mindestens zwei Messpunkte mit Zahl für die Kurve …</string>
+    <string name="expert_chart_range">Skala: %1$s … %2$s</string>
+    <string name="expert_scalar">Skalar (Kurve): %1$s</string>
     <string name="menu_open">Menü öffnen</string>
     <string name="wait_mybmw">Warte auf myBMW</string>
     <string name="wait_car">Warte auf BMW</string>

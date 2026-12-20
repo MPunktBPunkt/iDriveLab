@@ -7,9 +7,12 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -46,28 +49,81 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private val expertMode = MutableStateFlow(false)
     val expertModeState = expertMode.asStateFlow()
     private var subscription: Job? = null
+    private var expertWatchJob: Job? = null
     private var boundContext: Context? = null
     private var service: CarService? = null
+
+    private companion object {
+        const val EXPERT_MAX_SAMPLES = 180
+    }
 
     fun setExpertMode(context: Context, enabled: Boolean) {
         expertMode.value = enabled
         BasicPrefs.setExpertMode(context, enabled)
     }
 
-    fun readExpertProperty(propertyName: String) {
+    fun readExpertPropertyOnce(propertyName: String) {
+        val service = service ?: run {
+            expertRead.value = expertRead.value.copy(errorRes = R.string.expert_not_connected, busy = false)
+            return
+        }
+        viewModelScope.launch {
+            expertRead.value = expertRead.value.copy(busy = true, errorRes = null)
+            val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyName) }
+            expertRead.value = when {
+                event != null -> expertRead.value.copy(busy = false, last = event, errorRes = null)
+                snapshot.value.authenticated -> expertRead.value.copy(busy = false, errorRes = R.string.expert_read_failed)
+                else -> expertRead.value.copy(busy = false, errorRes = R.string.expert_need_auth)
+            }
+        }
+    }
+
+    fun startExpertWatch(propertyName: String, intervalMs: Long) {
+        stopExpertWatch()
         val service = service ?: run {
             expertRead.value = ExpertCdsReadState(errorRes = R.string.expert_not_connected)
             return
         }
-        viewModelScope.launch {
-            expertRead.value = ExpertCdsReadState(busy = true)
-            val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyName) }
-            expertRead.value = when {
-                event != null -> ExpertCdsReadState(last = event)
-                snapshot.value.authenticated -> ExpertCdsReadState(errorRes = R.string.expert_read_failed)
-                else -> ExpertCdsReadState(errorRes = R.string.expert_need_auth)
+        if (!snapshot.value.authenticated) {
+            expertRead.value = ExpertCdsReadState(errorRes = R.string.expert_need_auth)
+            return
+        }
+        val startedAt = System.currentTimeMillis()
+        expertRead.value = ExpertCdsReadState(watching = true, samples = emptyList(), errorRes = null)
+        expertWatchJob = viewModelScope.launch {
+            try {
+                while (isActive) {
+                    val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyName) }
+                    if (event == null) {
+                        expertRead.value = expertRead.value.copy(
+                            watching = false,
+                            errorRes = R.string.expert_read_failed,
+                        )
+                        break
+                    }
+                    val point = ExpertChartPoint(
+                        elapsedMs = System.currentTimeMillis() - startedAt,
+                        numeric = ExpertCdsScalar.firstNumber(event.raw),
+                    )
+                    val nextSamples = (expertRead.value.samples + point).takeLast(EXPERT_MAX_SAMPLES)
+                    expertRead.value = expertRead.value.copy(
+                        busy = false,
+                        last = event,
+                        samples = nextSamples,
+                        errorRes = null,
+                    )
+                    delay(intervalMs)
+                }
+            } catch (_: CancellationException) {
+                expertRead.value = expertRead.value.copy(watching = false)
             }
         }
+    }
+
+    fun stopExpertWatch() {
+        expertWatchJob?.cancel()
+        expertWatchJob = null
+        expertRead.value = expertRead.value.copy(watching = false, busy = false)
     }
 
     fun bind(context: Context) {
@@ -86,8 +142,6 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         boundContext = null
         observe(null)
     }
-
-    override fun onCleared() = unbind()
 
     override fun onServiceConnected(name: ComponentName, binder: IBinder) {
         if (boundContext != null) observe((binder as CarService.LocalBinder).service)

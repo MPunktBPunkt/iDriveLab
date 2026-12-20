@@ -13,7 +13,7 @@ class BasicSectionCdsTest {
         assertEquals(22, properties.size)
         assertTrue("driving.gear" in properties && "engine.consumption" in properties)
         assertTrue("sensors.PDCRangeRear" in properties && "sensors.seatbelt" in properties)
-        assertEquals(BasicSection.VEHICLE, BasicSection.entries[1])
+        assertEquals(BasicSection.SETTINGS, BasicSection.entries.last())
         assertTrue(BasicSection.SETTINGS.cds.isEmpty())
         assertTrue(BasicSection.EXPERT.cds.isEmpty())
     }
