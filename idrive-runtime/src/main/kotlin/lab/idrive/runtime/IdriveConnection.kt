@@ -20,6 +20,7 @@ class IdriveConnection(
     context: Context,
     cdsProperties: Set<String>,
     cdsPolicy: CdsPolicy = CdsPolicy.F20,
+    options: ConnectionOptions = ConnectionOptions(),
 ) {
     private val application = context.applicationContext
     private val events = MutableSharedFlow<CdsEvent>(extraBufferCapacity = 64)
@@ -28,6 +29,9 @@ class IdriveConnection(
         myBmwAvailable = { application.packageManager.myBmwInstalled() },
         login = application as? MyBmwLogin,
         tunnelAnnouncement = { carAccessory.announcement.value },
+        retryMs = options.retryMs,
+        connectTimeoutMs = options.connectTimeoutMs,
+        loginTimeoutMs = options.loginTimeoutMs,
         session = { session ->
             if (cdsProperties.isNotEmpty()) {
                 CdsClient(session, cdsPolicy).subscribe(cdsProperties).collect { events.emit(it) }

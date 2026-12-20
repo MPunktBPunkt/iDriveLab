@@ -1,9 +1,9 @@
 # Verbindungsanteil — Wiederverwendbarkeit
 
-**Kurz (Dez. 2026):** iDrive Basic nutzt bereits **`:idrive-runtime`** (`IdriveConnection`,
-`TunnelLoop`, `MyBmwTunnelSas`, `CdsClient`). iDriveLab (**0.4.13**) hängt Transport und SAS
-weiterhin vor allem an **`ConsoleViewModel`** und **`:app`** — unten beschriebenes
-Schichtenmodell für den Lab-Monolithen (Ist-Analyse **0.4.2**, noch zutreffend für `:app`).
+**Kurz (Dez. 2026):** iDrive Basic nutzt **`:idrive-runtime`** + **`:feature-cds`** +
+**`:idrive-auth-sas`** (`OemSecurityBridge`). Lab (**0.4.13**) importiert `lab.idrive.security`
+transitiv über `:idrive-runtime`, hält aber Transport/SAS-UI im **`ConsoleViewModel`** —
+Schichtendiagramm unten = Lab-Monolith (**0.4.2**). Modul-Karte: [MODULES-IST.md](MODULES-IST.md).
 
 ## Schichtenmodell
 

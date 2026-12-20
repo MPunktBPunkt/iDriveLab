@@ -1,0 +1,79 @@
+# Gradle-Module — Ist-Stand (Baukasten)
+
+Stand **0.1.28+** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
+
+## Übersicht
+
+```mermaid
+flowchart LR
+  subgraph jvm[JVM]
+    protocol[:protocol]
+    domain[:domain]
+    session[:session]
+    capture[:capture]
+  end
+  auth[:idrive-auth-sas]
+  runtime[:idrive-runtime]
+  cds[:feature-cds]
+  basic[:app-basic]
+  lab[:app]
+
+  domain --> protocol
+  capture --> protocol
+  session --> domain
+  runtime --> auth
+  runtime --> capture
+  cds --> runtime
+  cds --> domain
+  basic --> cds
+  basic --> runtime
+  lab --> runtime
+```
+
+## Steckbriefe (was heute drin ist)
+
+### JVM
+
+| Modul | Inhalt |
+|-------|--------|
+| `:domain` | Typen, `CdsGroup`, `BasicCdsValues`, `VehicleCdsValues`, `VehicleOccupancy`, Probe |
+| `:protocol` | BCL/Etch, `MenuCalls`, RHMI-Builder |
+| `:session` | Session-Dateien |
+| `:capture` | Byte-Pipeline zu Events |
+
+### Android
+
+| Modul | Paket(e) | Inhalt |
+|-------|----------|--------|
+| `:idrive-auth-sas` | `lab.idrive.security` | `OemSecurityBridge`, Zertifikat-Wire, Strategien, PEM/P7B-Hilfen |
+| `:idrive-runtime` | `lab.idrive.runtime`, `lab.idrive.console.link` | `IdriveConnection`, `TunnelLoop`, `CdsClient`, `MyBmwTunnelSas`, `ConnectionDiagLog`, `BasicTripMeter` |
+| `:feature-cds` | `lab.idrive.feature.cds` | `CarTelemetry`, `VehicleState`, `CdsDashboard` + Reducer |
+| `:app-basic` | `lab.idrive.basic` | Compose-UI, `CarService`, Dist `publishBasicDist` |
+| `:app` | `lab.idrive.console` | iDriveLab (`ConsoleViewModel`, RHMI, SFTP, …) |
+
+### Abhängigkeiten (Konsument)
+
+| App / Lib | `implementation` typisch |
+|-----------|---------------------------|
+| Neue Minimal-App | `:idrive-runtime` + `:feature-cds` |
+| Nur SAS/Zertifikat testen | `:idrive-auth-sas` |
+| Lab | `:capture` + `:idrive-runtime` (+ heute noch viel in `:app`) |
+
+## Grenzen (noch nicht extrahiert)
+
+| Fähigkeit | Heute |
+|-----------|--------|
+| RHMI, voller CDS-Katalog | `:app` / iDriveLab |
+| SFTP, Lab-Intents | `:app` debug |
+| RFCOMM Transport | `:app` `RfcommLink` |
+| `LinkCoordinator` einheitlich Lab+Basic | offen — Lab nutzt eigenes `TcpTunnelLink` in ViewModel |
+
+## Namespace-Regel
+
+- **Protokoll & Decoder:** `lab.idrive.domain` / `lab.idrive.protocol`
+- **Verbindung:** `lab.idrive.runtime`
+- **OEM-SAS:** `lab.idrive.security` (Modul `:idrive-auth-sas`)
+- **CDS-UI-Zustand ohne Compose:** `lab.idrive.feature.cds`
+- **Lab-only:** `lab.idrive.console.*`
+
+Neue öffentliche APIs zuerst in Runtime/Feature stabilisieren, dann Lab umhängen (siehe [ROADMAP](ROADMAP.md)).

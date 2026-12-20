@@ -3,7 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
-## 0.1.28 (unreleased)
+## 0.1.29 (unreleased)
+
+- **Baukasten:** Modul `:idrive-auth-sas` (`lab.idrive.security`); `ConnectionOptions` an `IdriveConnection`.
+- **feature-cds:** `CdsDashboard` / `CdsDashboardReducer` als kombinierte API.
+- **Doku:** [BAUKASTEN.md](BAUKASTEN.md), [MODULES-IST.md](MODULES-IST.md), Modul-READMEs; `scripts/check-basic-release.sh`.
+
+## 0.1.28
 
 - **Baukasten:** Neues Modul `:feature-cds` mit `CarTelemetry`/`VehicleState`-Reducern; Basic-App dünner.
 - **Produkt:** Sitz-Icons nur bei Belegung (vorläufig F20: Code `0` leer, `4` belegt); Gurt `1` = angelegt.

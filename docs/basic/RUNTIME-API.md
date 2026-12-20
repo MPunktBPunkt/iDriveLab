@@ -5,7 +5,7 @@ Reducer für Anzeige-Daten in `:feature-cds`.
 
 ## `:idrive-runtime`
 
-### `IdriveConnection(context, cdsProperties, cdsPolicy = CdsPolicy.F20)`
+### `IdriveConnection(context, cdsProperties, cdsPolicy = CdsPolicy.F20, options = ConnectionOptions())`
 
 | Element | Semantik |
 |---------|----------|
@@ -13,6 +13,14 @@ Reducer für Anzeige-Daten in `:feature-cds`.
 | `cdsEvents: SharedFlow<CdsEvent>` | Nur Properties aus `cdsProperties`; kein Replay nach Reconnect |
 | `run()` | Ein Lauf; Abbruch durch Coroutine-Cancel |
 | `MyBmwLogin` | App muss `Application` implementieren; sonst kein Schreiben auf dem Tunnel |
+
+### `ConnectionOptions`
+
+| Feld | Default | Bedeutung |
+|------|---------|-----------|
+| `retryMs` | 3000 | Pause in `WAITING_CAR` / nach Fehler |
+| `connectTimeoutMs` | 2500 | TCP-Pro Port bei Tunnel-Scan |
+| `loginTimeoutMs` | 15000 | SAS-Budget pro Versuch |
 
 **Tunnel:** `CarAccessoryListener` zuerst, sonst `127.0.0.1` Ports 4004–4008 (`MyBmwTunnelPorts`).
 
@@ -30,9 +38,18 @@ Abbestellen einzelner Namen (HU-Aufruf nicht belegt).
 |-----|--------|
 | `CarTelemetry` + `withCdsEvent` | Fahrt-Tab (Drehzahl, Tank, Gang-Rohcode, Verbrauchszähler, …) |
 | `VehicleState` + `withCdsEvent` | Fahrzeug-Tab (Türen, PDC, Sitze, Gurte, Temperatur) |
+| `CdsDashboard` + `CdsDashboardReducer` | Beide Tabs in einem Schritt (`reduce(state, event)`) |
 
-Neue App: `implementation(project(":feature-cds"))`, Property-Liste wie `BasicSection.cdsProperties`,
-dann `combine(connection.cdsEvents, …) { withCdsEvent }`.
+Neue App: siehe [BAUKASTEN.md](BAUKASTEN.md). Modul-README: [`feature-cds/README.md`](../../feature-cds/README.md).
+
+## `:idrive-auth-sas`
+
+| Typ | Rolle |
+|-----|--------|
+| `OemSecurityBridge` | OEM `signChallenge`, P7B-Material, Diagnose |
+| `CertStrategy`, `WireQueuePlanner` | vor allem iDriveLab; von Bridge genutzt |
+
+`MyBmwTunnelSas` (`:idrive-runtime`) delegiert an die Bridge. Modul-README: [`idrive-auth-sas/README.md`](../../idrive-auth-sas/README.md).
 
 ## `:domain`
 
@@ -41,8 +58,8 @@ dann `combine(connection.cdsEvents, …) { withCdsEvent }`.
 
 ## Geplant (nicht implementiert)
 
-- `ConnectOptions` statt impliziter Flags
-- `:idrive-auth-sas` mit SAS-Events
+- SAS-Events als Flow (`SasAuthListener`)
 - Property-Unsubscribe
+- Lab-Transport über dieselbe `IdriveConnection`
 
 Siehe [BACKLOG](BACKLOG.md) und [ROADMAP](ROADMAP.md).

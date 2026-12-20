@@ -1,4 +1,4 @@
-# iDrive Basic — priorisierte Maßnahmen (ab 0.1.28)
+# iDrive Basic — priorisierte Maßnahmen (ab 0.1.29)
 
 Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
 Status: **erledigt** | **teilweise** | **offen**.
@@ -25,9 +25,10 @@ Status: **erledigt** | **teilweise** | **offen**.
 
 | Prio | Maßnahme | Status | Anker |
 |------|----------|--------|--------|
-| 3 | `:feature-cds` | **teilweise** | `feature-cds/` — `CarTelemetry`, `VehicleState` Reducer |
-| 4 | `:idrive-auth-sas` | offen | `MyBmwTunnelSas`, `OemSecurityBridge` noch in runtime |
-| 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md) |
+| 3 | `:feature-cds` | **teilweise** | `CdsDashboard`, Reducer, README |
+| 4 | `:idrive-auth-sas` | **erledigt** | `lab.idrive.security` extrahiert; `MyBmwTunnelSas` in runtime |
+| 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md), `ConnectionOptions` |
+| 4 | Baukasten-Doku | **teilweise** | [BAUKASTEN.md](BAUKASTEN.md), [MODULES-IST.md](MODULES-IST.md) |
 | 5 | Lab → `:idrive-runtime` | offen | `ConsoleViewModel` |
 
 ## 4. Betrieb

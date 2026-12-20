@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.28 – Entwicklerhandbuch
+# iDrive Basic 0.1.29 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -58,9 +58,12 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   darüber genau die angefragten Properties. Nichts davon kennt Basic-Anzeigen. Lab und Basic teilen
   die Portliste `MyBmwTunnelPorts` und die Paketsichtbarkeit; das Lab-ViewModel
   mit seinen Diagnosefunktionen ist nicht Teil von Basic.
-- [feature-cds](../../feature-cds/src/main/kotlin/lab/idrive/feature/cds/) enthält CDS-Reducer
-  (`CarTelemetry`, `VehicleState`) ohne Compose — erste Baukasten-Schicht für zweite Apps;
-  Vertrag: [RUNTIME-API.md](RUNTIME-API.md).
+- [idrive-auth-sas](../../idrive-auth-sas/src/main/kotlin/lab/idrive/security/) — OEM
+  `OemSecurityBridge`, Zertifikatsstrategien; kein Tunnel.
+- [feature-cds](../../feature-cds/src/main/kotlin/lab/idrive/feature/cds/) — CDS-Reducer
+  (`CarTelemetry`, `VehicleState`, `CdsDashboard`) ohne Compose.
+- Neue Apps: [BAUKASTEN.md](BAUKASTEN.md), Module: [MODULES-IST.md](MODULES-IST.md),
+  API: [RUNTIME-API.md](RUNTIME-API.md).
 - `:capture` stellt transitiv `:protocol`, `:session` und `:domain` bereit.
   Das sind Bausteine, keine automatisch laufenden Dienste. Basic legt keine
   `RecordingSession` an. Keine zweite Socket-Leseschleife aus einer UI starten.

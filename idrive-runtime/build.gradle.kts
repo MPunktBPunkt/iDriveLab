@@ -30,10 +30,10 @@ tasks.withType<Test>().configureEach {
 }
 
 dependencies {
+    api(project(":idrive-auth-sas"))
     api(project(":capture"))
     api(libs.kotlinx.coroutines.android)
     implementation(libs.androidx.core.ktx)
-    implementation(libs.bouncycastle.bcmail)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
 }

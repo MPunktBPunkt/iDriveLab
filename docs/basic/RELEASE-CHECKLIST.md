@@ -5,9 +5,7 @@ Vor `publishBasicDist` und **iDrive Basic holen** auf dem Lab-Phone.
 ## Automatisiert (CI / lokal)
 
 ```bash
-python3 scripts/test_basic_contract.py
-python3 scripts/test_cds_reference.py
-./gradlew :domain:test :idrive-runtime:test :feature-cds:test :app-basic:testDebugUnitTest
+./scripts/check-basic-release.sh
 ```
 
 Optional Grafik-Sync nach Asset-Änderung:
