@@ -96,7 +96,7 @@ fun VehicleHero(state: VehicleState, accent: Color, live: Boolean, modifier: Mod
                     drawDoor(door, deviating = code != null && code != VehicleState.RESTING_CODE)
                 }
             }
-            HeroLabels(state, tone)
+            HeroLabels(state, tone, live)
         }
     }
 }
@@ -153,18 +153,61 @@ private fun DrawScope.drawDoor(door: DoorSlot, deviating: Boolean) {
     drawLine(VehicleAmber, Offset(x, hingeY), end, stroke, StrokeCap.Round)
 }
 
-private fun seatCenter(seat: Seat): Offset = when (seat) {
-    Seat.DRIVER -> Offset(0.44f, 0.44f)
-    Seat.PASSENGER -> Offset(0.56f, 0.44f)
-    Seat.REAR_LEFT -> Offset(0.44f, 0.6f)
-    Seat.REAR_RIGHT -> Offset(0.56f, 0.6f)
+/** Which occupant icon to draw from raw CDS presence (codes stay unmapped). */
+internal enum class SeatOccupantVisual {
+    None,
+    BeltOpen,
+    BeltFastened,
+}
+
+/** No seat reading → empty; seat only → red belt art; seatbelt key present → green belt art. */
+internal fun seatOccupantVisual(seatCode: Int?, beltCode: Int?): SeatOccupantVisual = when {
+    seatCode == null -> SeatOccupantVisual.None
+    beltCode != null -> SeatOccupantVisual.BeltFastened
+    else -> SeatOccupantVisual.BeltOpen
+}
+
+internal fun centerRearOccupantVisual(beltCode: Int?): SeatOccupantVisual =
+    if (beltCode == null) SeatOccupantVisual.None else SeatOccupantVisual.BeltFastened
+
+private object HeroSeatLayout {
+    const val FRONT_ICON_WIDTH = 0.13f
+    const val REAR_ICON_WIDTH = 0.105f
 }
 
 /** Converts a fraction of the canvas into a [BiasAlignment]. */
 private fun at(x: Float, y: Float) = BiasAlignment(x * 2f - 1f, y * 2f - 1f)
 
 @Composable
-private fun BoxScope.HeroLabels(state: VehicleState, tone: Color) {
+private fun BoxScope.SeatOccupantIcon(
+    visual: SeatOccupantVisual,
+    x: Float,
+    y: Float,
+    widthFraction: Float,
+    live: Boolean,
+) {
+    if (visual == SeatOccupantVisual.None) return
+    val icon = when (visual) {
+        SeatOccupantVisual.BeltOpen -> R.drawable.seat_occupant_belt_open
+        SeatOccupantVisual.BeltFastened -> R.drawable.seat_occupant_belt_fastened
+        SeatOccupantVisual.None -> return
+    }
+    Image(
+        painter = painterResource(icon),
+        contentDescription = stringResource(R.string.seat_occupant_content_description),
+        modifier = Modifier
+            .align(at(x, y))
+            .fillMaxWidth(widthFraction)
+            .graphicsLayer {
+                rotationZ = 180f
+                alpha = if (live) 1f else 0.35f
+            },
+        contentScale = ContentScale.Fit,
+    )
+}
+
+@Composable
+private fun BoxScope.HeroLabels(state: VehicleState, tone: Color, live: Boolean) {
     val unknown = stringResource(R.string.value_unknown)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     HeroText(stringResource(R.string.vehicle_pdc_front), muted, Modifier.align(Alignment.TopCenter))
@@ -197,21 +240,41 @@ private fun BoxScope.HeroLabels(state: VehicleState, tone: Color) {
             if (deviating) HeroBadge(stringResource(R.string.code_value, code ?: 0), VehicleAmber)
         }
     }
-    for (seat in Seat.entries) {
-        val center = seatCenter(seat)
-        Column(Modifier.align(at(center.x, center.y)), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(
-                stringResource(R.string.seat_code_short, state.seatCodes[seat]?.toString() ?: unknown),
-                style = MaterialTheme.typography.labelSmall,
-                color = tone,
-            )
-            Text(
-                stringResource(R.string.belt_code_short, state.beltCodes[seat.beltKey]?.toString() ?: unknown),
-                style = MaterialTheme.typography.labelSmall,
-                color = muted,
-            )
-        }
-    }
+    SeatOccupantIcon(
+        seatOccupantVisual(state.seatCodes[Seat.DRIVER], state.beltCodes[Seat.DRIVER.beltKey]),
+        x = 0.44f,
+        y = 0.44f,
+        widthFraction = HeroSeatLayout.FRONT_ICON_WIDTH,
+        live = live,
+    )
+    SeatOccupantIcon(
+        seatOccupantVisual(state.seatCodes[Seat.PASSENGER], state.beltCodes[Seat.PASSENGER.beltKey]),
+        x = 0.56f,
+        y = 0.44f,
+        widthFraction = HeroSeatLayout.FRONT_ICON_WIDTH,
+        live = live,
+    )
+    SeatOccupantIcon(
+        seatOccupantVisual(state.seatCodes[Seat.REAR_LEFT], state.beltCodes[Seat.REAR_LEFT.beltKey]),
+        x = 0.40f,
+        y = 0.62f,
+        widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,
+        live = live,
+    )
+    SeatOccupantIcon(
+        centerRearOccupantVisual(state.beltCodes["centerRear"]),
+        x = 0.50f,
+        y = 0.62f,
+        widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,
+        live = live,
+    )
+    SeatOccupantIcon(
+        seatOccupantVisual(state.seatCodes[Seat.REAR_RIGHT], state.beltCodes[Seat.REAR_RIGHT.beltKey]),
+        x = 0.60f,
+        y = 0.62f,
+        widthFraction = HeroSeatLayout.REAR_ICON_WIDTH,
+        live = live,
+    )
 }
 
 @Composable

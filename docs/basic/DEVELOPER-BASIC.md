@@ -220,8 +220,10 @@ Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb g
 
 - Türen und Kofferraum: `0` ist der in allen Fahrten gemessene Ruhewert. Jeder andere Code
   wird in Amber hervorgehoben und als „Code N“ angezeigt — das heißt **nicht** „offen“.
-- Sitze (`seatOccupied*`, gemessen `0` und `4`), Gurte (`seatbelt`, fünf Plätze einschließlich
-  `centerRear`) und `PDCStatus` (gemessen `1`, `2`) erscheinen als Code („S“ = Sitz, „G“ = Gurt).
+- Sitze und Gurte: in der Grafik Personen-Symbole (ohne Sitz-CDS leer, nur `seatOccupied*`
+  → roter Gurt, zusätzlich `seatbelt`-Key → grüner Gurt; Mitte hinten nur über `centerRear`);
+  Rohcodes weiterhin in der Karte „Sitzbelegung & Gurte“.
+- `PDCStatus` (gemessen `1`, `2`) und übrige Sensoren wie zuvor.
 - PDC: sechs Segmente je Seite; `254` wurde ohne Hindernis gemeldet und gilt als frei.
   Kleinere Rohwerte erleuchten mehr Ringe (`ringsFor`); angezeigt wird der kleinste Rohwert
   mit „(roh)“, ohne Einheit.
