@@ -11,8 +11,11 @@ Reducer für Anzeige-Daten in `:feature-cds`.
 |---------|----------|
 | `state: StateFlow<ConnectionState>` | `WAITING_MYBMW` → `CONNECTING` → `WAITING_CAR` / `CONNECTED` → `AUTHENTICATED` / `ERROR` |
 | `cdsEvents: SharedFlow<CdsEvent>` | Nur Properties aus `cdsProperties`; kein Replay nach Reconnect |
+| `sasAuthEvents: SharedFlow<SasAuthEvent>` | SAS-Fortschritt, wenn `Application` auch [SasAuthEventsProvider] nutzt (siehe unten) |
 | `run()` | Ein Lauf; Abbruch durch Coroutine-Cancel |
 | `MyBmwLogin` | App muss `Application` implementieren; sonst kein Schreiben auf dem Tunnel |
+
+[SasAuthEventsProvider]: ../../idrive-runtime/src/main/kotlin/lab/idrive/runtime/SasAuthEventsProvider.kt
 
 ### `ConnectionOptions`
 
@@ -47,9 +50,13 @@ Neue App: siehe [BAUKASTEN.md](BAUKASTEN.md). Modul-README: [`feature-cds/README
 | Typ | Rolle |
 |-----|--------|
 | `OemSecurityBridge` | OEM `signChallenge`, P7B-Material, Diagnose |
+| `SasAuthEvent` / `SasAuthPhase` / `SasAuthListener` | UI-taugliche Login-Schritte (ohne Zertifikatsbytes) |
 | `CertStrategy`, `WireQueuePlanner` | vor allem iDriveLab; von Bridge genutzt |
 
-`MyBmwTunnelSas` (`:idrive-runtime`) delegiert an die Bridge. Modul-README: [`idrive-auth-sas/README.md`](../../idrive-auth-sas/README.md).
+`MyBmwTunnelSas` (`:idrive-runtime`) delegiert an die Bridge und publiziert `authEvents`.
+Typisches Muster: `class App : Application(), MyBmwLogin, SasAuthEventsProvider` mit lazy
+`MyBmwTunnelSas`; `IdriveConnection.sasAuthEvents` weiterleiten. Modul-README:
+[`idrive-auth-sas/README.md`](../../idrive-auth-sas/README.md).
 
 ## `:domain`
 
@@ -58,8 +65,7 @@ Neue App: siehe [BAUKASTEN.md](BAUKASTEN.md). Modul-README: [`feature-cds/README
 
 ## Geplant (nicht implementiert)
 
-- SAS-Events als Flow (`SasAuthListener`)
-- Property-Unsubscribe
+- Property-Unsubscribe (HU-Aufruf nicht belegt)
 - Lab-Transport über dieselbe `IdriveConnection`
 
 Siehe [BACKLOG](BACKLOG.md) und [ROADMAP](ROADMAP.md).

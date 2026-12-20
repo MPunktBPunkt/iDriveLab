@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import lab.idrive.security.SasAuthEvent
 import java.net.Socket
 
 enum class ConnectionState {
@@ -44,6 +45,13 @@ class IdriveConnection(
     /** Change events of the current connection; nothing is replayed after a reconnect. */
     val cdsEvents: SharedFlow<CdsEvent> = events.asSharedFlow()
 
+    /**
+     * SAS login progress when the [android.app.Application] implements [SasAuthEventsProvider]
+     * (typical pattern: lazy [MyBmwTunnelSas] in `MyBmwLogin`).
+     */
+    val sasAuthEvents: SharedFlow<SasAuthEvent> =
+        (application as? SasAuthEventsProvider)?.sasAuthEvents ?: emptySasAuthEvents
+
     /** One owner at a time. Cancel and join the caller to release the tunnel. */
     suspend fun run() {
         carAccessory.start()
@@ -65,6 +73,9 @@ class IdriveConnection(
 fun interface MyBmwLogin {
     suspend fun authenticate(tunnel: Socket): Boolean
 }
+
+private val emptySasAuthEvents =
+    MutableSharedFlow<SasAuthEvent>(extraBufferCapacity = 1).asSharedFlow()
 
 private val myBmwRegions = listOf("row", "eu", "na", "hm", "kr", "cn")
 

@@ -1,4 +1,4 @@
-# iDrive Basic — priorisierte Maßnahmen (ab 0.1.29)
+# iDrive Basic — priorisierte Maßnahmen (ab 0.1.30)
 
 Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
 Status: **erledigt** | **teilweise** | **offen**.
@@ -27,7 +27,7 @@ Status: **erledigt** | **teilweise** | **offen**.
 |------|----------|--------|--------|
 | 3 | `:feature-cds` | **teilweise** | `CdsDashboard`, Reducer, README |
 | 4 | `:idrive-auth-sas` | **erledigt** | `lab.idrive.security` extrahiert; `MyBmwTunnelSas` in runtime |
-| 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md), `ConnectionOptions` |
+| 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md), `ConnectionOptions`, `sasAuthEvents` |
 | 4 | Baukasten-Doku | **teilweise** | [BAUKASTEN.md](BAUKASTEN.md), [MODULES-IST.md](MODULES-IST.md) |
 | 4 | Referenz-App `:app-demo` | **erledigt** | [`app-demo/README.md`](../../app-demo/README.md), `lab.idrive.demo` 0.0.1 |
 | 5 | Lab → `:idrive-runtime` | offen | `ConsoleViewModel` |

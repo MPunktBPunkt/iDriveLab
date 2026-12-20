@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.30
+
+- **Runtime:** `SasAuthEvent` / `sasAuthEvents` auf `IdriveConnection` (über `MyBmwTunnelSas` +
+  `SasAuthEventsProvider`); `SasAuthListener` optional am Tunnel-SAS.
+- **Doku:** RUNTIME-API und `idrive-auth-sas` README.
+
 ## 0.1.29
 
 - **Baukasten:** Modul `:idrive-auth-sas` (`lab.idrive.security`); `ConnectionOptions` an `IdriveConnection`.

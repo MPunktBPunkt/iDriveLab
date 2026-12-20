@@ -1,12 +1,17 @@
 package lab.idrive.basic
 
 import android.app.Application
+import kotlinx.coroutines.flow.SharedFlow
 import lab.idrive.runtime.MyBmwLogin
 import lab.idrive.runtime.MyBmwTunnelSas
+import lab.idrive.runtime.SasAuthEventsProvider
+import lab.idrive.security.SasAuthEvent
 import java.net.Socket
 
-class BasicApplication : Application(), MyBmwLogin {
-  private val sas by lazy { MyBmwTunnelSas(this) }
+class BasicApplication : Application(), MyBmwLogin, SasAuthEventsProvider {
+    private val sas by lazy { MyBmwTunnelSas(this) }
+
+    override val sasAuthEvents: SharedFlow<SasAuthEvent> get() = sas.authEvents
 
     override suspend fun authenticate(tunnel: Socket): Boolean = sas.authenticate(tunnel)
 }

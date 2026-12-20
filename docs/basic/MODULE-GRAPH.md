@@ -66,7 +66,7 @@ flowchart TB
 ### `:idrive-auth-sas` (neu, Android Library)
 
 - `OemSecurityBridge`, cert wire policy (F20 vs Sim)
-- `AuthPhase`, Events für UI (`SasAuthListener`)
+- `SasAuthPhase` / `SasAuthEvent` / `SasAuthListener` (implementiert; Flow über `MyBmwTunnelSas.authEvents`)
 - Kann von runtime nach CONNECTED aufgerufen werden
 
 ### `:feature-cds` (neu)

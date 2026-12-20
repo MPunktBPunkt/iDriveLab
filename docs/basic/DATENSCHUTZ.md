@@ -1,4 +1,4 @@
-# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.27
+# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.30
 
 Dieser Entwurf beschreibt Basic, nicht die separate Laboranwendung iDriveLab.
 Vor einer Veröffentlichung müssen Betreiber, Kontakt, Rechtsgrundlagen,

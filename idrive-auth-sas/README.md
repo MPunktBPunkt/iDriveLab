@@ -9,6 +9,7 @@ Paket **`lab.idrive.security`** (historisch mit iDriveLab geteilt). Kein Tunnel,
 | Typ | Zweck |
 |-----|--------|
 | `OemSecurityBridge` | OEM Security Module, Zertifikatsvorbereitung, Challenge-Signatur |
+| `SasAuthEvent` / `SasAuthPhase` / `SasAuthListener` | Fortschritt für UI oder Logging (keine Secrets) |
 | `CertStrategy` / `WireQueuePlanner` | Lab-Reihenfolgen und Wire-Policies (auch iDriveLab) |
 | `PemCertMerge`, `CertBundleInventory` | PKCS#7 / PEM-Hilfen |
 

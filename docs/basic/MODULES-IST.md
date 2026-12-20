@@ -1,6 +1,6 @@
 # Gradle-Module — Ist-Stand (Baukasten)
 
-Stand **0.1.28+** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
+Stand **0.1.30** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
 
 ## Übersicht
 
