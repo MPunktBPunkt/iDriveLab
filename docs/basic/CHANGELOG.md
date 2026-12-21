@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.3
+
+- **Tab „Menü“:** Menü-**Profile** (`am-only`, `basic-minimal`, plus SFTP-Sync im Debug-Build)
+  statt RHMI-Schalter; Anzeige AM-/RHMI-Handle, letztes `checkResource`, verbesserte Log-Reihenfolge.
+- **Protokoll:** `parseRhmiResourceCacheFlag`; unklares `checkResource` bricht ab (kein blindes setResource).
+- **Debug:** SFTP `idrive-lab/dist/basic-rhmi/` (`catalog.json` + Profilordner) → `files/basic-rhmi/`.
+- **Doku:** [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md), Beispiele unter `docs/basic/assets/basic-rhmi/`.
+
 ## 0.2.2
 
 - **Tab „Menü“ (Stufe 2, Experiment):** Karte erklärt, warum AAIdrive-DESCRIPTION-Bytes nicht für

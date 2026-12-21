@@ -1,0 +1,9 @@
+{
+  "id": "basic-minimal-sftp",
+  "title": "Basic minimal (SFTP-Spiegel)",
+  "version": "1",
+  "mode": "rhmi_minimal",
+  "resources": {
+    "DESCRIPTION": "description.xml"
+  }
+}

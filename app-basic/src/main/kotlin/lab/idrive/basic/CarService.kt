@@ -22,6 +22,7 @@ import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.withEvent
@@ -51,7 +52,7 @@ class CarService : Service() {
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
-    private var menuRhmiExperiment: Boolean = false
+    private var menuProfileId: String = BasicRhmiCatalog.PROFILE_AM_ONLY
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -150,27 +151,26 @@ class CarService : Service() {
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
 
-    fun setMenuRhmiExperiment(enabled: Boolean) {
-        menuRhmiExperiment = enabled
+    fun setMenuProfileId(id: String) {
+        menuProfileId = id
     }
+
+    fun menuProfiles(): List<RhmiMenuProfile> = BasicRhmiCatalog.allProfiles(applicationContext)
 
     /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
     fun registerHuMenu() {
         val session = connection.session.value ?: return
         if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
-        val rhmiXml = if (menuRhmiExperiment) loadRhmiMinimalDescription() else null
+        val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId)
+            ?: BasicRhmiCatalog.profileAmOnly()
         menuJob?.cancel()
         menuJob = scope.launch {
-            AmMenuClient(session, AmAppSpec.BASIC, rhmiDescription = rhmiXml).register().collect { event ->
-                menuDisplay.update { it.withEvent(event) }
+            menuDisplay.update { it.withProfile(profile) }
+            AmMenuClient(session, AmAppSpec.BASIC, menuProfile = profile).register().collect { event ->
+                menuDisplay.update { state -> state.withEvent(event) }
             }
         }
     }
-
-    private fun loadRhmiMinimalDescription(): ByteArray? =
-        runCatching {
-            assets.open("rhmi/rhmi_basic_minimal_description.xml").use { it.readBytes() }
-        }.getOrNull()
 
     fun clearMenuLog() {
         menuDisplay.update { it.clearedLog() }

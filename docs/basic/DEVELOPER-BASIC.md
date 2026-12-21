@@ -294,14 +294,14 @@ den alten. Ohne Stufe-2-Schalter wird **kein** RHMI hochgeladen und nach dem Tip
 gesendet — der Ladekreis ist erwartet. Bei Linkverlust ist der Eintrag weg (Hinweis „neu
 anmelden“), die Zahl der Tipps bleibt bis zum App-Ende stehen.
 
-**Stufe 2 (Experiment, ab 0.2.2):** Schalter **RHMI-Minimal beim Anmelden mitstarten** startet
-nach erfolgreicher AM-Registrierung `rhmi_create` und `rhmi_setResource` (DESCRIPTION ~1 KiB aus
+**Stufe 2 (Experiment, ab 0.2.2):** Menü-**Profil** `basic-minimal` startet nach AM-Registrierung
+`rhmi_create` und die `rhmi_setResourceCached`-Kette (DESCRIPTION ~1 KiB aus
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
-`lab.idrive.basic.rhmi`). Die Karte erklärt, dass **AAIdrive- oder Lab-XML-Bytes nicht für
-Basic wiederverwendet** werden können (SHA-Whitelist im SAS-APP-Zertifikat pro Paket-ID). Am F20
-ohne freigegebenes `rhmi-authorized/`-Bundle ist **`setResource failed.`** die Norm; wenn RHMI
-dennoch `ready` wird, sendet die App beim Tipp `rhmi_triggerEvent` und `rhmi_setData` wie iDriveLab
-beim Menü-Öffnen.
+`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Die Karte erklärt, dass **AAIdrive-
+oder Lab-XML-Bytes nicht für Basic wiederverwendet** werden können (SHA-Whitelist im SAS-APP-
+Zertifikat pro Paket-ID). Am F20 ohne freigegebenes `rhmi-authorized/`-Bundle ist
+**`setResource failed.`** die Norm; wenn RHMI dennoch `ready` wird, sendet die App beim Tipp
+`rhmi_triggerEvent` und `rhmi_setData`. Details: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md).
 
 #### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
 
@@ -322,12 +322,11 @@ Die HU prüft beim Upload **nicht**, ob die XML aus der APK kam. Ablauf auf dem 
 `IMPORTED` aus `files/rhmi/imported/`) — siehe [`RhmiExperiment.kt`](../../app/src/main/kotlin/lab/idrive/console/lab/RhmiExperiment.kt),
 [DEVELOPER-RHMI-EXPERIMENTS.md](../DEVELOPER-RHMI-EXPERIMENTS.md).
 
-**Geplant für Basic (Debug, noch nicht umgesetzt):** Auf dem Tab **Menü** neben Stufe 2 ein
-**Dropdown** (eingebautes Minimal + per SFTP geholte `*.xml` aus z. B. `idrive-lab/dist/basic-rhmi/`
-auf dem Research-Host, gleiche Zugangsdaten wie **Update laden** / **Diagnose senden**) und Button
-**Beschreibungen aktualisieren**. Auswahl gilt für den **nächsten** Klick **Menüeintrag anmelden**
-(nach Verbindungstrennung neu, falls RHMI „already connected“). Anzeige **SHA-256 (Kurz)** der
-gewählten Datei — damit ihr Digest-Listen im P7B abgleichen könnt, ohne die APK zu bauen.
+**Ab 0.2.3 (Debug):** Profil-Buttons (eingebaut + nach SFTP-Sync) und **RHMI-Profile
+synchronisieren** (`idrive-lab/dist/basic-rhmi/`, gleiche Zugangsdaten wie Theme-Update).
+Auswahl gilt für den **nächsten** Klick **Menüeintrag anmelden** (nach Trennung neu, falls RHMI
+„already connected“). **SHA-256 (Kurz)** pro Profil — Digest-Abgleich ohne APK-Build.
+Beispiel-Layout: `docs/basic/assets/basic-rhmi/`.
 
 Die Sitzung teilt `IdriveConnection.session` mit dem `CdsClient` (ein Reader). Antworten werden
 nach Namen zugeordnet; `_result_am_*` und `_result_cds_*` kollidieren nicht.

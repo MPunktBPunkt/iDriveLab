@@ -28,15 +28,18 @@ class MainActivity : ComponentActivity() {
             val expertMode by model.expertModeState.collectAsStateWithLifecycle()
             val expertRead by model.expertReadState.collectAsStateWithLifecycle()
             val menu by model.menuState.collectAsStateWithLifecycle()
-            val menuRhmiExperiment by model.menuRhmiExperimentState.collectAsStateWithLifecycle()
+            val menuProfiles by model.menuProfilesState.collectAsStateWithLifecycle()
+            val menuProfileId by model.menuProfileIdState.collectAsStateWithLifecycle()
             BasicScreen(
                 state = dashboard,
                 menu = MenuTab(
-                    menu,
-                    rhmiExperiment = menuRhmiExperiment,
-                    onRhmiExperiment = model::setMenuRhmiExperiment,
+                    state = menu,
+                    profiles = menuProfiles,
+                    selectedProfileId = menuProfileId,
+                    onSelectProfile = { model.setMenuProfileId(this@MainActivity, it) },
                     onRegister = model::registerHuMenu,
                     onClearLog = model::clearMenuLog,
+                    onRefreshProfiles = { model.refreshMenuProfiles(this@MainActivity) },
                 ),
                 expertMode = expertMode,
                 expertRead = expertRead,
