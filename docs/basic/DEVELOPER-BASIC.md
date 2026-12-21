@@ -281,7 +281,9 @@ UI in `MenuBody.kt`.
 | Eigene RHMI-DESCRIPTION → `setResource failed.`, danach `Error: 204` / `RHMI application was already connected` | F20-Feld, Lab 0.4.1–0.4.13 | [DEVELOPER-RHMI.md](../DEVELOPER-RHMI.md) |
 | `am_create` → … → `am_registerApp` unter `lab.idrive.basic`, Eintrag sichtbar | F20-Feld, Basic **0.2.1** | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
 | Tipp → `am_onAppEvent`, HU-Ladekreis (ohne freigegebenes RHMI) | F20-Feld, Basic **0.2.1** | dieselbe Quelle |
-| AAIdrive/iDriveLab DESCRIPTION-Bytes für `lab.idrive.basic` | **blockiert** (Whitelist pro `applicationId`) | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md); Stufe-2-Schalter ab **0.2.2** |
+| AAIdrive/iDriveLab DESCRIPTION-Bytes für `lab.idrive.basic` | **blockiert** (Whitelist pro `applicationId`) | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) |
+| Eigenes RHMI-Minimal (Asset) unter `lab.idrive.basic.rhmi` → `setResource failed.` | F20-Feld, Basic **0.2.2**, RHMI-Handle **21** | [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](../lab-results/lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md) |
+| Nach RHMI-Ablehnung: Menü-Tipp → `am_onAppEvent`, kein `rhmi_triggerEvent` | F20-Feld, Basic **0.2.2** | dieselbe Quelle |
 
 **Ablauf** (`AmMenuClient`, Spec `AmAppSpec.BASIC` = `lab.idrive.basic`, Name „iDrive Basic“,
 Ident `lab.idrive.basic.am`): Button **Menüeintrag anmelden** (nur bei **AUTHENTICATED** und

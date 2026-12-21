@@ -12,7 +12,7 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 1 | Verbrauch/Gang Klartext nach Feldbeweis | offen | `DriveGauges`, `BasicCdsValues` |
 | 2 | Occupant-PNGs verkleinern / vereinfachen | offen | `docs/basic/assets/seat_occupant_*` |
 | 1 | Tab „Menü“ Stufe 1: AM-Eintrag `lab.idrive.basic` am F20 messen (sichtbar? `am_onAppEvent`?) | erledigt | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
-| 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | UI-Experiment + Minimal-XML in **0.2.2**; Whitelist/Paket noch offen — [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) |
+| 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | Experiment **belegt** `setResource failed.` — [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](../lab-results/lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md); autorisiertes Paket noch offen |
 | 3 | Eigenes AM-Icon statt 1×1-PNG (Format am F20 offen, z. B. 48×48) | offen | `AmAppSpec.iconPng` |
 
 ## 2. Stabilität & Testbarkeit

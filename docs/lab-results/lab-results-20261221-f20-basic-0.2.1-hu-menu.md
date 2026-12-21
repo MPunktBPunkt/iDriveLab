@@ -41,11 +41,10 @@ Keine Einträge in der Karte **HU-Fehler** (Stufe 1 ohne RHMI-Upload).
 ## Ergebnis / Follow-up
 
 - [x] **Stufe 1 belegt** für `lab.idrive.basic`: AM-Registrierung, sichtbarer Eintrag, `am_onAppEvent`, HU-Ladekreis.
-- [ ] **Stufe 2:** RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, Whitelist im SAS-APP-Zertifikat).
-  **AAIdrive-DESCRIPTION-Bytes sind für Basic nicht übertragbar** — anderer `applicationId` /
-  anderes Zertifikat als AAIdrive.
-- [x] App **0.2.2+:** Tab **Menü** mit Stufe-2-Karte (RHMI-Minimal-Experiment, `setResource` erwarten
-  `failed` bis Whitelist), optional `rhmi_triggerEvent` nach Tipp wenn RHMI jemals `ready` wird.
+- [x] **Stufe 2 Experiment (0.2.2):** Minimal-DESCRIPTION unter `lab.idrive.basic.rhmi` →
+  **`setResource failed.`** (RHMI-Handle 21) — [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md).
+- [ ] **Stufe 2 Produktiv:** RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, Whitelist im SAS-APP-Zertifikat).
+  **AAIdrive-DESCRIPTION-Bytes bleiben für Basic nicht übertragbar.**
 
 **Referenzen:** [DEVELOPER-BASIC](../basic/DEVELOPER-BASIC.md) Tab Menü,
 [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md),
