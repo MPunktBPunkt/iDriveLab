@@ -11,6 +11,7 @@ Zeilen; vollständige Git-Historie auf `main`.
   `RhmiInstallation` nutzt eine Message-ID pro RHMI-Request; RHMI-Schritt-Timeout in `AmMenuClient`.
 - **CI:** `:feature-rhmi:testDebugUnitTest`; Fix doppelter Debug-Compose nach Merge #11.
 - **Doku:** [RHMI-PLAN-032.md](RHMI-PLAN-032.md), [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md), [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md).
+- **Feld 21.12.2026:** [Tagesauswertung Menü](../lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md); `am-only`-Regression mit `resultKind`; `basic-minimal`/`checkResource` am F20 noch offen.
 
 ## 0.2.2
 

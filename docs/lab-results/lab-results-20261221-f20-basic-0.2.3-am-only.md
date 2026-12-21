@@ -4,8 +4,9 @@
 **Profil:** `am-only` — **AM nur (Stufe 1)**, kein RHMI-Bootstrap  
 **Gerät:** OnePlus **CPH2581**, Android SDK **36**  
 **Datum:** 2026-12-21 ~21:20–21:22 (Europe/Berlin)  
-**Diagnose:** `~/idrive-lab/inbox/basic-status/status-20261221-202155Z.json`  
-**Tunnel:** myBMW (AUTHENTICATED, `telemetryLive`)
+**Diagnose:** `status-20261221-202155Z.json` (primär), Bestätigung `status-20261221-202446Z.json` (gleiche AM-Zeiten)  
+**Tunnel:** myBMW (AUTHENTICATED, `telemetryLive`)  
+**Tageskontext:** [lab-results-20261221-f20-basic-menu-tagesauswertung.md](lab-results-20261221-f20-basic-menu-tagesauswertung.md)
 
 ## Kurzfassung
 
@@ -45,6 +46,12 @@ rhmi=OFF  check=
 | 20:21:36.080 | `am` | `app_event` |
 
 Keine `rhmi/*`-Tags (Profil `am-only`).
+
+Zwischen-Upload **202111Z**: nur `registered`, noch kein `app_event` (Diagnose vor HU-Tipp).
+
+## Log-Vollständigkeit (Tab Kopieren)
+
+Für `am-only` ist die AM-Sequenz plus ein `am_onAppEvent` **ausreichend und vollständig**; fehlende `resultKind` auf Handler/Register = HU ohne `result`-Feld bei Erfolg. Kein Etch-Rohjournal in Basic-Diagnose.
 
 ## Offen / Nächster Lauf
 
