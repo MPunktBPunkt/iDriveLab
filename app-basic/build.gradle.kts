@@ -62,6 +62,8 @@ dependencies {
     debugImplementation(libs.androidx.security.crypto)
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.platform.launcher)
+    // Real org.json for unit tests (Android SDK stubs JSONObject as not mocked).
+    testImplementation("org.json:json:20240303")
 }
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }

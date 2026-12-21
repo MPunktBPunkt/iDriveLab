@@ -161,6 +161,12 @@
     <string name="menu_rhmi_card">Stage 2 — RHMI (experiment)</string>
     <string name="menu_rhmi_aaidrive_hint">AAIdrive or iDriveLab DESCRIPTION bytes cannot be sent for lab.idrive.basic: the HU checks SHA-256 whitelists on the SAS-APP certificate per applicationId. Approved bundles only via rhmi-authorized/ (see DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION).</string>
     <string name="menu_profile_label">Menu profile (pick before registering)</string>
+    <string name="menu_profile_refresh">Refresh</string>
+    <string name="menu_profile_meta">Version %1$s · source %2$s</string>
+    <string name="menu_profile_sha">DESCRIPTION SHA %1$s (%2$d B)</string>
+    <string name="menu_profile_open">openBehavior: state=%1$d model=%2$d “%3$s”</string>
+    <string name="menu_vehicle_release">Vehicle approval (SAS whitelist): unclear — SHA display only, not a guarantee.</string>
+    <string name="menu_rhmi_install_title">RHMI installation (steps)</string>
     <string name="menu_profile_active">Active: %1$s</string>
     <string name="menu_rhmi_handle">RHMI handle: %1$d</string>
     <string name="menu_rhmi_last_check">checkResource: %1$s</string>
