@@ -14,8 +14,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 42
-        versionName = "0.2.0"
+        versionCode = 43
+        versionName = "0.2.1"
     }
     buildFeatures {
         compose = true
@@ -47,6 +47,7 @@ android {
 dependencies {
     implementation(project(":domain"))
     implementation(project(":feature-cds"))
+    implementation(project(":feature-rhmi"))
     implementation(project(":idrive-runtime"))
     implementation(project(":capture"))
     implementation(libs.androidx.core.ktx)
