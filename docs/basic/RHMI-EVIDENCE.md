@@ -4,8 +4,9 @@ Fortlaufende Aussagen — **nicht** normativ. Architektur: [DEVELOPER-MENU-RHMI.
 
 | ID | Aussage | Status | Quelle | Nächster Messpunkt |
 |----|---------|--------|--------|---------------------|
-| E1 | Basic erreicht AUTHENTICATED am F20 | **FIELD** | lab-results-20261217, 0.2.1 | Regression AM-only |
-| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | lab-results-20261221 0.2.1 | Regression |
+| E1 | Basic erreicht AUTHENTICATED am F20 | **FIELD** | lab-results-20261217, 0.2.1 | — |
+| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | 0.2.1, **Regression 0.2.3** `am-only` | [lab-results-20261221-f20-basic-0.2.3-am-only.md](../lab-results/lab-results-20261221-f20-basic-0.2.3-am-only.md) |
+| E2a | Tab-Kopieren: `_result_am_create` mit `resultKind=INT` | **FIELD** | 0.2.3 `am-only` | `checkResource`-Zeilen bei `basic-minimal` |
 | E3 | `rhmi_create` liefert Handle (z. B. 21) | **FIELD** | lab-results-20261221 0.2.2 | 0.2.3 Log |
 | E4 | `_result_rhmi_checkResource` mit dekodiertem `result` + `resultKind` im Tab-Kopieren | **OPEN** | 0.2.2 ohne `resultKind` | F20 **0.2.3** Profil `basic-minimal` — [Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-0.2.3-checkresource.md) |
 | E5 | Etch-Boolean/INT für `checkResource`-`result` dekodierbar | **DESK+UNIT** | `EtchResultField`, `RhmiCheckResource` in **0.2.3** | Feld bestätigt E4 |
