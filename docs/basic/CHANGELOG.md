@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.40
+
+- **Fix (Debug-SFTP):** Kein Hostschlüssel-Pinning mehr (nur Passwort + vertrautes
+  Heim-WLAN); entfernt „HostKey has been changed“ durch JSch-Algorithmus-Mismatch.
+
 ## 0.1.39
 
 - **Fix (Debug-Einstellungen):** Speichern ohne editierbaren Hostschlüssel am Lab-Host;

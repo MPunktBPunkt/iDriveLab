@@ -13,7 +13,7 @@ internal class ServerStore(context: Context) {
         "development_target",
         MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
-        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
+        EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM,
     )
 
     fun read(): Server {
@@ -22,21 +22,9 @@ internal class ServerStore(context: Context) {
             host = preferences.getString("host", null).orEmpty(),
             port = preferences.getString("port", null) ?: defaults.port,
             user = preferences.getString("user", null).orEmpty(),
-            hostKey = preferences.getString("host_key", null).orEmpty(),
             path = preferences.getString("path", null) ?: defaults.path,
         )
-        val aligned = LabServerDefaults.alignResearchHost(
-            LabServerDefaults.applyIfEmpty(loaded).trimmed(),
-        )
-        healLabHostKeyInPrefs(loaded.hostKey, aligned)
-        return aligned
-    }
-
-    /** Overwrite a stale lab host_key in EncryptedSharedPreferences without re-entering password. */
-    private fun healLabHostKeyInPrefs(storedKey: String?, aligned: Server) {
-        if (aligned.host != LabServerDefaults.HOST || !aligned.valid) return
-        if (storedKey?.trim() == LabServerDefaults.HOST_KEY) return
-        preferences.edit().putString("host_key", aligned.hostKey).commit()
+        return LabServerDefaults.alignResearchHost(LabServerDefaults.applyIfEmpty(loaded).trimmed())
     }
 
     fun hasPassword(): Boolean = preferences.contains("password")
@@ -50,8 +38,8 @@ internal class ServerStore(context: Context) {
             .putString("host", trimmed.host)
             .putString("port", trimmed.port)
             .putString("user", trimmed.user)
-            .putString("host_key", trimmed.hostKey)
             .putString("path", trimmed.path)
+            .remove("host_key")
         password?.takeIf { it.isNotEmpty() }?.let { edit.putString("password", it) }
         check(edit.commit())
     }

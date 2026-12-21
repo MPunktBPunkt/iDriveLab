@@ -305,12 +305,11 @@ Kein APK-Installer, keine SSH-Abhängigkeit, kein Nachladen ausführbaren Codes.
 **Debug:** „Update laden“ liest genau eine Datendatei über das SSH File Transfer
 Protocol (SFTP). Es ersetzt keine App-Version. Der Server benötigt nur Lesezugriff.
 
-1. Hostname oder IPv4-Adresse, Port (Standard 22), Benutzer, geprüften öffentlichen
-   Hostschlüssel als `Typ Base64` ohne Kommentar und Dateipfad eintragen.
+1. Hostname oder IPv4-Adresse, Port (Standard 22), Benutzer und Pfad eintragen.
    Standardpfad relativ zum SSH-Home: `idrive-lab/dist/basic.theme`.
-   Unterstützte Schlüsseltypen im Eingabeformat: `ssh-ed25519`, `ssh-rsa`,
-   `ecdsa-sha2-nistp256`. Unterstützung durch den installierten Provider prüfen.
-2. „SSH-Einstellungen speichern“ persistiert die fünf Verbindungsfelder; ein
+   **Kein Hostschlüssel-Feld** — Debug-SFTP nutzt Passwort-Auth im vertrauten
+   Lab-WLAN ohne Pinning (Release hat kein SFTP).
+2. „SSH-Einstellungen speichern“ persistiert die vier Verbindungsfelder; ein
    nicht leeres Passwortfeld wird dabei mit in `ServerStore` übernommen. Nach
    erfolgreichem „Update laden“ oder „Diagnose senden“ wird ein neu eingegebenes
    Passwort ebenfalls verschlüsselt gespeichert. Ein leeres Feld nutzt das
@@ -319,9 +318,7 @@ Protocol (SFTP). Es ersetzt keine App-Version. Der Server benötigt nur Lesezugr
    `EncryptedSharedPreferences` mit Android Keystore im Debug-Code. Bei
    Speicherfehlern gibt es keinen Klartext-Fallback. Vor längerfristiger Nutzung
    eine Migration auf eine gepflegte Keystore-basierte Lösung vorsehen.
-3. JSch verlangt den bekannten Hostschlüssel; Änderungen
-   außerhalb der App bestätigen lassen. Kein automatisches Vertrauen beim Erstkontakt.
-4. Die Datei enthält genau einen ASCII-Eintrag, zum Beispiel `basic-theme-v1:IRIS`.
+3. Die Datei enthält genau einen ASCII-Eintrag, zum Beispiel `basic-theme-v1:IRIS`.
    Erlaubt sind `ICE`, `IRIS`, `AMBER`, optional abschließende Zeilenumbrüche,
    insgesamt unter 64 Bytes. `readAccent` akzeptiert keine Befehle, URL oder APK.
    Nur der akzeptierte Akzentname wird lokal gespeichert. Bei Fehler bleibt der
@@ -378,7 +375,7 @@ Größenlimit, erlaubte Felder und Verhalten bei unbekannter Version zuerst test
   ohne Client und schließlich mit freigegebenem Client. Kontrollieren, dass
   ausschließlich die bestätigte Anmeldung grün wird. Verbindung trennen, erneut
   herstellen, App wechseln, Hintergrundbetrieb beenden, Berechtigungen ablehnen.
-- Debug-Update mit falschem Hostschlüssel, zu großer Datei, falscher Version und
+- Debug-Update mit falschen Zugangsdaten, zu großer Datei, falscher Version und
   gültigem Akzent prüfen. Im Release dürfen keine SSH-Felder erscheinen.
 - Vor Veröffentlichung: App-Name und Markenrechte, SDK-/Ressourcenlizenzen,
   Signierung, Ziel-API, Barrierefreiheit, [Datenschutzerklärung](DATENSCHUTZ.md) samt Kontakt,

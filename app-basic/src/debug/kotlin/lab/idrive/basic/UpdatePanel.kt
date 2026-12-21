@@ -26,7 +26,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import androidx.compose.ui.text.font.FontFamily
 
 private fun formatSftpFailure(failure: Throwable): String {
     val parts = mutableListOf<String>()
@@ -79,19 +78,9 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     Field(R.string.host, server.host, busy) { server = server.copy(host = it) }
     Field(R.string.port, server.port, busy) { server = server.copy(port = it) }
     Field(R.string.user, server.user, busy) { server = server.copy(user = it) }
-    if (server.usesLabResearchHost()) {
-        Text(stringResource(R.string.host_key_lab_auto), style = MaterialTheme.typography.bodySmall)
-        Text(
-            LabServerDefaults.HOST_KEY,
-            style = MaterialTheme.typography.bodySmall,
-            fontFamily = FontFamily.Monospace,
-        )
-    } else {
-        Field(R.string.host_key, server.hostKey, busy) { server = server.copy(hostKey = it) }
-    }
     Field(R.string.path, server.path, busy) { server = server.copy(path = it) }
     OutlinedButton(
-        enabled = !busy && server.trimmed().connectionFieldsValid,
+        enabled = !busy && server.trimmed().valid,
         onClick = {
             server = server.preparedForSftp()
             busy = true

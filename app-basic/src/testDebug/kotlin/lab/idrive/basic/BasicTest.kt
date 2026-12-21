@@ -30,32 +30,19 @@ class BasicTest {
 
     @Test
     fun refusesUnpinnedOrAmbiguousTargets() {
-        val server = Server(host = "example.org", user = "test", hostKey = "ssh-ed25519 " + "a".repeat(64))
-        assertFalse(server.copy(hostKey = "").valid)
+        val server = Server(host = "example.org", user = "test")
+        assertFalse(server.copy(host = "").valid)
         assertFalse(server.copy(host = "host\nalias").valid)
         assertFalse(server.copy(port = "0").valid)
         assertFalse(server.copy(path = "../basic.theme").valid)
         assertFalse(server.copy(path = "*.theme").valid)
+        assertTrue(server.valid)
     }
 
     @Test
-    fun trimsWhitespaceForHostKeyValidation() {
-        val key = "ssh-ed25519 " + "a".repeat(64)
-        val padded = Server(host = "example.org", user = "test", hostKey = "$key\n")
-        assertFalse(padded.valid)
-        assertTrue(padded.trimmed().valid)
-    }
-
-    @Test
-    fun labConnectionCanSaveWithoutTypingHostKey() {
-        val form = Server(
-            host = LabServerDefaults.HOST,
-            user = LabServerDefaults.USER,
-            hostKey = "",
-            path = "idrive-lab/dist/basic.theme",
-        )
-        assertFalse(form.trimmed().valid)
-        assertTrue(form.trimmed().connectionFieldsValid)
-        assertTrue(form.preparedForSftp().valid)
+    fun labPresetIsValidWithoutHostKey() {
+        val preset = LabServerDefaults.labPreset()
+        assertTrue(preset.valid)
+        assertTrue(preset.preparedForSftp().valid)
     }
 }
