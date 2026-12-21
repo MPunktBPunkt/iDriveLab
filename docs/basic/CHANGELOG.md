@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.36
+
+- **Fix (Debug-SFTP):** **Diagnose senden** / **Update laden** lesen Server-Ziele wieder
+  aus `ServerStore`; Trim von Hostschlüssel/Feldern; JSch-Fehlertext in der UI.
+
 ## 0.1.35
 
 - **Experte:** **Kopieren** — Einzelwert, Bereich (**alle**) oder Intervall-Serie als Text

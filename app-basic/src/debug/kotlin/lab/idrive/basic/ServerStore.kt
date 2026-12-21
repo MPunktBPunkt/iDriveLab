@@ -25,7 +25,7 @@ internal class ServerStore(context: Context) {
             hostKey = preferences.getString("host_key", null).orEmpty(),
             path = preferences.getString("path", null) ?: defaults.path,
         )
-        return LabServerDefaults.applyIfEmpty(loaded)
+        return LabServerDefaults.applyIfEmpty(loaded).trimmed()
     }
 
     fun hasPassword(): Boolean = preferences.contains("password")
@@ -33,13 +33,14 @@ internal class ServerStore(context: Context) {
     fun readPassword(): String = preferences.getString("password", null).orEmpty()
 
     fun save(server: Server, password: String? = null) {
-        require(server.valid)
+        val trimmed = server.trimmed()
+        require(trimmed.valid)
         val edit = preferences.edit()
-            .putString("host", server.host)
-            .putString("port", server.port)
-            .putString("user", server.user)
-            .putString("host_key", server.hostKey)
-            .putString("path", server.path)
+            .putString("host", trimmed.host)
+            .putString("port", trimmed.port)
+            .putString("user", trimmed.user)
+            .putString("host_key", trimmed.hostKey)
+            .putString("path", trimmed.path)
         password?.takeIf { it.isNotEmpty() }?.let { edit.putString("password", it) }
         check(edit.commit())
     }

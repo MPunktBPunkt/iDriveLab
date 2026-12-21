@@ -49,7 +49,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     var busy by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<Int?>(null) }
     var detail by remember { mutableStateOf("") }
-    val credentialsReady = server.valid && (password.isNotEmpty() || hasStoredPassword)
+    val credentialsReady = server.trimmed().valid && (password.isNotEmpty() || hasStoredPassword)
 
     LaunchedEffect(context) {
         val result = withContext(Dispatchers.IO) { runCatching { ServerStore(context).read() } }
@@ -69,7 +69,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     Field(R.string.host_key, server.hostKey, busy) { server = server.copy(hostKey = it) }
     Field(R.string.path, server.path, busy) { server = server.copy(path = it) }
     OutlinedButton(
-        enabled = !busy && server.valid,
+        enabled = !busy && server.trimmed().valid,
         onClick = {
             busy = true
             scope.launch {
@@ -78,9 +78,12 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                         ServerStore(context).save(server, password.takeIf { it.isNotEmpty() })
                     }
                 }
-                if (result.isSuccess && password.isNotEmpty()) {
-                    hasStoredPassword = true
-                    password = ""
+                if (result.isSuccess) {
+                    server = withContext(Dispatchers.IO) { ServerStore(context).read() }
+                    if (password.isNotEmpty()) {
+                        hasStoredPassword = true
+                        password = ""
+                    }
                 }
                 message = if (result.isSuccess) R.string.saved else R.string.storage_failed
                 busy = false
@@ -103,13 +106,15 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
             scope.launch {
                 try {
                     val store = ServerStore(context)
+                    val target = withContext(Dispatchers.IO) { store.read() }
+                    check(target.valid) { "invalid server settings" }
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
-                    val accent = withContext(Dispatchers.IO) { download(server, secret) }
+                    val accent = withContext(Dispatchers.IO) { download(target, secret) }
                     context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
                         .edit().putString("accent", accent.name).apply()
                     onAccent(accent)
-                    persistPasswordIfTyped(context, server, typed) {
+                    persistPasswordIfTyped(context, target, typed) {
                         hasStoredPassword = true
                         password = ""
                     }
@@ -119,6 +124,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                 } catch (failure: Exception) {
                     android.util.Log.w("BasicUpdate", "SFTP update failed", failure)
                     message = R.string.update_failed
+                    detail = failure.message.orEmpty()
                 } finally {
                     busy = false
                 }
@@ -137,13 +143,15 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
             scope.launch {
                 try {
                     val store = ServerStore(context)
+                    val target = withContext(Dispatchers.IO) { store.read() }
+                    check(target.valid) { "invalid server settings" }
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
-                    val json = buildBasicStatusReport(context, dashboard, server)
+                    val json = buildBasicStatusReport(context, dashboard, target)
                     val remote = withContext(Dispatchers.IO) {
-                        uploadBasicStatus(server, secret, json)
+                        uploadBasicStatus(target, secret, json)
                     }
-                    persistPasswordIfTyped(context, server, typed) {
+                    persistPasswordIfTyped(context, target, typed) {
                         hasStoredPassword = true
                         password = ""
                     }
@@ -154,6 +162,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                 } catch (failure: Exception) {
                     android.util.Log.w("BasicDiag", "SFTP diagnose failed", failure)
                     message = R.string.diag_failed
+                    detail = failure.message.orEmpty()
                 } finally {
                     busy = false
                 }

@@ -4,6 +4,7 @@ import lab.idrive.runtime.ConnectionState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertThrows
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class BasicTest {
@@ -35,5 +36,13 @@ class BasicTest {
         assertFalse(server.copy(port = "0").valid)
         assertFalse(server.copy(path = "../basic.theme").valid)
         assertFalse(server.copy(path = "*.theme").valid)
+    }
+
+    @Test
+    fun trimsWhitespaceForHostKeyValidation() {
+        val key = "ssh-ed25519 " + "a".repeat(64)
+        val padded = Server(host = "example.org", user = "test", hostKey = "$key\n")
+        assertFalse(padded.valid)
+        assertTrue(padded.trimmed().valid)
     }
 }

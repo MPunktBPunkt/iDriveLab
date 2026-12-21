@@ -16,6 +16,14 @@ data class Server(
     val hostKey: String = "",
     val path: String = "idrive-lab/dist/basic.theme"
 ) {
+    fun trimmed(): Server = copy(
+        host = host.trim(),
+        port = port.trim(),
+        user = user.trim(),
+        hostKey = hostKey.trim(),
+        path = path.trim(),
+    )
+
     val valid: Boolean
         get() = host.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}")) &&
             port.toIntOrNull()?.let { it in 1..65535 } == true &&

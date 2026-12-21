@@ -75,7 +75,10 @@ Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
   auf Host-Listener `IDRIVESIM_TCP_ETCH_TUNNEL=1`, erwartet **Authentifiziert** und
   `ConnectionDiag`-Zeilen in logcat. Siehe
   `docs/lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md`.
-- Debug **Einstellungen → Diagnose senden:** Ringpuffer (`ConnectionDiagLog` in
+- Debug **Einstellungen → Diagnose senden:** SFTP nutzt die **gespeicherten** SSH-Felder
+  aus `ServerStore` (nach **SSH-Einstellungen speichern**), nicht ungespeicherte
+  Formularänderungen; Passwort aus Eingabe oder verschlüsseltem Speicher. Bei Fehlern
+  zeigt die UI die JSch-Meldung (z. B. Auth fail vs. Host-Key). Ringpuffer (`ConnectionDiagLog` in
   `idrive-runtime`) für Zustandswechsel, Tunnel-Port, SAS-Phasen und CDS
   (`cds/handle`, `cds/first_event`, `cds/handle_timeout`, … — ohne Payloads).
   Ausnahme ab 0.1.19 für die zwei unbelegten Werte: `cds/gear_code` (jeder neue Code)
