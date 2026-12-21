@@ -51,7 +51,11 @@ private suspend fun persistPasswordIfTyped(
 }
 
 @Composable
-internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
+internal fun UpdatePanel(
+    dashboard: Dashboard,
+    menu: MenuTab,
+    onAccent: (Accent) -> Unit,
+) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var server by remember { mutableStateOf(Server()) }
@@ -165,6 +169,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                     val count = withContext(Dispatchers.IO) {
                         syncRhmiProfilesFromSftp(context, target, secret)
                     }
+                    menu.onRefreshProfiles()
                     persistPasswordIfTyped(context, base, typed) {
                         hasStoredPassword = true
                         password = ""
@@ -199,7 +204,13 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
                     val json = withContext(Dispatchers.IO) {
-                        buildBasicStatusReport(context, dashboard, target)
+                        buildBasicStatusReport(
+                            context,
+                            dashboard,
+                            target,
+                            menu.state,
+                            menu.selectedProfileId,
+                        )
                     }
                     val remote = withContext(Dispatchers.IO) {
                         uploadBasicStatus(target, secret, json)

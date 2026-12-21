@@ -31,10 +31,14 @@ data class RhmiMenuProfile(
     val openBehavior: RhmiOpenBehavior? = null,
     val source: RhmiMenuProfileSource = RhmiMenuProfileSource.BUILTIN,
     val sha256Hex: Map<RhmiResourceType, String> = emptyMap(),
+    /** Local folder name under `filesDir/basic-rhmi/` for [RhmiMenuProfileSource.SFTP] profiles. */
+    val storageDirName: String? = null,
 ) {
     fun rhmiEnabled(): Boolean = mode != RhmiMenuMode.AM_ONLY && resources.isNotEmpty()
 
     fun shortSha(): String? = sha256Hex[RhmiResourceType.DESCRIPTION]?.take(12)
+
+    fun descriptionSizeBytes(): Int? = resources[RhmiResourceType.DESCRIPTION]?.size
 }
 
 enum class RhmiMenuProfileSource {

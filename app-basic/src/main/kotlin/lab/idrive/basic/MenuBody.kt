@@ -15,8 +15,11 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,8 +45,12 @@ import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.MenuStep
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
+import lab.idrive.feature.rhmi.RhmiInstallStepStatus
 import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.rhmi.RhmiMenuProfileSource
+import lab.idrive.feature.rhmi.rhmiInstallSteps
 import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.protocol.etch.RhmiResourceType
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -76,12 +83,13 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
         MenuHero(state, accent)
         MenuProfileCard(
             state,
-            live,
             tab.profiles,
             tab.selectedProfileId,
             tab.onSelectProfile,
+            tab.onRefreshProfiles,
             registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
         )
+        RhmiInstallCard(state)
         RegisterCard(state, accent, live, tab.onRegister)
         ErrorsCard(state.errors)
         LogCard(state, tab.onClearLog)
@@ -162,38 +170,59 @@ private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
 @Composable
 private fun MenuProfileCard(
     state: HuMenuState,
-    live: Boolean,
     profiles: List<RhmiMenuProfile>,
     selectedId: String,
     onSelect: (String) -> Unit,
+    onRefreshProfiles: () -> Unit,
     registerLocked: Boolean,
 ) {
+    val selected = profiles.firstOrNull { it.id == selectedId }
+    var expanded by remember { mutableStateOf(false) }
     MenuCard(stringResource(R.string.menu_rhmi_card)) {
         MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
+        MenuLine(stringResource(R.string.menu_vehicle_release))
         Text(
             stringResource(R.string.menu_profile_label),
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        for (profile in profiles) {
-            val active = profile.id == selectedId
-            OutlinedButton(
-                onClick = { onSelect(profile.id) },
-                enabled = live && !registerLocked && !active,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                val suffix = profile.shortSha()?.let { " · sha ${it}…" }.orEmpty()
-                Text(
-                    if (active) "✓ ${profile.title}$suffix" else "${profile.title}$suffix",
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = { if (!registerLocked) expanded = true },
+                    enabled = !registerLocked,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        selected?.title ?: selectedId,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    for (profile in profiles) {
+                        DropdownMenuItem(
+                            text = {
+                                val sha = profile.shortSha()?.let { " · ${it}…" }.orEmpty()
+                                Text("${profile.title}$sha", maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            },
+                            onClick = {
+                                expanded = false
+                                if (profile.id != selectedId) onSelect(profile.id)
+                            },
+                            enabled = !registerLocked,
+                        )
+                    }
+                }
+            }
+            OutlinedButton(onClick = onRefreshProfiles, enabled = !registerLocked) {
+                Text(stringResource(R.string.menu_profile_refresh))
             }
         }
+        selected?.let { ProfileMetadataLines(it) }
         state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
         when (state.rhmiPhase) {
             RhmiExperimentPhase.OFF -> {
-                val selected = profiles.firstOrNull { it.id == selectedId }
                 if (selected?.rhmiEnabled() == true) {
                     MenuHint(stringResource(R.string.menu_rhmi_pending_register))
                 }
@@ -208,6 +237,53 @@ private fun MenuProfileCard(
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
         MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+    }
+}
+
+@Composable
+private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
+    val source = when (profile.source) {
+        RhmiMenuProfileSource.BUILTIN -> "builtin"
+        RhmiMenuProfileSource.ASSET -> "asset"
+        RhmiMenuProfileSource.SFTP -> "sftp${profile.storageDirName?.let { "/$it" }.orEmpty()}"
+    }
+    MenuLine(stringResource(R.string.menu_profile_meta, profile.version, source))
+    profile.sha256Hex[RhmiResourceType.DESCRIPTION]?.let { full ->
+        val size = profile.descriptionSizeBytes() ?: 0
+        MenuLine(stringResource(R.string.menu_profile_sha, full.take(16) + "…", size))
+    }
+    profile.openBehavior?.let { ob ->
+        MenuLine(
+            stringResource(
+                R.string.menu_profile_open,
+                ob.stateId,
+                ob.labelModelId,
+                ob.labelText,
+            ),
+        )
+    }
+}
+
+@Composable
+private fun RhmiInstallCard(state: HuMenuState) {
+    val steps = state.rhmiInstallSteps()
+    if (steps.isEmpty()) return
+    MenuCard(stringResource(R.string.menu_rhmi_install_title)) {
+        for (step in steps) {
+            val color = when (step.status) {
+                RhmiInstallStepStatus.DONE, RhmiInstallStepStatus.SKIPPED -> BasicLiveGreen
+                RhmiInstallStepStatus.ACTIVE -> MaterialTheme.colorScheme.primary
+                RhmiInstallStepStatus.FAILED -> MaterialTheme.colorScheme.error
+                RhmiInstallStepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
+            }
+            val suffix = when (step.status) {
+                RhmiInstallStepStatus.SKIPPED -> " · übersprungen"
+                RhmiInstallStepStatus.FAILED -> " · fehlgeschlagen"
+                else -> ""
+            }
+            val detail = step.detail.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            MenuLine("${step.label}$suffix$detail", color)
+        }
     }
 }
 
@@ -370,6 +446,11 @@ internal fun menuLogText(state: HuMenuState): String = buildString {
     appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
     appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
     appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())
+    val steps = state.rhmiInstallSteps()
+    if (steps.isNotEmpty()) {
+        appendLine("rhmi-steps:")
+        steps.forEach { appendLine("  ${it.label} ${it.status} ${it.detail}".trimEnd()) }
+    }
     if (state.errors.isNotEmpty()) {
         appendLine("HU errors:")
         state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text}") }

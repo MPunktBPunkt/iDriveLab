@@ -196,7 +196,7 @@ private fun BasicMainScaffold(
             ) {
                 BasicAppHeader(state, section, onMenuClick)
                 when (section) {
-                    BasicSection.SETTINGS -> SettingsBody(state, expertMode, onAccent, onExpertMode)
+                    BasicSection.SETTINGS -> SettingsBody(state, menu, expertMode, onAccent, onExpertMode)
                     BasicSection.EXPERT -> ExpertPanel(
                         authenticated = state.authenticated,
                         readState = expertRead,
@@ -222,13 +222,14 @@ private fun BasicMainScaffold(
 @Composable
 private fun SettingsBody(
     state: Dashboard,
+    menu: MenuTab,
     expertMode: Boolean,
     onAccent: (Accent) -> Unit,
     onExpertMode: (Boolean) -> Unit,
 ) {
     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
     ExpertModeCheckbox(expertMode, onExpertMode)
-    UpdatePanel(state) { onAccent(it) }
+    UpdatePanel(state, menu) { onAccent(it) }
     Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
 }
 

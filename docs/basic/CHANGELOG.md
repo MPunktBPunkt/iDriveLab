@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.4
+
+- **Menü-Profile:** Dropdown (wahl ohne Fahrzeugverbindung), Metadaten, **Aktual.**, RHMI-Schrittekarte,
+  Hinweis „Fahrzeugfreigabe: ungeklärt“.
+- **SFTP:** Validierung (SHA, Größe, sichere Pfade), geschützte Builtin-IDs, Staging-Sync; Beispielkatalog unter
+  [`assets/basic-rhmi/`](assets/basic-rhmi/).
+- **Diagnose-Upload:** JSON-Feld `menuHu` mit Profil- und RHMI-Snapshot.
+
 ## 0.2.3
 
 - **Tab „Menü“:** Menü-**Profile** (`am-only`, `basic-minimal`, SFTP unter **Einstellungen → Update**);

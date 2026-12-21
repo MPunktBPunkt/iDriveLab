@@ -5,6 +5,7 @@ import lab.idrive.feature.rhmi.BasicRhmiMinimal
 import lab.idrive.feature.rhmi.RhmiMenuMode
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
+import lab.idrive.feature.rhmi.RhmiOpenBehavior
 import lab.idrive.protocol.etch.RhmiResourceType
 import org.json.JSONObject
 import java.io.File
@@ -14,6 +15,9 @@ object BasicRhmiCatalog {
     const val PROFILE_AM_ONLY = "am-only"
     const val PROFILE_MINIMAL = "basic-minimal"
     private const val RHMI_DIR = "basic-rhmi"
+    /** Built-in ids must not be overwritten by SFTP sync. */
+    val PROTECTED_BUILTIN_IDS = setOf(PROFILE_AM_ONLY, PROFILE_MINIMAL)
+    const val MAX_RESOURCE_BYTES = 512 * 1024
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val synced = loadSyncedProfiles(context)
@@ -58,48 +62,78 @@ object BasicRhmiCatalog {
         val root = rhmiRoot(context)
         if (!root.isDirectory) return emptyList()
         return root.listFiles()
-            ?.filter { it.isDirectory }
+            ?.filter { it.isDirectory && !it.name.startsWith('.') }
             ?.mapNotNull { dir -> loadProfileDir(dir) }
             .orEmpty()
     }
 
-    internal fun loadProfileDir(dir: File): RhmiMenuProfile? {
+    internal fun loadProfileDir(dir: File): RhmiMenuProfile? =
+        validateProfileDir(dir).getOrNull()
+
+    /** Validates manifest, sizes and SHA-256 before exposing a synced profile. */
+    fun validateProfileDir(dir: File): Result<RhmiMenuProfile> = runCatching {
         val manifest = File(dir, "menu.json")
-        if (!manifest.isFile) return null
-        return runCatching {
-            val json = JSONObject(manifest.readText())
-            val id = json.getString("id")
-            val title = json.getString("title")
-            val version = json.optString("version", "0")
-            val mode = when (json.optString("mode", "rhmi_minimal").lowercase()) {
-                "am_only", "am-only" -> RhmiMenuMode.AM_ONLY
-                else -> RhmiMenuMode.RHMI_MINIMAL
+        if (!manifest.isFile) error("menu.json fehlt")
+        val json = JSONObject(manifest.readText())
+        val id = json.getString("id")
+        val title = json.getString("title")
+        val version = json.optString("version", "0")
+        val mode = when (json.optString("mode", "rhmi_minimal").lowercase()) {
+            "am_only", "am-only" -> RhmiMenuMode.AM_ONLY
+            else -> RhmiMenuMode.RHMI_MINIMAL
+        }
+        val resourcesJson = json.optJSONObject("resources") ?: JSONObject()
+        val shaJson = json.optJSONObject("sha256") ?: JSONObject()
+        val resources = linkedMapOf<RhmiResourceType, ByteArray>()
+        val sha = linkedMapOf<RhmiResourceType, String>()
+        for (key in resourcesJson.keys()) {
+            val type = RhmiResourceType.entries.firstOrNull { it.name == key.uppercase() }
+                ?: error("unbekannter Ressourcentyp: $key")
+            val fileName = resourcesJson.getString(key)
+            require(!fileName.contains("..") && !fileName.contains('/')) {
+                "unsicherer Dateiname: $fileName"
             }
-            val resourcesJson = json.optJSONObject("resources") ?: JSONObject()
-            val shaJson = json.optJSONObject("sha256") ?: JSONObject()
-            val resources = linkedMapOf<RhmiResourceType, ByteArray>()
-            val sha = linkedMapOf<RhmiResourceType, String>()
-            for (key in resourcesJson.keys()) {
-                val type = RhmiResourceType.entries.firstOrNull { it.name == key.uppercase() } ?: continue
-                val fileName = resourcesJson.getString(key)
-                val file = File(dir, fileName)
-                if (!file.isFile) error("missing resource $fileName")
-                val bytes = file.readBytes()
-                resources[type] = bytes
-                shaJson.optString(key).takeIf { it.isNotBlank() }?.let { sha[type] = it }
-                    ?: run { sha[type] = sha256Hex(bytes) }
+            val file = File(dir, fileName).canonicalFile
+            require(file.parentFile?.canonicalPath == dir.canonicalPath) { "Pfad außerhalb des Profils: $fileName" }
+            if (!file.isFile) error("Ressource fehlt: $fileName")
+            val bytes = file.readBytes()
+            require(bytes.size <= MAX_RESOURCE_BYTES) {
+                "$fileName zu groß (${bytes.size} > $MAX_RESOURCE_BYTES)"
             }
-            RhmiMenuProfile(
-                id = id,
-                title = title,
-                version = version,
-                mode = mode,
-                resources = resources,
-                openBehavior = BasicRhmiMinimal.OPEN_BEHAVIOR.takeIf { mode == RhmiMenuMode.RHMI_MINIMAL },
-                source = RhmiMenuProfileSource.SFTP,
-                sha256Hex = sha,
-            )
-        }.getOrNull()
+            resources[type] = bytes
+            val expected = shaJson.optString(key).takeIf { it.isNotBlank() }
+            val actual = sha256Hex(bytes)
+            if (expected != null && !expected.equals(actual, ignoreCase = true)) {
+                error("SHA-256 für $key stimmt nicht (manifest vs Datei)")
+            }
+            sha[type] = expected?.lowercase() ?: actual
+        }
+        if (mode == RhmiMenuMode.RHMI_MINIMAL && resources.isEmpty()) {
+            error("rhmi_minimal braucht mindestens eine Ressource")
+        }
+        val openBehavior = parseOpenBehavior(json)
+            ?: BasicRhmiMinimal.OPEN_BEHAVIOR.takeIf { mode == RhmiMenuMode.RHMI_MINIMAL && resources.isNotEmpty() }
+        RhmiMenuProfile(
+            id = id,
+            title = title,
+            version = version,
+            mode = mode,
+            resources = resources,
+            openBehavior = openBehavior,
+            source = RhmiMenuProfileSource.SFTP,
+            sha256Hex = sha,
+            storageDirName = dir.name,
+        )
+    }
+
+    internal fun parseOpenBehavior(json: JSONObject): RhmiOpenBehavior? {
+        val ob = json.optJSONObject("openBehavior") ?: return null
+        return RhmiOpenBehavior(
+            focusEventId = ob.getInt("focusEventId"),
+            stateId = ob.getInt("stateId"),
+            labelModelId = ob.getInt("labelModelId"),
+            labelText = ob.getString("labelText"),
+        )
     }
 
     private fun sha256Hex(bytes: ByteArray): String =
