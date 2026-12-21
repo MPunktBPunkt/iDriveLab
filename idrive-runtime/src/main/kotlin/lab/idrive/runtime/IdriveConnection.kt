@@ -3,9 +3,11 @@ package lab.idrive.runtime
 import android.content.Context
 import android.content.pm.PackageManager
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 import lab.idrive.security.SasAuthEvent
 import java.net.Socket
 
@@ -28,6 +30,7 @@ class IdriveConnection(
     private val carAccessory = CarAccessoryListener(application)
     @Volatile
     private var activeCds: CdsClient? = null
+    private val activeSession = MutableStateFlow<EtchSession?>(null)
 
     private val loop = TunnelLoop(
         myBmwAvailable = { application.packageManager.myBmwInstalled() },
@@ -39,6 +42,7 @@ class IdriveConnection(
         session = { session ->
             val client = CdsClient(session, cdsPolicy)
             activeCds = client
+            activeSession.value = session
             try {
                 if (cdsProperties.isNotEmpty()) {
                     client.subscribe(cdsProperties).collect { events.emit(it) }
@@ -46,12 +50,19 @@ class IdriveConnection(
                     session.awaitClosed()
                 }
             } finally {
+                activeSession.value = null
                 activeCds = null
             }
         },
     )
 
     val state: StateFlow<ConnectionState> = loop.state
+
+    /**
+     * The authenticated Etch session while it is open, for additional consumers such as
+     * the HU menu. Consumers share the single reader and must not close the session.
+     */
+    val session: StateFlow<EtchSession?> = activeSession.asStateFlow()
 
     /** Change events of the current connection; nothing is replayed after a reconnect. */
     val cdsEvents: SharedFlow<CdsEvent> = events.asSharedFlow()
