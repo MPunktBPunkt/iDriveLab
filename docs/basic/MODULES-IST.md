@@ -1,6 +1,6 @@
 # Gradle-Module — Ist-Stand (Baukasten)
 
-Stand **0.2.0** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
+Stand **0.2.1** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
 
 ## Übersicht
 
@@ -15,6 +15,7 @@ flowchart LR
   auth[:idrive-auth-sas]
   runtime[:idrive-runtime]
   cds[:feature-cds]
+  rhmi[:feature-rhmi]
   basic[:app-basic]
   demo[:app-demo]
   lab[:app]
@@ -26,7 +27,9 @@ flowchart LR
   runtime --> capture
   cds --> runtime
   cds --> domain
+  rhmi --> runtime
   basic --> cds
+  basic --> rhmi
   basic --> runtime
   lab --> runtime
 ```
@@ -49,6 +52,7 @@ flowchart LR
 | `:idrive-auth-sas` | `lab.idrive.security` | `OemSecurityBridge`, Zertifikat-Wire, Strategien, PEM/P7B-Hilfen |
 | `:idrive-runtime` | `lab.idrive.runtime`, `lab.idrive.console.link` | `IdriveConnection`, `TunnelLoop`, `CdsClient`, `MyBmwTunnelSas`, `ConnectionDiagLog`, `BasicTripMeter` |
 | `:feature-cds` | `lab.idrive.feature.cds` | `CarTelemetry`, `VehicleState`, `CdsDashboard` + Reducer |
+| `:feature-rhmi` | `lab.idrive.feature.rhmi` | `AmMenuClient` (AM-Eintrag, Tipps, AM/RHMI-Protokoll), `HuMenuState` + Reducer; kein RHMI-Upload |
 | `:app-basic` | `lab.idrive.basic` | Compose-UI, `CarService`, Dist `publishBasicDist` |
 | `:app-demo` | `lab.idrive.demo` | Baukasten-Muster: 2 CDS, Status + Tacho (siehe `app-demo/README.md`) |
 | `:app` | `lab.idrive.console` | iDriveLab (`ConsoleViewModel`, RHMI, SFTP, …) |
@@ -65,7 +69,7 @@ flowchart LR
 
 | Fähigkeit | Heute |
 |-----------|--------|
-| RHMI, voller CDS-Katalog | `:app` / iDriveLab |
+| RHMI-Upload (DESCRIPTION/Assets), voller CDS-Katalog | `:app` / iDriveLab; AM-Eintrag bereits in `:feature-rhmi` |
 | SFTP, Lab-Intents | `:app` debug |
 | RFCOMM Transport | `:app` `RfcommLink` |
 | `LinkCoordinator` einheitlich Lab+Basic | offen — Lab nutzt eigenes `TcpTunnelLink` in ViewModel |

@@ -1,4 +1,4 @@
-# iDrive Basic — priorisierte Maßnahmen (Stand 0.2.0)
+# iDrive Basic — priorisierte Maßnahmen (Stand 0.2.1)
 
 Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
 Status: **erledigt** | **teilweise** | **offen**.
@@ -11,6 +11,9 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 1 | Sitz/Gurt-Grafik: Belegung vs. leer | **teilweise** | `domain/VehicleOccupancy.kt` (F20: 0 leer, 4 belegt, Gurt 1 = angelegt) |
 | 1 | Verbrauch/Gang Klartext nach Feldbeweis | offen | `DriveGauges`, `BasicCdsValues` |
 | 2 | Occupant-PNGs verkleinern / vereinfachen | offen | `docs/basic/assets/seat_occupant_*` |
+| 1 | Tab „Menü“ Stufe 1: AM-Eintrag `lab.idrive.basic` am F20 messen (sichtbar? `am_onAppEvent`?) | offen | [Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md), Tab „Menü“ in DEVELOPER-BASIC |
+| 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | offen | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) |
+| 3 | Eigenes AM-Icon statt 1×1-PNG (Format am F20 offen, z. B. 48×48) | offen | `AmAppSpec.iconPng` |
 
 ## 2. Stabilität & Testbarkeit
 
@@ -30,7 +33,9 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 4 | Runtime-API dokumentieren | **teilweise** | [RUNTIME-API.md](RUNTIME-API.md), `ConnectionOptions`, `sasAuthEvents` |
 | 4 | Baukasten-Doku | **teilweise** | [BAUKASTEN.md](BAUKASTEN.md), [MODULES-IST.md](MODULES-IST.md) |
 | 4 | Referenz-App `:app-demo` | **erledigt** | [`app-demo/README.md`](../../app-demo/README.md), `lab.idrive.demo` 0.0.1 |
+| 3 | `:feature-rhmi` | **teilweise** | `AmMenuClient`, `HuMenuState` (nur AM, kein RHMI-Upload) |
 | 5 | Lab → `:idrive-runtime` | offen | `ConsoleViewModel` |
+| 5 | Lab-Bug: `_result_am_create` wird nie ausgewertet (`inReplyTo`/`rhmiResult` fehlen), AM nur nach RHMI `ready` | offen | `ConsoleViewModel` `followUp`/`beginAmRegistration`; Vorbild `AmMenuClient` |
 
 ## 4. Betrieb
 

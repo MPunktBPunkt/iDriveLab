@@ -1,4 +1,4 @@
-# iDrive Basic 0.2.0 – Entwicklerhandbuch
+# iDrive Basic 0.2.1 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -12,7 +12,8 @@ liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem d
 `signChallenge` über myBMW → `sas_login` auf dem bereits geöffneten Tunnel-Socket).
 Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
 `~/idrive-lab/dist/sas-app.p7b` in Assets). **F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
-keine direkte Bluetooth-Verbindung und kein Fahrzeugmenü. Nach **AUTHENTICATED**
+keine direkte Bluetooth-Verbindung und keine eigene RHMI-Oberfläche; der Tab **Menü** meldet
+auf Knopfdruck nur einen Application-Manager-Eintrag an ([Tab „Menü“](#tab-menü-am-eintrag)). Nach **AUTHENTICATED**
 liest Basic nur die CDS-Gruppen, die ein Tab anzeigt (kein Vollkatalog, siehe
 [CDS-Gruppen](#cds-gruppen-und-telemetrie)). Messwerte leben im `Dashboard`/`CarTelemetry`; der
 Streckenzähler seit Verbindung wird aus `driving.speedActual` integriert
@@ -157,8 +158,9 @@ Vor einer Play-Freigabe Berechtigungsbedarf und Eignung des Diensttyps für die
 tatsächlich angebundene Fahrzeugverbindung nachweisen.
 
 `BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`). Immer sichtbar:
-**Fahrt** (`R.string.connection`), **Fahrzeug**, **Einstellungen** (letzter Eintrag).
-Optional **Experte** (`BasicSection.EXPERT`, `ic_expert`), wenn in **Einstellungen**
+**Fahrt** (`R.string.connection`), **Fahrzeug**, **Menü** (`ic_hu_menu`, vorletzter Eintrag),
+**Einstellungen** (letzter Eintrag).
+Optional **Experte** (`BasicSection.EXPERT`, `ic_expert`, vor **Menü**), wenn in **Einstellungen**
 die Checkbox **Experte** aktiv ist (`BasicPrefs`, Standard aus).
 Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzeile
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
@@ -263,6 +265,53 @@ Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb g
    Für PDC-Abstände braucht es zusätzlich eine Lab-Session, weil `cds/vehicle_code` nur den Status loggt.
 5. Ergebnisse als Lab-Resultat ablegen; erst danach Klartexte („offen“, „belegt“, „cm“) einführen.
 
+### Tab „Menü“ (AM-Eintrag)
+
+Stufe 1 des eigenen HU-Menüpunkts. Der Tab abonniert keine CDS-Properties (`BasicSection.MENU`
+hat leeres `cds`, die Vereinigung bleibt bei 22). Logik in [`:feature-rhmi`](../../feature-rhmi/README.md),
+UI in `MenuBody.kt`.
+
+**Belegstand:**
+
+| Aussage | Stand | Quelle |
+|---------|-------|--------|
+| `am_create` → `am_addAppEventHandler` → `am_registerApp` (Kategorie Multimedia) ohne Exception, Eintrag in der Liste sichtbar | F20-Feld, Lab 0.4.4 (`lab.idrive.console`) | [lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](../lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md), Session `075256` |
+| Tipp auf den Eintrag → `am_onAppEvent` (`amAppId`, Ident) ca. 10 s nach Registrierung | F20-Feld, Lab 0.4.4 | dieselbe Session |
+| Nach dem Tipp dreht die HU einen gelben Ladekreis | F20-Feld | dieselbe Session |
+| Eigene RHMI-DESCRIPTION → `setResource failed.`, danach `Error: 204` / `RHMI application was already connected` | F20-Feld, Lab 0.4.1–0.4.13 | [DEVELOPER-RHMI.md](../DEVELOPER-RHMI.md) |
+| Eintrag unter `lab.idrive.basic` | **offen** — Ziel dieses Tabs | Messplan unten |
+
+**Ablauf** (`AmMenuClient`, Spec `AmAppSpec.BASIC` = `lab.idrive.basic`, Name „iDrive Basic“,
+Ident `lab.idrive.basic.am`): Button **Menüeintrag anmelden** (nur bei **AUTHENTICATED** und
+Phase *nicht angemeldet*/*fehlgeschlagen*) → `am_create` (Handle aus `result`) →
+`am_addAppEventHandler` → `am_registerApp`, je bis 8 s auf `_result_*`. Ohne Handle, bei
+Zeitlimit oder `exceptionText` endet der Versuch mit *fehlgeschlagen*; ein neuer Versuch ersetzt
+den alten. Es wird **kein** RHMI hochgeladen und nach dem Tipp nichts gesendet — der Ladekreis
+ist erwartet. Bei Linkverlust ist der Eintrag weg (Hinweis „neu anmelden“), die Zahl der
+Tipps bleibt bis zum App-Ende stehen.
+
+Die Sitzung teilt `IdriveConnection.session` mit dem `CdsClient` (ein Reader). Antworten werden
+nach Namen zugeordnet; `_result_am_*` und `_result_cds_*` kollidieren nicht.
+
+**Anzeige:** stilisierte HU-Liste mit der Zeile „iDrive Basic“ (grau / Akzent / rot, kurzes
+Aufleuchten bei jedem Tipp), Zähler und Zeit des letzten Tipps; Schritt-Chips
+create/addAppEventHandler/registerApp; Karte **HU-Fehler** mit wörtlichem `exceptionText`
+(max. 20); Karte **Protokoll AM/RHMI** (max. 80 Zeilen) mit allen `am_*`, `rhmi_*`,
+`_result_am_*`, `_result_rhmi_*`, `ServiceException`, `SecurityException` samt dekodierten
+Feldern (`result`, `handle`, `ident`, `amAppId`, `amEventDetail`, `actionId`, `eventId`, …), nie
+Payload-Bytes. **Kopieren** legt Protokoll und Fehler als Text in die Zwischenablage.
+
+`ResearchStreamDecoder` setzt `exceptionText` jetzt auch für `_result_am_*` und
+`ServiceException` und erkennt zusätzlich „invalid“ und „already connected“.
+
+**Diagnose-Tags** (`ConnectionDiagLog`, in der Debug-Diagnose-JSON): `am/create`, `am/handle`,
+`am/registered`, `am/app_event`, `am/failed`, `am/error` — ohne Payloads.
+
+**Messplan F20** ([Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md)): Basic
+verbunden, **Menüeintrag anmelden**, auf der HU in der Medienliste nach „iDrive Basic“ suchen,
+den Eintrag antippen, Reaktion der HU notieren, **Kopieren** und **Diagnose senden**. Nur ein
+Fahrzeugclient gleichzeitig (iDriveLab mit Auto-HU-Menü aus).
+
 ### Tab „Experte“ (optional, Labor)
 
 Nur bei aktivierter Checkbox in **Einstellungen**. Der Tab abonniert **keine** zusätzlichen
@@ -355,7 +404,8 @@ Größenlimit, erlaubte Felder und Verhalten bei unbekannter Version zuerst test
 - Ohne SDK: `python scripts/test_basic_contract.py` prüft XML, Sprachschlüssel,
   Platzhalter und Varianten-Grenzen. `python scripts/test_cds_reference.py` prüft
   Kataloge und Quellzuordnung. Beide verwenden nur die Python-Standardbibliothek.
-- Mit SDK: `./gradlew :domain:test :idrive-runtime:testDebugUnitTest :app-basic:testDebugUnitTest :app-basic:check`
+- Mit SDK: `./gradlew :domain:test :protocol:test :idrive-runtime:testDebugUnitTest :feature-rhmi:testDebugUnitTest :app-basic:testDebugUnitTest :app-basic:check`
+  (`AmMenuClientTest`/`HuMenuStateTest`: Ablauf, Zeitlimit, HU-Fehlertext, fremde `amAppId`)
   prüft Gruppen, Decoder und Zählerrate, Fake-Sockets und Fake-`EtchSession`
   (`CdsClientTest`: nur angefragte Namen werden geschrieben, Ende bei Linkverlust),
   Reducer, Fehler und Abbruch sowie Statuszuordnung und Updateformat.

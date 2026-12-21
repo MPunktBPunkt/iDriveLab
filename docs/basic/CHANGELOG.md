@@ -3,6 +3,19 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.1
+
+- **Tab „Menü“ (Stufe 1):** Button **Menüeintrag anmelden** registriert einen AM-Eintrag
+  „iDrive Basic“ (`lab.idrive.basic`, Kategorie Multimedia; Annahme am F20 noch ungemessen).
+  Tipps in iDrive (`am_onAppEvent`) werden gezählt; Karten **HU-Fehler** und **Protokoll AM/RHMI**
+  (Kopieren). Kein RHMI-Upload.
+- **Baukasten:** Neues Modul `:feature-rhmi` (`AmMenuClient`, `HuMenuState`);
+  `IdriveConnection.session` für weitere Session-Nutzer; `AmAppSpec` in `:protocol`
+  (Lab-Frames unverändert).
+- **Protokoll:** `exceptionText` auch für `_result_am_*` und `ServiceException`, zusätzlich
+  „invalid“ / „already connected“ erkannt.
+- **Diagnose:** Tags `am/create`, `am/handle`, `am/registered`, `am/app_event`, `am/failed`, `am/error`.
+
 ## 0.2.0
 
 - **Meilenstein Lab-Debug (Dez. 2026):** Fahrt / Fahrzeug / Experte / Debug-Einstellungen;

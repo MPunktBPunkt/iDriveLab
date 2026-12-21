@@ -1,6 +1,6 @@
 # iDrive Basic — Runtime- & CDS-Vertrag (Ist)
 
-Stand App **0.2.0**. Öffentliche Einstiegspunkte für Verbindung und CDS-Events. UI bleibt in `:app-basic`;
+Stand App **0.2.1**. Öffentliche Einstiegspunkte für Verbindung und CDS-Events. UI bleibt in `:app-basic`;
 Reducer für Anzeige-Daten in `:feature-cds`.
 
 ## `:idrive-runtime`
@@ -11,6 +11,7 @@ Reducer für Anzeige-Daten in `:feature-cds`.
 |---------|----------|
 | `state: StateFlow<ConnectionState>` | `WAITING_MYBMW` → `CONNECTING` → `WAITING_CAR` / `CONNECTED` → `AUTHENTICATED` / `ERROR` |
 | `cdsEvents: SharedFlow<CdsEvent>` | Nur Properties aus `cdsProperties`; kein Replay nach Reconnect |
+| `session: StateFlow<EtchSession?>` | Offene, authentifizierte Etch-Sitzung für weitere Nutzer (z. B. `:feature-rhmi`); `null` außerhalb von AUTHENTICATED. Nutzer teilen den einzigen Reader und schließen die Sitzung nie |
 | `sasAuthEvents: SharedFlow<SasAuthEvent>` | SAS-Fortschritt, wenn `Application` auch [SasAuthEventsProvider] nutzt (siehe unten) |
 | `run()` | Ein Lauf; Abbruch durch Coroutine-Cancel |
 | `MyBmwLogin` | App muss `Application` implementieren; sonst kein Schreiben auf dem Tunnel |
@@ -44,6 +45,16 @@ Abbestellen einzelner Namen (HU-Aufruf nicht belegt).
 | `CdsDashboard` + `CdsDashboardReducer` | Beide Tabs in einem Schritt (`reduce(state, event)`) |
 
 Neue App: siehe [BAUKASTEN.md](BAUKASTEN.md). Modul-README: [`feature-cds/README.md`](../../feature-cds/README.md).
+
+## `:feature-rhmi`
+
+| Typ | Rolle |
+|-----|--------|
+| `AmMenuClient(session, spec)` | `register(): Flow<HuMenuEvent>` — `am_create` → `am_addAppEventHandler` → `am_registerApp`, danach Tipps (`am_onAppEvent` der eigenen `amAppId`) und alle AM/RHMI-Nachrichten bis Linkende |
+| `HuMenuState` + `withEvent` | Phase, Schritt, Handle, Tipps, Protokoll (80), HU-Fehler (20) |
+| `AmAppSpec` (`:protocol`) | `LAB` (`lab.idrive.console`, im Feld belegt), `BASIC` (`lab.idrive.basic`, offen) |
+
+Kein RHMI-Upload. Modul-README: [`feature-rhmi/README.md`](../../feature-rhmi/README.md).
 
 ## `:idrive-auth-sas`
 
