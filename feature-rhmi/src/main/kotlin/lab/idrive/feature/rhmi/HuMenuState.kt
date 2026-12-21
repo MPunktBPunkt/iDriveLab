@@ -1,0 +1,111 @@
+package lab.idrive.feature.rhmi
+
+enum class MenuPhase { IDLE, REGISTERING, REGISTERED, FAILED }
+
+enum class MenuStep(val wire: String) {
+    CREATE("am_create"),
+    HANDLER("am_addAppEventHandler"),
+    REGISTER("am_registerApp"),
+}
+
+/** One AM/RHMI message in the tab log. [detail] holds decoded fields, never payload bytes. */
+data class HuLogLine(
+    val atMs: Long,
+    val outgoing: Boolean,
+    val name: String,
+    val detail: String = "",
+)
+
+/** Verbatim HU error text (`exceptionText`) or a local failure such as a timeout. */
+data class HuError(
+    val atMs: Long,
+    val name: String,
+    val text: String,
+)
+
+sealed interface HuMenuEvent {
+    val atMs: Long
+
+    data class Outgoing(override val atMs: Long, val step: MenuStep) : HuMenuEvent
+
+    data class Incoming(
+        override val atMs: Long,
+        val name: String,
+        val detail: String,
+        val exceptionText: String?,
+    ) : HuMenuEvent
+
+    data class Handle(override val atMs: Long, val handle: Int) : HuMenuEvent
+
+    data class Registered(override val atMs: Long) : HuMenuEvent
+
+    /** [reason] is the HU text or `timeout` / `not_sent` / `no_handle`. */
+    data class Failed(override val atMs: Long, val step: MenuStep, val reason: String) : HuMenuEvent
+
+    data class Pressed(override val atMs: Long, val detail: String) : HuMenuEvent
+
+    data class Closed(override val atMs: Long) : HuMenuEvent
+}
+
+data class HuMenuState(
+    val phase: MenuPhase = MenuPhase.IDLE,
+    val step: MenuStep? = null,
+    val amHandle: Int? = null,
+    val failure: String? = null,
+    val pressCount: Int = 0,
+    val lastPressAtMs: Long? = null,
+    val sessionLost: Boolean = false,
+    val log: List<HuLogLine> = emptyList(),
+    val errors: List<HuError> = emptyList(),
+) {
+    fun clearedLog(): HuMenuState = copy(log = emptyList(), errors = emptyList())
+
+    companion object {
+        const val LOG_SIZE = 80
+        const val ERROR_SIZE = 20
+    }
+}
+
+fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
+    is HuMenuEvent.Outgoing -> copy(
+        phase = MenuPhase.REGISTERING,
+        step = event.step,
+        failure = null,
+        sessionLost = false,
+        log = log.appendBounded(HuLogLine(event.atMs, outgoing = true, name = event.step.wire), HuMenuState.LOG_SIZE),
+    )
+    is HuMenuEvent.Incoming -> withIncoming(event)
+    is HuMenuEvent.Handle -> copy(amHandle = event.handle)
+    is HuMenuEvent.Registered -> copy(phase = MenuPhase.REGISTERED, step = null)
+    is HuMenuEvent.Failed -> copy(
+        phase = MenuPhase.FAILED,
+        failure = event.reason,
+        errors = if (errors.lastOrNull()?.text == event.reason) {
+            errors
+        } else {
+            errors.appendBounded(HuError(event.atMs, event.step.wire, event.reason), HuMenuState.ERROR_SIZE)
+        },
+    )
+    is HuMenuEvent.Pressed -> copy(pressCount = pressCount + 1, lastPressAtMs = event.atMs)
+    is HuMenuEvent.Closed -> copy(
+        phase = MenuPhase.IDLE,
+        step = null,
+        amHandle = null,
+        sessionLost = phase != MenuPhase.IDLE,
+    )
+}
+
+private fun HuMenuState.withIncoming(event: HuMenuEvent.Incoming): HuMenuState {
+    val line = HuLogLine(event.atMs, outgoing = false, name = event.name, detail = event.detail)
+    val text = event.exceptionText
+    return copy(
+        log = log.appendBounded(line, HuMenuState.LOG_SIZE),
+        errors = if (text.isNullOrBlank()) {
+            errors
+        } else {
+            errors.appendBounded(HuError(event.atMs, event.name, text), HuMenuState.ERROR_SIZE)
+        },
+    )
+}
+
+private fun <T> List<T>.appendBounded(item: T, size: Int): List<T> = (this + item).takeLast(size)
