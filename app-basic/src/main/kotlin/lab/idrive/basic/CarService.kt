@@ -7,6 +7,7 @@ import android.app.Service
 import android.content.Intent
 import android.os.Binder
 import androidx.core.app.NotificationCompat
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -20,6 +21,11 @@ import lab.idrive.domain.CounterRate
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.cds.withCdsEvent
+import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.withEvent
+import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.runtime.CdsEvent
 import lab.idrive.runtime.CdsPolicy
 import lab.idrive.runtime.ConnectionDiagLog
@@ -43,7 +49,10 @@ class CarService : Service() {
     private val tripDistance = MutableStateFlow(0f)
     private val telemetryDisplay = MutableStateFlow(CarTelemetry())
     private val vehicleDisplay = MutableStateFlow(VehicleState())
+    private val menuDisplay = MutableStateFlow(HuMenuState())
+    private var menuJob: Job? = null
     val background = continuing.asStateFlow()
+    val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
     val telemetry: StateFlow<CarTelemetry> = telemetryDisplay.asStateFlow()
     val vehicle: StateFlow<VehicleState> = vehicleDisplay.asStateFlow()
@@ -139,6 +148,22 @@ class CarService : Service() {
 
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
+
+    /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
+    fun registerHuMenu() {
+        val session = connection.session.value ?: return
+        if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
+        menuJob?.cancel()
+        menuJob = scope.launch {
+            AmMenuClient(session, AmAppSpec.BASIC).register().collect { event ->
+                menuDisplay.update { it.withEvent(event) }
+            }
+        }
+    }
+
+    fun clearMenuLog() {
+        menuDisplay.update { it.clearedLog() }
+    }
 
     fun retry() {
         if (state.value == ConnectionState.ERROR) attempts.update { it + 1 }

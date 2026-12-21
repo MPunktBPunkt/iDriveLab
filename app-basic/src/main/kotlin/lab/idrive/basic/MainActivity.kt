@@ -27,8 +27,10 @@ class MainActivity : ComponentActivity() {
             val dashboard by model.dashboard.collectAsStateWithLifecycle()
             val expertMode by model.expertModeState.collectAsStateWithLifecycle()
             val expertRead by model.expertReadState.collectAsStateWithLifecycle()
+            val menu by model.menuState.collectAsStateWithLifecycle()
             BasicScreen(
                 state = dashboard,
+                menu = MenuTab(menu, onRegister = model::registerHuMenu, onClearLog = model::clearMenuLog),
                 expertMode = expertMode,
                 expertRead = expertRead,
                 onExpertMode = { model.setExpertMode(this, it) },

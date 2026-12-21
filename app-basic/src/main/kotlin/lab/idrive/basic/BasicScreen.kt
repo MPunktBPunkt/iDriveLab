@@ -77,6 +77,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         setOf(CdsGroup.PARKING, CdsGroup.OPENINGS, CdsGroup.OCCUPANCY, CdsGroup.CLIMATE),
     ),
     EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
+    MENU(R.string.menu_tab, R.drawable.ic_hu_menu, emptySet()),
     SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
     ;
 
@@ -93,6 +94,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
 @Composable
 fun BasicScreen(
     state: Dashboard,
+    menu: MenuTab,
     expertMode: Boolean,
     expertRead: ExpertCdsReadState,
     onExpertMode: (Boolean) -> Unit,
@@ -129,6 +131,7 @@ fun BasicScreen(
             BasicMainScaffold(
                 section = section,
                 state = state,
+                menu = menu,
                 accent = accent,
                 onMenuClick = { scope.launch { drawerState.open() } },
                 onAccent = { accent = it },
@@ -169,6 +172,7 @@ private fun BasicDrawer(section: BasicSection, expertMode: Boolean, select: (Bas
 private fun BasicMainScaffold(
     section: BasicSection,
     state: Dashboard,
+    menu: MenuTab,
     accent: Accent,
     onMenuClick: () -> Unit,
     onAccent: (Accent) -> Unit,
@@ -203,6 +207,10 @@ private fun BasicMainScaffold(
                     BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
                     BasicSection.VEHICLE -> {
                         VehicleBody(state.vehicle, accent.color, live = state.authenticated)
+                        ConnectionControls(state, retry, toggleBackground)
+                    }
+                    BasicSection.MENU -> {
+                        MenuBody(menu, accent.color, live = state.authenticated)
                         ConnectionControls(state, retry, toggleBackground)
                     }
                 }

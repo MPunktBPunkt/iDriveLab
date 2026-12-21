@@ -1,0 +1,313 @@
+package lab.idrive.basic
+
+import android.widget.Toast
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.delay
+import lab.idrive.feature.rhmi.HuError
+import lab.idrive.feature.rhmi.HuLogLine
+import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.MenuStep
+import lab.idrive.protocol.etch.AmAppSpec
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+
+/** State and actions of the „Menü“ tab. */
+data class MenuTab(
+    val state: HuMenuState,
+    val onRegister: () -> Unit,
+    val onClearLog: () -> Unit,
+)
+
+private const val PRESS_FLASH_MS = 900L
+private val HuScreen = Color(0xFF05080E)
+private val HuRowIdle = Color(0xFF1C2533)
+
+/** HU menu tab: own AM entry (no RHMI upload), its press events, HU errors and the AM/RHMI log. */
+@Composable
+fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
+    val state = tab.state
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        Text(
+            stringResource(if (live) R.string.menu_scope_hint else R.string.menu_offline_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        MenuHero(state, accent)
+        RegisterCard(state, accent, live, tab.onRegister)
+        ErrorsCard(state.errors)
+        LogCard(state, tab.onClearLog)
+    }
+}
+
+@Composable
+private fun MenuHero(state: HuMenuState, accent: Color) {
+    var flashing by remember { mutableStateOf(false) }
+    LaunchedEffect(state.pressCount) {
+        if (state.pressCount == 0) return@LaunchedEffect
+        flashing = true
+        delay(PRESS_FLASH_MS)
+        flashing = false
+    }
+    val base = when (state.phase) {
+        MenuPhase.REGISTERED -> accent.copy(alpha = 0.32f)
+        MenuPhase.REGISTERING -> accent.copy(alpha = 0.16f)
+        MenuPhase.FAILED -> MaterialTheme.colorScheme.error.copy(alpha = 0.22f)
+        MenuPhase.IDLE -> HuRowIdle
+    }
+    val rowColor by animateColorAsState(if (flashing) BasicLiveGreen.copy(alpha = 0.55f) else base, tween(280))
+    BasicCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(R.string.menu_hero_title),
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Column(
+                Modifier.fillMaxWidth().background(HuScreen, RoundedCornerShape(14.dp)).padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                PlaceholderRow()
+                PlaceholderRow()
+                EntryRow(state, rowColor, accent)
+                PlaceholderRow()
+            }
+            Text(
+                stringResource(R.string.menu_presses, state.pressCount) +
+                    (state.lastPressAtMs?.let { "  ·  " + stringResource(R.string.menu_last_press, clock(it)) } ?: ""),
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (state.pressCount > 0) BasicLiveGreen else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            if (state.pressCount > 0) MenuHint(stringResource(R.string.menu_press_hint))
+        }
+    }
+}
+
+@Composable
+private fun PlaceholderRow() {
+    Box(Modifier.fillMaxWidth().height(14.dp).padding(end = 80.dp).background(HuRowIdle, RoundedCornerShape(7.dp)))
+}
+
+@Composable
+private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
+    Row(
+        Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        val dot = if (state.phase == MenuPhase.REGISTERED) accent else Color.Gray
+        Box(Modifier.size(10.dp).background(dot, CircleShape))
+        Text(
+            AmAppSpec.BASIC.name,
+            Modifier.weight(1f).padding(start = 10.dp),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White,
+            maxLines = 1,
+        )
+        Text(
+            stringResource(state.phase.label),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.8f),
+        )
+    }
+}
+
+@Composable
+private fun RegisterCard(state: HuMenuState, accent: Color, live: Boolean, onRegister: () -> Unit) {
+    MenuCard(stringResource(R.string.menu_register_card)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (step in MenuStep.entries) StepChip(step, state.stepStatus(step), accent, Modifier.weight(1f))
+        }
+        state.amHandle?.let { MenuLine(stringResource(R.string.menu_handle, it)) }
+        state.failure?.let { MenuLine(stringResource(R.string.menu_failure, it), MaterialTheme.colorScheme.error) }
+        if (state.sessionLost) MenuHint(stringResource(R.string.menu_session_lost))
+        Button(
+            onClick = onRegister,
+            enabled = live && (state.phase == MenuPhase.IDLE || state.phase == MenuPhase.FAILED),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.menu_register))
+        }
+    }
+}
+
+private enum class StepStatus { PENDING, ACTIVE, DONE, FAILED }
+
+private fun HuMenuState.stepStatus(step: MenuStep): StepStatus {
+    if (phase == MenuPhase.REGISTERED) return StepStatus.DONE
+    val current = this.step ?: return StepStatus.PENDING
+    return when {
+        step.ordinal < current.ordinal -> StepStatus.DONE
+        step.ordinal > current.ordinal -> StepStatus.PENDING
+        phase == MenuPhase.FAILED -> StepStatus.FAILED
+        phase == MenuPhase.REGISTERING -> StepStatus.ACTIVE
+        else -> StepStatus.PENDING
+    }
+}
+
+@Composable
+private fun StepChip(step: MenuStep, status: StepStatus, accent: Color, modifier: Modifier) {
+    val color = when (status) {
+        StepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+        StepStatus.ACTIVE -> accent
+        StepStatus.DONE -> BasicLiveGreen
+        StepStatus.FAILED -> MaterialTheme.colorScheme.error
+    }
+    Column(
+        modifier.background(color.copy(alpha = 0.12f), RoundedCornerShape(10.dp)).padding(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(8.dp).background(color, CircleShape))
+        Text(
+            step.wire.removePrefix("am_"),
+            Modifier.padding(top = 4.dp),
+            style = MaterialTheme.typography.labelSmall,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+@Composable
+private fun ErrorsCard(errors: List<HuError>) {
+    MenuCard(stringResource(R.string.menu_errors_title, errors.size)) {
+        if (errors.isEmpty()) {
+            MenuLine(stringResource(R.string.menu_errors_none), BasicLiveGreen)
+        }
+        for (error in errors.asReversed()) {
+            Column {
+                MenuHint("${clock(error.atMs)}  ${error.name}")
+                Text(error.text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogCard(state: HuMenuState, onClear: () -> Unit) {
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
+    MenuCard(stringResource(R.string.menu_log_title)) {
+        if (state.log.isEmpty()) MenuHint(stringResource(R.string.menu_log_empty))
+        for (line in state.log) LogRow(line)
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            OutlinedButton(onClick = onClear, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.menu_log_clear))
+            }
+            OutlinedButton(
+                onClick = {
+                    clipboard.setText(AnnotatedString(menuLogText(state)))
+                    Toast.makeText(context, R.string.expert_copied, Toast.LENGTH_SHORT).show()
+                },
+                enabled = state.log.isNotEmpty() || state.errors.isNotEmpty(),
+                modifier = Modifier.weight(1f),
+            ) {
+                Text(stringResource(R.string.menu_copy))
+            }
+        }
+    }
+}
+
+@Composable
+private fun LogRow(line: HuLogLine) {
+    Column {
+        Text(
+            "${clock(line.atMs)} ${if (line.outgoing) "→" else "←"} ${line.name}",
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Medium,
+            color = if (line.outgoing) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+        )
+        if (line.detail.isNotEmpty()) {
+            Text(
+                line.detail,
+                Modifier.padding(start = 16.dp),
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = FontFamily.Monospace,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun MenuCard(title: String, content: @Composable () -> Unit) {
+    BasicCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+            content()
+        }
+    }
+}
+
+@Composable
+private fun MenuLine(text: String, color: Color = MaterialTheme.colorScheme.onSurface) {
+    Text(text, style = MaterialTheme.typography.bodyMedium, color = color)
+}
+
+@Composable
+private fun MenuHint(text: String) {
+    Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+}
+
+private val MenuPhase.label: Int
+    get() = when (this) {
+        MenuPhase.IDLE -> R.string.menu_phase_idle
+        MenuPhase.REGISTERING -> R.string.menu_phase_registering
+        MenuPhase.REGISTERED -> R.string.menu_phase_registered
+        MenuPhase.FAILED -> R.string.menu_phase_failed
+    }
+
+private val clockFormat = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
+
+internal fun clock(epochMs: Long): String =
+    Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).format(clockFormat)
+
+/** Plain-text export of the tab log and HU errors for field notes. */
+internal fun menuLogText(state: HuMenuState): String = buildString {
+    appendLine("iDrive Basic ${BuildConfig.VERSION_NAME} — AM ${AmAppSpec.BASIC.appId}")
+    appendLine("phase=${state.phase} handle=${state.amHandle ?: "-"} presses=${state.pressCount}")
+    if (state.errors.isNotEmpty()) {
+        appendLine("HU errors:")
+        state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text}") }
+    }
+    appendLine("Log:")
+    state.log.forEach { line ->
+        val arrow = if (line.outgoing) "->" else "<-"
+        appendLine("  ${clock(line.atMs)} $arrow ${line.name} ${line.detail}".trimEnd())
+    }
+}

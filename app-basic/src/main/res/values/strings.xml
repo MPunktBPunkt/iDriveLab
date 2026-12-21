@@ -137,4 +137,26 @@
     <string name="pdc_clear">254 (frei)</string>
     <string name="pdc_raw">%1$d (roh)</string>
     <string name="pdc_hint">Rohwerte, Einheit unbelegt</string>
+    <string name="menu_tab">Menü</string>
+    <string name="menu_scope_hint">Stufe 1: eigener Eintrag über den Application Manager, kein RHMI-Upload.</string>
+    <string name="menu_offline_hint">Anmelden geht erst, wenn die Verbindung zum Fahrzeug steht.</string>
+    <string name="menu_hero_title">HU-Medienliste</string>
+    <string name="menu_phase_idle">nicht angemeldet</string>
+    <string name="menu_phase_registering">wird angemeldet …</string>
+    <string name="menu_phase_registered">angemeldet</string>
+    <string name="menu_phase_failed">fehlgeschlagen</string>
+    <string name="menu_presses">Tipps in iDrive: %1$d</string>
+    <string name="menu_last_press">zuletzt %1$s</string>
+    <string name="menu_press_hint">Nach dem Tipp dreht sich auf der HU ein Ladekreis. Ohne freigegebenes RHMI ist das erwartet.</string>
+    <string name="menu_register_card">Anmeldung (Application Manager)</string>
+    <string name="menu_register">Menüeintrag anmelden</string>
+    <string name="menu_handle">AM-Handle %1$d</string>
+    <string name="menu_failure">Fehler: %1$s</string>
+    <string name="menu_session_lost">Verbindung getrennt – Eintrag nach dem Reconnect neu anmelden.</string>
+    <string name="menu_errors_title">HU-Fehler (%1$d)</string>
+    <string name="menu_errors_none">Keine Fehlermeldungen der HU</string>
+    <string name="menu_log_title">Protokoll AM/RHMI</string>
+    <string name="menu_log_empty">Noch keine Nachrichten</string>
+    <string name="menu_log_clear">Leeren</string>
+    <string name="menu_copy">Kopieren</string>
 </resources>

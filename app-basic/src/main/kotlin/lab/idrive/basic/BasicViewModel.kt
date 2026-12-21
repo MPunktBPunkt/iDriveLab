@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
+import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(
@@ -48,6 +49,8 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val expertReadState = expertRead.asStateFlow()
     private val expertMode = MutableStateFlow(false)
     val expertModeState = expertMode.asStateFlow()
+    private val menu = MutableStateFlow(HuMenuState())
+    val menuState = menu.asStateFlow()
     private var subscription: Job? = null
     private var expertWatchJob: Job? = null
     private var boundContext: Context? = null
@@ -184,12 +187,22 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         service?.resetTripDistance()
     }
 
+    fun registerHuMenu() {
+        service?.registerHuMenu()
+    }
+
+    fun clearMenuLog() {
+        service?.clearMenuLog()
+    }
+
     private fun observe(service: CarService?) {
         this.service = service
         subscription?.cancel()
         snapshot.value = Dashboard()
+        menu.value = HuMenuState()
         if (service != null) {
             subscription = viewModelScope.launch {
+                launch { service.menu.collect { menu.value = it } }
                 combine(
                     service.state,
                     service.background,

@@ -16,5 +16,10 @@ class BasicSectionCdsTest {
         assertEquals(BasicSection.SETTINGS, BasicSection.entries.last())
         assertTrue(BasicSection.SETTINGS.cds.isEmpty())
         assertTrue(BasicSection.EXPERT.cds.isEmpty())
+        assertTrue(BasicSection.MENU.cds.isEmpty())
+        for (expertMode in listOf(false, true)) {
+            val drawer = BasicSection.drawerEntries(expertMode)
+            assertEquals(BasicSection.MENU, drawer[drawer.size - 2])
+        }
     }
 }
