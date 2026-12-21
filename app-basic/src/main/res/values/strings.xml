@@ -7,6 +7,8 @@
     <string name="expert_hint">CDS-Register aus dem Kit-Katalog lesen (Ad-hoc getPropertyAsync). Standard-Abos der App bleiben unverändert.</string>
     <string name="expert_group">Bereich</string>
     <string name="expert_register">Register</string>
+    <string name="expert_register_all">alle</string>
+    <string name="expert_all_in_group">%1$s · alle (%2$d Register)</string>
     <string name="expert_read">Lesen</string>
     <string name="expert_need_auth">Zuerst mit dem Fahrzeug authentifizieren.</string>
     <string name="expert_not_connected">Verbindungsdienst nicht bereit.</string>
@@ -46,7 +48,8 @@
     <string name="port">Port</string>
     <string name="user">Benutzername</string>
     <string name="host_key">Öffentlicher Hostschlüssel (Typ und Base64)</string>
-    <string name="password">Passwort · wird nicht gespeichert</string>
+    <string name="password">Passwort</string>
+    <string name="password_stored">Gespeichertes Passwort wird genutzt, solange das Feld leer ist.</string>
     <string name="path">Pfad zur Konfigurationsdatei</string>
     <string name="save">SSH-Einstellungen speichern</string>
     <string name="saved">Einstellungen gespeichert</string>

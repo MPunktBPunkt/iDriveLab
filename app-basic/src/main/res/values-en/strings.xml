@@ -6,6 +6,8 @@
     <string name="expert_hint">Read a CDS property from the kit catalog (one-off getPropertyAsync). Standard app subscriptions stay unchanged.</string>
     <string name="expert_group">Group</string>
     <string name="expert_register">Register</string>
+    <string name="expert_register_all">all</string>
+    <string name="expert_all_in_group">%1$s · all (%2$d registers)</string>
     <string name="expert_read">Read</string>
     <string name="expert_need_auth">Authenticate with the vehicle first.</string>
     <string name="expert_not_connected">Connection service not ready.</string>
@@ -45,7 +47,8 @@
     <string name="port">Port</string>
     <string name="user">Username</string>
     <string name="host_key">Public host key (type and Base64)</string>
-    <string name="password">Password · never saved</string>
+    <string name="password">Password</string>
+    <string name="password_stored">A saved password is used while this field is empty.</string>
     <string name="path">Configuration file path</string>
     <string name="save">Save SSH settings</string>
     <string name="saved">Settings saved</string>

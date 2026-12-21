@@ -33,10 +33,19 @@ import lab.idrive.runtime.CdsEvent
 
 enum class ExpertReadMode { SINGLE, INTERVAL }
 
+/** Sentinel for the register picker; not a CDS leaf name. */
+internal const val EXPERT_REGISTER_ALL = "\u0000alle"
+
+data class ExpertBatchEntry(
+    val propertyName: String,
+    val event: CdsEvent?,
+)
+
 data class ExpertCdsReadState(
     val busy: Boolean = false,
     val watching: Boolean = false,
     val last: CdsEvent? = null,
+    val batch: List<ExpertBatchEntry> = emptyList(),
     val errorRes: Int? = null,
     val samples: List<ExpertChartPoint> = emptyList(),
 )
@@ -56,7 +65,7 @@ internal fun ExpertModeCheckbox(enabled: Boolean, onChecked: (Boolean) -> Unit) 
 internal fun ExpertPanel(
     authenticated: Boolean,
     readState: ExpertCdsReadState,
-    onReadOnce: (propertyName: String) -> Unit,
+    onReadOnce: (propertyNames: List<String>) -> Unit,
     onStartWatch: (propertyName: String, intervalMs: Long) -> Unit,
     onStopWatch: () -> Unit,
 ) {
@@ -67,19 +76,46 @@ internal fun ExpertPanel(
     var leafExpanded by remember { mutableStateOf(false) }
     var mode by rememberSaveable { mutableStateOf(ExpertReadMode.SINGLE) }
     var intervalText by rememberSaveable { mutableStateOf("1000") }
+    val allRegisterLabel = stringResource(R.string.expert_register_all)
 
     LaunchedEffect(catalog) {
         group = catalog.groups.firstOrNull { it == "controls" } ?: catalog.groups.firstOrNull()
     }
     LaunchedEffect(group) {
-        val leaves = group?.let { catalog.leaves(it) }.orEmpty()
-        leaf = leaves.firstOrNull { it == "startStopStatus" } ?: leaves.firstOrNull()
+        leaf = EXPERT_REGISTER_ALL
     }
     LaunchedEffect(mode) {
         if (mode == ExpertReadMode.SINGLE && readState.watching) onStopWatch()
     }
+    LaunchedEffect(leaf, readState.watching) {
+        if (leaf == EXPERT_REGISTER_ALL) {
+            if (mode == ExpertReadMode.INTERVAL) mode = ExpertReadMode.SINGLE
+            if (readState.watching) onStopWatch()
+        }
+    }
 
-    val fullName = group?.let { g -> leaf?.let { l -> catalog.resolve(g, l) } }
+    val leaves = group?.let { catalog.leaves(it) }.orEmpty()
+    val allRegisters = leaf == EXPERT_REGISTER_ALL
+    val registerOptions = remember(leaves) { listOf(EXPERT_REGISTER_ALL) + leaves }
+    val fullName = if (allRegisters) {
+        null
+    } else {
+        group?.let { g -> leaf?.let { l -> catalog.resolve(g, l) } }
+    }
+    val namesToRead = remember(group, leaf, leaves) {
+        val g = group ?: return@remember emptyList()
+        when {
+            allRegisters -> leaves.mapNotNull { catalog.resolve(g, it) }
+            else -> fullName?.let { listOf(it) }.orEmpty()
+        }
+    }
+    val resolvedPath = when (val g = group) {
+        null -> "—"
+        else -> when {
+            allRegisters -> stringResource(R.string.expert_all_in_group, g, leaves.size)
+            else -> fullName ?: "—"
+        }
+    }
     val intervalMs = intervalText.toLongOrNull()?.coerceIn(200L, 60_000L)
 
     Text(stringResource(R.string.expert_hint), style = MaterialTheme.typography.bodyMedium)
@@ -92,18 +128,18 @@ internal fun ExpertPanel(
         onPick = { picked -> group = picked },
         enabled = !readState.busy && !readState.watching,
     )
-    val leaves = group?.let { catalog.leaves(it) }.orEmpty()
     CatalogDropdown(
         label = stringResource(R.string.expert_register),
         value = leaf,
-        options = leaves,
+        options = registerOptions,
+        optionLabel = { if (it == EXPERT_REGISTER_ALL) allRegisterLabel else it },
         expanded = leafExpanded,
         onExpanded = { leafExpanded = it },
         onPick = { picked -> leaf = picked },
-        enabled = !readState.busy && !readState.watching && leaves.isNotEmpty(),
+        enabled = !readState.busy && !readState.watching && registerOptions.isNotEmpty(),
     )
     Text(
-        fullName ?: "—",
+        resolvedPath,
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
     )
@@ -119,7 +155,7 @@ internal fun ExpertPanel(
             selected = mode == ExpertReadMode.INTERVAL,
             onClick = { mode = ExpertReadMode.INTERVAL },
             label = { Text(stringResource(R.string.expert_mode_interval)) },
-            enabled = !readState.watching,
+            enabled = !readState.watching && !allRegisters,
         )
     }
 
@@ -138,8 +174,8 @@ internal fun ExpertPanel(
     when (mode) {
         ExpertReadMode.SINGLE -> {
             Button(
-                onClick = { fullName?.let(onReadOnce) },
-                enabled = authenticated && !readState.busy && fullName != null,
+                onClick = { onReadOnce(namesToRead) },
+                enabled = authenticated && !readState.busy && namesToRead.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(R.string.expert_read))
@@ -171,7 +207,23 @@ internal fun ExpertPanel(
     }
     when {
         readState.busy && !readState.watching -> CircularProgressIndicator()
-        readState.errorRes != null -> Text(stringResource(readState.errorRes))
+        readState.errorRes != null && readState.batch.isEmpty() && readState.last == null ->
+            Text(stringResource(readState.errorRes))
+        readState.batch.isNotEmpty() -> {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                for (entry in readState.batch) {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(entry.propertyName, style = MaterialTheme.typography.titleSmall)
+                        entry.event?.let { ExpertReadResult(it) }
+                            ?: Text(
+                                stringResource(R.string.expert_read_failed),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.error,
+                            )
+                    }
+                }
+            }
+        }
         readState.last != null && mode == ExpertReadMode.SINGLE -> ExpertReadResult(readState.last)
     }
     if (mode == ExpertReadMode.INTERVAL && readState.samples.isNotEmpty()) {
@@ -185,6 +237,7 @@ private fun CatalogDropdown(
     label: String,
     value: String?,
     options: List<String>,
+    optionLabel: (String) -> String = { it },
     expanded: Boolean,
     onExpanded: (Boolean) -> Unit,
     onPick: (String) -> Unit,
@@ -198,12 +251,15 @@ private fun CatalogDropdown(
                 enabled = enabled && options.isNotEmpty(),
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Text(value ?: "—", modifier = Modifier.weight(1f, fill = false))
+                Text(
+                    value?.let(optionLabel) ?: "—",
+                    modifier = Modifier.weight(1f, fill = false),
+                )
             }
             DropdownMenu(expanded = expanded, onDismissRequest = { onExpanded(false) }) {
                 for (option in options) {
                     DropdownMenuItem(
-                        text = { Text(option) },
+                        text = { Text(optionLabel(option)) },
                         onClick = {
                             onPick(option)
                             onExpanded(false)

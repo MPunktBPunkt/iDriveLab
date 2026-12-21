@@ -1,4 +1,4 @@
-# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.30
+# iDrive Basic – Datenschutzhinweise zum Entwicklungsstand 0.1.34
 
 Dieser Entwurf beschreibt Basic, nicht die separate Laboranwendung iDriveLab.
 Vor einer Veröffentlichung müssen Betreiber, Kontakt, Rechtsgrundlagen,
@@ -44,8 +44,10 @@ Der Server sieht insbesondere IP-Adresse, Benutzername und angeforderten Pfad.
 Diagnose-Uploads enthalten Verbindungszustände, Tunnel-Port, SAS-/CDS-Phasen und
 Zeitstempel — **keine** Roh-Fahrzeugpayloads oder Anmeldedaten. Zugangsdaten zur
 Anmeldung werden im geschützten Transport übertragen. Der Betreiber des Servers
-entscheidet über seine Zugriffsprotokolle. Basic speichert das Passwort nicht.
-Die gespeicherten Verbindungseinstellungen sind verschlüsselt; die ausgewählte
+entscheidet über seine Zugriffsprotokolle. Im Debug-Build kann das SSH-Passwort
+optional verschlüsselt lokal gespeichert werden (gleicher geschützter Speicher
+wie Host und Pfade; nicht im Diagnose-JSON). Die Verbindungseinstellungen sind
+verschlüsselt; die ausgewählte
 Akzentfarbe wird getrennt in den lokalen App-Einstellungen abgelegt.
 
 Gespeicherte Einstellungen bleiben bis zum Überschreiben, Löschen der App-Daten

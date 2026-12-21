@@ -62,18 +62,41 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         BasicPrefs.setExpertMode(context, enabled)
     }
 
-    fun readExpertPropertyOnce(propertyName: String) {
+    fun readExpertPropertiesOnce(propertyNames: List<String>) {
+        if (propertyNames.isEmpty()) return
         val service = service ?: run {
             expertRead.value = expertRead.value.copy(errorRes = R.string.expert_not_connected, busy = false)
             return
         }
         viewModelScope.launch {
-            expertRead.value = expertRead.value.copy(busy = true, errorRes = null)
-            val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyName) }
-            expertRead.value = when {
-                event != null -> expertRead.value.copy(busy = false, last = event, errorRes = null)
-                snapshot.value.authenticated -> expertRead.value.copy(busy = false, errorRes = R.string.expert_read_failed)
-                else -> expertRead.value.copy(busy = false, errorRes = R.string.expert_need_auth)
+            expertRead.value = expertRead.value.copy(
+                busy = true,
+                errorRes = null,
+                last = null,
+                batch = emptyList(),
+            )
+            if (propertyNames.size == 1) {
+                val event = withContext(Dispatchers.IO) { service.readExpertProperty(propertyNames.single()) }
+                expertRead.value = when {
+                    event != null -> expertRead.value.copy(busy = false, last = event, errorRes = null)
+                    snapshot.value.authenticated -> expertRead.value.copy(busy = false, errorRes = R.string.expert_read_failed)
+                    else -> expertRead.value.copy(busy = false, errorRes = R.string.expert_need_auth)
+                }
+            } else {
+                val batch = propertyNames.map { name ->
+                    val event = withContext(Dispatchers.IO) { service.readExpertProperty(name) }
+                    ExpertBatchEntry(name, event)
+                }
+                val anyOk = batch.any { it.event != null }
+                expertRead.value = expertRead.value.copy(
+                    busy = false,
+                    batch = batch,
+                    errorRes = when {
+                        !snapshot.value.authenticated -> R.string.expert_need_auth
+                        !anyOk -> R.string.expert_read_failed
+                        else -> null
+                    },
+                )
             }
         }
     }

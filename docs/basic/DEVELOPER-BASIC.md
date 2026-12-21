@@ -272,13 +272,16 @@ Protocol (SFTP). Es ersetzt keine App-Version. Der Server benötigt nur Lesezugr
    Standardpfad relativ zum SSH-Home: `idrive-lab/dist/basic.theme`.
    Unterstützte Schlüsseltypen im Eingabeformat: `ssh-ed25519`, `ssh-rsa`,
    `ecdsa-sha2-nistp256`. Unterstützung durch den installierten Provider prüfen.
-2. „SSH-Einstellungen speichern“ persistiert nur diese fünf Felder.
+2. „SSH-Einstellungen speichern“ persistiert die fünf Verbindungsfelder; ein
+   nicht leeres Passwortfeld wird dabei mit in `ServerStore` übernommen. Nach
+   erfolgreichem „Update laden“ oder „Diagnose senden“ wird ein neu eingegebenes
+   Passwort ebenfalls verschlüsselt gespeichert. Ein leeres Feld nutzt das
+   gespeicherte Passwort (wird nicht angezeigt).
    `ServerStore` isoliert die im Plan vorgesehene, inzwischen veraltete AndroidX-API
    `EncryptedSharedPreferences` mit Android Keystore im Debug-Code. Bei
    Speicherfehlern gibt es keinen Klartext-Fallback. Vor längerfristiger Nutzung
    eine Migration auf eine gepflegte Keystore-basierte Lösung vorsehen.
-3. Passwort pro Abruf eingeben. Es wird nicht gespeichert und beim Start aus dem
-   Eingabefeld entfernt. JSch verlangt den bekannten Hostschlüssel; Änderungen
+3. JSch verlangt den bekannten Hostschlüssel; Änderungen
    außerhalb der App bestätigen lassen. Kein automatisches Vertrauen beim Erstkontakt.
 4. Die Datei enthält genau einen ASCII-Eintrag, zum Beispiel `basic-theme-v1:IRIS`.
    Erlaubt sind `ICE`, `IRIS`, `AMBER`, optional abschließende Zeilenumbrüche,

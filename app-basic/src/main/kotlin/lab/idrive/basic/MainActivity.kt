@@ -32,7 +32,7 @@ class MainActivity : ComponentActivity() {
                 expertMode = expertMode,
                 expertRead = expertRead,
                 onExpertMode = { model.setExpertMode(this, it) },
-                onExpertReadOnce = model::readExpertPropertyOnce,
+                onExpertReadOnce = model::readExpertPropertiesOnce,
                 onExpertStartWatch = model::startExpertWatch,
                 onExpertStopWatch = model::stopExpertWatch,
                 retry = model::retry,

@@ -1,6 +1,6 @@
 package lab.idrive.basic
 
-/** Pre-filled research-host SFTP target for debug builds (password still per request). */
+/** Pre-filled research-host SFTP target for debug builds (password optional in ServerStore). */
 internal object LabServerDefaults {
     const val HOST = "192.168.178.187"
     const val USER = "martin"

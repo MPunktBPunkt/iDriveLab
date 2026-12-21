@@ -96,7 +96,7 @@ fun BasicScreen(
     expertMode: Boolean,
     expertRead: ExpertCdsReadState,
     onExpertMode: (Boolean) -> Unit,
-    onExpertReadOnce: (String) -> Unit,
+    onExpertReadOnce: (List<String>) -> Unit,
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     retry: () -> Unit,
@@ -175,7 +175,7 @@ private fun BasicMainScaffold(
     expertMode: Boolean,
     expertRead: ExpertCdsReadState,
     onExpertMode: (Boolean) -> Unit,
-    onExpertReadOnce: (String) -> Unit,
+    onExpertReadOnce: (List<String>) -> Unit,
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     retry: () -> Unit,
@@ -220,8 +220,7 @@ private fun SettingsBody(
 ) {
     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
     ExpertModeCheckbox(expertMode, onExpertMode)
-    UpdatePanel { onAccent(it) }
-    DiagnosticPanel(state)
+    UpdatePanel(state) { onAccent(it) }
     Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
 }
 

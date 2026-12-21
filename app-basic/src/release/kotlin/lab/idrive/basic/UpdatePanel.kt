@@ -16,7 +16,7 @@ internal fun initialAccent(context: Context) = Accent.ICE
 
 @Composable
 @Suppress("UNUSED_PARAMETER")
-internal fun UpdatePanel(onAccent: (Accent) -> Unit) {
+internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     val context = LocalContext.current
     Button(onClick = {
         val uri = "https://play.google.com/store/apps/details?id=${context.packageName}".toUri()

@@ -6,7 +6,7 @@ import android.content.Context
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
 
-// Only the debug build uses AndroidX Security. No passwords or private keys are persisted.
+// Debug-only: connection fields and SSH password in EncryptedSharedPreferences (Android Keystore).
 internal class ServerStore(context: Context) {
     private val preferences = EncryptedSharedPreferences.create(
         context,
@@ -28,17 +28,24 @@ internal class ServerStore(context: Context) {
         return LabServerDefaults.applyIfEmpty(loaded)
     }
 
-    fun save(server: Server) {
+    fun hasPassword(): Boolean = preferences.contains("password")
+
+    fun readPassword(): String = preferences.getString("password", null).orEmpty()
+
+    fun save(server: Server, password: String? = null) {
         require(server.valid)
-        val saved = preferences.edit()
+        val edit = preferences.edit()
             .putString("host", server.host)
             .putString("port", server.port)
             .putString("user", server.user)
             .putString("host_key", server.hostKey)
             .putString("path", server.path)
-            .commit()
-        check(saved)
+        password?.takeIf { it.isNotEmpty() }?.let { edit.putString("password", it) }
+        check(edit.commit())
     }
+
+    /** Typed entry overrides the stored password when non-empty. */
+    fun resolvePassword(entry: String): String = entry.ifEmpty { readPassword() }
 }
 
 internal fun initialAccent(context: Context): Accent {

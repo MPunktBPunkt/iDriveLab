@@ -3,6 +3,17 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.34
+
+- **Experte:** Register **alle** (oberster Eintrag) — nur **Einzel**, liest alle
+  Register eines Bereichs und zeigt die Werte untereinander.
+
+## 0.1.33
+
+- **Einstellungen (Debug):** Ein Passwortfeld (verschlüsselt speicherbar, nicht
+  vorbefüllt); **Update laden** und **Diagnose senden** untereinander.
+- **Experte:** Einzel vs. Intervall (ms), Beobachtungs-Chart mit Auto-Skala; Einstellungen als letzter Tab.
+
 ## 0.1.32
 
 - **Experte:** Einstellungen → Checkbox „Experte“ → Tab mit CDS-Katalog-Dropdowns und **Lesen**

@@ -26,20 +26,41 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.compose.ui.text.font.FontFamily
+
+private suspend fun persistPasswordIfTyped(
+    context: Context,
+    server: Server,
+    typed: String,
+    onStored: () -> Unit,
+) {
+    if (typed.isEmpty()) return
+    withContext(Dispatchers.IO) { ServerStore(context).save(server, typed) }
+    onStored()
+}
 
 @Composable
-internal fun UpdatePanel(onAccent: (Accent) -> Unit) {
+internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var server by remember { mutableStateOf(Server()) }
     var password by remember { mutableStateOf("") }
+    var hasStoredPassword by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<Int?>(null) }
+    var detail by remember { mutableStateOf("") }
+    val credentialsReady = server.valid && (password.isNotEmpty() || hasStoredPassword)
+
     LaunchedEffect(context) {
         val result = withContext(Dispatchers.IO) { runCatching { ServerStore(context).read() } }
-        result.onSuccess { server = it }.onFailure { message = R.string.storage_failed }
+        result.onSuccess { server = it }
+            .onFailure { message = R.string.storage_failed }
+        hasStoredPassword = withContext(Dispatchers.IO) {
+            runCatching { ServerStore(context).hasPassword() }.getOrDefault(false)
+        }
         busy = false
     }
+
     Text(stringResource(R.string.update_title), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.update_hint))
     Field(R.string.host, server.host, busy) { server = server.copy(host = it) }
@@ -52,26 +73,46 @@ internal fun UpdatePanel(onAccent: (Accent) -> Unit) {
         onClick = {
             busy = true
             scope.launch {
-                val result = withContext(Dispatchers.IO) { runCatching { ServerStore(context).save(server) } }
+                val result = withContext(Dispatchers.IO) {
+                    runCatching {
+                        ServerStore(context).save(server, password.takeIf { it.isNotEmpty() })
+                    }
+                }
+                if (result.isSuccess && password.isNotEmpty()) {
+                    hasStoredPassword = true
+                    password = ""
+                }
                 message = if (result.isSuccess) R.string.saved else R.string.storage_failed
                 busy = false
             }
-        }
+        },
+        modifier = Modifier.fillMaxWidth(),
     ) { Text(stringResource(R.string.save)) }
     Field(R.string.password, password, busy, secret = true) { password = it }
+    if (hasStoredPassword && password.isEmpty()) {
+        Text(stringResource(R.string.password_stored), style = MaterialTheme.typography.bodySmall)
+    }
     Button(
-        enabled = !busy && server.valid && password.isNotEmpty(),
+        enabled = !busy && credentialsReady,
+        modifier = Modifier.fillMaxWidth(),
         onClick = {
-            val once = password
-            password = ""
+            val typed = password
             busy = true
             message = null
+            detail = ""
             scope.launch {
                 try {
-                    val accent = withContext(Dispatchers.IO) { download(server, once) }
+                    val store = ServerStore(context)
+                    val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
+                    check(secret.isNotEmpty()) { "no password" }
+                    val accent = withContext(Dispatchers.IO) { download(server, secret) }
                     context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
                         .edit().putString("accent", accent.name).apply()
                     onAccent(accent)
+                    persistPasswordIfTyped(context, server, typed) {
+                        hasStoredPassword = true
+                        password = ""
+                    }
                     message = R.string.updated
                 } catch (cancelled: CancellationException) {
                     throw cancelled
@@ -82,10 +123,48 @@ internal fun UpdatePanel(onAccent: (Accent) -> Unit) {
                     busy = false
                 }
             }
-        }
+        },
     ) { Text(stringResource(R.string.update)) }
+    DiagnosticLogSection(dashboard)
+    Button(
+        enabled = !busy && credentialsReady,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            val typed = password
+            busy = true
+            message = null
+            detail = ""
+            scope.launch {
+                try {
+                    val store = ServerStore(context)
+                    val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
+                    check(secret.isNotEmpty()) { "no password" }
+                    val json = buildBasicStatusReport(context, dashboard, server)
+                    val remote = withContext(Dispatchers.IO) {
+                        uploadBasicStatus(server, secret, json)
+                    }
+                    persistPasswordIfTyped(context, server, typed) {
+                        hasStoredPassword = true
+                        password = ""
+                    }
+                    message = R.string.diag_sent
+                    detail = remote
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    android.util.Log.w("BasicDiag", "SFTP diagnose failed", failure)
+                    message = R.string.diag_failed
+                } finally {
+                    busy = false
+                }
+            }
+        },
+    ) { Text(stringResource(R.string.diag_send)) }
     if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
     message?.let { Text(stringResource(it)) }
+    if (detail.isNotEmpty()) {
+        Text(detail, style = MaterialTheme.typography.bodySmall)
+    }
 }
 
 @Composable
@@ -98,6 +177,6 @@ private fun Field(label: Int, text: String, busy: Boolean, secret: Boolean = fal
         singleLine = true,
         modifier = Modifier.fillMaxWidth(),
         keyboardOptions = KeyboardOptions(keyboardType = if (secret) KeyboardType.Password else KeyboardType.Text),
-        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None
+        visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
     )
 }
