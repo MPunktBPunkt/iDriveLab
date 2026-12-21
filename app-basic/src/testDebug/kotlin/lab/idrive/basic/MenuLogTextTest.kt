@@ -22,7 +22,7 @@ class MenuLogTextTest {
             ),
         )
         assertTrue("lab.idrive.basic" in text)
-        assertTrue("phase=FAILED handle=1 presses=0" in text)
+        assertTrue("phase=FAILED am=1 rhmi=- presses=0" in text)
         assertTrue(": x" in text)
         assertTrue(text.indexOf("-> am_registerApp") < text.indexOf("<- _result_am_registerApp exceptionText=x"))
     }

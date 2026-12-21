@@ -1,7 +1,9 @@
 # Basic — HU-Menü & RHMI-Profile
 
 Normative Übersicht zum Tab **Menü** in iDrive Basic. Ergänzt
-[DEVELOPER-BASIC](DEVELOPER-BASIC.md) (Tab-Beschreibung) und
+[DEVELOPER-BASIC](DEVELOPER-BASIC.md) (Tab-Beschreibung),
+[RHMI-PLAN-032.md](RHMI-PLAN-032.md) (Roadmap),
+[RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) (Feldbefunde) und
 [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md)
 (SAS-Whitelist).
 
@@ -36,8 +38,8 @@ gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
 ### Protokoll & Diagnose
 
 - Eingehende Frames werden **vor** dem nächsten ausgehenden Schritt geloggt.
-- `_result_rhmi_checkResource`: `result=0/1` oder bool — fehlendes `result` bricht mit
-  „unklares result“ ab (kein stilles `setResource`).
+- `_result_rhmi_checkResource`: Etch-**BOOL** (`0x83`/`0x82`) oder INT → `result` + `resultKind` im
+  Log; `MALFORMED`/`UNKNOWN` stoppen den Bootstrap (kein stilles `setResource`).
 - Handles: AM und RHMI erscheinen in der UI und im Kopier-Export (`menuLogText`).
 - Tags: `rhmi/bootstrap`, `rhmi/handle`, `rhmi/ready`, `rhmi/failed`.
 
