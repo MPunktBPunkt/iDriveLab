@@ -1,20 +1,16 @@
 package lab.idrive.basic
 
 import lab.idrive.feature.rhmi.BasicRhmiMinimal
-import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
-import org.junit.Rule
-import org.junit.Test
-import org.junit.rules.TemporaryFolder
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import java.io.File
 
 class BasicRhmiCatalogTest {
-    @get:Rule
-    val tmp = TemporaryFolder()
-
     @Test
-    fun parsesOpenBehaviorFromMenuJson() {
-        val dir = tmp.newFolder("prof")
+    fun parsesOpenBehaviorFromMenuJson(@TempDir tmp: java.nio.file.Path) {
+        val dir = tmp.resolve("prof").also { java.nio.file.Files.createDirectories(it) }.toFile()
         File(dir, "menu.json").writeText(
             """
             {
@@ -40,8 +36,8 @@ class BasicRhmiCatalogTest {
     }
 
     @Test
-    fun rejectsShaMismatch() {
-        val dir = tmp.newFolder("bad")
+    fun rejectsShaMismatch(@TempDir tmp: java.nio.file.Path) {
+        val dir = tmp.resolve("bad").also { java.nio.file.Files.createDirectories(it) }.toFile()
         File(dir, "menu.json").writeText(
             """
             {
@@ -59,8 +55,8 @@ class BasicRhmiCatalogTest {
     }
 
     @Test
-    fun defaultOpenBehaviorMatchesMinimalWhenOmitted() {
-        val dir = tmp.newFolder("def")
+    fun defaultOpenBehaviorMatchesMinimalWhenOmitted(@TempDir tmp: java.nio.file.Path) {
+        val dir = tmp.resolve("def").also { java.nio.file.Files.createDirectories(it) }.toFile()
         File(dir, "menu.json").writeText(
             """
             {
