@@ -56,9 +56,8 @@ internal suspend fun <T> withSftp(
 ): T = coroutineScope {
     require(server.valid && password.isNotEmpty())
     val port = server.port.toInt()
-    val host = if (port == 22) server.host else "[${server.host}]:$port"
     val client = JSch()
-    client.setKnownHosts("$host ${server.hostKey}\n".byteInputStream())
+    client.setPinnedHostKey(server.host, port, server.hostKey)
     val session = client.getSession(server.user, server.host, port)
     session.setConfig("StrictHostKeyChecking", "yes")
     session.setConfig("PreferredAuthentications", "password")

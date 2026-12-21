@@ -9,8 +9,19 @@ internal object LabServerDefaults {
 
     fun applyIfEmpty(server: Server): Server {
         if (server.host.isNotBlank() || server.user.isNotBlank() || server.hostKey.isNotBlank()) {
-            return server
+            return alignResearchHost(server)
         }
         return server.copy(host = HOST, user = USER, hostKey = HOST_KEY)
+    }
+
+    /** Lab host has a single Ed25519 pin; fix stale/wrong keys still in EncryptedSharedPreferences. */
+    fun alignResearchHost(server: Server): Server {
+        val s = server.trimmed()
+        if (s.host != HOST) return s
+        if (s.user.isNotBlank() && s.user != USER) return s
+        return s.copy(
+            user = if (s.user.isBlank()) USER else s.user,
+            hostKey = HOST_KEY,
+        )
     }
 }

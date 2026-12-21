@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.38
+
+- **Fix (Debug-SFTP):** Host-Key-Pinning per `HostKeyRepository` (weniger JSch-`known_hosts`-Fragilität);
+  für `192.168.178.187` wird der Lab-Ed25519-Schlüssel beim Lesen aus dem Store korrigiert.
+
 ## 0.1.37
 
 - **Fix (Debug-SFTP):** Längeres Timeout (60 s), klarere Fehlertextkette (u. a. WLAN-Hinweis).
