@@ -80,16 +80,12 @@ internal suspend fun <T> withSftp(
             session.disconnect()
         }
     }
-  try {
-        val result = withTimeoutOrNull(timeoutMs) { transfer.await() }
-        if (result == null) {
-            transfer.cancel()
-            error("SFTP-Timeout (${timeoutMs / 1000}s) — gleiches WLAN wie ${server.host}?")
-        }
-        result
-    } catch (failure: Exception) {
-        throw failure
+    val result = withTimeoutOrNull(timeoutMs) { transfer.await() }
+    if (result == null) {
+        transfer.cancel()
+        error("SFTP-Timeout (${timeoutMs / 1000}s) — gleiches WLAN wie ${server.host}?")
     }
+    result
 }
 
 internal suspend fun download(server: Server, password: String): Accent =
