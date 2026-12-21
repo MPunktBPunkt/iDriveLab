@@ -25,7 +25,18 @@ internal class ServerStore(context: Context) {
             hostKey = preferences.getString("host_key", null).orEmpty(),
             path = preferences.getString("path", null) ?: defaults.path,
         )
-        return LabServerDefaults.applyIfEmpty(loaded).trimmed()
+        val aligned = LabServerDefaults.alignResearchHost(
+            LabServerDefaults.applyIfEmpty(loaded).trimmed(),
+        )
+        healLabHostKeyInPrefs(loaded.hostKey, aligned)
+        return aligned
+    }
+
+    /** Overwrite a stale lab host_key in EncryptedSharedPreferences without re-entering password. */
+    private fun healLabHostKeyInPrefs(storedKey: String?, aligned: Server) {
+        if (aligned.host != LabServerDefaults.HOST || !aligned.valid) return
+        if (storedKey?.trim() == LabServerDefaults.HOST_KEY) return
+        preferences.edit().putString("host_key", aligned.hostKey).commit()
     }
 
     fun hasPassword(): Boolean = preferences.contains("password")
@@ -33,7 +44,7 @@ internal class ServerStore(context: Context) {
     fun readPassword(): String = preferences.getString("password", null).orEmpty()
 
     fun save(server: Server, password: String? = null) {
-        val trimmed = server.trimmed()
+        val trimmed = LabServerDefaults.alignResearchHost(server.trimmed())
         require(trimmed.valid)
         val edit = preferences.edit()
             .putString("host", trimmed.host)

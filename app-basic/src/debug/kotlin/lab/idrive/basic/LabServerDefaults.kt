@@ -24,4 +24,12 @@ internal object LabServerDefaults {
             hostKey = HOST_KEY,
         )
     }
+
+    fun labPreset(): Server = Server(
+        host = HOST,
+        user = USER,
+        hostKey = HOST_KEY,
+        port = "22",
+        path = "idrive-lab/dist/basic.theme",
+    )
 }

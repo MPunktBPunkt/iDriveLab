@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.39
+
+- **Fix (Debug-Einstellungen):** Speichern ohne editierbaren Hostschlüssel am Lab-Host;
+  **Lab-Zugangsdaten zurücksetzen**; veralteter `host_key`
+  in den Einstellungen wird beim Lesen für `192.168.178.187` still korrigiert.
+
 ## 0.1.38
 
 - **Fix (Debug-SFTP):** Host-Key-Pinning per `HostKeyRepository` (weniger JSch-`known_hosts`-Fragilität);

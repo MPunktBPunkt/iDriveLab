@@ -61,7 +61,8 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     var busy by remember { mutableStateOf(true) }
     var message by remember { mutableStateOf<Int?>(null) }
     var detail by remember { mutableStateOf("") }
-    val credentialsReady = server.trimmed().valid && (password.isNotEmpty() || hasStoredPassword)
+    val sftpTarget = remember(server) { runCatching { server.preparedForSftp() }.getOrNull() }
+    val credentialsReady = sftpTarget != null && (password.isNotEmpty() || hasStoredPassword)
 
     LaunchedEffect(context) {
         val result = withContext(Dispatchers.IO) { runCatching { ServerStore(context).read() } }
@@ -78,11 +79,21 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
     Field(R.string.host, server.host, busy) { server = server.copy(host = it) }
     Field(R.string.port, server.port, busy) { server = server.copy(port = it) }
     Field(R.string.user, server.user, busy) { server = server.copy(user = it) }
-    Field(R.string.host_key, server.hostKey, busy) { server = server.copy(hostKey = it) }
+    if (server.usesLabResearchHost()) {
+        Text(stringResource(R.string.host_key_lab_auto), style = MaterialTheme.typography.bodySmall)
+        Text(
+            LabServerDefaults.HOST_KEY,
+            style = MaterialTheme.typography.bodySmall,
+            fontFamily = FontFamily.Monospace,
+        )
+    } else {
+        Field(R.string.host_key, server.hostKey, busy) { server = server.copy(hostKey = it) }
+    }
     Field(R.string.path, server.path, busy) { server = server.copy(path = it) }
     OutlinedButton(
-        enabled = !busy && server.trimmed().valid,
+        enabled = !busy && server.trimmed().connectionFieldsValid,
         onClick = {
+            server = server.preparedForSftp()
             busy = true
             scope.launch {
                 val result = withContext(Dispatchers.IO) {
@@ -103,6 +114,11 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
         },
         modifier = Modifier.fillMaxWidth(),
     ) { Text(stringResource(R.string.save)) }
+    OutlinedButton(
+        enabled = !busy,
+        onClick = { server = LabServerDefaults.labPreset() },
+        modifier = Modifier.fillMaxWidth(),
+    ) { Text(stringResource(R.string.lab_host_reset)) }
     Field(R.string.password, password, busy, secret = true) { password = it }
     if (hasStoredPassword && password.isEmpty()) {
         Text(stringResource(R.string.password_stored), style = MaterialTheme.typography.bodySmall)
@@ -118,8 +134,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
             scope.launch {
                 try {
                     val store = ServerStore(context)
-                    val target = withContext(Dispatchers.IO) { store.read() }
-                    check(target.valid) { "invalid server settings" }
+                    val target = withContext(Dispatchers.IO) { store.read().preparedForSftp() }
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
                     val accent = withContext(Dispatchers.IO) { download(target, secret) }
@@ -155,8 +170,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
             scope.launch {
                 try {
                     val store = ServerStore(context)
-                    val target = withContext(Dispatchers.IO) { store.read() }
-                    check(target.valid) { "invalid server settings" }
+                    val target = withContext(Dispatchers.IO) { store.read().preparedForSftp() }
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
                     val json = withContext(Dispatchers.IO) {

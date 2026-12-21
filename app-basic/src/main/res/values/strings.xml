@@ -50,6 +50,8 @@
     <string name="port">Port</string>
     <string name="user">Benutzername</string>
     <string name="host_key">Öffentlicher Hostschlüssel (Typ und Base64)</string>
+    <string name="host_key_lab_auto">Lab-Host 192.168.178.187 — Ed25519-Schlüssel wird automatisch gesetzt (nicht editierbar).</string>
+    <string name="lab_host_reset">Lab-Zugangsdaten zurücksetzen</string>
     <string name="password">Passwort</string>
     <string name="password_stored">Gespeichertes Passwort wird genutzt, solange das Feld leer ist.</string>
     <string name="path">Pfad zur Konfigurationsdatei</string>

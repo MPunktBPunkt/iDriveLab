@@ -49,6 +49,8 @@
     <string name="port">Port</string>
     <string name="user">Username</string>
     <string name="host_key">Public host key (type and Base64)</string>
+    <string name="host_key_lab_auto">Lab host 192.168.178.187 — Ed25519 key is applied automatically (not editable).</string>
+    <string name="lab_host_reset">Reset lab connection defaults</string>
     <string name="password">Password</string>
     <string name="password_stored">A saved password is used while this field is empty.</string>
     <string name="path">Configuration file path</string>

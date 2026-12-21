@@ -30,7 +30,19 @@ data class Server(
             user.matches(Regex("[a-zA-Z0-9_.-]{1,128}")) &&
             hostKey.matches(Regex("(ssh-ed25519|ssh-rsa|ecdsa-sha2-nistp256) [A-Za-z0-9+/]{32,4096}={0,2}")) &&
             path.matches(Regex("[a-zA-Z0-9_./-]{1,512}")) && ".." !in path.split("/")
+
+    /** Host/user/path without pinning a host key yet (lab key is applied on save / SFTP). */
+    val connectionFieldsValid: Boolean
+        get() = host.matches(Regex("[a-zA-Z0-9][a-zA-Z0-9.-]{0,252}")) &&
+            port.toIntOrNull()?.let { it in 1..65535 } == true &&
+            user.matches(Regex("[a-zA-Z0-9_.-]{1,128}")) &&
+            path.matches(Regex("[a-zA-Z0-9_./-]{1,512}")) && ".." !in path.split("/")
+
+    fun preparedForSftp(): Server = LabServerDefaults.alignResearchHost(trimmed()).also { check(it.valid) }
 }
+
+internal fun Server.usesLabResearchHost(): Boolean =
+    trimmed().host == LabServerDefaults.HOST
 
 internal fun readAccent(input: InputStream): Accent {
     val bytes = ByteArray(64)

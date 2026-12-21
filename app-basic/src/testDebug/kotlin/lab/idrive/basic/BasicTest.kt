@@ -45,4 +45,17 @@ class BasicTest {
         assertFalse(padded.valid)
         assertTrue(padded.trimmed().valid)
     }
+
+    @Test
+    fun labConnectionCanSaveWithoutTypingHostKey() {
+        val form = Server(
+            host = LabServerDefaults.HOST,
+            user = LabServerDefaults.USER,
+            hostKey = "",
+            path = "idrive-lab/dist/basic.theme",
+        )
+        assertFalse(form.trimmed().valid)
+        assertTrue(form.trimmed().connectionFieldsValid)
+        assertTrue(form.preparedForSftp().valid)
+    }
 }
