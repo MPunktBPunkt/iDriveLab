@@ -197,7 +197,9 @@ private fun MenuProfileCard(
                     readOnly = true,
                     label = { Text(stringResource(R.string.menu_profile_label)) },
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                    modifier = Modifier.menuAnchor().fillMaxWidth(),
+                    modifier = Modifier
+                        .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = !registerLocked)
+                        .fillMaxWidth(),
                     enabled = !registerLocked,
                 )
                 ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
