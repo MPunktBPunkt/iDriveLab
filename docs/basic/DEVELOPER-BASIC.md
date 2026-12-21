@@ -303,6 +303,32 @@ ohne freigegebenes `rhmi-authorized/`-Bundle ist **`setResource failed.`** die N
 dennoch `ready` wird, sendet die App beim Tipp `rhmi_triggerEvent` und `rhmi_setData` wie iDriveLab
 beim Menü-Öffnen.
 
+#### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
+
+Die HU prüft beim Upload **nicht**, ob die XML aus der APK kam. Ablauf auf dem Wire:
+
+1. `rhmi_checkResource` — MD5 + Größe: hat die HU diese Bytes schon im Cache?
+2. Bei Cache-Miss: `rhmi_setResource` — HU **`verifyResource`**: SHA-256 der Payload in
+   `SAS.Digests.RHMIDescriptions` (und ggf. TEXTDB/IMAGEDB) des **aktuellen** SAS-APP-Zertifikats?
+
+| Ziel | Hilft Sync/Dropdown statt APK? |
+|------|--------------------------------|
+| **XML-Layout iterieren** (IDs, `hmiState`, Texte) — Ergebnis am F20 oft weiterhin `setResource failed.` | **Ja** für den **Entwicklerzyklus** (kein `./gradlew` + `adb install` pro Tweaking), **nein** für das **Whitelist-Ergebnis**, solange der Digest nicht im P7B steht |
+| **Freigegebenes Paket** exakt aus `rhmi-authorized/` testen | **Ja** — Dateien vom Research-Host nachziehen, SHA in der UI anzeigen, erneut anmelden |
+| **AAIdrive-/Spotify-XML** unter `lab.idrive.basic` senden | **Nein** — falscher Digest **und** falsche App-Id; erwartbar `setResource failed.` |
+| **AM-Eintrag** (`am_registerApp`) | Unabhängig von DESCRIPTION — Asset in APK ist egal |
+
+**iDriveLab-Vorbild:** Tab RHMI mit **Bundle-Dropdown** (`LAB_MINIMAL`, `LAB_MENU`, `AUTHORIZED`,
+`IMPORTED` aus `files/rhmi/imported/`) — siehe [`RhmiExperiment.kt`](../../app/src/main/kotlin/lab/idrive/console/lab/RhmiExperiment.kt),
+[DEVELOPER-RHMI-EXPERIMENTS.md](../DEVELOPER-RHMI-EXPERIMENTS.md).
+
+**Geplant für Basic (Debug, noch nicht umgesetzt):** Auf dem Tab **Menü** neben Stufe 2 ein
+**Dropdown** (eingebautes Minimal + per SFTP geholte `*.xml` aus z. B. `idrive-lab/dist/basic-rhmi/`
+auf dem Research-Host, gleiche Zugangsdaten wie **Update laden** / **Diagnose senden**) und Button
+**Beschreibungen aktualisieren**. Auswahl gilt für den **nächsten** Klick **Menüeintrag anmelden**
+(nach Verbindungstrennung neu, falls RHMI „already connected“). Anzeige **SHA-256 (Kurz)** der
+gewählten Datei — damit ihr Digest-Listen im P7B abgleichen könnt, ohne die APK zu bauen.
+
 Die Sitzung teilt `IdriveConnection.session` mit dem `CdsClient` (ein Reader). Antworten werden
 nach Namen zugeordnet; `_result_am_*` und `_result_cds_*` kollidieren nicht.
 
