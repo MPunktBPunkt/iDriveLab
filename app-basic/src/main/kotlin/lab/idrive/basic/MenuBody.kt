@@ -17,6 +17,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -41,6 +42,7 @@ import lab.idrive.feature.rhmi.HuLogLine
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.MenuStep
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.protocol.etch.AmAppSpec
 import java.time.Instant
 import java.time.ZoneId
@@ -49,6 +51,8 @@ import java.time.format.DateTimeFormatter
 /** State and actions of the „Menü“ tab. */
 data class MenuTab(
     val state: HuMenuState,
+    val rhmiExperiment: Boolean,
+    val onRhmiExperiment: (Boolean) -> Unit,
     val onRegister: () -> Unit,
     val onClearLog: () -> Unit,
 )
@@ -68,6 +72,13 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         MenuHero(state, accent)
+        RhmiExperimentCard(
+            state,
+            live,
+            tab.rhmiExperiment,
+            tab.onRhmiExperiment,
+            registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
+        )
         RegisterCard(state, accent, live, tab.onRegister)
         ErrorsCard(state.errors)
         LogCard(state, tab.onClearLog)
@@ -142,6 +153,45 @@ private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
             style = MaterialTheme.typography.labelMedium,
             color = Color.White.copy(alpha = 0.8f),
         )
+    }
+}
+
+@Composable
+private fun RhmiExperimentCard(
+    state: HuMenuState,
+    live: Boolean,
+    enabled: Boolean,
+    onEnabled: (Boolean) -> Unit,
+    registerLocked: Boolean,
+) {
+    MenuCard(stringResource(R.string.menu_rhmi_card)) {
+        MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                stringResource(R.string.menu_rhmi_switch),
+                style = MaterialTheme.typography.bodyMedium,
+                modifier = Modifier.weight(1f).padding(end = 8.dp),
+            )
+            Switch(
+                checked = enabled,
+                onCheckedChange = onEnabled,
+                enabled = live && !registerLocked,
+            )
+        }
+        when (state.rhmiPhase) {
+            RhmiExperimentPhase.OFF -> if (enabled) MenuHint(stringResource(R.string.menu_rhmi_pending_register))
+            RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
+            RhmiExperimentPhase.READY -> MenuLine(stringResource(R.string.menu_rhmi_ready), BasicLiveGreen)
+            RhmiExperimentPhase.FAILED -> MenuLine(
+                stringResource(R.string.menu_rhmi_failed, state.rhmiFailure.orEmpty()),
+                MaterialTheme.colorScheme.error,
+            )
+        }
+        MenuHint(stringResource(R.string.menu_rhmi_press_hint))
     }
 }
 
@@ -301,6 +351,7 @@ internal fun clock(epochMs: Long): String =
 internal fun menuLogText(state: HuMenuState): String = buildString {
     appendLine("iDrive Basic ${BuildConfig.VERSION_NAME} — AM ${AmAppSpec.BASIC.appId}")
     appendLine("phase=${state.phase} handle=${state.amHandle ?: "-"} presses=${state.pressCount}")
+    appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()}".trimEnd())
     if (state.errors.isNotEmpty()) {
         appendLine("HU errors:")
         state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text}") }

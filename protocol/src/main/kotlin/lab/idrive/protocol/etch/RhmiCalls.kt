@@ -3,6 +3,29 @@ package lab.idrive.protocol.etch
 /**
  * RHMI lab shell (AAIdrive subset): create app, upload DESCRIPTION, initialize, handlers.
  */
+/** RHMI `rhmi_create` metadata and handler ident for one Android `applicationId`. */
+data class RhmiMeta(
+    val appId: String,
+    val name: String,
+    val vendor: String,
+    val eventIdent: String,
+) {
+    companion object {
+        val LAB = RhmiMeta(
+            "lab.idrive.console.rhmi",
+            "iDriveLab",
+            "lab.idrive",
+            "lab.idrive.console.rhmi.events",
+        )
+        val BASIC = RhmiMeta(
+            "lab.idrive.basic.rhmi",
+            "iDrive Basic",
+            "lab.idrive",
+            "lab.idrive.basic.rhmi.events",
+        )
+    }
+}
+
 object RhmiCalls {
     const val LAB_APP_ID = "lab.idrive.console.rhmi"
     const val LAB_VENDOR = "lab.idrive"
@@ -18,13 +41,14 @@ object RhmiCalls {
         messageId: Long,
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
         token: String? = null,
+        meta: RhmiMeta = RhmiMeta.LAB,
     ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("rhmi_create"),
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 field("token") to (token?.let { EtchStrings.encode(it) } ?: EtchNested.encodeNull()),
-                field("metaData") to encodeMetaData(LAB_APP_ID, LAB_NAME, LAB_VENDOR),
+                field("metaData") to encodeMetaData(meta.appId, meta.name, meta.vendor),
             ),
         ),
         encoding,

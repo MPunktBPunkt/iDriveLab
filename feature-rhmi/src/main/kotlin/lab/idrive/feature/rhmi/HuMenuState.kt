@@ -2,6 +2,9 @@ package lab.idrive.feature.rhmi
 
 enum class MenuPhase { IDLE, REGISTERING, REGISTERED, FAILED }
 
+/** Optional RHMI minimal bootstrap paired with the AM entry (Stufe 2 experiment). */
+enum class RhmiExperimentPhase { OFF, BOOTSTRAPPING, READY, FAILED }
+
 enum class MenuStep(val wire: String) {
     CREATE("am_create"),
     HANDLER("am_addAppEventHandler"),
@@ -45,6 +48,15 @@ sealed interface HuMenuEvent {
     data class Pressed(override val atMs: Long, val detail: String) : HuMenuEvent
 
     data class Closed(override val atMs: Long) : HuMenuEvent
+
+    data class RhmiStarted(override val atMs: Long) : HuMenuEvent
+
+    /** One outbound RHMI step (`operation` from [lab.idrive.protocol.etch.RhmiInstallation]). */
+    data class RhmiStep(override val atMs: Long, val operation: String) : HuMenuEvent
+
+    data class RhmiReady(override val atMs: Long) : HuMenuEvent
+
+    data class RhmiFailed(override val atMs: Long, val reason: String) : HuMenuEvent
 }
 
 data class HuMenuState(
@@ -57,6 +69,8 @@ data class HuMenuState(
     val sessionLost: Boolean = false,
     val log: List<HuLogLine> = emptyList(),
     val errors: List<HuError> = emptyList(),
+    val rhmiPhase: RhmiExperimentPhase = RhmiExperimentPhase.OFF,
+    val rhmiFailure: String? = null,
 ) {
     fun clearedLog(): HuMenuState = copy(log = emptyList(), errors = emptyList())
 
@@ -92,6 +106,24 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         step = null,
         amHandle = null,
         sessionLost = phase != MenuPhase.IDLE,
+        rhmiPhase = RhmiExperimentPhase.OFF,
+        rhmiFailure = null,
+    )
+    is HuMenuEvent.RhmiStarted -> copy(
+        rhmiPhase = RhmiExperimentPhase.BOOTSTRAPPING,
+        rhmiFailure = null,
+    )
+    is HuMenuEvent.RhmiStep -> copy(
+        log = log.appendBounded(
+            HuLogLine(event.atMs, outgoing = true, name = event.operation),
+            HuMenuState.LOG_SIZE,
+        ),
+    )
+    is HuMenuEvent.RhmiReady -> copy(rhmiPhase = RhmiExperimentPhase.READY, rhmiFailure = null)
+    is HuMenuEvent.RhmiFailed -> copy(
+        rhmiPhase = RhmiExperimentPhase.FAILED,
+        rhmiFailure = event.reason,
+        errors = errors.appendBounded(HuError(event.atMs, "rhmi", event.reason), HuMenuState.ERROR_SIZE),
     )
 }
 

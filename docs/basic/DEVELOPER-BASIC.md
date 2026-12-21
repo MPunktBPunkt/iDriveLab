@@ -1,4 +1,4 @@
-# iDrive Basic 0.2.1 – Entwicklerhandbuch
+# iDrive Basic 0.2.2 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -279,16 +279,27 @@ UI in `MenuBody.kt`.
 | Tipp auf den Eintrag → `am_onAppEvent` (`amAppId`, Ident) ca. 10 s nach Registrierung | F20-Feld, Lab 0.4.4 | dieselbe Session |
 | Nach dem Tipp dreht die HU einen gelben Ladekreis | F20-Feld | dieselbe Session |
 | Eigene RHMI-DESCRIPTION → `setResource failed.`, danach `Error: 204` / `RHMI application was already connected` | F20-Feld, Lab 0.4.1–0.4.13 | [DEVELOPER-RHMI.md](../DEVELOPER-RHMI.md) |
-| Eintrag unter `lab.idrive.basic` | **offen** — Ziel dieses Tabs | Messplan unten |
+| `am_create` → … → `am_registerApp` unter `lab.idrive.basic`, Eintrag sichtbar | F20-Feld, Basic **0.2.1** | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
+| Tipp → `am_onAppEvent`, HU-Ladekreis (ohne freigegebenes RHMI) | F20-Feld, Basic **0.2.1** | dieselbe Quelle |
+| AAIdrive/iDriveLab DESCRIPTION-Bytes für `lab.idrive.basic` | **blockiert** (Whitelist pro `applicationId`) | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md); Stufe-2-Schalter ab **0.2.2** |
 
 **Ablauf** (`AmMenuClient`, Spec `AmAppSpec.BASIC` = `lab.idrive.basic`, Name „iDrive Basic“,
 Ident `lab.idrive.basic.am`): Button **Menüeintrag anmelden** (nur bei **AUTHENTICATED** und
 Phase *nicht angemeldet*/*fehlgeschlagen*) → `am_create` (Handle aus `result`) →
 `am_addAppEventHandler` → `am_registerApp`, je bis 8 s auf `_result_*`. Ohne Handle, bei
 Zeitlimit oder `exceptionText` endet der Versuch mit *fehlgeschlagen*; ein neuer Versuch ersetzt
-den alten. Es wird **kein** RHMI hochgeladen und nach dem Tipp nichts gesendet — der Ladekreis
-ist erwartet. Bei Linkverlust ist der Eintrag weg (Hinweis „neu anmelden“), die Zahl der
-Tipps bleibt bis zum App-Ende stehen.
+den alten. Ohne Stufe-2-Schalter wird **kein** RHMI hochgeladen und nach dem Tipp nichts
+gesendet — der Ladekreis ist erwartet. Bei Linkverlust ist der Eintrag weg (Hinweis „neu
+anmelden“), die Zahl der Tipps bleibt bis zum App-Ende stehen.
+
+**Stufe 2 (Experiment, ab 0.2.2):** Schalter **RHMI-Minimal beim Anmelden mitstarten** startet
+nach erfolgreicher AM-Registrierung `rhmi_create` und `rhmi_setResource` (DESCRIPTION ~1 KiB aus
+`app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
+`lab.idrive.basic.rhmi`). Die Karte erklärt, dass **AAIdrive- oder Lab-XML-Bytes nicht für
+Basic wiederverwendet** werden können (SHA-Whitelist im SAS-APP-Zertifikat pro Paket-ID). Am F20
+ohne freigegebenes `rhmi-authorized/`-Bundle ist **`setResource failed.`** die Norm; wenn RHMI
+dennoch `ready` wird, sendet die App beim Tipp `rhmi_triggerEvent` und `rhmi_setData` wie iDriveLab
+beim Menü-Öffnen.
 
 Die Sitzung teilt `IdriveConnection.session` mit dem `CdsClient` (ein Reader). Antworten werden
 nach Namen zugeordnet; `_result_am_*` und `_result_cds_*` kollidieren nicht.
@@ -305,7 +316,8 @@ Payload-Bytes. **Kopieren** legt Protokoll und Fehler als Text in die Zwischenab
 `ServiceException` und erkennt zusätzlich „invalid“ und „already connected“.
 
 **Diagnose-Tags** (`ConnectionDiagLog`, in der Debug-Diagnose-JSON): `am/create`, `am/handle`,
-`am/registered`, `am/app_event`, `am/failed`, `am/error` — ohne Payloads.
+`am/registered`, `am/app_event`, `am/failed`, `am/error`; bei Stufe 2 zusätzlich `rhmi/bootstrap`,
+`rhmi/ready`, `rhmi/failed` — ohne Payloads.
 
 **Messplan F20** ([Vorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md)): Basic
 verbunden, **Menüeintrag anmelden**, auf der HU in der Medienliste nach „iDrive Basic“ suchen,

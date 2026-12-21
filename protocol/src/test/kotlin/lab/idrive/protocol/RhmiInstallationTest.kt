@@ -16,7 +16,8 @@ class RhmiInstallationTest {
         val install = RhmiInstallation(
             mapOf(RhmiResourceType.DESCRIPTION to xml),
             LinkEncoding.TCP_ETCH,
-        ) { id++ }
+            nextMessageId = { id++ },
+        )
         install.start()
         assertNotNull(install.pendingId)
         var next = install.accept("_result_rhmi_create", mapOf("result" to "21"))
@@ -37,7 +38,8 @@ class RhmiInstallationTest {
         val install = RhmiInstallation(
             mapOf(RhmiResourceType.DESCRIPTION to byteArrayOf(1, 2, 3)),
             LinkEncoding.TCP_ETCH,
-        ) { id++ }
+            nextMessageId = { id++ },
+        )
         install.start()
         install.accept("_result_rhmi_create", mapOf("result" to "5"))
         install.accept("_result_rhmi_checkResource", mapOf("result" to "0"))

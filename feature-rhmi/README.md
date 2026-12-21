@@ -3,8 +3,10 @@
 Android library — **HU-Menüeintrag (Application Manager) ohne UI**. Abhängig von `:idrive-runtime`
 (`EtchSession`, `ConnectionDiagLog`) und darüber `:protocol` (`MenuCalls`, `AmAppSpec`).
 
-Stufe 1 schreibt nur `am_create`, `am_addAppEventHandler` und `am_registerApp`. Es wird **keine**
-RHMI-Ressource hochgeladen (F20: eigene DESCRIPTION endet mit `setResource failed.`).
+Stufe 1 schreibt nur `am_create`, `am_addAppEventHandler` und `am_registerApp`. Optional (Stufe 2):
+Parameter `rhmiDescription` startet `RhmiInstallation` mit `RhmiMeta.BASIC` danach; bei `ready`
+sendet `openRhmiOnPress` beim Tipp `rhmi_triggerEvent`/`setData` (`BasicRhmiMinimal`). Am F20 ohne
+Whitelist endet DESCRIPTION weiterhin mit `setResource failed.` — AAIdrive-Bytes sind nicht portierbar.
 
 ## Öffentliche Typen
 

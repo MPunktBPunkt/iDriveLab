@@ -167,7 +167,7 @@ class AmAppSpec(
         /** iDriveLab entry; field-observed on the F20 (Dec 2026). */
         val LAB = AmAppSpec(MenuCalls.APP_PACKAGE, MenuCalls.APP_NAME, MenuCalls.AM_EVENT_HANDLER_IDENT)
 
-        /** iDrive Basic entry; HU acceptance under this id is not yet measured. */
+        /** iDrive Basic entry; AM acceptance measured F20 2026-12-21 (Basic 0.2.1). */
         val BASIC = AmAppSpec("lab.idrive.basic", "iDrive Basic", "lab.idrive.basic.am")
     }
 }

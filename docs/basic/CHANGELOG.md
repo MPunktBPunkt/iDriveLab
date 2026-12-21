@@ -3,10 +3,20 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.2
+
+- **Tab „Menü“ (Stufe 2, Experiment):** Karte erklärt, warum AAIdrive-DESCRIPTION-Bytes nicht für
+  `lab.idrive.basic` nutzbar sind; optionaler Schalter **RHMI-Minimal beim Anmelden mitstarten**
+  (`rhmi_create` + DESCRIPTION aus Asset, nach erfolgreichem Bootstrap `rhmi_triggerEvent`/`setData`
+  beim Tipp). Am F20 ohne Whitelist weiterhin `setResource failed.` erwartet.
+- **Feldbefund:** [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md)
+  (Stufe 1 AM + Ladekreis).
+- **Protokoll:** `RhmiMeta` / BASIC-Metadaten für `rhmi_create`; Diagnose-Tags `rhmi/bootstrap`, `rhmi/ready`, `rhmi/failed`.
+
 ## 0.2.1
 
 - **Tab „Menü“ (Stufe 1):** Button **Menüeintrag anmelden** registriert einen AM-Eintrag
-  „iDrive Basic“ (`lab.idrive.basic`, Kategorie Multimedia; Annahme am F20 noch ungemessen).
+  „iDrive Basic“ (`lab.idrive.basic`, Kategorie Multimedia).
   Tipps in iDrive (`am_onAppEvent`) werden gezählt; Karten **HU-Fehler** und **Protokoll AM/RHMI**
   (Kopieren). Kein RHMI-Upload.
 - **Baukasten:** Neues Modul `:feature-rhmi` (`AmMenuClient`, `HuMenuState`);

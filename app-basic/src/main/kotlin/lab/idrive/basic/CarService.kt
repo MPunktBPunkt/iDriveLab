@@ -51,6 +51,7 @@ class CarService : Service() {
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
+    private var menuRhmiExperiment: Boolean = false
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -149,17 +150,27 @@ class CarService : Service() {
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
 
+    fun setMenuRhmiExperiment(enabled: Boolean) {
+        menuRhmiExperiment = enabled
+    }
+
     /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
     fun registerHuMenu() {
         val session = connection.session.value ?: return
         if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
+        val rhmiXml = if (menuRhmiExperiment) loadRhmiMinimalDescription() else null
         menuJob?.cancel()
         menuJob = scope.launch {
-            AmMenuClient(session, AmAppSpec.BASIC).register().collect { event ->
+            AmMenuClient(session, AmAppSpec.BASIC, rhmiDescription = rhmiXml).register().collect { event ->
                 menuDisplay.update { it.withEvent(event) }
             }
         }
     }
+
+    private fun loadRhmiMinimalDescription(): ByteArray? =
+        runCatching {
+            assets.open("rhmi/rhmi_basic_minimal_description.xml").use { it.readBytes() }
+        }.getOrNull()
 
     fun clearMenuLog() {
         menuDisplay.update { it.clearedLog() }

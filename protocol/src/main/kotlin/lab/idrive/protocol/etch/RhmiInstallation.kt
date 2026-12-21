@@ -9,6 +9,7 @@ class RhmiInstallation(
     private val resources: Map<RhmiResourceType, ByteArray>,
     private val encoding: LinkEncoding,
     private val nextMessageId: () -> Long,
+    private val meta: RhmiMeta = RhmiMeta.LAB,
 ) {
     private val resourceQueue = RhmiResourceType.entries
         .mapNotNull { type -> resources[type]?.let { type to it } }
@@ -42,7 +43,7 @@ class RhmiInstallation(
     fun start(): ByteArray = outbound {
         phase = Phase.CREATE
         operation = "rhmi_create"
-        RhmiCalls.rhmiCreate(nextMessageId(), encoding = encoding)
+        RhmiCalls.rhmiCreate(nextMessageId(), encoding = encoding, meta = meta)
     }
 
     fun abort(reason: String) {
@@ -70,6 +71,7 @@ class RhmiInstallation(
                         nextMessageId(),
                         checkNotNull(handle),
                         encoding = encoding,
+                        ident = meta.eventIdent,
                     )
                 }
             }
@@ -166,7 +168,12 @@ class RhmiInstallation(
         phase = Phase.ADD_HMI_HANDLER
         operation = "rhmi_addHmiEventHandler"
         return outbound {
-            RhmiCalls.rhmiAddHmiEventHandler(nextMessageId(), checkNotNull(handle), encoding = encoding)
+            RhmiCalls.rhmiAddHmiEventHandler(
+                nextMessageId(),
+                checkNotNull(handle),
+                encoding = encoding,
+                ident = meta.eventIdent,
+            )
         }
     }
 

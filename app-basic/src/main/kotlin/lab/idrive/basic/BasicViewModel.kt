@@ -48,6 +48,8 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private val expertRead = MutableStateFlow(ExpertCdsReadState())
     val expertReadState = expertRead.asStateFlow()
     private val expertMode = MutableStateFlow(false)
+    private val menuRhmiExperiment = MutableStateFlow(false)
+    val menuRhmiExperimentState = menuRhmiExperiment.asStateFlow()
     val expertModeState = expertMode.asStateFlow()
     private val menu = MutableStateFlow(HuMenuState())
     val menuState = menu.asStateFlow()
@@ -187,7 +189,13 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         service?.resetTripDistance()
     }
 
+    fun setMenuRhmiExperiment(enabled: Boolean) {
+        menuRhmiExperiment.value = enabled
+        service?.setMenuRhmiExperiment(enabled)
+    }
+
     fun registerHuMenu() {
+        service?.setMenuRhmiExperiment(menuRhmiExperiment.value)
         service?.registerHuMenu()
     }
 
@@ -201,6 +209,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         if (service != null) {
+            service.setMenuRhmiExperiment(menuRhmiExperiment.value)
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
                 combine(
