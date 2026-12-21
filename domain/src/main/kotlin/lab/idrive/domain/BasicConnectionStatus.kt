@@ -16,6 +16,34 @@ data class BasicConnectionStatusReport(
     val oemPackages: List<String> = emptyList(),
     val server: BasicStatusServer = BasicStatusServer(),
     val events: List<BasicDiagEvent> = emptyList(),
+    val menuHu: BasicMenuHuSnapshot? = null,
+)
+
+@Serializable
+data class BasicMenuHuSnapshot(
+    val selectedProfileId: String = "",
+    val selectedTitle: String = "",
+    val profileSource: String = "",
+    val profileVersion: String = "",
+    val descriptionSha256: String = "",
+    val descriptionBytes: Int = 0,
+    val openBehavior: String = "",
+    val amPhase: String = "",
+    val amHandle: Int? = null,
+    val rhmiPhase: String = "",
+    val rhmiHandle: Int? = null,
+    val lastCheckResource: String = "",
+    val vehicleRelease: String = "ungeklärt",
+    val rhmiSteps: List<BasicMenuRhmiStep> = emptyList(),
+    val pressCount: Int = 0,
+)
+
+@Serializable
+data class BasicMenuRhmiStep(
+    val id: String,
+    val label: String,
+    val status: String,
+    val detail: String = "",
 )
 
 @Serializable

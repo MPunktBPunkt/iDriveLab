@@ -10,6 +10,7 @@ import lab.idrive.domain.BasicConnectionStatusReport
 import lab.idrive.domain.BasicConnectionStatusReports
 import lab.idrive.domain.BasicDiagEvent
 import lab.idrive.domain.BasicStatusServer
+import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.MyBmwLogin
 import lab.idrive.runtime.myBmwInstalled
@@ -22,7 +23,13 @@ import java.time.format.DateTimeFormatter
 
 private val DIAG_STAMP = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss'Z'")
 
-internal fun buildBasicStatusReport(context: Context, dashboard: Dashboard, server: Server): String {
+internal fun buildBasicStatusReport(
+    context: Context,
+    dashboard: Dashboard,
+    server: Server,
+    menu: HuMenuState? = null,
+    menuProfileId: String = "",
+): String {
     val app = context.applicationContext
     val security = OemSecurityBridge(app)
     val zone = ZoneId.systemDefault()
@@ -61,6 +68,7 @@ internal fun buildBasicStatusReport(context: Context, dashboard: Dashboard, serv
             username = server.user,
         ),
         events = events,
+        menuHu = menu?.let { buildMenuHuSnapshot(context, it, menuProfileId) },
     )
     return BasicConnectionStatusReports.encode(report)
 }

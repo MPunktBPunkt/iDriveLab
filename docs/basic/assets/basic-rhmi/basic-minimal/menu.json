@@ -5,5 +5,14 @@
   "mode": "rhmi_minimal",
   "resources": {
     "DESCRIPTION": "description.xml"
+  },
+  "sha256": {
+    "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+  },
+  "openBehavior": {
+    "focusEventId": 1,
+    "stateId": 1,
+    "labelModelId": 444,
+    "labelText": "iDrive Basic"
   }
 }

@@ -32,10 +32,12 @@ Nach AUTHENTICATED, Profil `basic-minimal`:
 - Klar getrennt: Upload gesendet / übersprungen / abgelehnt / `initialize` versucht / `initialize` Ergebnis.
 - Export unterscheidet **Upload abgelehnt** vs **Upload unnötig, Initialize erfolgreich**.
 
-## 0.2.4 — Menüprofile & SFTP
+## 0.2.4 — Menüprofile & SFTP (umgesetzt)
 
-- Profil-Metadaten (`openBehavior` pro Layout), SHA-Verifikation nach Sync, Dropdown, Katalog-Beispiel mit echter `description.xml`.
-- SFTP nur Debug (Einstellungen → Update).
+- Profil-Dropdown (auch ohne Verbindung), Metadaten (Quelle/Version/SHA/Größe/`openBehavior`), Aktualisieren-Button.
+- SFTP: `catalog.json` → Staging, SHA-256/`menu.json`-Validierung, geschützte Builtin-IDs, atomischer Austausch.
+- RHMI-Schrittekarte + `menuHu`-Block im Diagnose-JSON-Upload.
+- Beispiel: [`assets/basic-rhmi/`](assets/basic-rhmi/) mit `description.xml`.
 
 ## 0.2.5 — Eigenes Menü im Simulator
 
