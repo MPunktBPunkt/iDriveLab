@@ -322,8 +322,8 @@ Die HU prüft beim Upload **nicht**, ob die XML aus der APK kam. Ablauf auf dem 
 `IMPORTED` aus `files/rhmi/imported/`) — siehe [`RhmiExperiment.kt`](../../app/src/main/kotlin/lab/idrive/console/lab/RhmiExperiment.kt),
 [DEVELOPER-RHMI-EXPERIMENTS.md](../DEVELOPER-RHMI-EXPERIMENTS.md).
 
-**Ab 0.2.3 (Debug):** Profil-Buttons (eingebaut + nach SFTP-Sync) und **RHMI-Profile
-synchronisieren** (`idrive-lab/dist/basic-rhmi/`, gleiche Zugangsdaten wie Theme-Update).
+**Ab 0.2.3 (Debug):** Profil-Buttons (eingebaut + nach SFTP-Sync); Sync unter **Einstellungen → Update**
+(**RHMI-Profile synchronisieren**, `idrive-lab/dist/basic-rhmi/`, gleiche Zugangsdaten wie Theme-Update).
 Auswahl gilt für den **nächsten** Klick **Menüeintrag anmelden** (nach Trennung neu, falls RHMI
 „already connected“). **SHA-256 (Kurz)** pro Profil — Digest-Abgleich ohne APK-Build.
 Beispiel-Layout: `docs/basic/assets/basic-rhmi/`.

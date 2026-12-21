@@ -43,7 +43,8 @@ gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
 
 ## SFTP-Katalog (Debug)
 
-Gleiche Zugangsdaten wie Theme-Update (`ServerStore`). Standardpfad:
+Gleiche Zugangsdaten wie Theme-Update (`ServerStore`). Button **RHMI-Profile synchronisieren** unter
+**Einstellungen → Update** (Debug-Build). Standardpfad:
 
 `idrive-lab/dist/basic-rhmi/`
 
