@@ -155,6 +155,23 @@ internal fun wrapEtchWire(encoding: LinkEncoding, etchEnvelope: ByteArray, phone
         LinkEncoding.TCP_ETCH -> etchEnvelope
     }
 
+/** Identity of one Application Manager entry on the HU (`am_registerApp`). */
+class AmAppSpec(
+    val appId: String,
+    val name: String,
+    val eventIdent: String,
+    val category: String = MenuCalls.CATEGORY,
+    val iconPng: ByteArray = MenuCalls.LAB_MULTIMEDIA_ICON_PNG,
+) {
+    companion object {
+        /** iDriveLab entry; field-observed on the F20 (Dec 2026). */
+        val LAB = AmAppSpec(MenuCalls.APP_PACKAGE, MenuCalls.APP_NAME, MenuCalls.AM_EVENT_HANDLER_IDENT)
+
+        /** iDrive Basic entry; HU acceptance under this id is not yet measured. */
+        val BASIC = AmAppSpec("lab.idrive.basic", "iDrive Basic", "lab.idrive.basic.am")
+    }
+}
+
 object MenuCalls {
     const val PHONE_SRC = 10
     const val APP_NAME = "iDriveLab"
@@ -215,19 +232,19 @@ object MenuCalls {
         0x42, 0x60, 0x82,
     ).map { it.toByte() }.toByteArray()
 
-    private fun amRegisterValuesMap(): Map<Int, ByteArray> {
-        val weight = 800 - amNameWeight(APP_NAME)
+    private fun amRegisterValuesMap(spec: AmAppSpec): Map<Int, ByteArray> {
+        val weight = 800 - amNameWeight(spec.name)
         val map = linkedMapOf<Int, ByteArray>(
             0 to EtchInts.encode(145),
-            1 to EtchStrings.encode(APP_NAME),
-            2 to EtchBytes.encode(LAB_MULTIMEDIA_ICON_PNG),
-            3 to EtchStrings.encode(CATEGORY),
+            1 to EtchStrings.encode(spec.name),
+            2 to EtchBytes.encode(spec.iconPng),
+            3 to EtchStrings.encode(spec.category),
             4 to EtchNested.encodeBool(true),
             5 to EtchInts.encode(weight.toLong()),
             8 to EtchInts.encode(-1),
         )
         for (code in 101..123) {
-            map[code] = EtchStrings.encode(APP_NAME)
+            map[code] = EtchStrings.encode(spec.name)
         }
         return map
     }
@@ -242,14 +259,19 @@ object MenuCalls {
         return score
     }
 
-    fun amRegister(messageId: Long, amHandle: Int, encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM): ByteArray = etchData(
+    fun amRegister(
+        messageId: Long,
+        amHandle: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+        spec: AmAppSpec = AmAppSpec.LAB,
+    ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("am_registerApp"),
             listOf(
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(amHandle.toLong()),
-                EtchFields.appId to EtchStrings.encode(APP_PACKAGE),
-                EtchFields.values to EtchNested.encodeIntKeyedMap(amRegisterValuesMap()),
+                EtchFields.appId to EtchStrings.encode(spec.appId),
+                EtchFields.values to EtchNested.encodeIntKeyedMap(amRegisterValuesMap(spec)),
             ),
         ),
         encoding,

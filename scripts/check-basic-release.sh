@@ -15,9 +15,11 @@ fi
 
 ./gradlew \
   :domain:test \
+  :protocol:test \
   :idrive-auth-sas:test \
   :idrive-runtime:test \
   :feature-cds:test \
+  :feature-rhmi:test \
   :app-basic:testDebugUnitTest \
   :app-demo:assembleDebug \
   --quiet

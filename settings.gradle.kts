@@ -28,7 +28,7 @@ val sdkDir = System.getenv("ANDROID_HOME")
         java.util.Properties().apply { load(input) }.getProperty("sdk.dir")
     }
 if (sdkDir != null && file(sdkDir).isDirectory) {
-    include(":app", ":idrive-auth-sas", ":idrive-runtime", ":feature-cds", ":app-basic", ":app-demo")
+    include(":app", ":idrive-auth-sas", ":idrive-runtime", ":feature-cds", ":feature-rhmi", ":app-basic", ":app-demo")
 } else {
     logger.warn("Android SDK not found. Android modules skipped; JVM modules remain available.")
 }

@@ -412,6 +412,51 @@ class MenuAndRegisterTest {
     }
 
     @Test
+    fun `am register keeps the lab frame and carries a custom app spec`() {
+        assertArrayEquals(
+            MenuCalls.amRegister(7, 1),
+            MenuCalls.amRegister(7, 1, spec = lab.idrive.protocol.etch.AmAppSpec.LAB),
+        )
+        val basic = lab.idrive.protocol.etch.AmAppSpec.BASIC
+        val frame = String(MenuCalls.amRegister(7, 1, spec = basic), Charsets.ISO_8859_1)
+        assertTrue(frame.contains(basic.appId))
+        assertTrue(frame.contains(basic.name))
+        assertFalse(frame.contains(MenuCalls.APP_PACKAGE))
+        val handler = String(MenuCalls.amAddAppEventHandler(8, 1, ident = basic.eventIdent), Charsets.ISO_8859_1)
+        assertTrue(handler.contains("lab.idrive.basic.am"))
+    }
+
+    @Test
+    fun `hu error texts are exposed for am and rhmi results and service exceptions`() {
+        fun decode(method: String, text: String) = ResearchStreamDecoder().feed(
+            BclEncoder.frame(
+                BclCommand.DATA.code,
+                BclConstants.ETCH_PORT,
+                MenuCalls.PHONE_SRC,
+                lab.idrive.protocol.etch.EtchStruct.encodeTop(
+                    EtchSdbm.bmwRemoting(method),
+                    listOf(EtchFields.value to EtchStrings.encode(text)),
+                ),
+            ),
+        ).single { it.name == method }
+
+        assertEquals(
+            "Could not register app.",
+            decode("_result_am_registerApp", "Could not register app.").semantic["exceptionText"],
+        )
+        assertEquals(
+            "RHMI application was already connected.",
+            decode("_result_rhmi_create", "RHMI application was already connected.").semantic["exceptionText"],
+        )
+        assertEquals(
+            "SetData was not successful.",
+            decode("ServiceException", "SetData was not successful.").semantic["exceptionText"],
+        )
+        assertNull(decode("_result_am_registerApp", "iDrive Basic").semantic["exceptionText"])
+        assertNull(decode("_result_cds_getPropertyAsync", "failed").semantic["exceptionText"])
+    }
+
+    @Test
     fun `register read asks by name and keeps a vin out of the view`() {
         assertFalse(KnownRegisters.READ.any { it.name == "vehicle.VIN" })
         val ask = MenuCalls.cdsGet(4, 10, "vehicle.language")

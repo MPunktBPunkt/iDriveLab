@@ -229,15 +229,7 @@ class ResearchStreamDecoder(
                             semantic["capabilityEntries"] = decoded.entries.size.toString()
                         }
                     }
-                    if (message.method?.startsWith("_result_rhmi") == true) {
-                        val tokens = EtchStrings.collectAll(message.body)
-                        tokens.firstOrNull { token ->
-                            token.contains("failed", ignoreCase = true) ||
-                                token.contains("Could not", ignoreCase = true) ||
-                                token.contains("invalid handle", ignoreCase = true) ||
-                                token.contains("Error:", ignoreCase = true)
-                        }?.let { semantic["exceptionText"] = it.take(180) }
-                    }
+                    huExceptionText(message.method, message.body)?.let { semantic["exceptionText"] = it.take(180) }
                     StreamItem(
                         name = message.method ?: "ETCH",
                         raw = message.raw,
@@ -271,6 +263,17 @@ class ResearchStreamDecoder(
             }
         }
     }
+}
+
+private val huErrorMarkers = listOf("failed", "Could not", "invalid", "Error:", "already connected")
+
+/** HU error text in `_result_rhmi*` / `_result_am*` replies or in a `ServiceException`. */
+private fun huExceptionText(method: String?, body: ByteArray): String? {
+    val isResult = method?.startsWith("_result_rhmi") == true || method?.startsWith("_result_am") == true
+    if (!isResult && method != "ServiceException") return null
+    val tokens = EtchStrings.collectAll(body)
+    if (method == "ServiceException") return tokens.firstOrNull()
+    return tokens.firstOrNull { token -> huErrorMarkers.any { token.contains(it, ignoreCase = true) } }
 }
 
 fun StreamItem.inlineHex(limit: Int = 4096): String? {
