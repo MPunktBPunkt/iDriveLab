@@ -1,4 +1,4 @@
-# iDrive Basic 0.1.31 – Entwicklerhandbuch
+# iDrive Basic 0.1.35 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -153,8 +153,10 @@ auf den Tunnel warten. Kein automatischer Neustart nach einem Prozessabbruch.
 Vor einer Play-Freigabe Berechtigungsbedarf und Eignung des Diensttyps für die
 tatsächlich angebundene Fahrzeugverbindung nachweisen.
 
-`BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`) mit drei
-Bereichen: **Fahrt** (Hauptbildschirm, Drawer-Eintrag `R.string.connection`), **Fahrzeug** und **Einstellungen**.
+`BasicScreen` nutzt ein **Burger-Menü** (`ModalNavigationDrawer`). Immer sichtbar:
+**Fahrt** (`R.string.connection`), **Fahrzeug**, **Einstellungen** (letzter Eintrag).
+Optional **Experte** (`BasicSection.EXPERT`, `ic_expert`), wenn in **Einstellungen**
+die Checkbox **Experte** aktiv ist (`BasicPrefs`, Standard aus).
 Titel, Icon und CDS-Gruppen jedes Eintrags stehen in `BasicSection`. Die Kopfzeile
 zeigt App-Name, darunter den Namen des Tabs, und einen **Status-Chip** (Live-Region für Barrierefreiheit).
 Drawable-Quellen liegen unter [`docs/basic/assets/`](assets/README.md); nach Bearbeitung
@@ -257,6 +259,39 @@ Am F20 sind nur Ruhewerte gemessen, nicht die Bedeutung anderer Codes. Deshalb g
    Abstand (z. B. 50 cm, 100 cm) vor das mittlere Segment stellen und die Abstände notieren.
    Für PDC-Abstände braucht es zusätzlich eine Lab-Session, weil `cds/vehicle_code` nur den Status loggt.
 5. Ergebnisse als Lab-Resultat ablegen; erst danach Klartexte („offen“, „belegt“, „cm“) einführen.
+
+### Tab „Experte“ (optional, Labor)
+
+Nur bei aktivierter Checkbox in **Einstellungen**. Der Tab abonniert **keine** zusätzlichen
+CDS-Properties (`BasicSection.EXPERT` hat leeres `cds`); die Standard-Abos der Tabs Fahrt/Fahrzeug
+bleiben unverändert. Messungen laufen als **Ad-hoc**-Lesungen über
+`CarService.readExpertProperty` → `IdriveConnection.readCdsProperty` (ein `getPropertyAsync`
+pro Aufruf, gleiche Timeouts wie der Runtime-Client).
+
+**Auswahl:** Zwei Dropdowns füllt `CdsCatalogIndex` aus der gebündelten
+`cds-property-catalog.json` (Classpath über `:domain`, gleiche Namen wie am Etch-Draht).
+**Bereich** = Gruppenpräfix vor dem ersten Punkt (`controls`, `driving`, …).
+**Register** listet die Blätter der Gruppe; **oberster Eintrag immer „alle“**.
+Bei **alle** liest **Lesen** nacheinander jedes Register des Bereichs und zeigt die
+Antworten untereinander (Fehler pro Property einzeln).
+
+**Modi (Chips):**
+
+| Modus | Verhalten |
+|-------|-----------|
+| **Einzel** | Ein Register (oder **alle** des Bereichs) per **Lesen** |
+| **Intervall** | Nur für **ein** konkretes Register (nicht bei **alle**); Intervall 200–60 000 ms; Schleife in `BasicViewModel.startExpertWatch` bis **Beobachtung stoppen** oder Fehler. Bis **180** Punkte (`EXPERT_MAX_SAMPLES`); Kurve in `ExpertIntervalChart` mit Auto-Skala auf extrahierte Zahlen (`ExpertCdsScalar`). |
+
+**Kopieren:** Button **Kopieren** legt Plain-Text in die Zwischenablage (`ExpertClipboardText`):
+`# idrive-basic-expert`, `selection=…`, dann `kind=single` | `batch` | `interval`.
+Einzel/Batch enthalten `property`, `quality`, optional `scalar`, `raw=` (HU-JSON).
+Intervall liefert tabgetrennte `elapsed_ms`/`scalar`-Zeilen plus Block `last_read` (kein
+vollständiges JSON pro Zwischenpunkt). Für Auswertung in Editor, Tabellenkalkulation oder
+Notizen gedacht.
+
+**UI-Code:** `ExpertPanel.kt`, `ExpertChart.kt`, `ExpertClipboardText.kt`;
+Zustand `ExpertCdsReadState` in `BasicViewModel`. Qualitätslabels wie
+`CdsPropertyClassification` (`VALUE`, `ERROR`, `EMPTY`, `SENTINEL`).
 
 ## Update-Kanäle
 

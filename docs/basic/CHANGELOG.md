@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.35
+
+- **Experte:** **Kopieren** — Einzelwert, Bereich (**alle**) oder Intervall-Serie als Text
+  (`ExpertClipboardText`).
+- **Doku:** [DEVELOPER-BASIC](DEVELOPER-BASIC.md) — Abschnitt Tab „Experte“.
+
 ## 0.1.34
 
 - **Experte:** Register **alle** (oberster Eintrag) — nur **Einzel**, liest alle

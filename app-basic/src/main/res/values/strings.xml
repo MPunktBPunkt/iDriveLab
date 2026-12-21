@@ -10,6 +10,8 @@
     <string name="expert_register_all">alle</string>
     <string name="expert_all_in_group">%1$s · alle (%2$d Register)</string>
     <string name="expert_read">Lesen</string>
+    <string name="expert_copy">Kopieren</string>
+    <string name="expert_copied">In Zwischenablage kopiert</string>
     <string name="expert_need_auth">Zuerst mit dem Fahrzeug authentifizieren.</string>
     <string name="expert_not_connected">Verbindungsdienst nicht bereit.</string>
     <string name="expert_read_failed">Keine Antwort (Timeout oder unbekanntes Register).</string>

@@ -22,9 +22,13 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import android.widget.Toast
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -117,6 +121,11 @@ internal fun ExpertPanel(
         }
     }
     val intervalMs = intervalText.toLongOrNull()?.coerceIn(200L, 60_000L)
+    val copyPayload = remember(mode, readState, resolvedPath, intervalMs) {
+        ExpertClipboardText.build(mode, resolvedPath, intervalMs, readState)
+    }
+    val clipboard = LocalClipboardManager.current
+    val context = LocalContext.current
 
     Text(stringResource(R.string.expert_hint), style = MaterialTheme.typography.bodyMedium)
     CatalogDropdown(
@@ -229,6 +238,17 @@ internal fun ExpertPanel(
     if (mode == ExpertReadMode.INTERVAL && readState.samples.isNotEmpty()) {
         ExpertIntervalChart(readState.samples, Modifier.fillMaxWidth())
         readState.last?.let { ExpertReadResult(it) }
+    }
+    if (copyPayload != null) {
+        OutlinedButton(
+            onClick = {
+                clipboard.setText(AnnotatedString(copyPayload))
+                Toast.makeText(context, R.string.expert_copied, Toast.LENGTH_SHORT).show()
+            },
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(stringResource(R.string.expert_copy))
+        }
     }
 }
 

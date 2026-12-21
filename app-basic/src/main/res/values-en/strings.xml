@@ -9,6 +9,8 @@
     <string name="expert_register_all">all</string>
     <string name="expert_all_in_group">%1$s · all (%2$d registers)</string>
     <string name="expert_read">Read</string>
+    <string name="expert_copy">Copy</string>
+    <string name="expert_copied">Copied to clipboard</string>
     <string name="expert_need_auth">Authenticate with the vehicle first.</string>
     <string name="expert_not_connected">Connection service not ready.</string>
     <string name="expert_read_failed">No response (timeout or unknown property).</string>

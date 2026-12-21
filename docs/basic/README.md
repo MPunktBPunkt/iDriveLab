@@ -2,11 +2,11 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Aktueller Stand (Dez. 2026):** App **0.1.31** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
+**Aktueller Stand (Dez. 2026):** App **0.1.35** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
 [Baukasten — neue App](BAUKASTEN.md), [Module Ist](MODULES-IST.md), [Changelog](CHANGELOG.md),
 [Backlog](BACKLOG.md), [Release-Checkliste](RELEASE-CHECKLIST.md).
 myBMW-Tunnel (Accessory-first), Etch-SAS (`MyBmwTunnelSas`), **22** CDS-Properties in
-acht Gruppen, drei Drawer-Tabs (**Fahrt** / **Fahrzeug** / **Einstellungen**), Debug-SFTP.
+acht Gruppen, Drawer **Fahrt** / **Fahrzeug** / optional **Experte** / **Einstellungen**, Debug-SFTP.
 Minimales Muster: **[`:app-demo`](../../app-demo/)** (`lab.idrive.demo`)
 (Theme + Diagnose-Upload). Gradle-Modul **`:idrive-runtime`** teilt Tunnel, Etch-Reader und
 OEM-SAS mit dem Lab-Client.
