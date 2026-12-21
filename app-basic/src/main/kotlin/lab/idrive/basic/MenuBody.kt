@@ -15,11 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
-import androidx.compose.material3.ExposedDropdownMenu
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
@@ -170,7 +167,6 @@ private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun MenuProfileCard(
     state: HuMenuState,
@@ -185,24 +181,25 @@ private fun MenuProfileCard(
     MenuCard(stringResource(R.string.menu_rhmi_card)) {
         MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
         MenuLine(stringResource(R.string.menu_vehicle_release))
+        Text(
+            stringResource(R.string.menu_profile_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { if (!registerLocked) expanded = it },
-                modifier = Modifier.weight(1f),
-            ) {
-                OutlinedTextField(
-                    value = selected?.title ?: selectedId,
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(stringResource(R.string.menu_profile_label)) },
-                    trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
-                    modifier = Modifier
-                        .menuAnchor(MenuAnchorType.PrimaryNotEditable, enabled = !registerLocked)
-                        .fillMaxWidth(),
+            Box(Modifier.weight(1f)) {
+                OutlinedButton(
+                    onClick = { if (!registerLocked) expanded = true },
                     enabled = !registerLocked,
-                )
-                ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        selected?.title ?: selectedId,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
                     for (profile in profiles) {
                         DropdownMenuItem(
                             text = {
