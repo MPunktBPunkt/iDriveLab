@@ -1,7 +1,13 @@
 # iDrive Basic — Changelog (Debug / Lab-Dist)
 
-Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
-0.1.x-Zeilen; vollständige Git-Historie auf `main`.
+Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
+Zeilen; vollständige Git-Historie auf `main`.
+
+## 0.2.0
+
+- **Meilenstein Lab-Debug (Dez. 2026):** Fahrt / Fahrzeug / Experte / Debug-Einstellungen;
+  SFTP **Diagnose senden** und Theme-Update ohne Hostschlüssel (Passwort, Heim-Lab-WLAN).
+  Bündelt die Lieferung seit **0.1.34** (Experte **alle**, Clipboard, SFTP-Fixes).
 
 ## 0.1.40
 

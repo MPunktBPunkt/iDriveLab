@@ -2,7 +2,7 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Aktueller Stand (Dez. 2026):** App **0.1.35** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
+**Aktueller Stand (Dez. 2026):** App **0.2.0** — [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
 [Baukasten — neue App](BAUKASTEN.md), [Module Ist](MODULES-IST.md), [Changelog](CHANGELOG.md),
 [Backlog](BACKLOG.md), [Release-Checkliste](RELEASE-CHECKLIST.md).
 myBMW-Tunnel (Accessory-first), Etch-SAS (`MyBmwTunnelSas`), **22** CDS-Properties in
