@@ -46,10 +46,12 @@ internal fun readAccent(input: InputStream): Accent {
     return Accent.entries.single { line == "basic-theme-v1:${it.name}" }
 }
 
+private const val SFTP_CONNECT_MS = 15_000
+
 internal suspend fun <T> withSftp(
     server: Server,
     password: String,
-    timeoutMs: Long = 30_000,
+    timeoutMs: Long = 60_000,
     block: suspend (ChannelSftp) -> T,
 ): T = coroutineScope {
     require(server.valid && password.isNotEmpty())
@@ -58,17 +60,18 @@ internal suspend fun <T> withSftp(
     val client = JSch()
     client.setKnownHosts("$host ${server.hostKey}\n".byteInputStream())
     val session = client.getSession(server.user, server.host, port)
+    session.setConfig("StrictHostKeyChecking", "yes")
+    session.setConfig("PreferredAuthentications", "password")
+    session.setConfig("PubkeyAuthentication", "no")
+    session.setPassword(password)
+    session.timeout = SFTP_CONNECT_MS
     val transfer = async(Dispatchers.IO) {
-        session.setConfig("StrictHostKeyChecking", "yes")
-        session.setConfig("PreferredAuthentications", "password")
-        session.setPassword(password)
-        session.timeout = 10_000
         try {
-            session.connect(10_000)
+            session.connect(SFTP_CONNECT_MS)
             ensureActive()
             val channel = session.openChannel("sftp") as ChannelSftp
             try {
-                channel.connect(10_000)
+                channel.connect(SFTP_CONNECT_MS)
                 block(channel)
             } finally {
                 channel.disconnect()
@@ -77,11 +80,15 @@ internal suspend fun <T> withSftp(
             session.disconnect()
         }
     }
-    try {
-        checkNotNull(withTimeoutOrNull(timeoutMs) { transfer.await() })
-    } finally {
-        transfer.cancel()
-        session.disconnect()
+  try {
+        val result = withTimeoutOrNull(timeoutMs) { transfer.await() }
+        if (result == null) {
+            transfer.cancel()
+            error("SFTP-Timeout (${timeoutMs / 1000}s) — gleiches WLAN wie ${server.host}?")
+        }
+        result
+    } catch (failure: Exception) {
+        throw failure
     }
 }
 

@@ -28,6 +28,18 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.ui.text.font.FontFamily
 
+private fun formatSftpFailure(failure: Throwable): String {
+    val parts = mutableListOf<String>()
+    var current: Throwable? = failure
+    while (current != null && parts.size < 3) {
+        val name = current.javaClass.simpleName
+        val msg = current.message?.takeIf { it.isNotBlank() }
+        parts += if (msg != null) "$name: $msg" else name
+        current = current.cause
+    }
+    return parts.joinToString(" · ")
+}
+
 private suspend fun persistPasswordIfTyped(
     context: Context,
     server: Server,
@@ -124,7 +136,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                 } catch (failure: Exception) {
                     android.util.Log.w("BasicUpdate", "SFTP update failed", failure)
                     message = R.string.update_failed
-                    detail = failure.message.orEmpty()
+                    detail = formatSftpFailure(failure)
                 } finally {
                     busy = false
                 }
@@ -147,7 +159,9 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                     check(target.valid) { "invalid server settings" }
                     val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
                     check(secret.isNotEmpty()) { "no password" }
-                    val json = buildBasicStatusReport(context, dashboard, target)
+                    val json = withContext(Dispatchers.IO) {
+                        buildBasicStatusReport(context, dashboard, target)
+                    }
                     val remote = withContext(Dispatchers.IO) {
                         uploadBasicStatus(target, secret, json)
                     }
@@ -162,7 +176,7 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
                 } catch (failure: Exception) {
                     android.util.Log.w("BasicDiag", "SFTP diagnose failed", failure)
                     message = R.string.diag_failed
-                    detail = failure.message.orEmpty()
+                    detail = formatSftpFailure(failure)
                 } finally {
                     busy = false
                 }

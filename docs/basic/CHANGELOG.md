@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feldund versionsrelevante**
 0.1.x-Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.1.37
+
+- **Fix (Debug-SFTP):** Längeres Timeout (60 s), klarere Fehlertextkette (u. a. WLAN-Hinweis).
+
 ## 0.1.36
 
 - **Fix (Debug-SFTP):** **Diagnose senden** / **Update laden** lesen Server-Ziele wieder
