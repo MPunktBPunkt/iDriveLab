@@ -1,5 +1,7 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.protocol.etch.RhmiResourceType
+
 enum class MenuPhase { IDLE, REGISTERING, REGISTERED, FAILED }
 
 /** Optional RHMI minimal bootstrap paired with the AM entry (Stufe 2 experiment). */
@@ -57,6 +59,18 @@ sealed interface HuMenuEvent {
     data class RhmiReady(override val atMs: Long) : HuMenuEvent
 
     data class RhmiFailed(override val atMs: Long, val reason: String) : HuMenuEvent
+
+    data class RhmiHandle(override val atMs: Long, val handle: Int) : HuMenuEvent
+
+    /** After `_result_rhmi_checkResource`; [detail] includes `result=` when present. */
+    data class RhmiResourceCheck(
+        override val atMs: Long,
+        val type: RhmiResourceType,
+        val outcome: RhmiCheckOutcome,
+        val detail: String,
+    ) : HuMenuEvent
+
+    data class ProfileSelected(override val atMs: Long, val profileId: String, val title: String) : HuMenuEvent
 }
 
 data class HuMenuState(
@@ -71,6 +85,10 @@ data class HuMenuState(
     val errors: List<HuError> = emptyList(),
     val rhmiPhase: RhmiExperimentPhase = RhmiExperimentPhase.OFF,
     val rhmiFailure: String? = null,
+    val rhmiHandle: Int? = null,
+    val menuProfileId: String? = null,
+    val menuProfileTitle: String? = null,
+    val lastRhmiResourceCheck: String? = null,
 ) {
     fun clearedLog(): HuMenuState = copy(log = emptyList(), errors = emptyList())
 
@@ -108,6 +126,8 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         sessionLost = phase != MenuPhase.IDLE,
         rhmiPhase = RhmiExperimentPhase.OFF,
         rhmiFailure = null,
+        rhmiHandle = null,
+        lastRhmiResourceCheck = null,
     )
     is HuMenuEvent.RhmiStarted -> copy(
         rhmiPhase = RhmiExperimentPhase.BOOTSTRAPPING,
@@ -125,7 +145,25 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         rhmiFailure = event.reason,
         errors = errors.appendBounded(HuError(event.atMs, "rhmi", event.reason), HuMenuState.ERROR_SIZE),
     )
+    is HuMenuEvent.ProfileSelected -> copy(menuProfileId = event.profileId, menuProfileTitle = event.title)
+    is HuMenuEvent.RhmiHandle -> copy(rhmiHandle = event.handle)
+    is HuMenuEvent.RhmiResourceCheck -> {
+        val label = "${event.type.name} ${event.outcome.name.lowercase()}" +
+            (event.detail.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: "")
+        copy(
+            lastRhmiResourceCheck = label,
+            log = log.appendBounded(
+                HuLogLine(event.atMs, outgoing = false, name = "rhmi_checkResource", detail = label),
+                HuMenuState.LOG_SIZE,
+            ),
+        )
+    }
 }
+
+fun HuMenuState.withProfile(profile: RhmiMenuProfile): HuMenuState = copy(
+    menuProfileId = profile.id,
+    menuProfileTitle = profile.title,
+)
 
 private fun HuMenuState.withIncoming(event: HuMenuEvent.Incoming): HuMenuState {
     val line = HuLogLine(event.atMs, outgoing = false, name = event.name, detail = event.detail)

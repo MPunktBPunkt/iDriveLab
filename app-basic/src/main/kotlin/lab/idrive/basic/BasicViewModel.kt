@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(
@@ -48,8 +49,10 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private val expertRead = MutableStateFlow(ExpertCdsReadState())
     val expertReadState = expertRead.asStateFlow()
     private val expertMode = MutableStateFlow(false)
-    private val menuRhmiExperiment = MutableStateFlow(false)
-    val menuRhmiExperimentState = menuRhmiExperiment.asStateFlow()
+    private val menuProfiles = MutableStateFlow<List<RhmiMenuProfile>>(emptyList())
+    val menuProfilesState = menuProfiles.asStateFlow()
+    private val menuProfileId = MutableStateFlow(BasicRhmiCatalog.PROFILE_AM_ONLY)
+    val menuProfileIdState = menuProfileId.asStateFlow()
     val expertModeState = expertMode.asStateFlow()
     private val menu = MutableStateFlow(HuMenuState())
     val menuState = menu.asStateFlow()
@@ -157,6 +160,8 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun bind(context: Context) {
         if (boundContext != null) return
         expertMode.value = BasicPrefs.expertMode(context)
+        menuProfileId.value = BasicPrefs.menuProfileId(context)
+        refreshMenuProfiles(context)
         val app = context.applicationContext
         if (app.bindService(Intent(app, CarService::class.java), this, Context.BIND_AUTO_CREATE)) {
             boundContext = app
@@ -189,13 +194,18 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         service?.resetTripDistance()
     }
 
-    fun setMenuRhmiExperiment(enabled: Boolean) {
-        menuRhmiExperiment.value = enabled
-        service?.setMenuRhmiExperiment(enabled)
+    fun refreshMenuProfiles(context: Context) {
+        menuProfiles.value = BasicRhmiCatalog.allProfiles(context.applicationContext)
+    }
+
+    fun setMenuProfileId(context: Context, id: String) {
+        menuProfileId.value = id
+        BasicPrefs.setMenuProfileId(context.applicationContext, id)
+        service?.setMenuProfileId(id)
     }
 
     fun registerHuMenu() {
-        service?.setMenuRhmiExperiment(menuRhmiExperiment.value)
+        service?.setMenuProfileId(menuProfileId.value)
         service?.registerHuMenu()
     }
 
@@ -209,7 +219,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         if (service != null) {
-            service.setMenuRhmiExperiment(menuRhmiExperiment.value)
+            service.setMenuProfileId(menuProfileId.value)
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
                 combine(

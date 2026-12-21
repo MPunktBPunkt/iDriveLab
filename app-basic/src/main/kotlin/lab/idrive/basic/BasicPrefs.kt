@@ -15,4 +15,16 @@ internal object BasicPrefs {
             .putBoolean("expert_mode", enabled)
             .apply()
     }
+
+    fun menuProfileId(context: Context): String =
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .getString("menu_profile_id", BasicRhmiCatalog.PROFILE_AM_ONLY)
+            ?: BasicRhmiCatalog.PROFILE_AM_ONLY
+
+    fun setMenuProfileId(context: Context, id: String) {
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
+            .edit()
+            .putString("menu_profile_id", id)
+            .apply()
+    }
 }

@@ -46,4 +46,18 @@ class RhmiInstallationTest {
         install.accept("_result_rhmi_setResource", mapOf("exceptionText" to "setResource failed."))
         assertEquals("setResource failed.", install.failure)
     }
+
+    @Test
+    fun `ambiguous checkResource fails closed`() {
+        var id = 1L
+        val install = RhmiInstallation(
+            mapOf(RhmiResourceType.DESCRIPTION to byteArrayOf(9)),
+            LinkEncoding.TCP_ETCH,
+            nextMessageId = { id++ },
+        )
+        install.start()
+        install.accept("_result_rhmi_create", mapOf("result" to "3"))
+        install.accept("_result_rhmi_checkResource", emptyMap())
+        assertTrue(install.failure?.contains("unklares result") == true)
+    }
 }

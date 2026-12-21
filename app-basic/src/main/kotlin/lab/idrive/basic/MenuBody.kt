@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +42,7 @@ import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.MenuStep
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
+import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.protocol.etch.AmAppSpec
 import java.time.Instant
 import java.time.ZoneId
@@ -51,10 +51,12 @@ import java.time.format.DateTimeFormatter
 /** State and actions of the „Menü“ tab. */
 data class MenuTab(
     val state: HuMenuState,
-    val rhmiExperiment: Boolean,
-    val onRhmiExperiment: (Boolean) -> Unit,
+    val profiles: List<RhmiMenuProfile>,
+    val selectedProfileId: String,
+    val onSelectProfile: (String) -> Unit,
     val onRegister: () -> Unit,
     val onClearLog: () -> Unit,
+    val onRefreshProfiles: () -> Unit = {},
 )
 
 private const val PRESS_FLASH_MS = 900L
@@ -72,13 +74,15 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         MenuHero(state, accent)
-        RhmiExperimentCard(
+        MenuProfileCard(
             state,
             live,
-            tab.rhmiExperiment,
-            tab.onRhmiExperiment,
+            tab.profiles,
+            tab.selectedProfileId,
+            tab.onSelectProfile,
             registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
         )
+        MenuRhmiSyncSection(tab)
         RegisterCard(state, accent, live, tab.onRegister)
         ErrorsCard(state.errors)
         LogCard(state, tab.onClearLog)
@@ -157,33 +161,45 @@ private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
 }
 
 @Composable
-private fun RhmiExperimentCard(
+@Composable
+private fun MenuProfileCard(
     state: HuMenuState,
     live: Boolean,
-    enabled: Boolean,
-    onEnabled: (Boolean) -> Unit,
+    profiles: List<RhmiMenuProfile>,
+    selectedId: String,
+    onSelect: (String) -> Unit,
     registerLocked: Boolean,
 ) {
     MenuCard(stringResource(R.string.menu_rhmi_card)) {
         MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                stringResource(R.string.menu_rhmi_switch),
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            Switch(
-                checked = enabled,
-                onCheckedChange = onEnabled,
-                enabled = live && !registerLocked,
-            )
+        Text(
+            stringResource(R.string.menu_profile_label),
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        for (profile in profiles) {
+            val active = profile.id == selectedId
+            OutlinedButton(
+                onClick = { onSelect(profile.id) },
+                enabled = live && !registerLocked && !active,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                val suffix = profile.shortSha()?.let { " · sha ${it}…" }.orEmpty()
+                Text(
+                    if (active) "✓ ${profile.title}$suffix" else "${profile.title}$suffix",
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
+        state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
         when (state.rhmiPhase) {
-            RhmiExperimentPhase.OFF -> if (enabled) MenuHint(stringResource(R.string.menu_rhmi_pending_register))
+            RhmiExperimentPhase.OFF -> {
+                val selected = profiles.firstOrNull { it.id == selectedId }
+                if (selected?.rhmiEnabled() == true) {
+                    MenuHint(stringResource(R.string.menu_rhmi_pending_register))
+                }
+            }
             RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
             RhmiExperimentPhase.READY -> MenuLine(stringResource(R.string.menu_rhmi_ready), BasicLiveGreen)
             RhmiExperimentPhase.FAILED -> MenuLine(
@@ -191,6 +207,8 @@ private fun RhmiExperimentCard(
                 MaterialTheme.colorScheme.error,
             )
         }
+        state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
+        state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
         MenuHint(stringResource(R.string.menu_rhmi_press_hint))
     }
 }
@@ -202,6 +220,7 @@ private fun RegisterCard(state: HuMenuState, accent: Color, live: Boolean, onReg
             for (step in MenuStep.entries) StepChip(step, state.stepStatus(step), accent, Modifier.weight(1f))
         }
         state.amHandle?.let { MenuLine(stringResource(R.string.menu_handle, it)) }
+        state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.failure?.let { MenuLine(stringResource(R.string.menu_failure, it), MaterialTheme.colorScheme.error) }
         if (state.sessionLost) MenuHint(stringResource(R.string.menu_session_lost))
         Button(
@@ -350,8 +369,9 @@ internal fun clock(epochMs: Long): String =
 /** Plain-text export of the tab log and HU errors for field notes. */
 internal fun menuLogText(state: HuMenuState): String = buildString {
     appendLine("iDrive Basic ${BuildConfig.VERSION_NAME} — AM ${AmAppSpec.BASIC.appId}")
-    appendLine("phase=${state.phase} handle=${state.amHandle ?: "-"} presses=${state.pressCount}")
-    appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()}".trimEnd())
+    appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
+    appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
+    appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())
     if (state.errors.isNotEmpty()) {
         appendLine("HU errors:")
         state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text}") }

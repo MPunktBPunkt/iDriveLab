@@ -1,0 +1,46 @@
+package lab.idrive.feature.rhmi
+
+import lab.idrive.protocol.etch.RhmiResourceType
+
+/** How the HU menu reacts after AM registration. */
+enum class RhmiMenuMode {
+    /** AM only; no RHMI bootstrap. */
+    AM_ONLY,
+
+    /** Minimal DESCRIPTION from [resources] plus [openBehavior]. */
+    RHMI_MINIMAL,
+}
+
+/** Opens the first hmiState when the user taps the AM entry (after RHMI is ready). */
+data class RhmiOpenBehavior(
+    val focusEventId: Int,
+    val stateId: Int,
+    val labelModelId: Int,
+    val labelText: String,
+)
+
+/**
+ * Installable HU menu package for Basic. [resources] keys are wire types; values are raw bytes.
+ */
+data class RhmiMenuProfile(
+    val id: String,
+    val title: String,
+    val version: String,
+    val mode: RhmiMenuMode,
+    val resources: Map<RhmiResourceType, ByteArray> = emptyMap(),
+    val openBehavior: RhmiOpenBehavior? = null,
+    val source: RhmiMenuProfileSource = RhmiMenuProfileSource.BUILTIN,
+    val sha256Hex: Map<RhmiResourceType, String> = emptyMap(),
+) {
+    fun rhmiEnabled(): Boolean = mode != RhmiMenuMode.AM_ONLY && resources.isNotEmpty()
+
+    fun shortSha(): String? = sha256Hex[RhmiResourceType.DESCRIPTION]?.take(12)
+}
+
+enum class RhmiMenuProfileSource {
+    BUILTIN,
+    ASSET,
+    SFTP,
+}
+
+fun RhmiMenuProfile.descriptionBytes(): ByteArray? = resources[RhmiResourceType.DESCRIPTION]

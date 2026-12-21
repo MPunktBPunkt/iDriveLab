@@ -25,6 +25,10 @@ class RhmiInstallation(
         private set
     var handle: Int? = null
         private set
+    var lastResourceType: RhmiResourceType? = null
+        private set
+    var lastCheckFlag: RhmiResourceCacheFlag? = null
+        private set
 
     private enum class Phase {
         CREATE,
@@ -108,6 +112,8 @@ class RhmiInstallation(
         val (type, data) = resourceQueue.removeAt(0)
         currentType = type
         currentBytes = data
+        lastResourceType = type
+        lastCheckFlag = null
         phase = Phase.CHECK_RESOURCE
         val md5 = MessageDigest.getInstance("MD5").digest(data)
         operation = "rhmi_checkResource(${type.name})"
@@ -125,14 +131,23 @@ class RhmiInstallation(
 
     private fun onCheckResult(eventName: String, semantic: Map<String, String>): ByteArray? {
         if (eventName != "_result_rhmi_checkResource") return null
-        semantic["exceptionText"]?.let { fail(it); return null }
-        val cached = semantic["result"]?.toLongOrNull() == 1L
-        return if (cached) {
-            currentType = null
-            currentBytes = null
-            startNextResource()
-        } else {
-            sendCurrentResource()
+        val flag = parseRhmiResourceCacheFlag(semantic)
+        lastCheckFlag = flag
+        return when (flag) {
+            RhmiResourceCacheFlag.ERROR -> {
+                fail(semantic["exceptionText"] ?: "rhmi_checkResource failed")
+                null
+            }
+            RhmiResourceCacheFlag.CACHED -> {
+                currentType = null
+                currentBytes = null
+                startNextResource()
+            }
+            RhmiResourceCacheFlag.MISS -> sendCurrentResource()
+            RhmiResourceCacheFlag.UNKNOWN -> {
+                fail("rhmi_checkResource: unklares result=${semantic["result"]}")
+                null
+            }
         }
     }
 

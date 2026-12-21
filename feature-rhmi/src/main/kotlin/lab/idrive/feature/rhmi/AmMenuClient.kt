@@ -18,9 +18,9 @@ import lab.idrive.runtime.EtchSession
 
 /**
  * Registers one Application Manager entry on the HU and reports presses on it.
- * When [rhmiDescription] is set, runs an RHMI bootstrap after AM registration (Stufe 2
- * experiment). AAIdrive bytes cannot be reused for another `applicationId` without a matching
- * SAS whitelist entry.
+ * When [menuProfile] or [rhmiDescription] enables RHMI, runs the cached-resource bootstrap after AM
+ * registration (Stufe 2 experiment). AAIdrive bytes cannot be reused for another `applicationId`
+ * without a matching SAS whitelist entry.
  */
 class AmMenuClient(
     private val session: EtchSession,
@@ -28,14 +28,19 @@ class AmMenuClient(
     private val timeoutMs: Long = 8_000,
     private val clock: () -> Long = System::currentTimeMillis,
     private val encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
+    private val menuProfile: RhmiMenuProfile? = null,
     private val rhmiDescription: ByteArray? = null,
     private val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     private val openRhmiOnPress: Boolean = true,
 ) {
     private var rhmi: RhmiInstallation? = null
 
+    private val openBehavior: RhmiOpenBehavior? =
+        menuProfile?.openBehavior ?: if (rhmiDescription != null) BasicRhmiMinimal.OPEN_BEHAVIOR else null
+
     /** Runs the registration and keeps reporting until the link closes. */
     fun register(): Flow<HuMenuEvent> = channelFlow {
+        menuProfile?.let { send(HuMenuEvent.ProfileSelected(clock(), it.id, it.title)) }
         val monitor = launch(start = CoroutineStart.UNDISPATCHED) {
             session.incoming.collect { item -> forward(item) }
         }
@@ -47,10 +52,15 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.forward(item: StreamItem) {
-        driveRhmi(item)
+        val rhmiWire = item.name.startsWith("rhmi_") || item.name.startsWith("_result_rhmi_")
+        if (rhmiWire) {
+            logIncoming(item)
+            driveRhmi(item)
+            return
+        }
         if (!item.isHuMenuTraffic()) return
+        logIncoming(item)
         val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
-        send(HuMenuEvent.Incoming(clock(), item.name, item.logDetail(), exception))
         if (exception != null) {
             ConnectionDiagLog.event("am", "error", mapOf("wire" to item.name, "text" to exception.take(120)))
         }
@@ -61,15 +71,30 @@ class AmMenuClient(
         }
     }
 
+    private suspend fun ProducerScope<HuMenuEvent>.logIncoming(item: StreamItem) {
+        val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
+        send(HuMenuEvent.Incoming(clock(), item.name, item.logDetail(), exception))
+        if (exception != null && item.name.startsWith("am_")) {
+            ConnectionDiagLog.event("am", "error", mapOf("wire" to item.name, "text" to exception.take(120)))
+        }
+    }
+
     private suspend fun ProducerScope<HuMenuEvent>.driveRhmi(item: StreamItem) {
         val installation = rhmi ?: return
-        if (!item.name.startsWith("rhmi_") && !item.name.startsWith("_result_rhmi_")) return
         val wasReady = installation.ready
         val hadFailure = installation.failure
         val outbound = installation.accept(item.name, item.semantic)
-        if (outbound != null) {
-            send(HuMenuEvent.RhmiStep(clock(), installation.operation))
-            session.send(outbound)
+        if (item.name == "_result_rhmi_create") {
+            installation.handle?.let { handle ->
+                ConnectionDiagLog.event("rhmi", "handle", mapOf("id" to handle.toString()))
+                send(HuMenuEvent.RhmiHandle(clock(), handle))
+            }
+        }
+        if (item.name == "_result_rhmi_checkResource") {
+            val type = installation.lastResourceType ?: RhmiResourceType.DESCRIPTION
+            val outcome = installation.lastCheckFlag ?: parseRhmiCheckOutcome(item.semantic)
+            val detail = item.logDetail()
+            send(HuMenuEvent.RhmiResourceCheck(clock(), type, outcome, detail))
         }
         installation.failure?.takeIf { it != hadFailure }?.let { reason ->
             ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to reason.take(120)))
@@ -79,14 +104,27 @@ class AmMenuClient(
             ConnectionDiagLog.event("rhmi", "ready", mapOf("app" to rhmiMeta.appId))
             send(HuMenuEvent.RhmiReady(clock()))
         }
+        if (outbound != null) {
+            if (session.send(outbound)) {
+                send(HuMenuEvent.RhmiStep(clock(), installation.operation))
+            } else {
+                installation.abort("not_sent")
+                ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to "not_sent"))
+                send(HuMenuEvent.RhmiFailed(clock(), "not_sent"))
+            }
+        }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.respondRhmiOnPress() {
         if (!openRhmiOnPress) return
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
-        for (frame in BasicRhmiMinimal.openOnMenuPress(session, handle, encoding)) {
-            session.send(frame)
+        val behavior = openBehavior ?: return
+        for (frame in rhmiOpenOnPressFrames(session, handle, behavior, encoding)) {
+            if (!session.send(frame)) {
+                send(HuMenuEvent.RhmiFailed(clock(), "not_sent"))
+                return
+            }
             send(HuMenuEvent.RhmiStep(clock(), "open_on_press"))
         }
     }
@@ -109,20 +147,38 @@ class AmMenuClient(
         return true
     }
 
+    private fun rhmiResourceMap(): Map<RhmiResourceType, ByteArray>? {
+        menuProfile?.takeIf { it.rhmiEnabled() }?.resources?.let { return it }
+        rhmiDescription?.let { return mapOf(RhmiResourceType.DESCRIPTION to it) }
+        return null
+    }
+
     private suspend fun ProducerScope<HuMenuEvent>.startRhmi() {
-        val xml = rhmiDescription ?: return
+        val resources = rhmiResourceMap() ?: return
         val installation = RhmiInstallation(
-            mapOf(RhmiResourceType.DESCRIPTION to xml),
+            resources,
             encoding,
             { session.nextId() },
             rhmiMeta,
         )
         rhmi = installation
-        ConnectionDiagLog.event("rhmi", "bootstrap", mapOf("app" to rhmiMeta.appId))
+        ConnectionDiagLog.event(
+            "rhmi",
+            "bootstrap",
+            mapOf(
+                "app" to rhmiMeta.appId,
+                "profile" to (menuProfile?.id ?: "legacy"),
+                "types" to resources.keys.joinToString(","),
+            ),
+        )
         send(HuMenuEvent.RhmiStarted(clock()))
         val frame = installation.start()
-        send(HuMenuEvent.RhmiStep(clock(), installation.operation))
-        session.send(frame)
+        if (session.send(frame)) {
+            send(HuMenuEvent.RhmiStep(clock(), installation.operation))
+        } else {
+            installation.abort("not_sent")
+            send(HuMenuEvent.RhmiFailed(clock(), "not_sent"))
+        }
     }
 
     /** Sends one AM call; returns the reply, or null after reporting the failure. */

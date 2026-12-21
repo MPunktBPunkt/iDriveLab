@@ -161,7 +161,14 @@
     <string name="menu_copy">Kopieren</string>
     <string name="menu_rhmi_card">Stufe 2 — RHMI (Experiment)</string>
     <string name="menu_rhmi_aaidrive_hint">AAIdrive- oder iDriveLab-DESCRIPTION-Bytes lassen sich nicht für lab.idrive.basic senden: die HU prüft SHA-256-Whitelisten im SAS-APP-Zertifikat pro applicationId. Freigegebene Bundles nur über rhmi-authorized/ (siehe DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION).</string>
-    <string name="menu_rhmi_switch">RHMI-Minimal beim Anmelden mitstarten</string>
+    <string name="menu_profile_label">Menü-Profil (vor Anmelden wählen)</string>
+    <string name="menu_profile_active">Aktiv: %1$s</string>
+    <string name="menu_rhmi_handle">RHMI-Handle: %1$d</string>
+    <string name="menu_rhmi_last_check">checkResource: %1$s</string>
+    <string name="menu_rhmi_sync_title">RHMI-Katalog (SFTP, Debug)</string>
+    <string name="menu_rhmi_sync_hint">Lädt catalog.json und Profilordner von idrive-lab/dist/basic-rhmi/ (gleiche Zugangsdaten wie Theme-Update).</string>
+    <string name="menu_rhmi_sync_button">RHMI-Profile synchronisieren</string>
+    <string name="menu_rhmi_sync_ok">%1$d Profil(e) geladen.</string>
     <string name="menu_rhmi_pending_register">Schalter ist aktiv — Menüeintrag anmelden startet rhmi_create und setResource (DESCRIPTION ~1 KiB).</string>
     <string name="menu_rhmi_bootstrap">RHMI-Bootstrap läuft …</string>
     <string name="menu_rhmi_ready">RHMI bereit — nach dem Tipp werden triggerEvent und setData gesendet.</string>
