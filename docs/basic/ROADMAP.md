@@ -22,7 +22,7 @@ Zeitschätzungen sind **grober Aufwand**, keine Termine. Jede Phase soll mergeba
 
 **Exit:** Zwei Zeilen Pseudocode außerhalb ViewModel können `connect(tunnel)` aufrufen.
 
-**Ausgeliefert (Basic 0.2.0 Lab-Debug, MVP über Phase-3-Ziel):** `:app-basic` mit Fahrt/Fahrzeug/Experte,
+**Ausgeliefert (Basic 0.2.1 Lab-Debug, MVP über Phase-3-Ziel):** `:app-basic` mit Fahrt/Fahrzeug/**Menü**/Experte,
 22 CDS-Properties, `IdriveConnection` / `TunnelLoop` / `MyBmwTunnelSas` in
 `:idrive-runtime`, Reducer in `:feature-cds`, Debug-Diagnose-SFTP, Dist `publishBasicDist`.
 Offen: Lab nutzt die Runtime für den Tunnel noch nicht vollständig; RHMI-/Research-Module wie in Phase 4.

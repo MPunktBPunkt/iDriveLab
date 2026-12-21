@@ -2,7 +2,7 @@
 
 Ausgangslage Gradle heute: JVM-Module plus `:idrive-auth-sas`, `:idrive-runtime`,
 `:feature-cds`, `:app-basic`, `:app` (mit SDK). **Ist-Details:** [MODULES-IST.md](MODULES-IST.md).
-`:feature-cds` und `:idrive-auth-sas` sind angelegt; `:feature-rhmi` / `:feature-research` offen.
+`:feature-cds`, `:idrive-auth-sas` und `:feature-rhmi` (AM Menü Stufe 1) sind angelegt; `:feature-research` offen.
 
 Zielbild (Namen diskutierbar — hier ein konsistenter Vorschlag):
 

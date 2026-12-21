@@ -93,32 +93,32 @@ class CdsClient(
         }
         cdsHandle.set(handle)
         try {
-        for (name in wanted) {
-            val ident = KnownRegisters.identFor(name)
-            val interval = policy.intervalFor(name)
-            if (interval != null) {
-                val frame = MenuCalls.cdsAddPropertyChangedEventHandler(
-                    session.nextId(),
-                    handle,
-                    name,
-                    ident = ident,
-                    intervalLimitMs = interval,
-                    encoding = encoding,
-                )
-                if (!session.send(frame)) {
-                    ConnectionDiagLog.event("cds", "subscribe_send_failed", mapOf("property" to name))
+            for (name in wanted) {
+                val ident = KnownRegisters.identFor(name)
+                val interval = policy.intervalFor(name)
+                if (interval != null) {
+                    val frame = MenuCalls.cdsAddPropertyChangedEventHandler(
+                        session.nextId(),
+                        handle,
+                        name,
+                        ident = ident,
+                        intervalLimitMs = interval,
+                        encoding = encoding,
+                    )
+                    if (!session.send(frame)) {
+                        ConnectionDiagLog.event("cds", "subscribe_send_failed", mapOf("property" to name))
+                    }
                 }
+                if (!session.send(MenuCalls.cdsGet(session.nextId(), handle, name, ident = ident, encoding = encoding))) {
+                    ConnectionDiagLog.event("cds", "get_send_failed", mapOf("property" to name))
+                }
+                delay(policy.spacingMs)
             }
-            if (!session.send(MenuCalls.cdsGet(session.nextId(), handle, name, ident = ident, encoding = encoding))) {
-                ConnectionDiagLog.event("cds", "get_send_failed", mapOf("property" to name))
-            }
-            delay(policy.spacingMs)
-        }
-        ConnectionDiagLog.event("cds", "subscribed", mapOf("count" to wanted.size.toString()))
+            ConnectionDiagLog.event("cds", "subscribed", mapOf("count" to wanted.size.toString()))
 
-        session.awaitClosed()
-        forward.cancel()
-        if (waitingForFirst.get()) ConnectionDiagLog.event("cds", "ended_without_events")
+            session.awaitClosed()
+            forward.cancel()
+            if (waitingForFirst.get()) ConnectionDiagLog.event("cds", "ended_without_events")
         } finally {
             cdsHandle.set(-1)
         }

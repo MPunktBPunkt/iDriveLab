@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.13** (iDriveLab), **0.2.0** (iDrive Basic), Dezember 2026.
+Stand App: **0.4.13** (iDriveLab), **0.2.1** (iDrive Basic), Dezember 2026.
 
 ## Produkt & Feld
 
@@ -57,8 +57,8 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.0** (Dez. 2026):
-GitHub-Pre-Release [`basic-v0.2.0-debug`](https://github.com/MPunktBPunkt/iDriveLab/releases/tag/basic-v0.2.0-debug), Dist `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.1** (Dez. 2026):
+Dist `~/idrive-lab/dist/iDriveBasic-debug.apk`; GitHub-Pre-Release-Tag `basic-v0.2.1-debug`.
 **F20 AUTHENTICATED** (17.12.2026): [lab-results-20261217-f20-idrive-basic-authenticated.md](lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Store-/OEM-Freigabe bleibt offen.
 
 - [Entwicklerhandbuch](basic/DEVELOPER-BASIC.md) — Build, Status, Update-Kanäle, Tests und Erweiterungen
