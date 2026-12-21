@@ -12,6 +12,7 @@ Zeilen; vollständige Git-Historie auf `main`.
 - **Feldbefund:** [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md)
   (Stufe 1 AM + Ladekreis).
 - **Protokoll:** `RhmiMeta` / BASIC-Metadaten für `rhmi_create`; Diagnose-Tags `rhmi/bootstrap`, `rhmi/ready`, `rhmi/failed`.
+- **Doku:** Tab Menü — wann DESCRIPTION-Sync ohne APK den Zyklus erleichtert vs. SAS-Whitelist (geplanter SFTP-Dropdown, Debug).
 
 ## 0.2.1
 
