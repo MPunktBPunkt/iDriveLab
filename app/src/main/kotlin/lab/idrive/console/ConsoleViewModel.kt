@@ -3563,7 +3563,9 @@ class ConsoleViewModel(app: Application) : AndroidViewModel(app) {
                 mapOf(
                     "step" to "rhmi_check_result",
                     "operation" to operation,
-                    "cached" to (semantic["result"] == "1").toString(),
+                    "cached" to (
+                        semantic["result"] == "1" || semantic["result"] == "true"
+                        ).toString(),
                     "exceptionText" to (semantic["exceptionText"] ?: ""),
                 ),
             )

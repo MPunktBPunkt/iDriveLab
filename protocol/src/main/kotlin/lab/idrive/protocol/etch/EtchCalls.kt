@@ -79,11 +79,19 @@ data class EtchCallFields(
 )
 
 object EtchFieldReader {
+    internal fun valueOffset(data: ByteArray, field: UInt): Int? = lastValue(data, field)
+
     fun read(data: ByteArray): EtchCallFields {
         val propertyName = stringField(data, EtchFields.propertyName)
         val propertyValue = stringField(data, EtchFields.propertyValue)
+        val parsedResult = EtchResultField.read(data)
+        val resultLong = when (parsedResult.kind) {
+            EtchResultKind.INT -> parsedResult.text.toLongOrNull()
+            EtchResultKind.BOOL -> if (parsedResult.text == "true") 1L else 0L
+            else -> intField(data, EtchFields.result)
+        }
         return EtchCallFields(
-            result = intField(data, EtchFields.result),
+            result = resultLong,
             handle = intField(data, EtchFields.handle),
             modelId = intField(data, EtchFields.modelId),
             propertyName = propertyName,

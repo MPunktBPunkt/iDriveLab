@@ -14,5 +14,9 @@ class RhmiCheckResourceTest {
         assertEquals(RhmiResourceCacheFlag.MISS, parseRhmiResourceCacheFlag(mapOf("result" to "false")))
         assertEquals(RhmiResourceCacheFlag.UNKNOWN, parseRhmiResourceCacheFlag(emptyMap()))
         assertEquals(RhmiResourceCacheFlag.ERROR, parseRhmiResourceCacheFlag(mapOf("exceptionText" to "nope")))
+        assertEquals(
+            RhmiResourceCacheFlag.MALFORMED,
+            parseRhmiResourceCacheFlag(mapOf("resultKind" to "MALFORMED")),
+        )
     }
 }

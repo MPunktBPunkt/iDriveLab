@@ -82,7 +82,6 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.onSelectProfile,
             registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
         )
-        MenuRhmiSyncSection(tab)
         RegisterCard(state, accent, live, tab.onRegister)
         ErrorsCard(state.errors)
         LogCard(state, tab.onClearLog)
@@ -160,7 +159,6 @@ private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
     }
 }
 
-@Composable
 @Composable
 private fun MenuProfileCard(
     state: HuMenuState,

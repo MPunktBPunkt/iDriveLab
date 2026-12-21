@@ -63,7 +63,7 @@ jobs:
 
       - name: Runtime and Basic CDS unit tests
         run: |
-          ./gradlew :idrive-auth-sas:test :idrive-runtime:test :feature-cds:test :app-basic:testDebugUnitTest :app-demo:assembleDebug --stacktrace
+          ./gradlew :idrive-auth-sas:test :idrive-runtime:test :feature-cds:test :feature-rhmi:testDebugUnitTest :app-basic:testDebugUnitTest :app-demo:assembleDebug --stacktrace
 
   apk:
     if: github.event_name == 'workflow_dispatch'

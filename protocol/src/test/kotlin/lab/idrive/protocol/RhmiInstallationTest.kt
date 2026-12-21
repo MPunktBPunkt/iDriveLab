@@ -48,6 +48,24 @@ class RhmiInstallationTest {
     }
 
     @Test
+    fun `boolean true check skips setResource`() {
+        var id = 1L
+        val install = RhmiInstallation(
+            mapOf(RhmiResourceType.DESCRIPTION to byteArrayOf(7)),
+            LinkEncoding.TCP_ETCH,
+            nextMessageId = { id++ },
+        )
+        install.start()
+        install.accept("_result_rhmi_create", mapOf("result" to "9"))
+        val next = install.accept(
+            "_result_rhmi_checkResource",
+            mapOf("result" to "true", "resultKind" to "BOOL"),
+        )
+        assertNotNull(next)
+        assertEquals("rhmi_initialize", install.operation)
+    }
+
+    @Test
     fun `ambiguous checkResource fails closed`() {
         var id = 1L
         val install = RhmiInstallation(

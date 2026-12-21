@@ -8,6 +8,8 @@ import lab.idrive.protocol.bcl.BclEvent
 import lab.idrive.protocol.bcl.parseHandshake
 import lab.idrive.protocol.etch.EtchFields
 import lab.idrive.protocol.etch.EtchFieldReader
+import lab.idrive.protocol.etch.EtchResultField
+import lab.idrive.protocol.etch.EtchResultKind
 import lab.idrive.protocol.toHex
 import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
@@ -184,7 +186,20 @@ class ResearchStreamDecoder(
                         semantic["method"] = "UNKNOWN"
                     }
                     val fields = EtchFieldReader.read(message.body)
-                    fields.result?.let { semantic["result"] = it.toString() }
+                    val parsedResult = EtchResultField.read(message.body)
+                    when (parsedResult.kind) {
+                        EtchResultKind.MISSING -> Unit
+                        EtchResultKind.MALFORMED -> semantic["resultKind"] = "MALFORMED"
+                        else -> {
+                            semantic["resultKind"] = parsedResult.kind.name
+                            if (parsedResult.text.isNotBlank()) {
+                                semantic["result"] = parsedResult.text
+                            }
+                        }
+                    }
+                    if (!semantic.containsKey("result")) {
+                        fields.result?.let { semantic["result"] = it.toString() }
+                    }
                     if (message.method == "_result_sas_certificate") {
                         semantic.putAll(SasCertificateResult.decode(message.body))
                     }

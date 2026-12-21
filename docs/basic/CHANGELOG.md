@@ -5,11 +5,12 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## 0.2.3
 
-- **Tab „Menü“:** Menü-**Profile** (`am-only`, `basic-minimal`, plus SFTP-Sync im Debug-Build)
-  statt RHMI-Schalter; Anzeige AM-/RHMI-Handle, letztes `checkResource`, verbesserte Log-Reihenfolge.
-- **Protokoll:** `parseRhmiResourceCacheFlag`; unklares `checkResource` bricht ab (kein blindes setResource).
-- **Debug:** SFTP `idrive-lab/dist/basic-rhmi/` (`catalog.json` + Profilordner) → `files/basic-rhmi/`.
-- **Doku:** [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md), Beispiele unter `docs/basic/assets/basic-rhmi/`.
+- **Tab „Menü“:** Menü-**Profile** (`am-only`, `basic-minimal`, SFTP unter **Einstellungen → Update**);
+  AM-/RHMI-Handle, letztes `checkResource` inkl. `resultKind`.
+- **Protokoll:** `EtchResultField` dekodiert BOOL/INT in `_result_*`; `RhmiResourceCacheFlag.MALFORMED`;
+  `RhmiInstallation` nutzt eine Message-ID pro RHMI-Request; RHMI-Schritt-Timeout in `AmMenuClient`.
+- **CI:** `:feature-rhmi:testDebugUnitTest`; Fix doppelter Debug-Compose nach Merge #11.
+- **Doku:** [RHMI-PLAN-032.md](RHMI-PLAN-032.md), [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md), [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md).
 
 ## 0.2.2
 

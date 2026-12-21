@@ -26,6 +26,7 @@ import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.withEvent
+import lab.idrive.feature.rhmi.withProfile
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.runtime.CdsEvent
 import lab.idrive.runtime.CdsPolicy
