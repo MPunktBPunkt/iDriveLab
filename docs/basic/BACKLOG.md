@@ -1,4 +1,4 @@
-# iDrive Basic — priorisierte Maßnahmen (ab 0.1.30)
+# iDrive Basic — priorisierte Maßnahmen (Stand 0.2.0)
 
 Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
 Status: **erledigt** | **teilweise** | **offen**.
@@ -18,7 +18,7 @@ Status: **erledigt** | **teilweise** | **offen**.
 |------|----------|--------|--------|
 | 2 | JVM/Runtime-Tests in CI | **teilweise** | `.github/workflows/android.yml` → `runtime-cds-tests` |
 | 2 | 7T + iDriveSim vor Dist | offen | [RELEASE-CHECKLIST](RELEASE-CHECKLIST.md), `scripts/lab-basic-idrivesim-verify.sh` |
-| 2 | F20-Smoke pro relevanter 0.1.x | offen | `basic-status/`, Lab-Resultat nach Vorlage |
+| 2 | F20-Smoke pro relevanter 0.2.x | offen | `basic-status/`, Lab-Resultat nach Vorlage |
 | 2 | Mapper-Tests | **teilweise** | `:domain`, `:feature-cds:test`, `VehicleOccupancyTest` |
 
 ## 3. Architektur (Baukasten)

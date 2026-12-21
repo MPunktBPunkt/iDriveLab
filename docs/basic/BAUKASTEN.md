@@ -1,4 +1,4 @@
-# iDrive Basic — Baukasten: neue App auf den Modulen
+# iDrive Basic 0.2.0 — Baukasten: neue App auf den Modulen
 
 Ziel: eine **zweite Application** im selben Gradle-Projekt, die myBMW-Tunnel, SAS und
 ausgewählte CDS-Werte nutzt — **ohne** iDriveLab-UI, SFTP-Host oder RHMI.

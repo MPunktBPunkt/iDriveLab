@@ -57,8 +57,9 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **F20 AUTHENTICATED**
-(17.12.2026, Diagnose in Inbox): [lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md](lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Store-/OEM-Freigabe bleibt offen.
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.0** (Dez. 2026):
+GitHub-Pre-Release [`basic-v0.2.0-debug`](https://github.com/MPunktBPunkt/iDriveLab/releases/tag/basic-v0.2.0-debug), Dist `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+**F20 AUTHENTICATED** (17.12.2026): [lab-results-20261217-f20-idrive-basic-authenticated.md](lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Store-/OEM-Freigabe bleibt offen.
 
 - [Entwicklerhandbuch](basic/DEVELOPER-BASIC.md) — Build, Status, Update-Kanäle, Tests und Erweiterungen
 - [`basic/`](basic/) — Vision, Wiederverwendbarkeit Verbindung, Soll-Module, Roadmap

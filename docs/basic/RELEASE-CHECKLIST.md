@@ -26,7 +26,7 @@ dist-APK aus demselben Commit.
 Erwartung: **Authentifiziert**, logcat `ConnectionDiag` mit SAS `accepted`, `cds/subscribed`,
 `cds/first_event`.
 
-## F20 (feldrelevante 0.1.x)
+## F20 (feldrelevante 0.2.x)
 
 Nach merklicher CDS/UI-Änderung:
 

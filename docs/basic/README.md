@@ -29,7 +29,7 @@ Dual-Fahrt mit Lab:
 **Sim:** [lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
 
 Planungsdokumente unten = Zielbild und Extraktionspfad (teilweise älter als der
-ausgelieferte MVP). Lab-App-Stand siehe [docs/README.md](../README.md).
+ausgelieferte MVP). Dist / Release **0.2.0**: [CHANGELOG](CHANGELOG.md), Lab-App-Stand [docs/README.md](../README.md).
 
 ## Lesereihenfolge
 

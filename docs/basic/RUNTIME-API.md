@@ -1,6 +1,6 @@
 # iDrive Basic — Runtime- & CDS-Vertrag (Ist)
 
-Öffentliche Einstiegspunkte für Verbindung und CDS-Events. UI bleibt in `:app-basic`;
+Stand App **0.2.0**. Öffentliche Einstiegspunkte für Verbindung und CDS-Events. UI bleibt in `:app-basic`;
 Reducer für Anzeige-Daten in `:feature-cds`.
 
 ## `:idrive-runtime`
