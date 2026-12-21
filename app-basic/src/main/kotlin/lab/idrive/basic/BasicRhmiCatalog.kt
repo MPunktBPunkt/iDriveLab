@@ -72,7 +72,8 @@ object BasicRhmiCatalog {
 
     /** Validates manifest, sizes and SHA-256 before exposing a synced profile. */
     fun validateProfileDir(dir: File): Result<RhmiMenuProfile> = runCatching {
-        val manifest = File(dir, "menu.json")
+        val root = dir.canonicalFile
+        val manifest = File(root, "menu.json")
         if (!manifest.isFile) error("menu.json fehlt")
         val json = JSONObject(manifest.readText())
         val id = json.getString("id")
@@ -93,8 +94,8 @@ object BasicRhmiCatalog {
             require(!fileName.contains("..") && !fileName.contains('/')) {
                 "unsicherer Dateiname: $fileName"
             }
-            val file = File(dir, fileName).canonicalFile
-            require(file.parentFile?.canonicalPath == dir.canonicalPath) { "Pfad außerhalb des Profils: $fileName" }
+            val file = File(root, fileName).canonicalFile
+            require(file.parentFile?.canonicalPath == root.canonicalPath) { "Pfad außerhalb des Profils: $fileName" }
             if (!file.isFile) error("Ressource fehlt: $fileName")
             val bytes = file.readBytes()
             require(bytes.size <= MAX_RESOURCE_BYTES) {
@@ -122,7 +123,7 @@ object BasicRhmiCatalog {
             openBehavior = openBehavior,
             source = RhmiMenuProfileSource.SFTP,
             sha256Hex = sha,
-            storageDirName = dir.name,
+            storageDirName = root.name,
         )
     }
 
