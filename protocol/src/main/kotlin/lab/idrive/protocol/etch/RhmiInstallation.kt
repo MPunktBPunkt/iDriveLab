@@ -29,6 +29,9 @@ class RhmiInstallation(
         private set
     var lastCheckFlag: RhmiResourceCacheFlag? = null
         private set
+    /** Resource type for the in-flight `rhmi_checkResource` (before [accept] clears it). */
+    val pendingCheckResourceType: RhmiResourceType?
+        get() = currentType
 
     private enum class Phase {
         CREATE,
@@ -44,10 +47,10 @@ class RhmiInstallation(
     private var currentType: RhmiResourceType? = null
     private var currentBytes: ByteArray? = null
 
-    fun start(): ByteArray = outbound {
+    fun start(): ByteArray = outbound { id ->
         phase = Phase.CREATE
         operation = "rhmi_create"
-        RhmiCalls.rhmiCreate(nextMessageId(), encoding = encoding, meta = meta)
+        RhmiCalls.rhmiCreate(id, encoding = encoding, meta = meta)
     }
 
     fun abort(reason: String) {
@@ -70,9 +73,9 @@ class RhmiInstallation(
             ) {
                 phase = Phase.ADD_ACTION_HANDLER
                 operation = "rhmi_addActionEventHandler"
-                outbound {
+                outbound { id ->
                     RhmiCalls.rhmiAddActionEventHandler(
-                        nextMessageId(),
+                        id,
                         checkNotNull(handle),
                         encoding = encoding,
                         ident = meta.eventIdent,
@@ -117,9 +120,9 @@ class RhmiInstallation(
         phase = Phase.CHECK_RESOURCE
         val md5 = MessageDigest.getInstance("MD5").digest(data)
         operation = "rhmi_checkResource(${type.name})"
-        return outbound {
+        return outbound { id ->
             RhmiCalls.rhmiCheckResource(
-                nextMessageId(),
+                id,
                 checkNotNull(handle),
                 md5,
                 data.size,
@@ -148,6 +151,10 @@ class RhmiInstallation(
                 fail("rhmi_checkResource: unklares result=${semantic["result"]}")
                 null
             }
+            RhmiResourceCacheFlag.MALFORMED -> {
+                fail("rhmi_checkResource: result nicht dekodierbar")
+                null
+            }
         }
     }
 
@@ -156,8 +163,8 @@ class RhmiInstallation(
         val type = checkNotNull(currentType)
         operation = "rhmi_setResource(${type.name})"
         val data = checkNotNull(currentBytes)
-        return outbound {
-            RhmiCalls.rhmiSetResource(nextMessageId(), checkNotNull(handle), data, type, encoding)
+        return outbound { id ->
+            RhmiCalls.rhmiSetResource(id, checkNotNull(handle), data, type, encoding)
         }
     }
 
@@ -172,8 +179,8 @@ class RhmiInstallation(
     private fun startInitialize(): ByteArray {
         phase = Phase.INITIALIZE
         operation = "rhmi_initialize"
-        return outbound {
-            RhmiCalls.rhmiInitialize(nextMessageId(), checkNotNull(handle), encoding)
+        return outbound { id ->
+            RhmiCalls.rhmiInitialize(id, checkNotNull(handle), encoding)
         }
     }
 
@@ -182,9 +189,9 @@ class RhmiInstallation(
         semantic["exceptionText"]?.let { fail(it); return null }
         phase = Phase.ADD_HMI_HANDLER
         operation = "rhmi_addHmiEventHandler"
-        return outbound {
+        return outbound { id ->
             RhmiCalls.rhmiAddHmiEventHandler(
-                nextMessageId(),
+                id,
                 checkNotNull(handle),
                 encoding = encoding,
                 ident = meta.eventIdent,
@@ -203,10 +210,10 @@ class RhmiInstallation(
         return next()
     }
 
-    private inline fun outbound(block: () -> ByteArray): ByteArray {
+    private inline fun outbound(block: (Long) -> ByteArray): ByteArray {
         val id = nextMessageId()
         pendingId = id
-        return block()
+        return block(id)
     }
 
     private fun fail(reason: String) {

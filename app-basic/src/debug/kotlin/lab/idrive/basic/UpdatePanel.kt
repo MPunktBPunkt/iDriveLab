@@ -147,6 +147,42 @@ internal fun UpdatePanel(dashboard: Dashboard, onAccent: (Accent) -> Unit) {
             }
         },
     ) { Text(stringResource(R.string.update)) }
+    OutlinedButton(
+        enabled = !busy && credentialsReady,
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            val typed = password
+            busy = true
+            message = null
+            detail = ""
+            scope.launch {
+                try {
+                    val store = ServerStore(context)
+                    val base = withContext(Dispatchers.IO) { store.read().preparedForSftp() }
+                    val target = base.copy(path = DEFAULT_RHMI_SFTP_PATH)
+                    val secret = withContext(Dispatchers.IO) { store.resolvePassword(typed) }
+                    check(secret.isNotEmpty()) { "no password" }
+                    val count = withContext(Dispatchers.IO) {
+                        syncRhmiProfilesFromSftp(context, target, secret)
+                    }
+                    persistPasswordIfTyped(context, base, typed) {
+                        hasStoredPassword = true
+                        password = ""
+                    }
+                    message = null
+                    detail = context.getString(R.string.menu_rhmi_sync_ok, count)
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    android.util.Log.w("BasicUpdate", "RHMI SFTP sync failed", failure)
+                    message = R.string.update_failed
+                    detail = formatSftpFailure(failure)
+                } finally {
+                    busy = false
+                }
+            }
+        },
+    ) { Text(stringResource(R.string.menu_rhmi_sync_button)) }
     DiagnosticLogSection(dashboard)
     Button(
         enabled = !busy && credentialsReady,
