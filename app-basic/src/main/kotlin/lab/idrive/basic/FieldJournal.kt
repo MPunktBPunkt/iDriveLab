@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import lab.idrive.domain.BasicFieldError
+import lab.idrive.domain.BasicFieldEvent
 import lab.idrive.domain.BasicFieldReport
 import lab.idrive.domain.BasicFieldRun
 import lab.idrive.domain.BasicFieldStep
@@ -17,6 +18,8 @@ import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.runtime.ConnectionState
+import lab.idrive.runtime.SessionCloseInfo
 import java.io.File
 import java.security.MessageDigest
 
@@ -46,8 +49,8 @@ internal class FieldJournal(
     private var nextNumber = 1L
 
     init {
+        restore()
         scope.launch {
-            restore()
             for (change in changes) {
                 val run = change() ?: continue
                 val previous = history.value.runs
@@ -56,7 +59,7 @@ internal class FieldJournal(
                 val updated = previous.toMutableList()
                 if (index < 0) updated.add(run) else updated[index] = run
                 val saved = runCatching { save(run) }.isSuccess
-                history.value = FieldHistory(updated, history.value.storageError || !saved)
+                history.value = FieldHistory(updated, history.value.storageError || !saved || run.droppedEvents > 0)
             }
         }
     }
@@ -65,9 +68,10 @@ internal class FieldJournal(
         val files = directory.listFiles()
         var error = files == null && directory.exists()
         val restored = files.orEmpty().mapNotNull { file ->
-            if (file.extension != "json") return@mapNotNull null
+            if (file.extension !in setOf("json", "jsonl")) return@mapNotNull null
             val number = file.nameWithoutExtension.toLongOrNull() ?: return@mapNotNull null
             nextNumber = maxOf(nextNumber, number + 1)
+            if (file.extension != "json") return@mapNotNull null
             runCatching {
                 DomainJson.json.decodeFromString<BasicFieldRun>(file.readText()).also { require(it.number == number) }
             }.onFailure { error = true }.getOrNull()
@@ -83,10 +87,11 @@ internal class FieldJournal(
     }
 
     /** Wait behind any pending measurements or edits before taking the export snapshot. */
-    suspend fun report(): BasicFieldReport {
+    suspend fun report(number: Long? = null): BasicFieldReport {
         val result = CompletableDeferred<BasicFieldReport>()
         changes.send {
-            result.complete(BasicFieldReport(history.value.runs))
+            val runs = history.value.runs.filter { number == null || it.number == number }
+            result.complete(BasicFieldReport(runs.map { it.withTrace(directory.resolve("${it.number}.jsonl")) }))
             null
         }
         return result.await()
@@ -124,10 +129,11 @@ internal class FieldJournal(
         require(launch == MenuLaunch.NORMAL || profile.id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
         val started = System.currentTimeMillis()
         val recorder = Recorder()
+        val number = nextNumber++
+        recorder.number = number
         changes.trySend {
-            recorder.number = nextNumber++
             BasicFieldRun(
-                number = recorder.number,
+                number = number,
                 startedAtMs = started,
                 version = BuildConfig.VERSION_NAME,
                 launch = launch.name,
@@ -140,11 +146,27 @@ internal class FieldJournal(
                 labelModelId = profile.openBehavior?.labelModelId,
             )
         }
+        recorder.trace(BasicFieldEvent(started, "LOCAL", "SESSION_START"))
         return recorder
     }
 
     inner class Recorder {
         internal var number = 0L
+        private val startNs = System.nanoTime()
+        private val timeline = FieldTrace()
+
+        @Synchronized
+        fun trace(event: BasicFieldEvent) {
+            val row = event.copy(offsetMs = (System.nanoTime() - startNs) / 1_000_000L)
+            changes.trySend {
+                val run = history.value.runs.lastOrNull { it.number == number } ?: return@trySend null
+                timeline.append(directory.resolve("$number.jsonl"), run, row)
+            }
+        }
+
+        fun connection(state: ConnectionState) {
+            trace(BasicFieldEvent(System.currentTimeMillis(), "LOCAL", "CONNECTION", mapOf("state" to state.name)))
+        }
 
         fun record(
             event: HuMenuEvent,
@@ -174,17 +196,22 @@ internal class FieldJournal(
                     presses = menu.pressCount,
                     errors = if (error == null) run.errors else (run.errors + error).takeLast(HuMenuState.ERROR_SIZE),
                     events = if (name == null) run.events else (run.events + name).takeLast(HuMenuState.LOG_SIZE),
-                    steps = menu.measurements.map {
+                    steps = run.steps.takeWhile { it.operation.startsWith("am_") } + menu.measurements.map {
                         BasicFieldStep(it.atMs, it.operation, it.resource?.name, it.outcome, it.elapsedMs, it.isSendOnly)
                     },
                 )
             }
         }
 
-        fun finish() {
-            val end = System.currentTimeMillis()
+        fun finish(close: SessionCloseInfo? = null, reason: String = close?.reason ?: "UNKNOWN") {
+            val end = close?.atMs ?: System.currentTimeMillis()
+            val fields = buildMap {
+                put("reason", reason)
+                close?.let { put("transport", it.reason) }
+            }
+            trace(BasicFieldEvent(end, "LOCAL", "SESSION_END", fields))
             changes.trySend {
-                history.value.runs.lastOrNull { it.number == number }?.copy(endedAtMs = end)
+                history.value.runs.lastOrNull { it.number == number }?.copy(endedAtMs = end, endReason = reason)
             }
         }
     }

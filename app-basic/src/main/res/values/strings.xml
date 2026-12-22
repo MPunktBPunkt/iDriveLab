@@ -184,6 +184,11 @@
     <string name="field_storage_error">Lokaler Verlauf unvollständig. Bitte vor dem Beenden exportieren.</string>
     <string name="field_export_error">Export fehlgeschlagen. Bitte Speicherort prüfen.</string>
     <string name="menu_field_next">Nächster Versuch – neu verbinden</string>
+    <string name="field_end_reason">Ende: %1$s</string>
+    <string name="field_pending_replies">Offene Antworten: %1$s</string>
+    <string name="field_missing_replies">Fehlende Antworten: %1$s</string>
+    <string name="field_unconfirmed_writes">Nur gesendete Schritte: %1$d</string>
+    <string name="field_dropped_events">Zeitleiste unvollständig (%1$d Ereignisse)</string>
     <string name="menu_reference_missing">Gesperrt. Mit lab-basic-multimedia.py und allen drei geprüften ID5-Dateien starten. Standard: iDriveSim. Für den F20 ist ein eigener Teststart erforderlich.</string>
     <string name="menu_reference_hint">Alle drei ID5-Ressourcen geprüft. Nur Layout-Test, keine Wiedergabe oder Musiksteuerung.</string>
     <string name="menu_reference_focus">Fokus: Ereignis %1$d → Ansicht %2$d</string>

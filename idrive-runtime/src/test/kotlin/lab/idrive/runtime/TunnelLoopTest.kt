@@ -176,7 +176,10 @@ class TunnelLoopTest {
                 owner.cancelAndJoin()
             }
             assertEquals(2, sessions.distinct().size)
-            sessions.forEach { it.awaitClosed() }
+            sessions.forEach {
+                it.awaitClosed()
+                assertEquals("LOCAL_CLOSE", it.closeInfo?.reason)
+            }
             assertTrue(second.isClosed)
         }
     }
@@ -184,19 +187,25 @@ class TunnelLoopTest {
     @Test
     fun `session runs only after login and ends with the link`() {
         val socket = FakeSocket()
-        val started = CompletableDeferred<ConnectionState>()
+        val started = CompletableDeferred<Pair<ConnectionState, EtchSession>>()
         lateinit var loop: TunnelLoop
         loop = TunnelLoop(
             { true },
             MyBmwLogin { true },
-            session = { started.complete(loop.state.value) },
+            session = { started.complete(loop.state.value to it) },
             newSocket = { socket },
             retryMs = 60_000,
         )
         loop.exercise {
-            assertEquals(ConnectionState.AUTHENTICATED, started.await())
+            val (state, session) = started.await()
+            assertEquals(ConnectionState.AUTHENTICATED, state)
             socket.readStarted.await()
+            val before = System.currentTimeMillis()
             socket.eof()
+            session.awaitClosed()
+            val info = checkNotNull(session.closeInfo)
+            assertEquals("EOF", info.reason)
+            assertTrue(info.atMs in before..System.currentTimeMillis())
             loop.state.first { it == ConnectionState.WAITING_CAR }
         }
     }

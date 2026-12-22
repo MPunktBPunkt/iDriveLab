@@ -23,6 +23,7 @@ enum class LinkEncoding {
  */
 object EtchFields {
     val messageId: UInt = EtchSdbm.hash("_messageId")
+    val inReplyTo: UInt = EtchSdbm.hash("_inReplyTo")
     val handle: UInt = EtchSdbm.hash("handle")
     val result: UInt = EtchSdbm.hash("result")
     val data: UInt = EtchSdbm.hash("data")

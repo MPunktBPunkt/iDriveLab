@@ -3,6 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.4
+
+`versionCode` 52. **Deep Logging** für den [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest):
+Richtungszeitleiste je Versuch (`TX`/`RX`/`LOCAL`), strukturierte HU-Antwortfelder,
+`_messageId`/`_inReplyTo`-Korrelation, AM-Anmeldeschritte mit Laufzeit, Verbindungsende
+und automatische Auswertung fehlender Antworten. Gesendet/Export enthält die vollständige
+Timeline; lokaler Verlauf speichert sie in `files/field-runs/*.jsonl`.
+`scripts/compare-basic-field-runs.py` vergleicht jetzt auch mehrere Wiederholungen je Profil.
+
 ## 0.2.6.3
 
 `versionCode` 51. [Acht Testprofile](DEVELOPER-MENU-RHMI.md#f20-feldtest) für F20 und

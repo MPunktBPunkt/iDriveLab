@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import lab.idrive.domain.BasicFieldEvent
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
@@ -18,6 +19,7 @@ import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.stream.StreamItem
+import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.EtchSession
@@ -41,7 +43,9 @@ class AmMenuClient(
     private val liveModels: RhmiLiveModels? = null,
     private val f20ReferenceConfirmed: Boolean = false,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
+    onTrace: ((BasicFieldEvent) -> Unit)? = null,
 ) {
+    private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
 
@@ -50,6 +54,7 @@ class AmMenuClient(
     private var pending: RoundTrip? = null
 
     private inner class RoundTrip(installation: RhmiInstallation) {
+        val id = checkNotNull(installation.pendingId)
         val operation = installation.operation.substringBefore('(')
         val resource = when (operation) {
             "rhmi_checkResource" -> installation.pendingCheckResourceType
@@ -59,9 +64,11 @@ class AmMenuClient(
         private val startedMs = monotonicMs()
         var watchdog: Job? = null
 
-        fun measurement(outcome: String) = HuMenuEvent.RhmiMeasurement(
-            clock(), operation, (monotonicMs() - startedMs).coerceAtLeast(0L), outcome, resource,
-        )
+        fun measurement(outcome: String): HuMenuEvent.RhmiMeasurement {
+            val duration = (monotonicMs() - startedMs).coerceAtLeast(0L)
+            trace?.outcome(id, operation, outcome, duration)
+            return HuMenuEvent.RhmiMeasurement(clock(), operation, duration, outcome, resource)
+        }
     }
 
     private val openBehavior: RhmiOpenBehavior? =
@@ -81,8 +88,21 @@ class AmMenuClient(
             return@channelFlow
         }
         menuProfile?.let { send(HuMenuEvent.ProfileSelected(clock(), it.id, it.title)) }
+        // A buffered collector can be cancelled before it sees the last message before EOF.
+        val observer = trace?.let { session.observeDecoded(it::receive) }
+        try {
+            registerAndMonitor(observer == null)
+        } finally {
+            observer?.close()
+        }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.registerAndMonitor(traceOnCollector: Boolean) {
         val monitor = launch(start = CoroutineStart.UNDISPATCHED) {
-            session.incoming.collect { item -> forward(item) }
+            session.incoming.collect { item ->
+                if (traceOnCollector) trace?.receive(item)
+                forward(item)
+            }
         }
         val registered = registerSteps()
         if (registered) ConnectionDiagLog.event("am", "registered", mapOf("app" to spec.appId))
@@ -132,7 +152,9 @@ class AmMenuClient(
 
     private suspend fun ProducerScope<HuMenuEvent>.driveRhmi(item: StreamItem) {
         val trip = pending
-        if (trip == null || item.name != "_result_${trip.operation}") {
+        if (trip == null || item.name != "_result_${trip.operation}" ||
+            (item.inReplyTo != null && item.inReplyTo != trip.id)
+        ) {
             logIncoming(item)
             return
         }
@@ -187,11 +209,14 @@ class AmMenuClient(
         }
     }
 
-    private suspend fun ProducerScope<HuMenuEvent>.sendRuntime(operation: String, frame: ByteArray): Boolean {
+    private suspend fun ProducerScope<HuMenuEvent>.sendRuntime(frame: RhmiNamedFrame): Boolean {
+        trace?.transmit(frame.operation, frame.requestId, frame.fields)
         val start = monotonicMs()
-        val sent = session.send(frame)
+        val sent = session.send(frame.bytes)
         val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
-        send(HuMenuEvent.RhmiMeasurement(clock(), operation, elapsed, if (sent) "SENT" else "NOT_SENT"))
+        val outcome = if (sent) "SENT" else "NOT_SENT"
+        trace?.outcome(frame.requestId, frame.operation, outcome, elapsed)
+        send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, elapsed, outcome))
         return sent
     }
 
@@ -203,7 +228,7 @@ class AmMenuClient(
         liveJob?.cancelAndJoin()
         liveJob = null
         for (frame in rhmiOpenOnPressFrames(session, handle, behavior, encoding)) {
-            if (!sendRuntime(frame.operation, frame.bytes)) {
+            if (!sendRuntime(frame)) {
                 ConnectionDiagLog.event("rhmi", "open_failed", mapOf("step" to frame.operation, "reason" to "not_sent"))
                 send(HuMenuEvent.Incoming(clock(), frame.operation, "not_sent", "not_sent"))
                 return
@@ -217,7 +242,7 @@ class AmMenuClient(
     private fun ProducerScope<HuMenuEvent>.startLiveModels(handle: Int) {
         val models = liveModels ?: return
         liveJob = launch {
-            models.publish(session, handle, encoding, sendFrame = { sendRuntime("rhmi_setData", it) }) { modelId ->
+            models.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
         }
@@ -236,8 +261,14 @@ class AmMenuClient(
         val refresh = liveJob?.isActive == true && actionId == liveModels?.refreshActionId
         val success = (actionId == BasicRhmiMinimal.ENTRY_ACTION_ID && menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) ||
             refresh
-        val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success, encoding)
-        if (!sendRuntime("rhmi_ackActionEvent", frame)) {
+        val id = session.nextId()
+        val frame = RhmiNamedFrame(
+            "rhmi_ackActionEvent",
+            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, success, encoding),
+            id,
+            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "$success"),
+        )
+        if (!sendRuntime(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
             return
         }
@@ -255,7 +286,7 @@ class AmMenuClient(
 
     private suspend fun ProducerScope<HuMenuEvent>.registerSteps(): Boolean {
         ConnectionDiagLog.event("am", "create", mapOf("app" to spec.appId))
-        val created = step(MenuStep.CREATE, MenuCalls.amCreate(session.nextId(), encoding)) ?: return false
+        val created = step(MenuStep.CREATE) { MenuCalls.amCreate(it, encoding) } ?: return false
         val handle = created.semantic["result"]?.toIntOrNull()
         if (handle == null) {
             fail(MenuStep.CREATE, "no_handle")
@@ -263,9 +294,8 @@ class AmMenuClient(
         }
         ConnectionDiagLog.event("am", "handle", mapOf("id" to handle.toString()))
         send(HuMenuEvent.Handle(clock(), handle))
-        val handlerFrame = MenuCalls.amAddAppEventHandler(session.nextId(), handle, spec.eventIdent, encoding)
-        step(MenuStep.HANDLER, handlerFrame) ?: return false
-        step(MenuStep.REGISTER, MenuCalls.amRegister(session.nextId(), handle, encoding, spec)) ?: return false
+        step(MenuStep.HANDLER, handle) { MenuCalls.amAddAppEventHandler(it, handle, spec.eventIdent, encoding) } ?: return false
+        step(MenuStep.REGISTER, handle) { MenuCalls.amRegister(it, handle, encoding, spec) } ?: return false
         send(HuMenuEvent.Registered(clock()))
         startRhmi()
         return true
@@ -306,6 +336,14 @@ class AmMenuClient(
         frame: ByteArray,
     ) {
         val trip = RoundTrip(installation)
+        trace?.transmit(
+            trip.operation,
+            trip.id,
+            buildMap {
+                installation.handle?.let { put("handle", it.toString()) }
+                trip.resource?.let { put("resource", it.name) }
+            },
+        )
         if (!session.send(frame)) {
             installation.abort("not_sent")
             send(trip.measurement("NOT_SENT"))
@@ -329,15 +367,32 @@ class AmMenuClient(
     }
 
     /** Sends one AM call; returns the reply, or null after reporting the failure. */
-    private suspend fun ProducerScope<HuMenuEvent>.step(step: MenuStep, frame: ByteArray): StreamItem? {
+    private suspend fun ProducerScope<HuMenuEvent>.step(
+        step: MenuStep,
+        handle: Int? = null,
+        buildFrame: (Long) -> ByteArray,
+    ): StreamItem? {
+        val id = session.nextId()
+        val frame = buildFrame(id)
         send(HuMenuEvent.Outgoing(clock(), step))
-        val reply = when (val result = session.call(frame, "_result_${step.wire}", timeoutMs)) {
-            CallResult.NotSent -> return fail(step, "not_sent")
-            CallResult.TimedOut -> return fail(step, "timeout")
-            is CallResult.Reply -> result.item
+        trace?.transmit(step.wire, id, handle?.let { mapOf("handle" to "$it") }.orEmpty())
+        val start = monotonicMs()
+        val result = session.callCorrelated(frame, "_result_${step.wire}", timeoutMs, id)
+        val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
+        val reply = (result as? CallResult.Reply)?.item
+        val failure = when {
+            result == CallResult.NotSent -> "not_sent"
+            result == CallResult.TimedOut -> if (session.closeInfo != null) "closed" else "timeout"
+            else -> reply?.semantic?.get("exceptionText")?.takeIf { it.isNotBlank() }
         }
-        val exception = reply.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
-        return if (exception != null) fail(step, exception) else reply
+        val outcome = when {
+            reply == null -> checkNotNull(failure).uppercase()
+            failure != null -> "HU_EXCEPTION"
+            step == MenuStep.CREATE && reply.semantic["result"]?.toIntOrNull() == null -> "NO_HANDLE"
+            else -> "OK"
+        }
+        trace?.outcome(id, step.wire, outcome, elapsed)
+        return if (failure != null) fail(step, failure) else reply
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.fail(step: MenuStep, reason: String): StreamItem? {

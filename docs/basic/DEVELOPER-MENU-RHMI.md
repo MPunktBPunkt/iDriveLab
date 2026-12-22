@@ -76,7 +76,7 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
 
 ### F20-Feldtest
 
-Basic **0.2.6.3 (51)** bietet dieselben acht Profile bei beiden expliziten Debug-Starts
+Basic **0.2.6.4 (52)** bietet dieselben acht Profile bei beiden expliziten Debug-Starts
 an, ohne SFTP-Einträge. Der normale Start behält den bisherigen Katalog. Kein automatischer
 Versand beim Start oder Profilwechsel.
 
@@ -146,7 +146,8 @@ Die HU-Verbindung ist für den Upload nicht erforderlich.
 **Senden · Versuch #…** schreibt eine JSON-Datei unter `idrive-lab/inbox/basic-menu/`
 auf dem gespeicherten SFTP-Server. Erst nach dem vollständigen Transfer wird `.part`
 in `.json` umbenannt. Enthalten sind nur der ausgewählte Versuch, dessen Messungen,
-HU-Fehler, Bewertung und Kommentar (bis 1000 Zeichen). Keine allgemeine Gerätediagnose,
+`timeline`, `analysis`, `endReason`, HU-Fehler, Bewertung und Kommentar (bis 1000 Zeichen).
+Keine Rohframes, Diagnose-SAS oder CDS. Keine allgemeine Gerätediagnose,
 Zugangsdaten, SAS-Protokolle oder anderen Versuche. Keine persönlichen Angaben eintragen.
 Nach einer fehlgeschlagenen Übertragung bleibt der Versuch lokal. Nummer auswählen,
 ggf. ergänzen und nochmals senden. Jeder Versand erzeugt eine eigene Datei; kein
@@ -169,12 +170,21 @@ bleibt bis zum Löschen der App-Daten erhalten. Der Export ist lokal und unabhä
 Vor Weitergabe HU-Fehlertexte prüfen.
 
 `idrive.basic.field-runs.v1` enthält in `runs` die Versuchsnummer, Zeitstempel (Unix-ms),
-App-Version, Startmodus, Profil, AM-Parameter, Handles, Phasen, Fehler, Tippzähler, letzte
-80 Ereignisnamen, Messungen und die getrennten manuellen `observations` und `comment`. Ein fehlendes
-`endedAtMs` bedeutet, dass das Ende beim Export nicht verzeichnet war. `steps` enthält
-die gesamte RHMI-Installation mit `resource` je Check/Upload und monoton gemessenen
-`elapsedMs`. Bei `sendOnly=true` ist nur die lokale Schreibdauer gemessen, keine HU-Antwort
-(letzte 80 Laufzeit-Schreibvorgänge, im Tab die letzten drei). `SENT` ist kein Sichtnachweis.
+App-Version, Startmodus, Profil, AM-Parameter, Handles, Phasen, Fehler, `endReason`,
+Tippzähler, letzte 80 Ereignisnamen, Messungen und die getrennten manuellen
+`observations` und `comment`. Ab **0.2.6.4** zusätzlich:
+
+- `timeline`: chronologische Menü-Ereignisse mit `direction` (`TX`/`RX`/`LOCAL`),
+  `operation`, sicheren `fields` (Handles, IDs, `resultKind`, `exceptionText` kurz),
+  optional `requestId`/`inReplyTo`/`correlation` und `offsetMs` relativ zum Versuchsstart.
+- `analysis`: `lastStep`, `missingReplies`, `pendingReplies`, `unconfirmedWrites`,
+  Zähler für `UNKNOWN`/`DECODER_FAULT`.
+- `droppedEvents`: abgeschnittene oder nicht lesbare Zeilen in der lokalen `*.jsonl`.
+
+`steps` enthält RHMI-Bootstrap und ab 0.2.6.4 auch AM-Anmeldung mit HU-Antwortzeiten.
+Bei `sendOnly=true` ist nur die lokale Schreibdauer gemessen, keine HU-Antwort.
+`SENT` und `unconfirmedWrites` sind kein Sichtnachweis. Die vollständige `timeline` wird
+erst beim **Senden** oder **JSON speichern** materialisiert, nicht bei jedem Kommentar.
 
 ```bash
 # Eine gemeinsame Datei oder getrennte Exporte von zwei Geräten
@@ -183,14 +193,14 @@ python3 scripts/compare-basic-field-runs.py f20.json sim.json
 python3 scripts/compare-basic-field-runs.py ~/idrive-lab/inbox/basic-menu/run-*.json
 ```
 
-Das Tool vergleicht den jeweils jüngsten Lauf je Profil und Modus. Bei erneutem Versand
-desselben Versuchs zählt die letzte Fassung (`exportedAtMs`). Reihenfolge in Paaren:
-F20, Simulator. `MISSING_PEER`, `DIFFERENT_INPUTS` und `INCOMPLETE` markieren fehlende
-Vergleichbarkeit. `SAME_PROTOCOL`/`DIFFERENT_PROTOCOL` beziehen sich ausschließlich auf
-AM-/RHMI-Phasen, Fehler und die erreichte Bootstrap-Sequenz einschließlich Cache-Ergebnissen.
-Auch zwei Ablehnungen können gleich sein. Klicks, Beobachtungen (`null` = nicht geprüft)
-und `errors` separat lesen. Dort stehen die letzten 20 Fehlermeldungen aus dem Menüverkehr
-(je bis zu 160 Zeichen), auch nach `ready`, etwa eine abgelehnte Fokusanforderung.
+Das Tool vergleicht den jeweils jüngsten Lauf je Profil und Modus und fasst unter `groups`
+alle Wiederholungen mit identischen Eingaben zusammen (Latenz-Min/Median/Max, variable
+Outcomes, `endReason`, Interaktionsmuster aus `timeline`). Bei erneutem Versand desselben
+Versuchs zählt die letzte Fassung (`exportedAtMs`). Reihenfolge in Paaren: F20, Simulator.
+`MISSING_PEER`, `DIFFERENT_INPUTS` und `INCOMPLETE` markieren fehlende Vergleichbarkeit.
+`interactions` vergleicht die RX/TX-Sequenz ohne Handles und Uhren. `SAME_PROTOCOL`/
+`DIFFERENT_PROTOCOL` beziehen sich auf Phasen, Fehler und Bootstrap inklusive AM-Schritte.
+Klicks, Beobachtungen (`null` = nicht geprüft) und `errors` separat lesen.
 Latenzen und Handle-Nummern entscheiden nicht über Gleichheit.
 Abweichungen mit redigierten Belegen im Simulator nachstellen, nicht als generelle
 HU-Regel übernehmen.

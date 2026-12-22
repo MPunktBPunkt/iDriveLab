@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.takeWhile
 import lab.idrive.protocol.etch.LinkEncoding
-import lab.idrive.protocol.etch.RhmiCalls
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.EtchSession
 
@@ -19,14 +18,14 @@ class RhmiLiveModels(
         session: EtchSession,
         handle: Int,
         encoding: LinkEncoding,
-        sendFrame: suspend (ByteArray) -> Boolean,
+        sendFrame: suspend (RhmiNamedFrame) -> Boolean,
         onFailure: suspend (Int) -> Unit,
     ) {
         var previous = emptyMap<Int, String>()
         snapshots.distinctUntilChanged().conflate().takeWhile { snapshot ->
             val changed = snapshot.filter { (id, text) -> previous[id] != text }
             for ((id, text) in changed) {
-                val frame = RhmiCalls.rhmiSetDataString(session.nextId(), handle, id, text, encoding)
+                val frame = session.dataFrame(handle, id, text, encoding)
                 if (!sendFrame(frame)) {
                     onFailure(id)
                     return@takeWhile false
