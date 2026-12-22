@@ -38,6 +38,7 @@ Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f2
 | [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
 | [DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md](DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md) | Wer hält BT/BCL, AAIdrive-Einstellungen, Tunnel vs. RFCOMM |
 | [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
+| [DEVELOPER-LAB-EQUIPMENT.md](DEVELOPER-LAB-EQUIPMENT.md) | **Lab-Ausstattung:** Proxmox, Research-Host, 7T, ADB, iDriveSim, Dist/Inbox |
 
 Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.md](archive/EXPERIMENTS-PLANNED.md).
 
@@ -45,6 +46,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 | Dokument | Inhalt |
 |----------|--------|
+| [DEVELOPER-LAB-EQUIPMENT.md](DEVELOPER-LAB-EQUIPMENT.md) | Hardware/Hosts/Tests (siehe auch Entwicklerleitfäden) |
 | [LAB-ADB.md](LAB-ADB.md) | WLAN-ADB, Intents, Auto-Anmelden |
 | [LAB-AGENT.md](LAB-AGENT.md) | `lab.mobile.agent`, Backlog BT-Parität |
 | [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md) | myBMW-Tunnel vs. RFCOMM, Kanal 6/10 |
