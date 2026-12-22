@@ -1,4 +1,5 @@
 import json
+import re
 import runpy
 import unittest
 from pathlib import Path
@@ -49,6 +50,21 @@ class CdsReferenceTest(unittest.TestCase):
         self.assertFalse(ids.keys() & sync["SKIP_NAMES"])
         self.assertEqual(catalog, sync["build_catalog"](ids, sync["load_measured"](sync["REFERENCES"])))
         self.assertNotIn("session-20261212-135440", data.decode())
+
+    def test_basic_corpus_matches_reference_sessions(self):
+        root = Path(__file__).resolve().parents[1]
+        groups = (root / "domain/src/main/kotlin/lab/idrive/domain/CdsGroup.kt").read_text()
+        names = set(re.findall(r'"(\w+\.\w+)"', groups))
+        corpus = (root / "docs/basic/CDS-CORPUS.md").read_text()
+        rows = re.findall(r"^\| `(\w+\.\w+)` \| [^|]+ \| MEASURED \| ([AB]) \|", corpus, re.M)
+        self.assertEqual(names, {name for name, _ in rows})
+        self.assertEqual(len(names), len(rows))
+        sources = {"A": "session-20261216-080626", "B": "session-20261217-074424"}
+        catalog = json.loads(sync["OUT_JSON"].read_bytes())
+        props = {p["propertyName"]: p for p in catalog["properties"]}
+        for name, source in rows:
+            self.assertEqual(sources[source], props[name]["measuredSource"], name)
+            self.assertEqual("VALUE", props[name]["measuredClass"], name)
 
 
 if __name__ == "__main__":
