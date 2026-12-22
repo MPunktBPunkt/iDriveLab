@@ -184,3 +184,5 @@ sequenceDiagram
 - AAIdrive-Historie: [14.12. F20](lab-results-20261214-f20-vehicle-aaidrive-idrivelab.md)
 
 **Analyseroutinen (Host):** `scripts/compare-basic-field-runs.py` auf `basic-menu/run-*.json`; AAIdrive: `remoting-journal.jsonl` Filter `ts` Prefix `2026-12-22`.
+
+**Nacharbeit Abend 22.12.:** [labdbg Musik-Diagnose & Dist](lab-results-20261222-aaidrive-labdbg-music-diagnostics.md) (Code-Fix `probeApps`, `music_discovery`, Dist/APK, 7T-Smoke).

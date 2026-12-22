@@ -16,6 +16,8 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 52
         versionName = "0.2.6.4"
+        val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) == "true"
+        buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }
     buildFeatures {
         compose = true
@@ -92,15 +94,18 @@ tasks.register<Exec>("syncBasicRhmiDist") {
 
 tasks.register<Copy>("publishBasicDist") {
     dependsOn("assembleDebug", "syncBasicRhmiDist")
+    val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) == "true"
+    val distApkName = if (exposeFieldProfiles) "iDriveBasic-debug-8profiles.apk" else "iDriveBasic-debug.apk"
     from(layout.buildDirectory.file("outputs/apk/debug/app-basic-debug.apk")) {
-        rename { "iDriveBasic-debug.apk" }
+        rename { distApkName }
     }
     into(basicDistDir)
     doLast {
-        val apk = File(basicDistDir, "iDriveBasic-debug.apk")
+        val apk = File(basicDistDir, distApkName)
         val versionLine =
             "${android.defaultConfig.versionName} (${android.defaultConfig.versionCode})"
-        File(basicDistDir, "iDriveBasic-debug.version.txt").writeText("$versionLine\n")
+        val extra = if (exposeFieldProfiles) " exposeFieldProfiles=true\n" else "\n"
+        File(basicDistDir, "iDriveBasic-debug.version.txt").writeText("$versionLine$extra")
         logger.lifecycle(
             "Published Basic to ${basicDistDir.absolutePath} — $versionLine, ${apk.length()} bytes",
         )

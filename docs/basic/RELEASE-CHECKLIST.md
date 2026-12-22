@@ -57,6 +57,10 @@ Nach merklicher CDS/UI-Änderung:
 ```bash
 export JAVA_HOME=… ANDROID_HOME=…
 ./gradlew :app-basic:publishBasicDist
+# Optional F20-8-Profil-Matrix bei NORMAL-Launch (Labor):
+# ./gradlew :app-basic:publishBasicDist -PbasicFieldProfiles=true
 ```
 
-Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` passt zu `versionName`/`versionCode`.
+Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` passt zu `versionName`/`versionCode`
+(bei `basicFieldProfiles=true` zusätzlich Zeile `exposeFieldProfiles=true` und APK-Name
+`iDriveBasic-debug-8profiles.apk`).

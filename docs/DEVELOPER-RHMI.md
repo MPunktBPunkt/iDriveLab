@@ -171,7 +171,7 @@ rg 'rhmi_ackActionEvent|rhmi_setState|rhmi_setData|rhmi_triggerEvent' session-*/
 | `rhmi_onActionEvent` → `actionId` | z. B. **100** (Entry), **101** (Logo), **102** (Values), … siehe `LabRhmiIds` |
 | `_result_rhmi_*` → `exceptionText` | HU lehnt DESCRIPTION/Initialize ab |
 
-Vergleich mit AAIdrive: **`aaidrive-lab-*`** → `files/lab/remoting-journal.jsonl` (labdbg) listet dieselben Methodennamen chronologisch; Paarung per `compare-aaidrive-idrivelab-inbox.sh`.
+Vergleich mit AAIdrive: **`aaidrive-lab-*`** → `files/lab/remoting-journal.jsonl` (labdbg) listet dieselben Methodennamen chronologisch; Paarung per `compare-aaidrive-idrivelab-inbox.sh`. Musik/AM/AV: im AAIdrive-Repo `docs/lab-music-diagnostics.md` und `scripts/analyze-lab-music-journal.py` (`type=music_discovery` in derselben Journal-Datei).
 
 ### Abnahme im Stand
 

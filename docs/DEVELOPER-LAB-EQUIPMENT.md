@@ -59,7 +59,8 @@ flowchart LR
 |------|--------|
 | `dist/iDriveLab-debug.apk` | Lab-App nach `publishLabDist` |
 | `dist/iDriveBasic-debug.apk` | Basic nach `publishBasicDist` |
-| `dist/AAIdrive-labdbg-debug.apk` | AAIdrive-Lab-Build |
+| `dist/AAIdrive-labdbg-debug.apk` | AAIdrive-Lab-Build (`AAIdrive/scripts/build-lab-apk.sh` → `publish-lab-apk.sh`) |
+| `secrets/aaidrive-gradle.properties` | Spotify/Maps-Keys für labdbg-Build (nicht Git); Vorlage in AAIdrive `docs/lab-music-build.example.properties` |
 | `dist/sas-app.p7b` | Kit-Merge-Material (Pre-Build in Apps, nicht committen) |
 | `dist/basic-rhmi/` | SFTP-Katalog für Basic Menü-Profile (`sync-basic-rhmi-dist.sh`) |
 | `dist/probe-f20-lab.json` | CDS-Probe-Referenz |

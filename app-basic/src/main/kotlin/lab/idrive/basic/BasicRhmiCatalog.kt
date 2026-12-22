@@ -78,7 +78,8 @@ object BasicRhmiCatalog {
         text: (Int) -> String,
         description: (String) -> ByteArray,
     ): List<RhmiMenuProfile> = buildList {
-        val experiments = BuildConfig.DEBUG && launch != MenuLaunch.NORMAL
+        val experiments = BuildConfig.DEBUG &&
+            (launch != MenuLaunch.NORMAL || BuildConfig.EXPOSE_FIELD_TEST_PROFILES)
         val am = profileAmOnly()
         add(am)
         if (experiments) {

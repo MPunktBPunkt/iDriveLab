@@ -163,6 +163,7 @@
     <string name="menu_rhmi_aaidrive_hint">Die Musikansicht von AAIdrive ist keine Freigabe für Basic. Teste sie separat in AAIdrive.</string>
     <string name="menu_vehicle_title">Basic · Fahrzeugdaten</string>
     <string name="menu_reference_title">Multimedia-Referenz (Experiment)</string>
+    <string name="menu_exposed_field_profiles">Feldkatalog (8 Testprofile) · myBMW-Tunnel bleibt aktiv · Referenzprofil nur mit ID5-Dateien</string>
     <string name="menu_simulator_only">Nur iDriveSim · Fahrzeugverbindung für diesen Start deaktiviert</string>
     <string name="menu_field_title">F20-Feldtest · Nur im Stand · Keine bestätigte RHMI-Freigabe</string>
     <string name="menu_field_warning">Basic meldet dieses Profil am echten iDrive an. Bei RHMI kann Basic fehlende Ressourcen übertragen. Nur mit freigegebenen Testdateien, geparkt und ohne parallelen AAIdrive- oder Lab-Client fortfahren.</string>

@@ -46,6 +46,13 @@ und Fahrzeuggrafiken: Quellen in [`docs/basic/assets/`](assets/README.md), nach 
 `./gradlew :app-basic:publishBasicDist` → `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
 
+**F20-Profil-Matrix bei normalem Start (Labor):** Gradle-Property
+`-PbasicFieldProfiles=true` setzt `BuildConfig.EXPOSE_FIELD_TEST_PROFILES` und blendet die
+acht Testprofile auch bei `MenuLaunch.NORMAL` ein (Menü-Hinweis
+`menu_exposed_field_profiles`). Dist optional als
+`~/idrive-lab/dist/iDriveBasic-debug-8profiles.apk` — siehe
+[Lab-Ergebnis 22.12. Musik/Dist](../lab-results/lab-results-20261222-aaidrive-labdbg-music-diagnostics.md).
+
 ## Zuständigkeiten
 
 - [app-basic](../../app-basic/src/main/kotlin/lab/idrive/basic/) besitzt Oberfläche,

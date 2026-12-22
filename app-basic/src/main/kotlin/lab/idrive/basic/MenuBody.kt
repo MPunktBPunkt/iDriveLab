@@ -85,6 +85,8 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             MenuLine(stringResource(R.string.menu_simulator_only), accent)
         } else if (field) {
             MenuLine(stringResource(R.string.menu_field_title), MaterialTheme.colorScheme.error)
+        } else if (BuildConfig.EXPOSE_FIELD_TEST_PROFILES) {
+            MenuLine(stringResource(R.string.menu_exposed_field_profiles), accent)
         }
         Text(
             stringResource(if (live) R.string.menu_scope_hint else R.string.menu_offline_hint),

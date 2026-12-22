@@ -14,6 +14,9 @@ und automatische Auswertung fehlender Antworten. Gesendet/Export enthält die vo
 `scripts/compare-basic-field-runs.py` vergleicht jetzt auch mehrere Wiederholungen je Profil
 (`groups`, Interaktionsmuster, Latenzstatistik).
 
+- Labor-Opt-in `-PbasicFieldProfiles=true`: acht Testprofile auch bei `MenuLaunch.NORMAL`
+  (`EXPOSE_FIELD_TEST_PROFILES`, optional Dist `iDriveBasic-debug-8profiles.apk`).
+
 ## 0.2.6.3
 
 `versionCode` 51. [Acht Testprofile](DEVELOPER-MENU-RHMI.md#f20-feldtest) für F20 und
