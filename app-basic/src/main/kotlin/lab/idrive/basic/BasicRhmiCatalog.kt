@@ -123,13 +123,13 @@ object BasicRhmiCatalog {
             if (expected != null && !expected.equals(actual, ignoreCase = true)) {
                 error("SHA-256 für $key stimmt nicht (manifest vs Datei)")
             }
-            sha[type] = expected?.lowercase() ?: actual
+            sha[type] = actual
         }
         if (mode == RhmiMenuMode.RHMI_MINIMAL && resources.isEmpty()) {
             error("rhmi_minimal braucht mindestens eine Ressource")
         }
         val openBehavior = parseOpenBehavior(json)
-            ?: BasicRhmiMinimal.OPEN_BEHAVIOR.takeIf { mode == RhmiMenuMode.RHMI_MINIMAL && resources.isNotEmpty() }
+            ?: BasicRhmiMinimal.OPEN_BEHAVIOR.takeIf { mode == RhmiMenuMode.RHMI_MINIMAL }
         RhmiMenuProfile(
             id = id,
             title = title,
