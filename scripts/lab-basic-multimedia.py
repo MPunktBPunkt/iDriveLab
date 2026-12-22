@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Start one iDrive Basic debug process on the isolated iDriveSim tunnel."""
+"""Start Basic debug on isolated iDriveSim (default) or arm a parked F20 test (--f20)."""
 import argparse
 import hashlib
 import json
@@ -55,12 +55,12 @@ def focus_target(description, state_id=None, event_id=None):
     return {"focusEventId": event_id, "stateId": state_id}
 
 
-def launch(resources, focus, serial):
-    # This endpoint is on the lab host. Never use the phone's regular myBMW ports.
-    with urllib.request.urlopen("http://127.0.0.1:38304/api/state", timeout=5) as response:
-        state = json.load(response)
-    if not isinstance(state, dict) or not {"navigation", "media"} <= state.keys():
-        raise ValueError("Expected local iDriveSim state on port 38304")
+def launch(resources, focus, serial, *, f20=False):
+    if not f20:
+        with urllib.request.urlopen("http://127.0.0.1:38304/api/state", timeout=5) as response:
+            state = json.load(response)
+        if not isinstance(state, dict) or not {"navigation", "media"} <= state.keys():
+            raise ValueError("Expected local iDriveSim state on port 38304")
     adb = ["adb"] + (["-s", serial] if serial else [])
 
     def run(*args, data=None):
@@ -68,15 +68,28 @@ def launch(resources, focus, serial):
 
     private = ("shell", "-T", "run-as", PACKAGE)
     run(*private, "mkdir", "-p", STAGE)
+    run(*private, "rm", "-f", f"{STAGE}/launch", f"{STAGE}/launch-f20")
     mappings = subprocess.check_output([*adb, "reverse", "--list"], text=True)
-    if not any(line.split()[-2:] == [PORT, "tcp:4004"] for line in mappings.splitlines()):
+    routes = [line.split()[-2:] for line in mappings.splitlines() if len(line.split()) >= 2]
+    if f20:
+        if any(device in {f"tcp:{p}" for p in range(4004, 4009)} for device, _ in routes):
+            raise ValueError("adb reverse on a myBMW port (4004–4008); disconnect the lab route first")
+    elif [PORT, "tcp:4004"] not in routes:
         run("reverse", "--no-rebind", PORT, "tcp:4004")
     for name in ("DESCRIPTION", "TEXTDB", "IMAGEDB"):
         run(*private, "dd", f"of={STAGE}/{name}", data=resources[name])
     run(*private, "dd", f"of={STAGE}/focus.json", data=json.dumps(focus).encode())
-    run(*private, "touch", f"{STAGE}/launch")
-    run("shell", "am", "start", "-S", "-n", f"{PACKAGE}/.MainActivity")
-    print("Basic → Menü → Multimedia-Referenz (Experiment) → Menüeintrag anmelden")
+    marker = f"{STAGE}/launch-f20" if f20 else f"{STAGE}/launch"
+    run(*private, "touch", marker)
+    try:
+        run("shell", "am", "start", "-S", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    except subprocess.CalledProcessError:
+        run(*private, "rm", "-f", marker)
+        raise
+    if f20:
+        print("F20-Feldtest · Nur im Stand, AAIdrive getrennt. Menü → Profil wählen → einmal anmelden.")
+    else:
+        print("Basic → Menü → Multimedia-Referenz (Experiment) → Menüeintrag anmelden")
 
 
 def main():
@@ -85,13 +98,14 @@ def main():
     parser.add_argument("--state-id", type=int)
     parser.add_argument("--focus-id", type=int)
     parser.add_argument("--serial", default=os.environ.get("ADB_SERIAL"))
+    parser.add_argument("--f20", action="store_true", help="Parked vehicle, authorized files only; normal myBMW route, manual confirmation")
     parser.add_argument("--check", action="store_true", help="Validate locally without contacting adb or iDriveSim")
     args = parser.parse_args()
     try:
         resources = load_bundle(args.directory, json.loads(INVENTORY.read_text()))
         focus = focus_target(resources["DESCRIPTION"], args.state_id, args.focus_id)
         if not args.check:
-            launch(resources, focus, args.serial)
+            launch(resources, focus, args.serial, f20=args.f20)
     except (OSError, ValueError, ET.ParseError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"Multimedia reference: {exc}\n")
 

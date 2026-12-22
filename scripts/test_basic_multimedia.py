@@ -3,6 +3,7 @@ import io
 import json
 from pathlib import Path
 import runpy
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -49,11 +50,44 @@ class BasicMultimediaTest(unittest.TestCase):
         helper["launch"](files, {"focusEventId": 4, "stateId": 82}, "lab")
         commands = [call.args[0] for call in run.call_args_list]
         self.assertTrue(all(cmd[:3] == ["adb", "-s", "lab"] for cmd in commands))
-        self.assertEqual(["reverse", "--no-rebind", "tcp:43804", "tcp:4004"], commands[1][3:])
-        self.assertEqual([XML, b"text", b"images"], [call.kwargs["input"] for call in run.call_args_list[2:5]])
+        self.assertEqual(["reverse", "--no-rebind", "tcp:43804", "tcp:4004"], commands[2][3:])
+        self.assertEqual([XML, b"text", b"images"], [call.kwargs["input"] for call in run.call_args_list[3:6]])
         self.assertEqual("of=cache/rhmi-reference/focus.json", commands[-3][-1])
         self.assertEqual(["touch", "cache/rhmi-reference/launch"], commands[-2][-2:])
         self.assertEqual("lab.idrive.basic/.MainActivity", commands[-1][-1])
+
+    @patch("urllib.request.urlopen")
+    @patch("subprocess.check_output", return_value="UsbFfs tcp:43804 tcp:4004\n")
+    @patch("subprocess.run")
+    def test_field_launch_never_sets_up_simulator(self, run, mappings, state):
+        files = {"DESCRIPTION": XML, "TEXTDB": b"text", "IMAGEDB": b"images"}
+        helper["launch"](files, {"focusEventId": 4, "stateId": 82}, "car", f20=True)
+        state.assert_not_called()
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertTrue(all("reverse" not in cmd for cmd in commands))
+        self.assertEqual(["rm", "-f", "cache/rhmi-reference/launch", "cache/rhmi-reference/launch-f20"], commands[1][-4:])
+        self.assertEqual("of=cache/rhmi-reference/focus.json", commands[-3][-1])
+        self.assertEqual(["touch", "cache/rhmi-reference/launch-f20"], commands[-2][-2:])
+        self.assertEqual("lab.idrive.basic/.MainActivity", commands[-1][-1])
+
+        run.reset_mock()
+        mappings.return_value = "UsbFfs tcp:4004 tcp:4004\n"
+        with self.assertRaisesRegex(ValueError, "myBMW port"):
+            helper["launch"](files, {}, "car", f20=True)
+        self.assertFalse(any("touch" in call.args[0] for call in run.call_args_list))
+
+    @patch("subprocess.check_output", return_value="")
+    @patch("subprocess.run")
+    def test_failed_start_disarms_field_marker(self, run, mappings):
+        def fail_start(cmd, **kwargs):
+            if "start" in cmd:
+                raise subprocess.CalledProcessError(1, cmd)
+
+        run.side_effect = fail_start
+        files = {"DESCRIPTION": XML, "TEXTDB": b"text", "IMAGEDB": b"images"}
+        with self.assertRaises(subprocess.CalledProcessError):
+            helper["launch"](files, {}, "car", f20=True)
+        self.assertEqual(["rm", "-f", "cache/rhmi-reference/launch-f20"], run.call_args.args[0][-3:])
 
 
 if __name__ == "__main__":
