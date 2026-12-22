@@ -15,14 +15,15 @@ object BasicRhmiCatalog {
     const val PROFILE_AM_ONLY = "am-only"
     const val PROFILE_MINIMAL = "basic-minimal"
     const val PROFILE_VEHICLE = "basic-vehicle"
+    const val PROFILE_REFERENCE = "multimedia-reference"
     private const val RHMI_DIR = "basic-rhmi"
     /** Built-in ids must not be overwritten by SFTP sync. */
-    val PROTECTED_BUILTIN_IDS = setOf(PROFILE_AM_ONLY, PROFILE_MINIMAL, PROFILE_VEHICLE)
+    val PROTECTED_BUILTIN_IDS = setOf(PROFILE_AM_ONLY, PROFILE_MINIMAL, PROFILE_VEHICLE, PROFILE_REFERENCE)
     const val MAX_RESOURCE_BYTES = 512 * 1024
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val synced = loadSyncedProfiles(context)
-        val builtins = listOf(
+        val builtins = listOfNotNull(
             profileAmOnly(),
             profileMinimal(context),
             assetProfile(
@@ -32,6 +33,7 @@ object BasicRhmiCatalog {
                 "rhmi_basic_vehicle_description.xml",
                 BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = context.getString(R.string.menu_vehicle_refresh)),
             ),
+            (context.applicationContext as BasicApplication).multimediaReference,
         )
         val byId = linkedMapOf<String, RhmiMenuProfile>()
         for (profile in builtins + synced) {
