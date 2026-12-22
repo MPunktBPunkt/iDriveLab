@@ -10,6 +10,7 @@ import kotlinx.coroutines.launch
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.RhmiCalls
 import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
@@ -37,6 +38,7 @@ class AmMenuClient(
 ) {
     private var rhmi: RhmiInstallation? = null
     private var rhmiStepHooks: RhmiStepHooks? = null
+    private var setResourceSentAtMs: Long? = null
 
     private data class RhmiStepHooks(
         val onOutbound: () -> Unit,
@@ -86,6 +88,10 @@ class AmMenuClient(
         val rhmiWire = item.name.startsWith("rhmi_") || item.name.startsWith("_result_rhmi_")
         if (rhmiWire) {
             logIncoming(item)
+            if (item.name == "rhmi_onActionEvent") {
+                ackAction(item)
+                return
+            }
             driveRhmi(item)
             return
         }
@@ -132,6 +138,24 @@ class AmMenuClient(
             val detail = item.logDetail()
             send(HuMenuEvent.RhmiResourceCheck(clock(), type, outcome, detail))
         }
+        if (item.name == "_result_rhmi_setResource") {
+            val started = setResourceSentAtMs
+            val elapsed = if (started == null) 0L else (clock() - started).coerceAtLeast(0L)
+            val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
+            val outcome = if (exception == null) "OK" else "HU_EXCEPTION"
+            ConnectionDiagLog.event(
+                "rhmi",
+                "set_result",
+                mapOf(
+                    "outcome" to outcome,
+                    "elapsedMs" to elapsed.toString(),
+                    "exceptionText" to exception.orEmpty().take(120),
+                    "resultKind" to item.semantic["resultKind"].orEmpty(),
+                ),
+            )
+            send(HuMenuEvent.RhmiSetResult(clock(), elapsed, exception))
+            setResourceSentAtMs = null
+        }
         installation.failure?.takeIf { it != hadFailure }?.let { reason ->
             ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to reason.take(120)))
             send(HuMenuEvent.RhmiFailed(clock(), reason))
@@ -153,12 +177,27 @@ class AmMenuClient(
         val handle = installation.handle ?: return
         val behavior = openBehavior ?: return
         for (frame in rhmiOpenOnPressFrames(session, handle, behavior, encoding)) {
-            if (!session.send(frame)) {
-                send(HuMenuEvent.RhmiFailed(clock(), "not_sent"))
+            if (!session.send(frame.bytes)) {
+                ConnectionDiagLog.event("rhmi", "open_failed", mapOf("step" to frame.operation, "reason" to "not_sent"))
+                send(HuMenuEvent.Incoming(clock(), frame.operation, "not_sent", "not_sent"))
                 return
             }
-            send(HuMenuEvent.RhmiStep(clock(), "open_on_press"))
+            ConnectionDiagLog.event("rhmi", "open", mapOf("step" to frame.operation))
+            send(HuMenuEvent.RhmiStep(clock(), frame.operation))
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {
+        val installation = rhmi?.takeIf { it.ready } ?: return
+        val handle = installation.handle ?: return
+        val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
+        val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success = true, encoding)
+        if (!session.send(frame)) {
+            ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
+            return
+        }
+        ConnectionDiagLog.event("rhmi", "action", mapOf("actionId" to actionId.toString()))
+        send(HuMenuEvent.RhmiStep(clock(), "rhmi_ackActionEvent"))
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.registerSteps(): Boolean {
@@ -213,6 +252,9 @@ class AmMenuClient(
         frame: ByteArray,
     ) {
         if (session.send(frame)) {
+            if (installation.operation.startsWith("rhmi_setResource")) {
+                setResourceSentAtMs = clock()
+            }
             send(HuMenuEvent.RhmiStep(clock(), installation.operation))
             rhmiStepHooks?.onOutbound?.invoke()
             if (installation.ready || installation.failure != null) {

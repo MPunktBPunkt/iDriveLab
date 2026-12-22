@@ -2,6 +2,21 @@
 
 Zeitschätzungen sind **grober Aufwand**, keine Termine. Jede Phase soll mergebar sein; iDriveLab bleibt auf `main` nutzbar.
 
+## Basic RHMI und CDS (Stand 2026-12-22)
+
+Die verbindliche Schrittfolge steht in [RHMI-PLAN-032.md](RHMI-PLAN-032.md). Kurz:
+
+| Version | Ziel | Blockiert durch Fahrzeugfreigabe? |
+|---------|------|-----------------------------------|
+| 0.2.4 | Protokoll, Profile, F20-`checkResource` | nein, Messung erledigt |
+| 0.2.5 | Bedienbare RHMI-Minimalanwendung im Simulator | nein |
+| 0.2.6 | Live-CDS im RHMI-Layout | nein |
+| 0.2.7 | Navigation | nein |
+| 0.2.8 | Simulatorparität, `known-divergent` | nein |
+| 0.3.0 | Fahrzeugkalibrierung mit neuer Evidenz | ja, eigener Strang |
+
+W0 und der CDS-Corpus laufen parallel.
+
 ## Phase 0 — Planung (jetzt)
 
 - [x] Ist-Analyse Wiederverwendbarkeit ([CONNECTION-REUSE.md](CONNECTION-REUSE.md))

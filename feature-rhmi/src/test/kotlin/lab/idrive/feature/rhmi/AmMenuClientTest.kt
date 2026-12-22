@@ -13,6 +13,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.runtime.CallResult
 import lab.idrive.runtime.EtchSession
@@ -84,6 +85,107 @@ class AmMenuClientTest {
     }
 
     @Test
+    fun `setResource rejection records latency and a later press sends trigger and setData`() = runBlocking {
+        var now = 1_000L
+        val session = FakeSession(replies = mapOf("_result_am_create" to mapOf("result" to "1")))
+        val profile = RhmiMenuProfile(
+            id = "basic-minimal",
+            title = "Basic minimal",
+            version = "1",
+            mode = RhmiMenuMode.RHMI_MINIMAL,
+            resources = mapOf(RhmiResourceType.DESCRIPTION to byteArrayOf(1, 2, 3)),
+            openBehavior = BasicRhmiMinimal.OPEN_BEHAVIOR,
+        )
+        val events = withTimeout(5_000) {
+            coroutineScope {
+                val result = async(start = CoroutineStart.UNDISPATCHED) {
+                    AmMenuClient(
+                        session,
+                        AmAppSpec.BASIC,
+                        timeoutMs = 400,
+                        clock = { now },
+                        menuProfile = profile,
+                    ).register().toList()
+                }
+                session.calls.first { it == 3 }
+                session.awaitFrames(4)
+                session.emit("_result_rhmi_create", mapOf("result" to "21", "resultKind" to "INT"))
+                session.awaitFrames(5)
+                session.emit(
+                    "_result_rhmi_checkResource",
+                    mapOf("result" to "false", "resultKind" to "BOOL"),
+                )
+                session.awaitFrames(6)
+                now = 1_056L
+                session.emit(
+                    "_result_rhmi_setResource",
+                    mapOf("exceptionText" to "setResource failed.", "resultKind" to "MALFORMED"),
+                )
+                session.idle()
+                session.close()
+                result.await()
+            }
+        }
+        val rejected = events.filterIsInstance<HuMenuEvent.RhmiSetResult>().single()
+        assertEquals(56L, rejected.elapsedMs)
+        assertEquals("setResource failed.", rejected.exceptionText)
+        assertTrue(events.any { it is HuMenuEvent.RhmiFailed })
+    }
+
+    @Test
+    fun `ready menu answers a press with triggerEvent and setData and acks an action`() = runBlocking {
+        val session = FakeSession(replies = mapOf("_result_am_create" to mapOf("result" to "1")))
+        val profile = RhmiMenuProfile(
+            id = "basic-minimal",
+            title = "Basic minimal",
+            version = "1",
+            mode = RhmiMenuMode.RHMI_MINIMAL,
+            resources = mapOf(RhmiResourceType.DESCRIPTION to byteArrayOf(1, 2, 3)),
+            openBehavior = BasicRhmiMinimal.OPEN_BEHAVIOR,
+        )
+        val events = withTimeout(5_000) {
+            coroutineScope {
+                val result = async(start = CoroutineStart.UNDISPATCHED) {
+                    AmMenuClient(
+                        session,
+                        AmAppSpec.BASIC,
+                        timeoutMs = 400,
+                        clock = { 0 },
+                        menuProfile = profile,
+                    ).register().toList()
+                }
+                session.calls.first { it == 3 }
+                session.awaitFrames(4)
+                session.emit("_result_rhmi_create", mapOf("result" to "21"))
+                session.awaitFrames(5)
+                session.emit("_result_rhmi_checkResource", mapOf("result" to "false", "resultKind" to "BOOL"))
+                session.awaitFrames(6)
+                session.emit("_result_rhmi_setResource", emptyMap())
+                session.awaitFrames(7)
+                session.emit("_result_rhmi_initialize", emptyMap())
+                session.awaitFrames(8)
+                session.emit("_result_rhmi_addHmiEventHandler", emptyMap())
+                session.awaitFrames(9)
+                session.emit("_result_rhmi_addActionEventHandler", emptyMap())
+                session.idle()
+                session.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
+                session.awaitFrames(11)
+                session.emit("rhmi_onActionEvent", mapOf("actionId" to "100"))
+                session.awaitFrames(12)
+                session.idle()
+                session.close()
+                result.await()
+            }
+        }
+        val steps = events.filterIsInstance<HuMenuEvent.RhmiStep>().map { it.operation }
+        assertTrue(steps.contains("rhmi_triggerEvent"))
+        assertTrue(steps.contains("rhmi_setData"))
+        assertTrue(steps.contains("rhmi_ackActionEvent"))
+        assertTrue(events.any { it is HuMenuEvent.RhmiReady })
+        assertTrue(events.none { it is HuMenuEvent.RhmiFailed })
+    }
+
+    @Test
     fun `missing handle is a failure`() = runBlocking {
         val session = FakeSession(replies = mapOf("_result_am_create" to mapOf("exceptionText" to "")))
         val events = run(session) { session.calls.first { it == 1 } }
@@ -144,6 +246,12 @@ class AmMenuClientTest {
         override suspend fun awaitClosed() = closed.await()
 
         suspend fun idle() = kotlinx.coroutines.delay(50)
+
+        suspend fun awaitFrames(count: Int) {
+            withTimeout(2_000) {
+                while (frames.size < count) kotlinx.coroutines.delay(10)
+            }
+        }
 
         fun close() = closed.complete(Unit)
 

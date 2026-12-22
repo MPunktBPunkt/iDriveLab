@@ -22,5 +22,5 @@ object BasicRhmiMinimal {
         session: EtchSession,
         rhmiHandle: Int,
         encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
-    ): List<ByteArray> = rhmiOpenOnPressFrames(session, rhmiHandle, OPEN_BEHAVIOR, encoding)
+    ): List<ByteArray> = rhmiOpenOnPressFrames(session, rhmiHandle, OPEN_BEHAVIOR, encoding).map { it.bytes }
 }

@@ -33,6 +33,8 @@ data class BasicMenuHuSnapshot(
     val rhmiPhase: String = "",
     val rhmiHandle: Int? = null,
     val lastCheckResource: String = "",
+    val setResourceOutcome: String = "",
+    val setResourceElapsedMs: Long? = null,
     val vehicleRelease: String = "ungeklärt",
     val rhmiSteps: List<BasicMenuRhmiStep> = emptyList(),
     val pressCount: Int = 0,

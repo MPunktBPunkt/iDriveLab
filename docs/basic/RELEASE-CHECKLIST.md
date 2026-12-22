@@ -34,6 +34,8 @@ RHMI Stufe 2 auf dem **Simulator** (nicht F20 — dort weiterhin Digest-Blocker)
 ```
 
 Erwartung im **lab**-Profil: `ConnectionDiag` **`rhmi/ready`** nach `basic-minimal` anmelden.
+0.2.5 ist erst abgenommen, wenn zusätzlich Menütipp, `rhmi_triggerEvent`, `rhmi_setData`
+und eine sichtbare Änderung auf der simulierten HU belegt sind.
 
 ## F20 (feldrelevante 0.2.x)
 

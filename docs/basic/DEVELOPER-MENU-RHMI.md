@@ -29,9 +29,10 @@ Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelde
 
 ### RHMI-Öffnen nach Tipp
 
-Wenn RHMI **ready** ist, sendet `AmMenuClient` `rhmi_triggerEvent` und `rhmi_setDataString`
-gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
-`BasicRhmiMinimal` / Asset-XML).
+Wenn RHMI **ready** ist, sendet `AmMenuClient` `rhmi_triggerEvent` und `rhmi_setData`
+als eigene Log-Schritte gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
+`BasicRhmiMinimal` / Asset-XML). `rhmi_onActionEvent` wird mit `rhmi_ackActionEvent`
+bestätigt. Ein Fehler danach beendet die AM-Anmeldung nicht.
 
 ### Protokoll & Diagnose
 

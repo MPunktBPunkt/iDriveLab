@@ -1,19 +1,32 @@
 # RHMI-Evidenztabelle (Basic)
 
 Fortlaufende Aussagen — **nicht** normativ. Architektur: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md).
+Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 
 | ID | Aussage | Status | Quelle | Nächster Messpunkt |
 |----|---------|--------|--------|---------------------|
 | E1 | Basic erreicht AUTHENTICATED am F20 | **FIELD** | lab-results-20261217, 0.2.1 | — |
-| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | 0.2.1, **Regression 0.2.3** `am-only` | [lab-results-20261221-f20-basic-0.2.3-am-only.md](../lab-results/lab-results-20261221-f20-basic-0.2.3-am-only.md) |
+| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | 0.2.1, Regression 0.2.3 und 0.2.4 `am-only` | [lab-results-20261222-f20-basic-0.2.4-checkresource.md](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
 | E2a | Tab-Kopieren: `_result_am_create` mit `resultKind=INT` | **FIELD** | 0.2.3/0.2.4 `am-only` | — |
-| E2b | Basic-Diagnose-JSON deckt AM (`create`/`handle`/`registered`/`app_event`), kein Wire-Journal | **FIELD** | status-20261221-202155Z, 202446Z | Tagesauswertung 21.12. |
-| E3 | `rhmi_create` liefert Handle (z. B. 21) | **FIELD** | lab-results-20261221 0.2.2 | 0.2.3 Log |
-| E4 | `_result_rhmi_checkResource` mit dekodiertem `result` + `resultKind` im Tab-Kopieren | **FIELD** | F20 **0.2.4** `basic-minimal` — [lab-results-20261222-f20-basic-0.2.4-checkresource.md](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md) | Pfad **CACHED** am F20 (nach Whitelist) |
-| E5 | Etch-Boolean/INT für `checkResource`-`result` dekodierbar | **FIELD** | 0.2.4 F20 `resultKind=BOOL` + Unit-Tests | — |
-| E6 | `setResource failed.` nur bei Cache-**MISS** + fehlendem Digest (nicht wegen blindem `checkResource`) | **FIELD** (MISS-Pfad) | 0.2.4: MISS → `setResource` failed; kein `initialize` | CACHED-Pfad ohne `setResource` nach erfolgreichem Upload |
-| E7 | Eigene DESCRIPTION SHA ∈ SAS.Digests.* für Basic | **DESK NO** | W0: Minimal-SHA **7a68e6b…** ∉ Roh-`sas-app.p7b` | Freigegebenes P7B + `rhmi-authorized/` |
-| E8 | Basic `basic-minimal` → `rhmi/ready` auf iDriveSim (lab), nicht F20 | **FIELD (7T)** | [lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | Menütipp → `rhmi_triggerEvent` am Sim |
-| E9 | Handle 21 = zufällige Sequenz, nicht semantisch Calendar-B3 | **DESK** | Review | — |
+| E2b | Basic-Diagnose-JSON deckt AM, kein Wire-Journal | **FIELD** | status-20261221-202155Z, 202446Z | — |
+| E3 | `rhmi_create` liefert Handle (z. B. 21) | **FIELD** | 0.2.2 und 0.2.4 | — |
+| E4 | `_result_rhmi_checkResource` mit dekodiertem `result` + `resultKind` | **FIELD** | F20 0.2.4: `result=false`, `resultKind=BOOL` | Pfad **CACHED** am F20 erst nach erfolgreichem Upload |
+| E5 | Etch-Boolean für `checkResource`-`result` | **FIELD** | 0.2.4 F20 | — |
+| E6 | Beobachteter Pfad: MISS → `setResource` → `setResource failed.` → kein `initialize` | **FIELD** | 0.2.4, 22.12. | CACHED-Pfad ohne `setResource` |
+| E6a | Antwort auf `rhmi_setResource` nach 56 ms | **MEASURED** | 08:20:40.488 → 08:20:40.544 | Weitere Läufe mit `elapsedMs` |
+| E6b | Kurze Latenz spricht für eine frühe Policy-Entscheidung | **INFERENCE** | E6a | Nicht als Beweis werten |
+| E6c | Ob CMS/ASN.1/Digest vollständig geprüft wurden | **UNKNOWN** | HU-Implementierung unbekannt | W0 + autorisiertes Referenzpaket |
+| E6d | Ursache der Ablehnung ist eine fehlende oder unpassende Autorisierung | **HYPOTHESIS** | E6, W0 noch unlesbar | Digest ist nur eine Unterhypothese |
+| E7 | Eigene DESCRIPTION-SHA in `SAS.Digests.*` | **UNREADABLE** | W0 fand im Roh-`sas-app.p7b` keine auswertbare Digest-Liste; das alte `NO` war kein `NO_MATCH` | Repariertes Tool, lokales Session-P7B |
+| E8 | `basic-minimal` → `rhmi/ready` auf iDriveSim Lab-Profil | **SIM** | [7T 22.12.](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | E10–E13 |
+| E9 | Handle 21 ist eine Sequenz, keine fachliche Calendar-ID | **DESK** | Review | — |
+| E10 | Menütipp nach `ready` löst `rhmi_triggerEvent` aus | **OPEN** | Client sendet den Schritt; Sim-Nachweis fehlt | 0.2.5 |
+| E11 | `rhmi_setData` ändert das HU-Modell | **OPEN** | — | 0.2.5 |
+| E12 | Eigenes Layout wird sichtbar dargestellt | **OPEN** | — | 0.2.5, Screenshot |
+| E13 | Aktion auf der HU wird empfangen und bestätigt | **OPEN** | — | 0.2.5 |
+| E14 | Live-CDS-Wert erscheint im RHMI-Layout | **OPEN** | — | 0.2.6 |
+| E15 | Wiederanmeldung und Cache-Hit reproduzierbar | **OPEN** | Sim-Paritätstest prüft den zweiten `checkResource` nur im Stub | 0.2.8 |
 
-**Formulierung für Produkt/UI:** „Fahrzeugfreigabe: **ungeklärt**“ — SHA-256 ≠ Freigabe.
+`resultKind=MALFORMED` auf `_result_rhmi_setResource` heißt: das Feld `result` war kein BOOL/INT. Die HU hat die Anfrage beantwortet. Die Ablehnung steht in `exceptionText`.
+
+**Produkt/UI:** „Fahrzeugfreigabe: **ungeklärt**“ — SHA-256 allein ist keine Freigabe.

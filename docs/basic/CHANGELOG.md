@@ -3,11 +3,16 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
-## Unreleased (0.2.5 tooling)
+## 0.2.5
 
-- **Feld 22.12.:** [checkResource F20](lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); [RHMI-EVIDENCE](RHMI-EVIDENCE.md) E4/E6/E8.
-- **7T+Sim 22.12.:** [RHMI `rhmi/ready`](lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) mit automatisiertem `lab-basic-idrivesim-rhmi-menu.sh`.
-- **Dist:** `sync-basic-rhmi-dist.sh`, an `publishBasicDist` gekoppelt.
+Version **0.2.5** / `versionCode` 47. Abnahme der sichtbaren HU-Interaktion steht noch aus.
+
+- **Roadmap:** [RHMI-PLAN-032.md](RHMI-PLAN-032.md) trennt Simulator-Funktion, Fahrzeugfreigabe und Simulationsparität. 0.2.5 zielt auf E10–E13, nicht nur auf `rhmi/ready`.
+- **Evidenz:** E6 bleibt der gemessene MISS-Pfad. 56 ms sind `MEASURED`. Die Ursache bleibt Hypothese. E7 ist `UNREADABLE`, nicht `NO`.
+- **W0:** `tools/rhmi-digest-matrix.py` meldet `MATCH` / `NO_MATCH` / `UNREADABLE` / `NOT_AVAILABLE`.
+- **Menü:** `triggerEvent` und `setData` erscheinen als eigene Schritte. `rhmi_onActionEvent` wird mit `rhmi_ackActionEvent` bestätigt. Ablehnungen tragen `elapsedMs`.
+- **Feld 22.12.:** [checkResource F20](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md).
+- **7T+Sim 22.12.:** [RHMI `rhmi/ready`](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md).
 
 ## 0.2.4
 

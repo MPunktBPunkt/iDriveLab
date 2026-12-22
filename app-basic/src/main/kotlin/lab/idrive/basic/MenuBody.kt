@@ -446,6 +446,9 @@ internal fun menuLogText(state: HuMenuState): String = buildString {
     appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
     appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
     appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())
+    state.lastSetResourceElapsedMs?.let { elapsed ->
+        appendLine("setResource outcome=${state.lastSetResourceOutcome.orEmpty()} elapsedMs=$elapsed")
+    }
     val steps = state.rhmiInstallSteps()
     if (steps.isNotEmpty()) {
         appendLine("rhmi-steps:")
