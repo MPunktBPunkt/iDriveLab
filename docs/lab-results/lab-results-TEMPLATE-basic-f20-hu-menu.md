@@ -9,15 +9,20 @@
 
 ## Ausgangslage
 
-Nur geparkt, je Profil eine frische Verbindung. [Ablauf 0.2.6.2](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest).
-Nicht erreichte Schritte als „–“ markieren. Vor dem Neuverbinden den Export sichern.
+Nur geparkt, je Profil eine frische Verbindung. [Ablauf 0.2.6.3](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest).
+Nicht erreichte Schritte als „–“ markieren. Versuch bewerten, kommentieren und ggf. über
+**Senden** als Einzelbericht nach `idrive-lab/inbox/basic-menu/` übertragen.
 
 | Lauf / Uhrzeit | Profil | AM / RHMI Handle | check / set je Ressource | initialize / ready | Tipp / sichtbares Ergebnis | Export / Foto |
 |---|---|---|---|---|---|---|
 | A | am-only | | – | – | | |
-| B | multimedia-reference | | | | | |
-| C | basic-vehicle | | | | | |
-| D (optional) | basic-minimal | | | | | |
+| B | am-custom-icon | | – | – | | |
+| C | am-alternative-category | | – | – | | |
+| D | basic-minimal | | | | | |
+| E | basic-static | | | | | |
+| F (nur bei D ready) | basic-focus-only | | | | | |
+| G | basic-vehicle | | | | | |
+| H | multimedia-reference | | | | | |
 
 Ab hier pro Lauf kopieren. **Profil / Lauf:** …
 
@@ -27,7 +32,7 @@ Ab hier pro Lauf kopieren. **Profil / Lauf:** …
 |---------|-----------------|-----------|-------------|
 | Basic **AUTHENTICATED**, Tab „Menü“ | | Button aktiv | |
 | **Menüeintrag anmelden** | | Chips create → addAppEventHandler → registerApp grün, Handle angezeigt | Handle: |
-| HU: Medienliste öffnen | | Eintrag „iDrive Basic“ (Kategorie Multimedia) | sichtbar? Position/Icon: |
+| HU: Eintrag suchen | | „iDrive Basic“ unter Multimedia bzw. bei C Fahrzeuginfo prüfen | sichtbar? Position/Icon: |
 | Eintrag antippen | | Zähler +1, `am_onAppEvent` im Protokoll | Verzögerung: |
 | Reaktion HU nach dem Tipp | | Ladekreis / sichtbare Ansicht, ggf. Vergleich der fünf Werte | |
 | Nur `basic-vehicle` bei sichtbarer Ansicht | | Aktualisieren | |
