@@ -3,6 +3,18 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.3
+
+`versionCode` 51. [Acht Testprofile](DEVELOPER-MENU-RHMI.md#f20-feldtest) für F20 und
+iDriveSim: zusätzlich eigenes AM-Icon, Kategorie Fahrzeuginfo, statische Anzeige und Fokus
+ohne `setData`. Sieben Profile auch ohne Referenzdateien (`--without-reference`).
+
+- Debug-Menü: lokaler Verlauf je Anmeldung, Schrittdauer und Ergebnis pro Ressource,
+  Bewertung, Kommentar und [SFTP-Einzelversand](DEVELOPER-MENU-RHMI.md#senden-im-menü).
+  Neue Verbindung für das nächste Profil ohne App-Neustart.
+- JSON-Gesamtexport und [Simulatorvergleich](DEVELOPER-MENU-RHMI.md#vergleich-mit-idrivesim).
+  Fahrzeugabnahme offen.
+
 ## 0.2.6.2
 
 `versionCode` 50. [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) per

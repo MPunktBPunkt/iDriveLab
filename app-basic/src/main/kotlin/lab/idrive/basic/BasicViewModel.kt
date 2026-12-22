@@ -160,14 +160,15 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun bind(context: Context) {
         if (boundContext != null) return
         expertMode.value = BasicPrefs.expertMode(context)
+        val app = context.applicationContext as BasicApplication
         menuProfileId.value =
-            when ((context.applicationContext as BasicApplication).menuLaunch) {
-                MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
-                MenuLaunch.SIMULATOR -> BasicRhmiCatalog.PROFILE_REFERENCE
-                MenuLaunch.F20 -> BasicRhmiCatalog.PROFILE_AM_ONLY
+            when {
+                app.menuLaunch == MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
+                app.menuLaunch == MenuLaunch.SIMULATOR && app.multimediaReference?.canRegister() == true ->
+                    BasicRhmiCatalog.PROFILE_REFERENCE
+                else -> BasicRhmiCatalog.PROFILE_AM_ONLY
             }
         refreshMenuProfiles(context)
-        val app = context.applicationContext
         if (app.bindService(Intent(app, CarService::class.java), this, Context.BIND_AUTO_CREATE)) {
             boundContext = app
         } else {
@@ -231,7 +232,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         if (service != null) {
             // A foreground service can outlive the activity and its profile selection.
             val current = service.menu.value
-            if ((service.application as BasicApplication).menuLaunch == MenuLaunch.F20 && !current.sessionLost) {
+            if ((service.application as BasicApplication).menuLaunch != MenuLaunch.NORMAL && !current.sessionLost) {
                 current.menuProfileId?.let { menuProfileId.value = it }
             }
             subscription = viewModelScope.launch {

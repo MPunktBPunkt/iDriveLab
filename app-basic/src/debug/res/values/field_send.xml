@@ -1,0 +1,10 @@
+<resources>
+    <string name="field_comment">Kommentar zu Versuch #%1$d</string>
+    <string name="field_comment_example">z. B. gelber Ladekreis, HU schaltet ab …</string>
+    <string name="field_send_hint">Nur diesen Versuch mit Messwerten, Bewertung und Kommentar per SFTP senden. Keine persönlichen Daten eintragen.</string>
+    <string name="field_send">Senden · Versuch #%1$d</string>
+    <string name="field_sending">Sende Versuch #%1$d …</string>
+    <string name="field_sent">Versuch #%1$d: Gesendet · idrive-lab/inbox/basic-menu</string>
+    <string name="field_missing_target">Versuch #%1$d: Nicht gesendet. Bitte in den Einstellungen SSH-Ziel und Passwort speichern.</string>
+    <string name="field_send_failed">Versuch #%1$d: Nicht gesendet. VPN, SFTP-Zugang und Schreibrechte prüfen. Der Verlauf bleibt erhalten.</string>
+</resources>

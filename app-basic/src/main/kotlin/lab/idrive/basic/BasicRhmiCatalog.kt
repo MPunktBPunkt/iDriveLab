@@ -13,31 +13,49 @@ import java.security.MessageDigest
 
 object BasicRhmiCatalog {
     const val PROFILE_AM_ONLY = "am-only"
+    const val PROFILE_AM_CUSTOM_ICON = "am-custom-icon"
+    const val PROFILE_AM_ALTERNATIVE_CATEGORY = "am-alternative-category"
     const val PROFILE_MINIMAL = "basic-minimal"
+    const val PROFILE_STATIC = "basic-static"
+    const val PROFILE_FOCUS_ONLY = "basic-focus-only"
     const val PROFILE_VEHICLE = "basic-vehicle"
     const val PROFILE_REFERENCE = "multimedia-reference"
     private const val RHMI_DIR = "basic-rhmi"
     /** Built-in ids must not be overwritten by SFTP sync. */
-    val PROTECTED_BUILTIN_IDS = setOf(PROFILE_AM_ONLY, PROFILE_MINIMAL, PROFILE_VEHICLE, PROFILE_REFERENCE)
+    val PROTECTED_BUILTIN_IDS = setOf(
+        PROFILE_AM_ONLY,
+        PROFILE_AM_CUSTOM_ICON,
+        PROFILE_AM_ALTERNATIVE_CATEGORY,
+        PROFILE_MINIMAL,
+        PROFILE_STATIC,
+        PROFILE_FOCUS_ONLY,
+        PROFILE_VEHICLE,
+        PROFILE_REFERENCE,
+    )
     const val MAX_RESOURCE_BYTES = 512 * 1024
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val app = context.applicationContext as BasicApplication
-        val builtins = listOfNotNull(
-            profileAmOnly(),
-            profileMinimal(context),
-            assetProfile(
-                context,
-                PROFILE_VEHICLE,
-                context.getString(R.string.menu_vehicle_title),
-                "rhmi_basic_vehicle_description.xml",
-                BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = context.getString(R.string.menu_vehicle_refresh)),
-            ),
-            app.multimediaReference,
+        return profilesForLaunch(
+            launch = app.menuLaunch,
+            reference = app.multimediaReference,
+            text = context::getString,
+            description = { filename -> context.assets.open("rhmi/$filename").use { it.readBytes() } },
+            synced = { loadSyncedProfiles(context) },
         )
-        if (app.menuLaunch == MenuLaunch.F20) return builtins
+    }
+
+    internal fun profilesForLaunch(
+        launch: MenuLaunch,
+        reference: RhmiMenuProfile?,
+        text: (Int) -> String,
+        description: (String) -> ByteArray,
+        synced: () -> List<RhmiMenuProfile>,
+    ): List<RhmiMenuProfile> {
+        val builtins = builtinProfiles(launch, reference, text, description)
+        if (launch != MenuLaunch.NORMAL) return builtins
         val byId = linkedMapOf<String, RhmiMenuProfile>()
-        for (profile in builtins + loadSyncedProfiles(context)) {
+        for (profile in builtins + synced()) {
             byId[profile.id] = profile
         }
         return byId.values.toList()
@@ -54,22 +72,66 @@ object BasicRhmiCatalog {
         source = RhmiMenuProfileSource.BUILTIN,
     )
 
-    fun profileMinimal(context: Context): RhmiMenuProfile = assetProfile(
-        context,
-        PROFILE_MINIMAL,
-        "Basic minimal (DESCRIPTION)",
-        "rhmi_basic_minimal_description.xml",
-        BasicRhmiMinimal.OPEN_BEHAVIOR,
-    )
+    private fun builtinProfiles(
+        launch: MenuLaunch,
+        reference: RhmiMenuProfile?,
+        text: (Int) -> String,
+        description: (String) -> ByteArray,
+    ): List<RhmiMenuProfile> = buildList {
+        val experiments = BuildConfig.DEBUG && launch != MenuLaunch.NORMAL
+        val am = profileAmOnly()
+        add(am)
+        if (experiments) {
+            add(am.copy(id = PROFILE_AM_CUSTOM_ICON, title = text(R.string.menu_custom_icon_title)))
+            add(am.copy(id = PROFILE_AM_ALTERNATIVE_CATEGORY, title = text(R.string.menu_alternative_category_title)))
+        }
+        val minimal = assetProfile(
+            PROFILE_MINIMAL,
+            "Basic minimal (DESCRIPTION)",
+            description("rhmi_basic_minimal_description.xml"),
+            BasicRhmiMinimal.OPEN_BEHAVIOR,
+        )
+        add(minimal)
+        if (experiments) {
+            add(
+                assetProfile(
+                    PROFILE_STATIC,
+                    text(R.string.menu_static_title),
+                    description("rhmi_basic_static_description.xml"),
+                    RhmiOpenBehavior(
+                        focusEventId = 1,
+                        stateId = 2,
+                        labelModelId = 20,
+                        labelText = text(R.string.menu_static_label),
+                    ),
+                ),
+            )
+            // Hold the DESCRIPTION (including its cache digest) constant; omit only setData.
+            add(
+                minimal.copy(
+                    id = PROFILE_FOCUS_ONLY,
+                    title = text(R.string.menu_focus_only_title),
+                    openBehavior = RhmiOpenBehavior(BasicRhmiMinimal.FOCUS_EVENT_ID, BasicRhmiMinimal.STATE_MENU),
+                ),
+            )
+        }
+        add(
+            assetProfile(
+                PROFILE_VEHICLE,
+                text(R.string.menu_vehicle_title),
+                description("rhmi_basic_vehicle_description.xml"),
+                BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_vehicle_refresh)),
+            ),
+        )
+        reference?.let { add(it) }
+    }
 
     private fun assetProfile(
-        context: Context,
         id: String,
         title: String,
-        filename: String,
+        bytes: ByteArray,
         behavior: RhmiOpenBehavior,
     ): RhmiMenuProfile {
-        val bytes = context.assets.open("rhmi/$filename").use { it.readBytes() }
         val sha = sha256Hex(bytes)
         return RhmiMenuProfile(
             id = id,

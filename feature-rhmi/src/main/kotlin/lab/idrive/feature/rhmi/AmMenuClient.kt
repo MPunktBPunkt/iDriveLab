@@ -8,6 +8,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
@@ -38,16 +40,29 @@ class AmMenuClient(
     private val openRhmiOnPress: Boolean = true,
     private val liveModels: RhmiLiveModels? = null,
     private val f20ReferenceConfirmed: Boolean = false,
+    private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
 ) {
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
-    private var rhmiStepHooks: RhmiStepHooks? = null
-    private var setResourceSentAtMs: Long? = null
 
-    private data class RhmiStepHooks(
-        val onOutbound: () -> Unit,
-        val onTerminal: () -> Unit,
-    )
+    // The first write, incoming results, watchdog and close can all run in different coroutines.
+    private val bootstrapLock = Mutex()
+    private var pending: RoundTrip? = null
+
+    private inner class RoundTrip(installation: RhmiInstallation) {
+        val operation = installation.operation.substringBefore('(')
+        val resource = when (operation) {
+            "rhmi_checkResource" -> installation.pendingCheckResourceType
+            "rhmi_setResource" -> installation.lastResourceType
+            else -> null
+        }
+        private val startedMs = monotonicMs()
+        var watchdog: Job? = null
+
+        fun measurement(outcome: String) = HuMenuEvent.RhmiMeasurement(
+            clock(), operation, (monotonicMs() - startedMs).coerceAtLeast(0L), outcome, resource,
+        )
+    }
 
     private val openBehavior: RhmiOpenBehavior? =
         menuProfile?.openBehavior ?: if (rhmiDescription != null) BasicRhmiMinimal.OPEN_BEHAVIOR else null
@@ -66,49 +81,32 @@ class AmMenuClient(
             return@channelFlow
         }
         menuProfile?.let { send(HuMenuEvent.ProfileSelected(clock(), it.id, it.title)) }
-        var rhmiWatchdog: Job? = null
-        fun disarmRhmiWatchdog() {
-            rhmiWatchdog?.cancel()
-            rhmiWatchdog = null
-        }
-        fun armRhmiWatchdog() {
-            disarmRhmiWatchdog()
-            rhmiWatchdog = launch {
-                delay(timeoutMs)
-                val installation = rhmi ?: return@launch
-                if (installation.pendingId != null && !installation.ready && installation.failure == null) {
-                    installation.abort("timeout")
-                    ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to "timeout"))
-                    send(HuMenuEvent.RhmiFailed(clock(), "timeout"))
-                }
-            }
-        }
         val monitor = launch(start = CoroutineStart.UNDISPATCHED) {
             session.incoming.collect { item -> forward(item) }
         }
-        rhmiStepHooks = RhmiStepHooks(
-            onOutbound = { armRhmiWatchdog() },
-            onTerminal = { disarmRhmiWatchdog() },
-        )
         val registered = registerSteps()
         if (registered) ConnectionDiagLog.event("am", "registered", mapOf("app" to spec.appId))
         session.awaitClosed()
+        bootstrapLock.withLock {
+            pending?.let { trip ->
+                trip.watchdog?.cancel()
+                pending = null
+                send(trip.measurement("CLOSED"))
+            }
+        }
         monitor.cancelAndJoin()
         liveJob?.cancelAndJoin()
-        disarmRhmiWatchdog()
-        rhmiStepHooks = null
         send(HuMenuEvent.Closed(clock()))
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.forward(item: StreamItem) {
-        val rhmiWire = item.name.startsWith("rhmi_") || item.name.startsWith("_result_rhmi_")
-        if (rhmiWire) {
+        if (item.name.startsWith("_result_rhmi_")) {
+            bootstrapLock.withLock { driveRhmi(item) }
+            return
+        }
+        if (item.name.startsWith("rhmi_")) {
             logIncoming(item)
-            if (item.name == "rhmi_onActionEvent") {
-                ackAction(item)
-                return
-            }
-            driveRhmi(item)
+            if (item.name == "rhmi_onActionEvent") ackAction(item)
             return
         }
         if (!item.isHuMenuTraffic()) return
@@ -133,14 +131,26 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.driveRhmi(item: StreamItem) {
-        val installation = rhmi ?: return
-        val wasReady = installation.ready
-        val hadFailure = installation.failure
-        val checkType = if (item.name == "_result_rhmi_checkResource") {
-            installation.pendingCheckResourceType
-        } else {
-            null
+        val trip = pending
+        if (trip == null || item.name != "_result_${trip.operation}") {
+            logIncoming(item)
+            return
         }
+        val installation = checkNotNull(rhmi)
+        pending = null
+        trip.watchdog?.cancel()
+        val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
+        val check = if (trip.operation == "rhmi_checkResource") parseRhmiCheckOutcome(item.semantic) else null
+        val outcome = when {
+            check != null -> check.name
+            exception != null -> "HU_EXCEPTION"
+            trip.operation == "rhmi_create" && (item.semantic["result"]?.toIntOrNull() ?: 0) <= 0 -> "NO_HANDLE"
+            else -> "OK"
+        }
+        // Stop before accept advances the resource queue and prepares the next (possibly large) frame.
+        val measurement = trip.measurement(outcome)
+        logIncoming(item)
+        send(measurement)
         val outbound = installation.accept(item.name, item.semantic)
         if (item.name == "_result_rhmi_create") {
             installation.handle?.let { handle ->
@@ -148,43 +158,41 @@ class AmMenuClient(
                 send(HuMenuEvent.RhmiHandle(clock(), handle))
             }
         }
-        if (item.name == "_result_rhmi_checkResource") {
-            val type = checkType ?: installation.lastResourceType ?: RhmiResourceType.DESCRIPTION
-            val outcome = installation.lastCheckFlag ?: parseRhmiCheckOutcome(item.semantic)
-            val detail = item.logDetail()
-            send(HuMenuEvent.RhmiResourceCheck(clock(), type, outcome, detail))
+        if (check != null) {
+            send(HuMenuEvent.RhmiResourceCheck(clock(), checkNotNull(trip.resource), check, item.logDetail()))
         }
         if (item.name == "_result_rhmi_setResource") {
-            val started = setResourceSentAtMs
-            val elapsed = if (started == null) 0L else (clock() - started).coerceAtLeast(0L)
-            val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
-            val outcome = if (exception == null) "OK" else "HU_EXCEPTION"
             ConnectionDiagLog.event(
                 "rhmi",
                 "set_result",
                 mapOf(
                     "outcome" to outcome,
-                    "elapsedMs" to elapsed.toString(),
+                    "elapsedMs" to measurement.elapsedMs.toString(),
                     "exceptionText" to exception.orEmpty().take(120),
                     "resultKind" to item.semantic["resultKind"].orEmpty(),
                 ),
             )
-            send(HuMenuEvent.RhmiSetResult(clock(), elapsed, exception))
-            setResourceSentAtMs = null
+            send(HuMenuEvent.RhmiSetResult(measurement.atMs, measurement.elapsedMs, exception))
         }
-        installation.failure?.takeIf { it != hadFailure }?.let { reason ->
+        installation.failure?.let { reason ->
             ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to reason.take(120)))
             send(HuMenuEvent.RhmiFailed(clock(), reason))
         }
-        if (!wasReady && installation.ready) {
+        if (installation.ready) {
             ConnectionDiagLog.event("rhmi", "ready", mapOf("app" to rhmiMeta.appId))
             send(HuMenuEvent.RhmiReady(clock()))
         }
         if (outbound != null) {
             sendRhmiFrame(installation, outbound)
-        } else if (installation.ready || installation.failure != null) {
-            rhmiStepHooks?.onTerminal?.invoke()
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendRuntime(operation: String, frame: ByteArray): Boolean {
+        val start = monotonicMs()
+        val sent = session.send(frame)
+        val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
+        send(HuMenuEvent.RhmiMeasurement(clock(), operation, elapsed, if (sent) "SENT" else "NOT_SENT"))
+        return sent
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.respondRhmiOnPress() {
@@ -195,7 +203,7 @@ class AmMenuClient(
         liveJob?.cancelAndJoin()
         liveJob = null
         for (frame in rhmiOpenOnPressFrames(session, handle, behavior, encoding)) {
-            if (!session.send(frame.bytes)) {
+            if (!sendRuntime(frame.operation, frame.bytes)) {
                 ConnectionDiagLog.event("rhmi", "open_failed", mapOf("step" to frame.operation, "reason" to "not_sent"))
                 send(HuMenuEvent.Incoming(clock(), frame.operation, "not_sent", "not_sent"))
                 return
@@ -209,7 +217,7 @@ class AmMenuClient(
     private fun ProducerScope<HuMenuEvent>.startLiveModels(handle: Int) {
         val models = liveModels ?: return
         liveJob = launch {
-            models.publish(session, handle, encoding) { modelId ->
+            models.publish(session, handle, encoding, sendFrame = { sendRuntime("rhmi_setData", it) }) { modelId ->
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
         }
@@ -229,7 +237,7 @@ class AmMenuClient(
         val success = (actionId == BasicRhmiMinimal.ENTRY_ACTION_ID && menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) ||
             refresh
         val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success, encoding)
-        if (!session.send(frame)) {
+        if (!sendRuntime("rhmi_ackActionEvent", frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
             return
         }
@@ -277,7 +285,6 @@ class AmMenuClient(
             { session.nextId() },
             rhmiMeta,
         )
-        rhmi = installation
         ConnectionDiagLog.event(
             "rhmi",
             "bootstrap",
@@ -288,28 +295,36 @@ class AmMenuClient(
             ),
         )
         send(HuMenuEvent.RhmiStarted(clock()))
-        val frame = installation.start()
-        sendRhmiFrame(installation, frame)
+        bootstrapLock.withLock {
+            rhmi = installation
+            sendRhmiFrame(installation, installation.start())
+        }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.sendRhmiFrame(
         installation: RhmiInstallation,
         frame: ByteArray,
     ) {
-        if (session.send(frame)) {
-            if (installation.operation.startsWith("rhmi_setResource")) {
-                setResourceSentAtMs = clock()
-            }
-            send(HuMenuEvent.RhmiStep(clock(), installation.operation))
-            rhmiStepHooks?.onOutbound?.invoke()
-            if (installation.ready || installation.failure != null) {
-                rhmiStepHooks?.onTerminal?.invoke()
-            }
-        } else {
+        val trip = RoundTrip(installation)
+        if (!session.send(frame)) {
             installation.abort("not_sent")
-            rhmiStepHooks?.onTerminal?.invoke()
+            send(trip.measurement("NOT_SENT"))
             ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to "not_sent"))
             send(HuMenuEvent.RhmiFailed(clock(), "not_sent"))
+            return
+        }
+        pending = trip
+        send(HuMenuEvent.RhmiStep(clock(), installation.operation))
+        trip.watchdog = launch {
+            delay(timeoutMs)
+            bootstrapLock.withLock {
+                if (pending !== trip) return@withLock
+                pending = null
+                installation.abort("timeout")
+                send(trip.measurement("TIMEOUT"))
+                ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to "timeout"))
+                send(HuMenuEvent.RhmiFailed(clock(), "timeout"))
+            }
         }
     }
 

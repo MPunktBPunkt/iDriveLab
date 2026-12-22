@@ -138,7 +138,7 @@
     <string name="pdc_raw">%1$d (roh)</string>
     <string name="pdc_hint">Rohwerte, Einheit unbelegt</string>
     <string name="menu_tab">Menü</string>
-    <string name="menu_scope_hint">Wähle vor der Anmeldung, was der Eintrag „iDrive Basic“ im Medienmenü öffnen soll.</string>
+    <string name="menu_scope_hint">Wähle vor der Anmeldung das Profil für den Eintrag „iDrive Basic“.</string>
     <string name="menu_offline_hint">Anmelden geht erst, wenn die Verbindung zum Fahrzeug steht.</string>
     <string name="menu_hero_title">HU-Medienliste</string>
     <string name="menu_phase_idle">nicht angemeldet</string>
@@ -168,7 +168,21 @@
     <string name="menu_field_warning">Basic meldet dieses Profil am echten iDrive an. Bei RHMI kann Basic fehlende Ressourcen übertragen. Nur mit freigegebenen Testdateien, geparkt und ohne parallelen AAIdrive- oder Lab-Client fortfahren.</string>
     <string name="menu_field_confirm">Fahrzeug steht – einmal anmelden</string>
     <string name="menu_field_moving">Anmeldung gesperrt: Geschwindigkeit ungleich null.</string>
-    <string name="menu_field_save">Jetzt das Protokoll kopieren. Neu verbinden beendet den Versuch. Die nächste Anmeldung beginnt mit leerem Protokoll.</string>
+    <string name="menu_field_save">Die Versuchsübersicht bleibt erhalten. Neu verbinden beendet diesen Versuch und gibt die Profilwahl wieder frei.</string>
+    <string name="field_title">Feldtest-Assistent · Verlauf</string>
+    <string name="field_progress">Bisher in diesem Modus getestet: %1$d von %2$d Profilen</string>
+    <string name="field_observations">Am iDrive beobachtet · leer = nicht geprüft</string>
+    <string name="field_entry">Eintrag sichtbar</string>
+    <string name="field_icon">Icon sichtbar</string>
+    <string name="field_spinner">Ladekreis</string>
+    <string name="field_view">Ansicht geöffnet</string>
+    <string name="field_controls">Bedienung funktioniert</string>
+    <string name="field_yes">Ja</string>
+    <string name="field_no">Nein</string>
+    <string name="field_export">Alle Versuche als JSON speichern (%1$d)</string>
+    <string name="field_saved">Versuche exportiert.</string>
+    <string name="field_storage_error">Lokaler Verlauf unvollständig. Bitte vor dem Beenden exportieren.</string>
+    <string name="field_export_error">Export fehlgeschlagen. Bitte Speicherort prüfen.</string>
     <string name="menu_field_next">Nächster Versuch – neu verbinden</string>
     <string name="menu_reference_missing">Gesperrt. Mit lab-basic-multimedia.py und allen drei geprüften ID5-Dateien starten. Standard: iDriveSim. Für den F20 ist ein eigener Teststart erforderlich.</string>
     <string name="menu_reference_hint">Alle drei ID5-Ressourcen geprüft. Nur Layout-Test, keine Wiedergabe oder Musiksteuerung.</string>

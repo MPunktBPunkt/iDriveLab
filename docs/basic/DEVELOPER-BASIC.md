@@ -301,8 +301,12 @@ Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
 `lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.2** erlaubt der
 [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) einen bestätigten Versuch pro Verbindung.
-Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei den beiden Basic-Layouts auch
-`rhmi_setData`. Die Multimedia-Referenz ist ein reiner Layout-Test ohne Musiksteuerung.
+Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
+auch `rhmi_setData`. Die Multimedia-Referenz ist ein reiner Layout-Test ohne Musiksteuerung.
+Ab **0.2.6.3** führt der Debug-Tab **Menü** den lokalen Versuchsverlauf mit Bewertung und
+Kommentar. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt ausschließlich den
+ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
+**Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 
 #### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
 

@@ -56,6 +56,22 @@ sealed interface HuMenuEvent {
     /** One outbound RHMI step (`operation` from [lab.idrive.protocol.etch.RhmiInstallation]). */
     data class RhmiStep(override val atMs: Long, val operation: String) : HuMenuEvent
 
+    /**
+     * [atMs] is wall time at completion. [elapsedMs] is monotonic, starting before the write.
+     * Bootstrap ends at the matching reply (check flag, OK, HU_EXCEPTION or NO_HANDLE),
+     * TIMEOUT, NOT_SENT or CLOSED. Runtime operations measure the write alone (SENT/NOT_SENT).
+     */
+    data class RhmiMeasurement(
+        override val atMs: Long,
+        val operation: String,
+        val elapsedMs: Long,
+        val outcome: String,
+        val resource: RhmiResourceType? = null,
+    ) : HuMenuEvent {
+        val isSendOnly: Boolean
+            get() = operation == "rhmi_triggerEvent" || operation == "rhmi_setData" || operation == "rhmi_ackActionEvent"
+    }
+
     data class RhmiReady(override val atMs: Long) : HuMenuEvent
 
     data class RhmiFailed(override val atMs: Long, val reason: String) : HuMenuEvent
@@ -98,6 +114,8 @@ data class HuMenuState(
     val lastRhmiResourceCheck: String? = null,
     val lastSetResourceElapsedMs: Long? = null,
     val lastSetResourceOutcome: String? = null,
+    /** Complete bootstrap followed by up to [LOG_SIZE] recent runtime writes, retained on close. */
+    val measurements: List<HuMenuEvent.RhmiMeasurement> = emptyList(),
 ) {
     fun clearedLog(): HuMenuState = copy(log = emptyList(), errors = emptyList())
 
@@ -113,6 +131,7 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         step = event.step,
         failure = null,
         sessionLost = false,
+        measurements = if (event.step == MenuStep.CREATE) emptyList() else measurements,
         log = log.appendBounded(HuLogLine(event.atMs, outgoing = true, name = event.step.wire), HuMenuState.LOG_SIZE),
     )
     is HuMenuEvent.Incoming -> withIncoming(event)
@@ -121,6 +140,8 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
     is HuMenuEvent.Failed -> copy(
         phase = MenuPhase.FAILED,
         failure = event.reason,
+        // A rejected reference registration can fail before the first Outgoing event.
+        measurements = if (event.step == MenuStep.CREATE) emptyList() else measurements,
         errors = if (errors.lastOrNull()?.text == event.reason) {
             errors
         } else {
@@ -143,6 +164,15 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
     is HuMenuEvent.RhmiStarted -> copy(
         rhmiPhase = RhmiExperimentPhase.BOOTSTRAPPING,
         rhmiFailure = null,
+        measurements = emptyList(),
+    )
+    is HuMenuEvent.RhmiMeasurement -> copy(
+        measurements = if (event.isSendOnly) {
+            val bootstrap = measurements.takeWhile { !it.isSendOnly }
+            bootstrap + measurements.drop(bootstrap.size).appendBounded(event, HuMenuState.LOG_SIZE)
+        } else {
+            measurements + event
+        },
     )
     is HuMenuEvent.RhmiStep -> copy(
         log = log.appendBounded(
@@ -156,7 +186,11 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         rhmiFailure = event.reason,
         errors = errors.appendBounded(HuError(event.atMs, "rhmi", event.reason), HuMenuState.ERROR_SIZE),
     )
-    is HuMenuEvent.ProfileSelected -> copy(menuProfileId = event.profileId, menuProfileTitle = event.title)
+    is HuMenuEvent.ProfileSelected -> copy(
+        menuProfileId = event.profileId,
+        menuProfileTitle = event.title,
+        measurements = emptyList(),
+    )
     is HuMenuEvent.RhmiSetResult -> copy(
         lastSetResourceElapsedMs = event.elapsedMs,
         lastSetResourceOutcome = if (event.exceptionText.isNullOrBlank()) "OK" else "HU_EXCEPTION",

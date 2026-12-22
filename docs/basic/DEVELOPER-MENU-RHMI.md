@@ -21,7 +21,11 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | Profil-ID | Quelle | RHMI |
 |-----------|--------|------|
 | `am-only` | eingebaut | nein |
+| `am-custom-icon` | Debug-Teststart, eigenes 48×48-PNG | nein |
+| `am-alternative-category` | Debug-Teststart, `VehicleInformation` | nein |
 | `basic-minimal` | Asset `rhmi/rhmi_basic_minimal_description.xml` | ja (nur DESCRIPTION) |
+| `basic-static` | Debug-Teststart, `rhmi_basic_static_description.xml` | fester Text, kein Live-Versand |
+| `basic-focus-only` | Debug-Teststart, identische DESCRIPTION wie `basic-minimal` | Fokus ohne Modellschreibzugriff |
 | `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
 | `multimedia-reference` | Debug, lokale ID5-Dateien | Layout-Experiment: isolierter iDriveSim-Tunnel oder expliziter F20-Teststart |
 | weitere | SFTP-Sync (Debug) | laut `menu.json` |
@@ -72,6 +76,10 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
 
 ### F20-Feldtest
 
+Basic **0.2.6.3 (51)** bietet dieselben acht Profile bei beiden expliziten Debug-Starts
+an, ohne SFTP-Einträge. Der normale Start behält den bisherigen Katalog. Kein automatischer
+Versand beim Start oder Profilwechsel.
+
 **Nur geparkt.** AAIdrive und andere Lab-Clients trennen, myBMW aktiv lassen. Den
 Debug-Build mit der gewohnten lokalen Basic-Konfiguration installieren (siehe oben).
 Nur für diesen Test freigegebene Dateien verwenden. Die Prüfung gegen das Inventar
@@ -80,6 +88,8 @@ bestätigt die Dateiversion, nicht die Freigabe durch das Fahrzeug.
 ```bash
 # REF und ADB_SERIAL wie beim Schnelltest, kein laufender Simulator erforderlich
 python3 scripts/lab-basic-multimedia.py --f20 "$REF"
+# Alternative ohne ID5-Dateien: sieben Basic-Profile, Referenz bleibt gesperrt
+python3 scripts/lab-basic-multimedia.py --f20 --without-reference
 ```
 
 Das Skript prüft und überträgt die Dateien einmalig und startet Basic neu. Es legt keine
@@ -93,22 +103,32 @@ diesen Prozess. Wenn Android ihn beendet, ist für die Referenz ein neuer Skript
 2. Ein Profil wählen, **Menüeintrag anmelden**, Profil und Stillstand bestätigen.
    Bei gemeldeter Geschwindigkeit ungleich null ist die Anmeldung gesperrt. Ohne Messwert
    kann Basic den Stillstand nicht prüfen. Nicht losfahren, solange der Versuch läuft.
-3. Auf das Ergebnis warten. **Vor dem Trennen** im Protokoll **Kopieren**, den Text pro
-   Lauf separat sichern und sichtbare HU-Reaktion mit Zeitstempel ergänzen.
+3. Auf das Ergebnis warten. Unter **Feldtest-Assistent** den Eintrag, das Icon, den
+   Ladekreis, die geöffnete Ansicht und die Bedienung einzeln mit **Ja** oder **Nein**
+   bewerten. Nicht geprüft = frei lassen. Nochmaliges Tippen hebt die Auswahl auf.
+   Im **Kommentar** z. B. „Gelber Ladekreis für 4 s“ notieren. Bei einer unerwarteten
+   HU-Abschaltung den Test beenden und nur noch den Verlauf ergänzen.
+   **Senden · Versuch #…** überträgt genau den gewählten Versuch. **Kopieren** ist optional.
    `launch=F20` bezeichnet den gewählten Modus, keinen Nachweis der Gegenstelle.
-4. **Nächster Versuch – neu verbinden** beendet die bisherige Verbindung. Auf die neue
+4. **Nächster Versuch – neu verbinden** unter der Anmeldung beendet die bisherige Verbindung
+   ohne App-Neustart. Auf die neue
    Authentifizierung warten und das nächste Profil manuell wählen und bestätigen. Erst die
    neue Anmeldung setzt Protokoll, Fehler und Tippzähler zurück. Keine automatische Testfolge.
    Bei Fehler 204, Verbindungsproblemen oder auffälliger HU-Reaktion abbrechen.
-5. Nach dem letzten Lauf Basic vollständig beenden (auch den Hintergrunddienst).
+5. Optional **Alle Versuche als JSON speichern** und den Zielordner wählen. Nach dem letzten Lauf
+   Basic vollständig beenden (auch den Hintergrunddienst).
    Beim normalen Prozessstart ist die Referenz wieder gesperrt. AAIdrive nur separat starten.
 
 | Lauf | Profil | Beobachtung |
 |------|--------|-------------|
 | A | `am-only` | Eintrag unter Media/Radio, ein Tipp → `am_onAppEvent`, kein RHMI |
-| B | `multimedia-reference` | Drei geprüfte Dateien; bei `ready` einmal öffnen, sichtbaren State dokumentieren. Keine Wiedergabe erwarten. |
-| C | `basic-vehicle` | Bei `ready` öffnen, fünf Anzeigen mit der Fahrt-Ansicht vergleichen, einmal „Aktualisieren“ testen |
-| D (optional) | `basic-minimal` | Vergleich nur bei geänderter Ausgangslage; identische Ablehnung ist bereits [dokumentiert](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
+| B | `am-custom-icon` | Wie A, aber cyanfarbenes Basic-Symbol statt transparentem Pixel. Position und Symbol fotografieren. |
+| C | `am-alternative-category` | Wie A, aber `VehicleInformation` statt `Multimedia`. Wo erscheint der Eintrag? Kategorie aus [AAIdrive](https://github.com/BimmerGestalt/AAIdrive/blob/cc81d8e44563fa3fcd60ffe7f8be32c6e5a63940/app/src/main/java/me/hufman/androidautoidrive/carapp/carinfo/CarInfoApp.kt), Annahme im F20 offen. |
+| D | `basic-minimal` | Kontrolle für F. Bei `ready` einmal öffnen, Text prüfen. [Frühere Ablehnung](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md). |
+| E | `basic-static` | Bei `ready` öffnen: feste Textzeile zwischen zwei Trennlinien, keine Live-Daten. |
+| F | `basic-focus-only` | Nur sinnvoll, wenn D `ready` erreicht. Identische XML, gleicher Fokus, kein `setData`. Sichtbare Ansicht mit D vergleichen. |
+| G | `basic-vehicle` | Bei `ready` öffnen, fünf Anzeigen mit der Fahrt-Ansicht vergleichen, einmal „Aktualisieren“ testen. |
+| H | `multimedia-reference` | Drei geprüfte Dateien; bei `ready` einmal öffnen, sichtbaren State dokumentieren. Keine Wiedergabe erwarten. |
 
 Bei RHMI für jede tatsächlich erreichte Ressource `checkResource`, ggf. `setResource`
 mit Ergebnis und Laufzeit, dann `initialize`, `ready`, Tipp und **sichtbare Ansicht**
@@ -116,9 +136,68 @@ getrennt erfassen. Bei Ablehnung endet die Kette, keine erzwungene Initialisieru
 Ein Cache-Treffer belegt keine Upload-Freigabe. `setResource failed.` allein belegt
 keine bestimmte Ursache. [Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
 
+### Senden im Menü
+
+Einmalig in **Einstellungen** SSH-Ziel und Passwort speichern. Nur im vertrauenswürdigen
+Heimnetz oder über eine geprüfte VPN-Verbindung zum Lab-Host verwenden: Der vorhandene
+Debug-SFTP-Client prüft den SSH-Hostschlüssel nicht. Die App baut selbst kein VPN auf.
+Die HU-Verbindung ist für den Upload nicht erforderlich.
+
+**Senden · Versuch #…** schreibt eine JSON-Datei unter `idrive-lab/inbox/basic-menu/`
+auf dem gespeicherten SFTP-Server. Erst nach dem vollständigen Transfer wird `.part`
+in `.json` umbenannt. Enthalten sind nur der ausgewählte Versuch, dessen Messungen,
+HU-Fehler, Bewertung und Kommentar (bis 1000 Zeichen). Keine allgemeine Gerätediagnose,
+Zugangsdaten, SAS-Protokolle oder anderen Versuche. Keine persönlichen Angaben eintragen.
+Nach einer fehlgeschlagenen Übertragung bleibt der Versuch lokal. Nummer auswählen,
+ggf. ergänzen und nochmals senden. Jeder Versand erzeugt eine eigene Datei; kein
+automatischer Versand und kein automatischer Verbindungswechsel.
+
+### Vergleich mit iDriveSim
+
+Ohne Fahrzeugverbindung dieselben Profile über `python3 scripts/lab-basic-multimedia.py "$REF"`
+oder `python3 scripts/lab-basic-multimedia.py --without-reference` starten. **Nur iDriveSim**
+prüfen. Pro Versuch dieselben Tipps und Beobachtungen wie im F20 verwenden. Ein Wechsel
+des Skriptmodus startet den Prozess neu; die lokalen Ergebnisse bleiben erhalten.
+
+Der Verlauf nummeriert alle manuellen Debug-Anmeldungen gemeinsam, auch im normalen
+Start (`NORMAL`, wird im Vergleich ignoriert). Über die Nummer lassen sich
+frühere Versuche nachbewerten, auch nach normalem Debug-Neustart. Die Fortschrittsanzeige
+zählt unterschiedliche versuchte Profile je Modus, nicht erfolgreiche Installationen.
+**Leeren** löscht nur die aktuelle Logansicht. Der private Verlauf unter `files/field-runs/`
+bleibt bis zum Löschen der App-Daten erhalten. Der Export ist lokal und unabhängig von
+„Diagnose senden“. Er enthält Prüfsummen, keine XML-/ZIP-Dateien, Rohframes oder CDS-Werte.
+Vor Weitergabe HU-Fehlertexte prüfen.
+
+`idrive.basic.field-runs.v1` enthält in `runs` die Versuchsnummer, Zeitstempel (Unix-ms),
+App-Version, Startmodus, Profil, AM-Parameter, Handles, Phasen, Fehler, Tippzähler, letzte
+80 Ereignisnamen, Messungen und die getrennten manuellen `observations` und `comment`. Ein fehlendes
+`endedAtMs` bedeutet, dass das Ende beim Export nicht verzeichnet war. `steps` enthält
+die gesamte RHMI-Installation mit `resource` je Check/Upload und monoton gemessenen
+`elapsedMs`. Bei `sendOnly=true` ist nur die lokale Schreibdauer gemessen, keine HU-Antwort
+(letzte 80 Laufzeit-Schreibvorgänge, im Tab die letzten drei). `SENT` ist kein Sichtnachweis.
+
+```bash
+# Eine gemeinsame Datei oder getrennte Exporte von zwei Geräten
+python3 scripts/compare-basic-field-runs.py basic-field-runs-16.json
+python3 scripts/compare-basic-field-runs.py f20.json sim.json
+python3 scripts/compare-basic-field-runs.py ~/idrive-lab/inbox/basic-menu/run-*.json
+```
+
+Das Tool vergleicht den jeweils jüngsten Lauf je Profil und Modus. Bei erneutem Versand
+desselben Versuchs zählt die letzte Fassung (`exportedAtMs`). Reihenfolge in Paaren:
+F20, Simulator. `MISSING_PEER`, `DIFFERENT_INPUTS` und `INCOMPLETE` markieren fehlende
+Vergleichbarkeit. `SAME_PROTOCOL`/`DIFFERENT_PROTOCOL` beziehen sich ausschließlich auf
+AM-/RHMI-Phasen, Fehler und die erreichte Bootstrap-Sequenz einschließlich Cache-Ergebnissen.
+Auch zwei Ablehnungen können gleich sein. Klicks, Beobachtungen (`null` = nicht geprüft)
+und `errors` separat lesen. Dort stehen die letzten 20 Fehlermeldungen aus dem Menüverkehr
+(je bis zu 160 Zeichen), auch nach `ready`, etwa eine abgelehnte Fokusanforderung.
+Latenzen und Handle-Nummern entscheiden nicht über Gleichheit.
+Abweichungen mit redigierten Belegen im Simulator nachstellen, nicht als generelle
+HU-Regel übernehmen.
+
 ### RHMI-Öffnen nach Tipp
 
-Bei den beiden Basic-Layouts sendet `AmMenuClient` nach **ready** beim Tipp `rhmi_triggerEvent` und `rhmi_setData`
+Bei Minimal, Static und Fahrzeugdaten sendet `AmMenuClient` nach **ready** beim Tipp `rhmi_triggerEvent` und `rhmi_setData`
 als eigene Log-Schritte gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
 `BasicRhmiMinimal` / Asset-XML). Bei `rhmi_onActionEvent` muss der Handle oder der registrierte
 Ident passen; widersprüchliche oder fehlende Zuordnungen werden ignoriert. Bei den Basic-Layouts bestätigt Basic

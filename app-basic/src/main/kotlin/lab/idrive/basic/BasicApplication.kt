@@ -13,6 +13,8 @@ class BasicApplication : Application(), MyBmwLogin, SasAuthEventsProvider {
 
     internal val menuLaunch by lazy { consumeMenuLaunch(cacheDir.resolve("rhmi-reference"), BuildConfig.DEBUG) }
 
+    internal val fieldJournal by lazy { FieldJournal(filesDir.resolve("field-runs")) }
+
     internal val multimediaReference by lazy {
         if (BuildConfig.DEBUG) multimediaReferenceProfile(this, menuLaunch) else null
     }
