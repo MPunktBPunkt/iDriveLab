@@ -66,7 +66,9 @@ Basic initialisiert RHMI bereits nach der AM-Registrierung, vor dem Tipp. Diese 
 - Android-Ansicht und RHMI lesen denselben Fahrzeugzustand. Keine zweite CDS-Schleife.
 - `basic-vehicle`: fünf Live-Modelle und Aktualisierung per Aktion 101 implementiert.
   [Abnahme E13/E14](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) am 7T offen.
-  Original-Musikansicht separat über AAIdrive im F20 prüfen; kein OEM-Profil in Basic.
+  Original-Musikansicht separat über AAIdrive im F20 prüfen.
+- 0.2.6.1: [Multimedia-Referenz](DEVELOPER-MENU-RHMI.md#multimedia-referenz-experiment)
+  als isolierter Layout-Test in iDriveSim. Kein Fahrzeugversuch mit dem Referenzpaket aus Basic.
 
 **Abnahme:** Jede der 22 Properties hat einen Status `MEASURED`, `DERIVED` oder `UNKNOWN` mit Quelle. Mindestens ein Live-Wert erscheint im RHMI-Layout.
 

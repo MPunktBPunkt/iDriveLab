@@ -31,6 +31,7 @@ internal class TunnelLoop(
     private val retryMs: Long = 3_000,
     private val connectTimeoutMs: Int = 2_500,
     private val loginTimeoutMs: Long = 15_000,
+    private val simulatorOnly: Boolean = false,
 ) {
     private val owner = Mutex()
     private val status = MutableStateFlow(ConnectionState.WAITING_MYBMW)
@@ -77,6 +78,7 @@ internal class TunnelLoop(
     }
 
     private fun probeTargets(): List<InetSocketAddress> {
+        if (simulatorOnly) return listOf(InetSocketAddress("127.0.0.1", ConnectionOptions.SIMULATOR_PORT))
         val hint = tunnelAnnouncement()
         val host = hint?.host?.takeIf { it.isNotBlank() } ?: "127.0.0.1"
         val ports = LinkedHashSet<Int>()
@@ -87,7 +89,7 @@ internal class TunnelLoop(
 
     private suspend fun waitForTunnel(): ConnectionState {
         setStatus(ConnectionState.CONNECTING)
-        val hint = tunnelAnnouncement()
+        val hint = if (simulatorOnly) null else tunnelAnnouncement()
         for (endpoint in probeTargets()) {
             currentCoroutineContext().ensureActive()
             newSocket().use { socket ->
@@ -140,7 +142,7 @@ internal class TunnelLoop(
             socket.closeOnCancellation {
                 val onSession = session
                 if (onSession != null) {
-                    SocketEtchSession.run(socket, onSession)
+                    SocketEtchSession.run(socket, simulatorOnly, onSession)
                 } else {
                     val input = socket.getInputStream()
                     val discard = ByteArray(4096)

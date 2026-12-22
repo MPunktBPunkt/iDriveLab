@@ -33,6 +33,7 @@ import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.runtime.CdsEvent
 import lab.idrive.runtime.CdsPolicy
 import lab.idrive.runtime.ConnectionDiagLog
+import lab.idrive.runtime.ConnectionOptions
 import lab.idrive.runtime.ConnectionState
 import lab.idrive.runtime.IdriveConnection
 
@@ -44,6 +45,7 @@ class CarService : Service() {
             applicationContext,
             BasicSection.cdsProperties,
             CdsPolicy.F20.copy(fastProperties = CdsGroup.PARKING.properties.toSet()),
+            ConnectionOptions(simulatorOnly = (application as BasicApplication).simulatorOnly),
         )
     }
     private val continuing = MutableStateFlow(false)
@@ -167,8 +169,8 @@ class CarService : Service() {
     fun registerHuMenu() {
         val session = connection.session.value ?: return
         if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
-        val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId)
-            ?: BasicRhmiCatalog.profileAmOnly()
+        val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
+        if (!profile.canRegister()) return
         menuJob?.cancel()
         menuJob = scope.launch {
             menuDisplay.update { it.withProfile(profile) }

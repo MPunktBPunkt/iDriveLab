@@ -247,6 +247,54 @@ class AmMenuClientTest {
     }
 
     @Test
+    fun `reference requires simulator and all three resources then opens with focus only`() = runBlocking {
+        val profile = RhmiMenuProfile(
+            "multimedia-reference", "Reference", "1", RhmiMenuMode.RHMI_REFERENCE,
+            RhmiResourceType.entries.associateWith { it.name.encodeToByteArray() },
+            RhmiOpenBehavior(9, 72),
+        )
+        val am = mapOf("_result_am_create" to mapOf("result" to "1"))
+        val car = FakeSession(am)
+        val sim = FakeSession(am, simulatorOnly = true)
+        withTimeout(5_000) {
+            val missing = profile.copy(resources = profile.resources - RhmiResourceType.IMAGEDB)
+            for ((link, selection) in listOf(car to profile, sim to missing)) {
+                val events = AmMenuClient(link, menuProfile = selection).register().toList()
+                assertTrue(events.single() is HuMenuEvent.Failed)
+                assertTrue(link.frames.isEmpty())
+            }
+            val result = async { AmMenuClient(sim, menuProfile = profile).register().toList() }
+            sim.awaitFrames(4)
+            assertTrue(String(sim.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))
+            sim.emit("_result_rhmi_create", mapOf("result" to "21"))
+            val types = listOf(RhmiResourceType.DESCRIPTION, RhmiResourceType.TEXTDB, RhmiResourceType.IMAGEDB)
+            var count = 5
+            for (type in types) {
+                sim.awaitFrames(count++)
+                sim.emit("_result_rhmi_checkResource", mapOf("result" to "false", "resultKind" to "BOOL"))
+                sim.awaitFrames(count)
+                val expected = RhmiCalls.rhmiSetResource(
+                    count.toLong(), 21, profile.resources.getValue(type), type, LinkEncoding.TCP_ETCH,
+                )
+                assertArrayEquals(expected, sim.frames[count++ - 1])
+                sim.emit("_result_rhmi_setResource", emptyMap())
+            }
+            for (step in listOf("initialize", "addHmiEventHandler", "addActionEventHandler")) {
+                sim.awaitFrames(count++)
+                sim.emit("_result_rhmi_$step", emptyMap())
+            }
+            sim.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
+            sim.awaitFrames(count)
+            sim.emit("rhmi_onActionEvent", mapOf("handle" to "21", "actionId" to "100"))
+            sim.awaitFrames(count + 1)
+            assertArrayEquals(RhmiCalls.rhmiTriggerEvent(count.toLong(), 21, 9, 72, LinkEncoding.TCP_ETCH), sim.frames[count - 1])
+            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(count + 1L, 21, 100, false, LinkEncoding.TCP_ETCH), sim.frames[count])
+            sim.close()
+            assertTrue(result.await().filterIsInstance<HuMenuEvent.RhmiStep>().none { it.operation == "rhmi_setData" })
+        }
+    }
+
+    @Test
     fun `missing handle is a failure`() = runBlocking {
         val session = FakeSession(replies = mapOf("_result_am_create" to mapOf("exceptionText" to "")))
         val events = run(session) { session.calls.first { it == 1 } }
@@ -268,7 +316,10 @@ class AmMenuClientTest {
             }
         }
 
-    private class FakeSession(private val replies: Map<String, Map<String, String>>) : EtchSession {
+    private class FakeSession(
+        private val replies: Map<String, Map<String, String>>,
+        override val simulatorOnly: Boolean = false,
+    ) : EtchSession {
         private val items = MutableSharedFlow<StreamItem>(extraBufferCapacity = 64)
         private val closed = CompletableDeferred<Unit>()
         private var nextId = 1L

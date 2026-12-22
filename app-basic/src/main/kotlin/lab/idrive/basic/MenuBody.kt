@@ -73,7 +73,11 @@ private val HuRowIdle = Color(0xFF1C2533)
 @Composable
 fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val state = tab.state
+    val selected = tab.profiles.firstOrNull { it.id == tab.selectedProfileId }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        if ((LocalContext.current.applicationContext as? BasicApplication)?.simulatorOnly == true) {
+            MenuLine(stringResource(R.string.menu_simulator_only), accent)
+        }
         Text(
             stringResource(if (live) R.string.menu_scope_hint else R.string.menu_offline_hint),
             style = MaterialTheme.typography.bodySmall,
@@ -89,7 +93,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
         )
         RhmiInstallCard(state)
-        RegisterCard(state, accent, live, tab.onRegister)
+        RegisterCard(state, accent, live && selected?.canRegister() == true, tab.onRegister)
         ErrorsCard(state.errors)
         LogCard(state, tab.onClearLog)
     }
@@ -227,6 +231,7 @@ private fun MenuProfileCard(
 
 @Composable
 private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
+    val reference = selected?.id == BasicRhmiCatalog.PROFILE_REFERENCE
     if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
         MenuHint(stringResource(R.string.menu_vehicle_hint))
     }
@@ -237,7 +242,10 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
         when (state.rhmiPhase) {
             RhmiExperimentPhase.OFF -> MenuHint(stringResource(R.string.menu_rhmi_pending_register))
             RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
-            RhmiExperimentPhase.READY -> MenuLine(stringResource(R.string.menu_rhmi_ready), BasicLiveGreen)
+            RhmiExperimentPhase.READY -> MenuLine(
+                stringResource(if (reference) R.string.menu_reference_ready else R.string.menu_rhmi_ready),
+                BasicLiveGreen,
+            )
             RhmiExperimentPhase.FAILED -> MenuLine(
                 stringResource(R.string.menu_rhmi_failed, state.rhmiFailure.orEmpty()),
                 MaterialTheme.colorScheme.error,
@@ -245,15 +253,19 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
         }
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
-        MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+        if (!reference) MenuHint(stringResource(R.string.menu_rhmi_press_hint))
     }
 }
 
 @Composable
 private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
+    if (profile.id == BasicRhmiCatalog.PROFILE_REFERENCE) {
+        MenuHint(stringResource(if (profile.canRegister()) R.string.menu_reference_hint else R.string.menu_reference_missing))
+    }
     val source = when (profile.source) {
         RhmiMenuProfileSource.BUILTIN -> "builtin"
         RhmiMenuProfileSource.ASSET -> "asset"
+        RhmiMenuProfileSource.SIMULATOR -> "iDriveSim"
         RhmiMenuProfileSource.SFTP -> "sftp${profile.storageDirName?.let { "/$it" }.orEmpty()}"
     }
     MenuLine(stringResource(R.string.menu_profile_meta, profile.version, source))
@@ -262,11 +274,16 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
         MenuLine(stringResource(R.string.menu_profile_sha, full.take(16) + "…", size))
     }
     profile.openBehavior?.let { ob ->
+        val modelId = ob.labelModelId
+        if (modelId == null) {
+            MenuLine(stringResource(R.string.menu_reference_focus, ob.focusEventId, ob.stateId))
+            return@let
+        }
         MenuLine(
             stringResource(
                 R.string.menu_profile_open,
                 ob.stateId,
-                ob.labelModelId,
+                modelId,
                 ob.labelText,
             ),
         )

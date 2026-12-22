@@ -53,6 +53,10 @@ class AmMenuClient(
 
     /** Runs the registration and keeps reporting until the link closes. */
     fun register(): Flow<HuMenuEvent> = channelFlow {
+        if (menuProfile?.mode == RhmiMenuMode.RHMI_REFERENCE && (!session.simulatorOnly || !menuProfile.canRegister())) {
+            send(HuMenuEvent.Failed(clock(), MenuStep.CREATE, "simulator_reference_unavailable"))
+            return@channelFlow
+        }
         menuProfile?.let { send(HuMenuEvent.ProfileSelected(clock(), it.id, it.title)) }
         var rhmiWatchdog: Job? = null
         fun disarmRhmiWatchdog() {
@@ -214,7 +218,8 @@ class AmMenuClient(
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
         ConnectionDiagLog.event("rhmi", "action", mapOf("handle" to "$handle", "actionId" to "$actionId"))
         val refresh = liveJob?.isActive == true && actionId == liveModels?.refreshActionId
-        val success = actionId == BasicRhmiMinimal.ENTRY_ACTION_ID || refresh
+        val success = (actionId == BasicRhmiMinimal.ENTRY_ACTION_ID && menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) ||
+            refresh
         val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success, encoding)
         if (!session.send(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))

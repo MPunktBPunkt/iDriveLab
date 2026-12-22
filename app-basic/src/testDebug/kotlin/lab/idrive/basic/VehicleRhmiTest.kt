@@ -57,7 +57,7 @@ class VehicleRhmiTest {
         val open = BasicRhmiMinimal.OPEN_BEHAVIOR
         assertEquals(rows.keys.toList(), ids("label", "model"))
         assertEquals(listOf(open.labelModelId), ids("button", "model"))
-        assertTrue(ids("raDataModel").containsAll(rows.keys + open.labelModelId))
+        assertTrue(ids("raDataModel").containsAll(rows.keys + requireNotNull(open.labelModelId)))
         assertEquals(listOf(open.stateId), ids("hmiState"))
         assertEquals(listOf(open.focusEventId), ids("focusEvent"))
         assertEquals(listOf(BasicRhmiMinimal.ENTRY_ACTION_ID), ids("entryButton", "action"))

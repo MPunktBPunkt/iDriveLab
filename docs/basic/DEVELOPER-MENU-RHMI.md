@@ -23,17 +23,58 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `am-only` | eingebaut | nein |
 | `basic-minimal` | Asset `rhmi/rhmi_basic_minimal_description.xml` | ja (nur DESCRIPTION) |
 | `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
+| `multimedia-reference` | Debug, lokale ID5-Dateien | Layout-Experiment nur über den separaten iDriveSim-Tunnel |
 | weitere | SFTP-Sync (Debug) | laut `menu.json` |
 
 Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelden; bei
 `RHMI application was already connected` Verbindung trennen und neu starten.
 
+### Multimedia-Referenz (Experiment)
+
+Das vierte Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
+[A-2026-190](https://github.com/MPunktBPunkt/technology-audit/blob/79e0f88/audits/bmw-rhmi-resource-package-differential-2026-12/RESOURCE-INVENTORY.md)
+mit der eigenen Basic-Identität. Es ist keine Musik-App: keine Player-Anbindung, Titel,
+Cover oder Bedienlogik. Im normalen Debug-Start ist der Eintrag sichtbar, die Anmeldung
+dafür aber gesperrt. Im Release fehlt der Eintrag. Das F20-Experiment bleibt bei AAIdrive.
+
+**Schnelltest am 7T:** Ohne Fahrzeugverbindung, mit dem bekannten iDriveSim-Labprofil
+(`IDRIVESIM_TCP_ETCH_TUNNEL=1`, HTTP 38304, TCP 4004) und dem für diesen Test freigegebenen
+lokalen `rhmi/`-Ordner. Der Ordner enthält `ui_description.xml` (92 085 B), `bmw/texts.zip`
+(393 B) und `bmw/images.zip` (162 483 B). Keine Zertifikate oder Originaldateien ins Repo,
+in den SFTP-Katalog oder in die APK kopieren.
+
+```bash
+REF="$HOME/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi"
+python3 scripts/lab-basic-multimedia.py --check "$REF"  # rein lokal, zeigt State- und Fokus-IDs
+./gradlew :app-basic:assembleDebug
+export ADB_SERIAL=e095fdd8  # bei abweichendem Gerät anpassen
+adb -s "$ADB_SERIAL" install -r app-basic/build/outputs/apk/debug/app-basic-debug.apk
+python3 scripts/lab-basic-multimedia.py "$REF"
+```
+
+Das Skript prüft Größe und SHA-256 aller drei Dateien, überträgt sie in den privaten
+Debug-Cache und startet **Basic neu**. Nur dieser Prozess nutzt `adb reverse tcp:43804 tcp:4004`,
+ohne Rückfall auf myBMW-Ports oder Fahrzeugmeldungen. Basic prüft die Dateien erneut gegen
+das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
+
+1. Tab **Menü**: „Nur iDriveSim“, „Multimedia-Referenz (Experiment)“ und die Bestätigung
+   aller drei Ressourcen prüfen. **Menüeintrag anmelden** drücken.
+2. Drei `checkResource`-Ergebnisse, ggf. `setResource`, `initialize` und `ready` protokollieren.
+3. In iDriveSim **Media/Radio → iDrive Basic** öffnen. Basic fokussiert den Audio-/Playback-State
+   oder sonst den ersten State der XML. Es schreibt **nicht** in Basic-Modell 444 und bestätigt
+   keine Musikaktion als ausgeführt. Mit `--state-id N` und `--focus-id N` lassen sich andere
+   IDs aus der XML auswählen. Sichtbare Ansicht und `/api/rhmi/preview-model` getrennt prüfen;
+   ein erfolgreicher Fokusversand garantiert keine sichtbare Wiedergabeansicht.
+4. Für den normalen Betrieb Basic vollständig beenden und ohne Skript neu starten.
+   Nur die für den Test eingerichtete Weiterleitung bei Bedarf entfernen:
+   `adb -s "$ADB_SERIAL" reverse --remove tcp:43804`.
+
 ### RHMI-Öffnen nach Tipp
 
-Wenn RHMI **ready** ist, sendet `AmMenuClient` `rhmi_triggerEvent` und `rhmi_setData`
+Bei den beiden Basic-Layouts sendet `AmMenuClient` nach **ready** beim Tipp `rhmi_triggerEvent` und `rhmi_setData`
 als eigene Log-Schritte gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
 `BasicRhmiMinimal` / Asset-XML). Bei `rhmi_onActionEvent` muss der Handle oder der registrierte
-Ident passen; widersprüchliche oder fehlende Zuordnungen werden ignoriert. Basic bestätigt
+Ident passen; widersprüchliche oder fehlende Zuordnungen werden ignoriert. Bei den Basic-Layouts bestätigt Basic
 den Einstieg (100) und bei laufender Live-Anzeige die Aktualisierung (101) mit `success=true`,
 andere zugeordnete Aktionen mit `false`. Ein Fehler danach beendet die AM-Anmeldung nicht.
 

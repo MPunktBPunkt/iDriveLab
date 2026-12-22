@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.1
+
+`versionCode` 49. **Menü → Multimedia-Referenz (Experiment)**: zusätzlicher Debug-Eintrag für
+das lokal bereitgestellte ID5-Layout. Der [Schnelltest](DEVELOPER-MENU-RHMI.md#multimedia-referenz-experiment)
+startet einen isolierten iDriveSim-Prozess. Keine Freigabe für den F20; Sichtprüfung am 7T offen.
+
 ## 0.2.6
 
 Version **0.2.6** / `versionCode` 48. [7T-Abnahme E13/E14 und separater AAIdrive-Feldtest](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) offen.

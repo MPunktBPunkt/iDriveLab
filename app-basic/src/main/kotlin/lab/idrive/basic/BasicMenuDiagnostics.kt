@@ -40,4 +40,4 @@ internal fun buildMenuHuSnapshot(
 }
 
 private fun RhmiOpenBehavior.formatForDiag(): String =
-    "focus=$focusEventId state=$stateId model=$labelModelId text=$labelText"
+    "focus=$focusEventId state=$stateId" + (labelModelId?.let { " model=$it text=$labelText" } ?: "")

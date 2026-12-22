@@ -51,6 +51,23 @@ class TunnelLoopTest {
     }
 
     @Test
+    fun `simulator mode never falls back to vehicle ports or accessory announcements`() {
+        val sockets = mutableListOf<FakeSocket>()
+        val loop = TunnelLoop(
+            { true },
+            null,
+            simulatorOnly = true,
+            tunnelAnnouncement = { error("Unexpected vehicle lookup") },
+            newSocket = { FakeSocket(refuse = true).also(sockets::add) },
+        )
+        loop.exercise {
+            loop.state.first { it == ConnectionState.WAITING_CAR }
+            assertEquals(InetSocketAddress("127.0.0.1", 43804), sockets.single().endpoint)
+            assertTrue(sockets.single().isClosed)
+        }
+    }
+
+    @Test
     fun `missing client closes without reading or writing`() {
         val socket = FakeSocket()
         val loop = TunnelLoop({ true }, null, newSocket = { socket })
