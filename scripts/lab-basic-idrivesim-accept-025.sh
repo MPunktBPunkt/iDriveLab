@@ -140,7 +140,7 @@ E10=${E10:-0}
 E11=${E11:-0}
 if grep -q 'am/app_event' "$PHONE_LOG"; then AM_EVT=1; else AM_EVT=0; fi
 if grep -q 'rhmi/action' "$PHONE_LOG"; then ACT=1; else ACT=0; fi
-if grep -q 'rhmi_ackActionEvent\|rhmi/ack' "$PHONE_LOG"; then ACK=1; else ACK=0; fi
+if grep -q 'rhmi/ack_sent.*success=true' "$PHONE_LOG"; then ACK=1; else ACK=0; fi
 
 PREVIEW_OK=$(sim_preview | jq -e '[.apps[]?.states[]?.components[]? | select(.text|test("iDrive Basic";"i"))] | length > 0' >/dev/null && echo 1 || echo 0)
 

@@ -37,9 +37,6 @@ internal suspend fun syncRhmiProfilesFromSftp(
                 val profile = BasicRhmiCatalog.validateProfileDir(localDir).getOrElse { failure ->
                     error("$dirName: ${failure.message}")
                 }
-                if (profile.id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS) {
-                    error("Profil-ID „${profile.id}“ ist geschützt (Builtin)")
-                }
                 accepted += dirName to profile
             }
             root.listFiles()

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 7T + iDriveSim (lab profile): Basic Menü → basic-minimal → rhmi/ready (not F20 whitelist).
+# 7T + iDriveSim (lab profile): Basic Menü → selected profile → rhmi/ready (not F20 approval).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,6 +14,12 @@ OUT="${BASIC_VERIFY_OUT:-$HOME/idrive-lab/inbox/basic-verify}"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 UI_DIR="$OUT/ui-rhmi-$TS"
 LOG="$OUT/basic-7t-rhmi-menu-$TS.log"
+PROFILE="${BASIC_RHMI_PROFILE:-basic-minimal}"
+case "$PROFILE" in
+  basic-minimal) LABEL="Basic minimal (DESCRIPTION)" ;;
+  basic-vehicle) LABEL="Basic · Fahrzeugdaten" ;;
+  *) echo "Unknown lab profile: $PROFILE" >&2; exit 2 ;;
+esac
 
 adb_cmd() {
   if [[ -n "$SERIAL" ]]; then adb -s "$SERIAL" "$@"
@@ -162,10 +168,13 @@ ui_dump drawer
 tap_text "$UI_DIR/drawer.xml" "Menü" || adb_cmd shell input tap 220 696
 sleep 1.2
 ui_dump menu
-tap_contains "$UI_DIR/menu.xml" "AM nur" || tap_contains "$UI_DIR/menu.xml" "Basic minimal" || true
+tap_contains "$UI_DIR/menu.xml" "AM nur" ||
+  tap_contains "$UI_DIR/menu.xml" "Basic minimal" ||
+  tap_contains "$UI_DIR/menu.xml" "Basic · Fahrzeugdaten" ||
+  { echo "FAIL: select a built-in profile first" >&2; exit 1; }
 sleep 0.8
 ui_dump dropdown
-tap_contains "$UI_DIR/dropdown.xml" "Basic minimal" || true
+tap_contains "$UI_DIR/dropdown.xml" "$LABEL" || { echo "FAIL: missing dropdown item $LABEL" >&2; exit 1; }
 sleep 0.8
 tap_register_button
 
@@ -175,8 +184,9 @@ sleep 15
 echo "--- ConnectionDiag (rhmi/am) ---"
 adb_cmd logcat -d | grep ConnectionDiag | grep -E 'rhmi/|am/' | tail -40 || true
 
-if adb_cmd logcat -d | grep ConnectionDiag | grep -q 'rhmi/ready'; then
-  echo "PASS: rhmi/ready (Sim lab profile accepted basic-minimal)"
+diag=$(adb_cmd logcat -d -s ConnectionDiag)
+if [[ "$diag" == *"rhmi/bootstrap"*"profile=$PROFILE,"*"rhmi/ready"* ]]; then
+  echo "PASS: rhmi/ready (Sim lab profile accepted $PROFILE)"
   echo "log=$LOG ui=$UI_DIR"
   exit 0
 fi

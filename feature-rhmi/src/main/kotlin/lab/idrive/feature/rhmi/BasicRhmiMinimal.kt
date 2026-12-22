@@ -6,6 +6,7 @@ import lab.idrive.runtime.EtchSession
 
 /** Layout ids from `app-basic` asset `rhmi/rhmi_basic_minimal_description.xml`. */
 object BasicRhmiMinimal {
+    const val ENTRY_ACTION_ID = 100
     const val FOCUS_EVENT_ID = 1
     const val STATE_MENU = 1
     const val MODEL_LABEL = 444

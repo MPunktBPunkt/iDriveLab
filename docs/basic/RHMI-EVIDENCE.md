@@ -23,8 +23,8 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E10 | Menütipp nach `ready` löst `rhmi_triggerEvent` aus | **SIM** | [Abnahme 0.2.5 7T](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) | — |
 | E11 | `rhmi_setData` ändert das HU-Modell | **SIM** | Abnahme 0.2.5, ConnectionDiag `rhmi/open` | — |
 | E12 | Eigenes Layout wird sichtbar dargestellt | **SIM** | Abnahme 0.2.5, Operator + `/api/rhmi/preview-model` | E13 optional |
-| E13 | Aktion auf der HU wird empfangen und bestätigt | **OPEN** | Client `ackAction` in 0.2.5; Sim-Wire im Lauf nicht archiviert | 0.2.6 / manueller Lauf |
-| E14 | Live-CDS-Wert erscheint im RHMI-Layout | **OPEN** | — | 0.2.6 |
+| E13 | Aktion auf der HU wird empfangen und bestätigt | **OPEN** | `AmMenuClientTest`: Aktion 101 und Ack im Fake-Link | 7T: „Aktualisieren“, beide Richtungen im Sim-Wire |
+| E14 | Live-CDS-Wert erscheint im RHMI-Layout | **OPEN** | `VehicleRhmiTest` und `AmMenuClientTest`: Mapping und Versand | [7T: Modell 41 gezielt ändern](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) |
 | E15 | Wiederanmeldung und Cache-Hit reproduzierbar | **OPEN** | Sim-Paritätstest prüft den zweiten `checkResource` nur im Stub | 0.2.8 |
 
 `resultKind=MALFORMED` auf `_result_rhmi_setResource` heißt: das Feld `result` war kein BOOL/INT. Die HU hat die Anfrage beantwortet. Die Ablehnung steht in `exceptionText`.

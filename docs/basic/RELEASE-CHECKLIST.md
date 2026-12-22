@@ -34,8 +34,9 @@ RHMI Stufe 2 auf dem **Simulator** (nicht F20 — dort weiterhin Digest-Blocker)
 ```
 
 Erwartung im **lab**-Profil: `ConnectionDiag` **`rhmi/ready`** nach `basic-minimal` anmelden.
-0.2.5 ist erst abgenommen, wenn zusätzlich Menütipp, `rhmi_triggerEvent`, `rhmi_setData`
-und eine sichtbare Änderung auf der simulierten HU belegt sind.
+Ab 0.2.6 zusätzlich [Abnahme E13/E14](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe):
+Regression `basic-minimal`, dann `basic-vehicle` mit gezielter Wertänderung und Aktion 101.
+`rhmi/ready` allein reicht nicht.
 
 ## F20 (feldrelevante 0.2.x)
 

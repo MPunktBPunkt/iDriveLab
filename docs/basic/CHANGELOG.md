@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6
+
+Version **0.2.6** / `versionCode` 48. [7T-Abnahme E13/E14 und separater AAIdrive-Feldtest](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) offen.
+
+- **Menü → Basic · Fahrzeugdaten** (`basic-vehicle`): fünf Zeilen aus der Fahrt-Ansicht, automatische Änderungen und „Aktualisieren“ im RHMI. Ziel ist iDriveSim, keine F20-Freigabe.
+- **Aktionen:** Zuordnung über Handle oder Ident, positive Bestätigung nur für unterstützte Aktionen.
+- **CDS:** Neue Anmeldung startet ohne Messwerte aus der letzten Verbindung. [22 Properties mit F20-Quellen](CDS-CORPUS.md).
+
 ## 0.2.5
 
 Version **0.2.5** / `versionCode` 47. **Simulator-Abnahme E10–E12** am 7T: [accept-025](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) (E13 offen).

@@ -50,20 +50,23 @@ Basic initialisiert RHMI bereits nach der AM-Registrierung, vor dem Tipp. Diese 
 | Arbeitspaket | Status |
 |--------------|--------|
 | SFTP-Katalog und `lab-basic-idrivesim-rhmi-menu.sh` bis `rhmi/ready` | erledigt |
-| `rhmi_triggerEvent` und `rhmi_setData` als eigene Schritte protokollieren | in Arbeit |
-| `rhmi_onActionEvent` bestätigen (`rhmi_ackActionEvent`) und protokollieren | in Arbeit |
-| `rhmi_onHmiEvent` im Menü-Log sichtbar halten | in Arbeit |
-| Simulator: AM-Tipp, Modelländerung, sichtbarer Text | offen (iDriveSim) |
-| 7T-Skript prüft Interaktion, nicht nur `rhmi/ready` | offen |
+| `rhmi_triggerEvent` und `rhmi_setData` als eigene Schritte protokollieren | erledigt |
+| `rhmi_onActionEvent` bestätigen (`rhmi_ackActionEvent`) und protokollieren | Client vorhanden, E13 offen |
+| `rhmi_onHmiEvent` im Menü-Log sichtbar halten | implementiert |
+| Simulator: AM-Tipp, Modelländerung, sichtbarer Text | [E10–E12 SIM](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) |
+| 7T-Skript prüft Interaktion, nicht nur `rhmi/ready` | `lab-basic-idrivesim-accept-025.sh` |
 
 **Abnahme 0.2.5:** E10–E13. Protokoll plus Screenshot der simulierten HU. `rhmi/ready` allein reicht nicht.
 
 ## 0.2.6 — Live-CDS auf der simulierten HU
 
-- CDS Capability Corpus für die **22** Basic-Properties aus `CdsGroup`.
+- [CDS Capability Corpus](CDS-CORPUS.md): alle **22** Basic-Properties in zwei F20-Referenzfahrten belegt.
 - `cds/subscribed {count=22}` zählt angeforderte Properties, nicht erfolgreiche Werte.
 - Historische F20-Läufe: **167** beobachtete Antworten bei **264** Abfragen sind keine Aussage „167 unterstützt / 97 nicht unterstützt“.
 - Android-Ansicht und RHMI lesen denselben Fahrzeugzustand. Keine zweite CDS-Schleife.
+- `basic-vehicle`: fünf Live-Modelle und Aktualisierung per Aktion 101 implementiert.
+  [Abnahme E13/E14](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) am 7T offen.
+  Original-Musikansicht separat über AAIdrive im F20 prüfen; kein OEM-Profil in Basic.
 
 **Abnahme:** Jede der 22 Properties hat einen Status `MEASURED`, `DERIVED` oder `UNKNOWN` mit Quelle. Mindestens ein Live-Wert erscheint im RHMI-Layout.
 
