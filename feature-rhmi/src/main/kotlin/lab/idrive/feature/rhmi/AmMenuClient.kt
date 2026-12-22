@@ -2,6 +2,7 @@ package lab.idrive.feature.rhmi
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.channels.ProducerScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -35,8 +36,10 @@ class AmMenuClient(
     private val rhmiDescription: ByteArray? = null,
     private val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     private val openRhmiOnPress: Boolean = true,
+    private val liveModels: RhmiLiveModels? = null,
 ) {
     private var rhmi: RhmiInstallation? = null
+    private var liveJob: Job? = null
     private var rhmiStepHooks: RhmiStepHooks? = null
     private var setResourceSentAtMs: Long? = null
 
@@ -78,7 +81,8 @@ class AmMenuClient(
         val registered = registerSteps()
         if (registered) ConnectionDiagLog.event("am", "registered", mapOf("app" to spec.appId))
         session.awaitClosed()
-        monitor.cancel()
+        monitor.cancelAndJoin()
+        liveJob?.cancelAndJoin()
         disarmRhmiWatchdog()
         rhmiStepHooks = null
         send(HuMenuEvent.Closed(clock()))
@@ -176,6 +180,8 @@ class AmMenuClient(
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
         val behavior = openBehavior ?: return
+        liveJob?.cancelAndJoin()
+        liveJob = null
         for (frame in rhmiOpenOnPressFrames(session, handle, behavior, encoding)) {
             if (!session.send(frame.bytes)) {
                 ConnectionDiagLog.event("rhmi", "open_failed", mapOf("step" to frame.operation, "reason" to "not_sent"))
@@ -185,19 +191,44 @@ class AmMenuClient(
             ConnectionDiagLog.event("rhmi", "open", mapOf("step" to frame.operation))
             send(HuMenuEvent.RhmiStep(clock(), frame.operation))
         }
+        startLiveModels(handle)
+    }
+
+    private fun ProducerScope<HuMenuEvent>.startLiveModels(handle: Int) {
+        val models = liveModels ?: return
+        liveJob = launch {
+            models.publish(session, handle, encoding) { modelId ->
+                send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
+            }
+        }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
+        val target = item.semantic["handle"]
+        val ident = item.semantic["ident"]
+        if (target == null && ident == null) return
+        if (target != null && target.toIntOrNull() != handle) return
+        if (ident != null && ident != rhmiMeta.eventIdent) return
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
-        val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success = true, encoding)
+        val refresh = liveJob != null && actionId == liveModels?.refreshActionId
+        val success = actionId == BasicRhmiMinimal.ENTRY_ACTION_ID || refresh
+        val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success, encoding)
         if (!session.send(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
             return
         }
-        ConnectionDiagLog.event("rhmi", "action", mapOf("actionId" to actionId.toString()))
+        ConnectionDiagLog.event(
+            "rhmi",
+            "ack_sent",
+            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "$success"),
+        )
         send(HuMenuEvent.RhmiStep(clock(), "rhmi_ackActionEvent"))
+        if (refresh) {
+            liveJob?.cancelAndJoin()
+            startLiveModels(handle)
+        }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.registerSteps(): Boolean {

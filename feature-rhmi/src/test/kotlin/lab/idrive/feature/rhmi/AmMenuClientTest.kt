@@ -13,10 +13,14 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.protocol.etch.LinkEncoding
+import lab.idrive.protocol.etch.RhmiCalls
+import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.runtime.CallResult
 import lab.idrive.runtime.EtchSession
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -85,7 +89,7 @@ class AmMenuClientTest {
     }
 
     @Test
-    fun `setResource rejection records latency and a later press sends trigger and setData`() = runBlocking {
+    fun `setResource rejection records latency and a later press sends nothing`() = runBlocking {
         var now = 1_000L
         val session = FakeSession(replies = mapOf("_result_am_create" to mapOf("result" to "1")))
         val profile = RhmiMenuProfile(
@@ -121,7 +125,9 @@ class AmMenuClientTest {
                     "_result_rhmi_setResource",
                     mapOf("exceptionText" to "setResource failed.", "resultKind" to "MALFORMED"),
                 )
+                session.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
                 session.idle()
+                assertEquals(6, session.frames.size)
                 session.close()
                 result.await()
             }
@@ -170,7 +176,7 @@ class AmMenuClientTest {
                 session.idle()
                 session.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
                 session.awaitFrames(11)
-                session.emit("rhmi_onActionEvent", mapOf("actionId" to "100"))
+                session.emit("rhmi_onActionEvent", mapOf("actionId" to "100", "ident" to RhmiMeta.BASIC.eventIdent))
                 session.awaitFrames(12)
                 session.idle()
                 session.close()
@@ -183,6 +189,61 @@ class AmMenuClientTest {
         assertTrue(steps.contains("rhmi_ackActionEvent"))
         assertTrue(events.any { it is HuMenuEvent.RhmiReady })
         assertTrue(events.none { it is HuMenuEvent.RhmiFailed })
+    }
+
+    @Test
+    fun `cached live menu sends latest snapshot deltas and scoped refresh ack then stops on close`() = runBlocking {
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val models = MutableStateFlow(mapOf(41 to "old", 42 to "zero"))
+        val client = AmMenuClient(
+            session,
+            rhmiDescription = byteArrayOf(1),
+            liveModels = RhmiLiveModels(101, models),
+        )
+        val encoding = LinkEncoding.TCP_ETCH
+        val press = mapOf("amAppId" to AmAppSpec.BASIC.appId)
+        val refresh = mapOf("actionId" to "101", "handle" to "21")
+        withTimeout(5_000) {
+            val result = async { client.register().toList() }
+            session.awaitFrames(4)
+            session.emit("_result_rhmi_create", mapOf("result" to "21"))
+            session.awaitFrames(5)
+            session.emit("am_onAppEvent", press)
+            session.emit("_result_rhmi_checkResource", mapOf("result" to "true", "resultKind" to "BOOL"))
+            session.awaitFrames(6)
+            session.emit("_result_rhmi_initialize", emptyMap())
+            session.awaitFrames(7)
+            session.emit("_result_rhmi_addHmiEventHandler", emptyMap())
+            session.awaitFrames(8)
+            session.emit("_result_rhmi_addActionEventHandler", emptyMap())
+            session.idle()
+            assertEquals(0, models.subscriptionCount.value)
+            models.value = models.value + (41 to "start")
+            session.emit("am_onAppEvent", press)
+            session.awaitFrames(12)
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(11, 21, 41, "start", encoding), session.frames[10])
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(12, 21, 42, "zero", encoding), session.frames[11])
+            models.value = models.value + (41 to "intermediate")
+            models.value = models.value + (41 to "latest")
+            session.awaitFrames(13)
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(13, 21, 41, "latest", encoding), session.frames[12])
+            session.emit("rhmi_onActionEvent", refresh - "handle")
+            session.emit("rhmi_onActionEvent", refresh + ("handle" to "22"))
+            session.emit("rhmi_onActionEvent", refresh + ("ident" to RhmiMeta.LAB.eventIdent))
+            session.emit("rhmi_onActionEvent", refresh + ("actionId" to "999"))
+            session.emit("rhmi_onActionEvent", refresh)
+            session.awaitFrames(17)
+            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(14, 21, 999, false, encoding), session.frames[13])
+            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(15, 21, 101, true, encoding), session.frames[14])
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(16, 21, 41, "latest", encoding), session.frames[15])
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(17, 21, 42, "zero", encoding), session.frames[16])
+            session.emit("am_onAppEvent", press)
+            session.awaitFrames(21)
+            assertEquals(1, models.subscriptionCount.value)
+            session.close()
+            assertTrue(result.await().last() is HuMenuEvent.Closed)
+            assertEquals(0, models.subscriptionCount.value)
+        }
     }
 
     @Test
