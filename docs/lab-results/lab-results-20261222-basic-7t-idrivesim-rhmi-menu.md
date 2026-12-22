@@ -5,7 +5,7 @@
 **App:** `lab.idrive.basic` **0.2.4** (46), `~/idrive-lab/dist/iDriveBasic-debug.apk`  
 **Sim:** `idrivesim-web` aktiv, `IDRIVESIM_TCP_ETCH_TUNNEL=1`, `adb reverse` 4004–4008  
 **Parity (Desk):** `dotnet test … --filter BasicRhmiParityTests` — **2/2 PASS**  
-**Artefakte:** `~/idrive-lab/inbox/basic-verify/basic-7t-rhmi-menu-20261222T083335Z.log` (Tap-Lauf), UI-Dumps unter `ui-rerun-0935/`
+**Artefakte:** `~/idrive-lab/inbox/basic-verify/basic-7t-rhmi-menu-20261222T083432Z.log` (Script `./scripts/lab-basic-idrivesim-rhmi-menu.sh`), UI `ui-rhmi-20261222T083432Z/`
 
 ## Gesamtergebnis
 
