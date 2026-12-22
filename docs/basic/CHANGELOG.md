@@ -5,8 +5,9 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## Unreleased (0.2.5 tooling)
 
-- **Feld 22.12.:** [checkResource F20](lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); [RHMI-EVIDENCE](RHMI-EVIDENCE.md) E4/E6 aktualisiert.
-- **Dist:** `sync-basic-rhmi-dist.sh`, an `publishBasicDist` gekoppelt; Sim-Hilfe `lab-basic-idrivesim-rhmi-menu.sh`.
+- **Feld 22.12.:** [checkResource F20](lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); [RHMI-EVIDENCE](RHMI-EVIDENCE.md) E4/E6/E8.
+- **7T+Sim 22.12.:** [RHMI `rhmi/ready`](lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) mit automatisiertem `lab-basic-idrivesim-rhmi-menu.sh`.
+- **Dist:** `sync-basic-rhmi-dist.sh`, an `publishBasicDist` gekoppelt.
 
 ## 0.2.4
 

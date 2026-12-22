@@ -1,15 +1,19 @@
 #!/usr/bin/env bash
-# 7T + iDriveSim (lab profile): Basic Tab Menü → basic-minimal → expect rhmi/ready after setResource OK.
-# Sim must accept Basic DESCRIPTION (idrivesim BasicRhmiParityTests / RhmiPartnerDigests).
+# 7T + iDriveSim (lab profile): Basic Menü → basic-minimal → rhmi/ready (not F20 whitelist).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERIAL="${ADB_SERIAL:-}"
-PROMPT_SEC="${PROMPT_SEC:-75}"
-AUTH_WAIT_SEC="${AUTH_WAIT_SEC:-35}"
+LAB_PIN="${LAB_DEVICE_PIN:-200781}"
+AUTH_WAIT_SEC="${AUTH_WAIT_SEC:-45}"
+APK="${BASIC_APK:-$HOME/idrive-lab/dist/iDriveBasic-debug.apk}"
 PACKAGE=lab.idrive.basic
 ACTIVITY=lab.idrive.basic/.MainActivity
 LOG_TAG='ConnectionDiag|MyBmwTunnelSas|CarService|TunnelLoop'
+OUT="${BASIC_VERIFY_OUT:-$HOME/idrive-lab/inbox/basic-verify}"
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+UI_DIR="$OUT/ui-rhmi-$TS"
+LOG="$OUT/basic-7t-rhmi-menu-$TS.log"
 
 adb_cmd() {
   if [[ -n "$SERIAL" ]]; then adb -s "$SERIAL" "$@"
@@ -29,50 +33,156 @@ if ! adb_cmd get-state >/dev/null 2>&1; then
   exit 1
 fi
 
+mkdir -p "$OUT" "$UI_DIR"
+exec > >(tee "$LOG") 2>&1
+
 "$ROOT/../idrivesim/scripts/adb-tunnel-reverse.sh" 2>/dev/null || {
   for p in 4004 4005 4006 4007 4008; do
     adb_cmd reverse "tcp:$p" "tcp:$p"
   done
 }
 
-adb_cmd shell input keyevent WAKEUP >/dev/null 2>&1 || true
-adb_cmd shell wm dismiss-keyguard >/dev/null 2>&1 || true
+if [[ -f "$APK" ]]; then
+  adb_cmd install -r "$APK"
+fi
+
+unlock_phone() {
+  adb_cmd shell input keyevent KEYCODE_WAKEUP
+  sleep 0.5
+  adb_cmd shell input swipe 540 1800 540 800 280
+  sleep 0.3
+  adb_cmd shell input text "$LAB_PIN"
+  adb_cmd shell input keyevent 66
+  sleep 1
+  adb_cmd shell cmd statusbar collapse 2>/dev/null || true
+}
+
+ui_dump() {
+  adb_cmd shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb_cmd pull /sdcard/ui.xml "$UI_DIR/$1.xml" >/dev/null 2>&1 || true
+}
+
+tap_text() {
+  local xml="$1" exact="$2"
+  local xy
+  xy="$(python3 - "$xml" "$exact" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+want = sys.argv[2]
+for n in root.iter("node"):
+    t = (n.attrib.get("text") or "").strip()
+    d = (n.attrib.get("content-desc") or "").strip()
+    if t != want and d != want:
+        continue
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.attrib.get("bounds", ""))
+    if m:
+        print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)
+        break
+PY
+)" || return 1
+  [[ -n "$xy" ]] || return 1
+  read -r x y <<<"$xy"
+  adb_cmd shell input tap "$x" "$y"
+  echo "tap '$exact' @ $x,$y"
+}
+
+tap_contains() {
+  local xml="$1" sub="$2"
+  local xy
+  xy="$(python3 - "$xml" "$sub" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+sub = sys.argv[2]
+for n in root.iter("node"):
+    t = (n.attrib.get("text") or "").strip()
+    if sub not in t:
+        continue
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.attrib.get("bounds", ""))
+    if m:
+        print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)
+        break
+PY
+)" || return 1
+  [[ -n "$xy" ]] || return 1
+  read -r x y <<<"$xy"
+  adb_cmd shell input tap "$x" "$y"
+  echo "tap contains '$sub' @ $x,$y"
+}
+
+tap_register_button() {
+  adb_cmd shell input swipe 540 2100 540 900 350
+  sleep 0.6
+  ui_dump scroll
+  local xy
+  xy="$(python3 - "$UI_DIR/scroll.xml" <<'PY'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter("node"):
+    t = (n.attrib.get("text") or "").strip()
+    if t != "Menüeintrag anmelden":
+        continue
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.attrib.get("bounds", ""))
+    if m:
+        print((int(m[1]) + int(m[3])) // 2, (int(m[2]) + int(m[4])) // 2)
+        break
+PY
+)" || true
+  if [[ -n "$xy" ]]; then
+    read -r x y <<<"$xy"
+    adb_cmd shell input tap "$x" "$y"
+    echo "tap Menüeintrag anmelden @ $x,$y"
+    return 0
+  fi
+  adb_cmd shell input tap 540 1163
+  echo "tap Menüeintrag anmelden @ 540,1163 (fallback)"
+}
+
+unlock_phone
 adb_cmd shell am force-stop "$PACKAGE"
 adb_cmd logcat -c
 adb_cmd shell am start -n "$ACTIVITY"
 
-echo "Waiting ${AUTH_WAIT_SEC}s for AUTHENTICATED…"
-sleep "$AUTH_WAIT_SEC"
-
-if ! adb_cmd logcat -d | grep -E 'ConnectionDiag' | grep -q 'state/AUTHENTICATED'; then
-  echo "FAIL: no AUTHENTICATED in ConnectionDiag (unlock phone, myBMW installed?)" >&2
-  adb_cmd logcat -d | grep -E "$LOG_TAG" | tail -25 >&2 || true
-  exit 1
-fi
+echo "Waiting up to ${AUTH_WAIT_SEC}s for AUTHENTICATED…"
+deadline=$((SECONDS + AUTH_WAIT_SEC))
+until adb_cmd logcat -d | grep ConnectionDiag | grep -q 'state/AUTHENTICATED'; do
+  if (( SECONDS >= deadline )); then
+    echo "FAIL: no AUTHENTICATED" >&2
+    adb_cmd logcat -d | grep -E "$LOG_TAG" | tail -25 >&2 || true
+    exit 1
+  fi
+  sleep 2
+done
+echo "AUTHENTICATED"
 
 adb_cmd logcat -c
-cat <<EOF
+ui_dump fahrt
+tap_text "$UI_DIR/fahrt.xml" "Menü öffnen" || adb_cmd shell input tap 119 186
+sleep 1
+ui_dump drawer
+tap_text "$UI_DIR/drawer.xml" "Menü" || adb_cmd shell input tap 220 696
+sleep 1.2
+ui_dump menu
+tap_contains "$UI_DIR/menu.xml" "AM nur" || tap_contains "$UI_DIR/menu.xml" "Basic minimal" || true
+sleep 0.8
+ui_dump dropdown
+tap_contains "$UI_DIR/dropdown.xml" "Basic minimal" || true
+sleep 0.8
+tap_register_button
 
->>> Manual (next ${PROMPT_SEC}s):
-    1. Drawer → Tab „Menü“
-    2. Profil „Basic minimal (DESCRIPTION)“
-    3. „Menüeintrag anmelden“
-    Sim (lab): expect rhmi/ready — F20 would stay rhmi/failed.
+echo "Waiting 15s for RHMI install…"
+sleep 15
 
-EOF
-sleep "$PROMPT_SEC"
-
-OUT="$(adb_cmd logcat -d)"
 echo "--- ConnectionDiag (rhmi/am) ---"
-echo "$OUT" | grep 'ConnectionDiag' | grep -E 'rhmi/|am/' | tail -30 || true
+adb_cmd logcat -d | grep ConnectionDiag | grep -E 'rhmi/|am/' | tail -40 || true
 
-if echo "$OUT" | grep -q 'ConnectionDiag.*rhmi/ready'; then
-  echo "PASS: rhmi/ready (Sim accepted Basic minimal DESCRIPTION)"
+if adb_cmd logcat -d | grep ConnectionDiag | grep -q 'rhmi/ready'; then
+  echo "PASS: rhmi/ready (Sim lab profile accepted basic-minimal)"
+  echo "log=$LOG ui=$UI_DIR"
   exit 0
 fi
-if echo "$OUT" | grep -q 'ConnectionDiag.*rhmi/failed'; then
-  echo "FAIL: rhmi/failed — on F20 expected without whitelist; on Sim check idrivesim-web + lab profile" >&2
+if adb_cmd logcat -d | grep ConnectionDiag | grep -q 'rhmi/failed'; then
+  echo "FAIL: rhmi/failed (expected on F20 without whitelist; on Sim rebuild/restart idrivesim-web)" >&2
   exit 1
 fi
-echo "INCONCLUSIVE: no rhmi/ready or rhmi/failed — repeat with longer PROMPT_SEC or complete UI steps" >&2
+echo "INCONCLUSIVE: see $LOG and $UI_DIR" >&2
 exit 2

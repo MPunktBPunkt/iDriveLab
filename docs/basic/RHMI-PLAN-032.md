@@ -42,7 +42,7 @@ Nach AUTHENTICATED, Profil `basic-minimal`:
 ## 0.2.5 — Eigenes Menü im Simulator
 
 - [x] `scripts/sync-basic-rhmi-dist.sh` + `publishBasicDist` → `~/idrive-lab/dist/basic-rhmi/`
-- [x] `scripts/lab-basic-idrivesim-rhmi-menu.sh` (manueller Menü-Tab, Logcat `rhmi/ready`)
+- [x] `scripts/lab-basic-idrivesim-rhmi-menu.sh` (UIAutomator + Scroll, Logcat `rhmi/ready` — [7T 22.12.](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md))
 - [ ] DESCRIPTION-Layout mit CDS-Labels im Sim preview (ohne F20-Upload)
 - [ ] Navigation / `rhmi_triggerEvent` nach `ready` am 7T dokumentieren
 

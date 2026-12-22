@@ -13,6 +13,7 @@ Fortlaufende Aussagen — **nicht** normativ. Architektur: [DEVELOPER-MENU-RHMI.
 | E5 | Etch-Boolean/INT für `checkResource`-`result` dekodierbar | **FIELD** | 0.2.4 F20 `resultKind=BOOL` + Unit-Tests | — |
 | E6 | `setResource failed.` nur bei Cache-**MISS** + fehlendem Digest (nicht wegen blindem `checkResource`) | **FIELD** (MISS-Pfad) | 0.2.4: MISS → `setResource` failed; kein `initialize` | CACHED-Pfad ohne `setResource` nach erfolgreichem Upload |
 | E7 | Eigene DESCRIPTION SHA ∈ SAS.Digests.* für Basic | **DESK NO** | W0: Minimal-SHA **7a68e6b…** ∉ Roh-`sas-app.p7b` | Freigegebenes P7B + `rhmi-authorized/` |
-| E8 | Handle 21 = zufällige Sequenz, nicht semantisch Calendar-B3 | **DESK** | Review | — |
+| E8 | Basic `basic-minimal` → `rhmi/ready` auf iDriveSim (lab), nicht F20 | **FIELD (7T)** | [lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | Menütipp → `rhmi_triggerEvent` am Sim |
+| E9 | Handle 21 = zufällige Sequenz, nicht semantisch Calendar-B3 | **DESK** | Review | — |
 
 **Formulierung für Produkt/UI:** „Fahrzeugfreigabe: **ungeklärt**“ — SHA-256 ≠ Freigabe.
