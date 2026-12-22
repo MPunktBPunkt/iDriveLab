@@ -304,7 +304,11 @@ Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
 auch `rhmi_setData`. Die Multimedia-Referenz ist ein reiner Layout-Test ohne Musiksteuerung.
 Ab **0.2.6.3** führt der Debug-Tab **Menü** den lokalen Versuchsverlauf mit Bewertung und
-Kommentar. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt ausschließlich den
+Kommentar. Ab **0.2.6.4** ergänzt [Deep Logging](DEVELOPER-MENU-RHMI.md#deep-logging-0264)
+eine Richtungszeitleiste (`TX`/`RX`/`LOCAL`), Etch-Antwort-Korrelation, AM-Roundtrip-Messung,
+`endReason` und automatische `analysis` (fehlende/offene Antworten, nur gesendete Schritte).
+Die Zeilen liegen lokal in `files/field-runs/*.jsonl`; die volle `timeline` steckt erst im
+JSON-Export. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt ausschließlich den
 ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
 **Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 

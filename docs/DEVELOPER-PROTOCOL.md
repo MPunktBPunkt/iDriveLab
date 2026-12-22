@@ -75,6 +75,15 @@ Handle 23 und die Modelle 444–447 sind die Musik-Spine aus dem B3-Feldmitschni
 
 Die Registrierung und die Leseaufrufe warten auf den `result`-Handle von `_result_am_create` bzw. `_result_cds_create`. Ein fehlender Handle wird nicht durch eine geratene Zahl ersetzt.
 
+### Antwort-Korrelation (Basic 0.2.6.4+)
+
+Für den Feldtest-Export liest `EtchCorrelationReader` in `:protocol` die Etch-Felder
+`_messageId` (Hash `0xd347ba08`) und `_inReplyTo` (Hash `0xa4881074`) strukturell aus dem
+Nachrichtenkörper (TCP- und BCL-Etch). Verschachtelte Strukturen, Strings und Byte-Arrays
+werden übersprungen, damit benutzerdefinierte Payloads keine falsachen IDs liefern.
+`StreamItem.messageId` / `inReplyTo` und die Menü-[Deep-Logging](basic/DEVELOPER-MENU-RHMI.md#deep-logging-0264)-Pipeline
+bauen darauf auf — ohne Rohscan des gesamten Frames.
+
 ## RHMI-Car-App (0.3.34+)
 
 Zusätzlich zu AM/`rhmi_setData` auf Handle 23: `rhmi_create`, `rhmi_setResource` (DESCRIPTION-Bytes), `rhmi_initialize`, `rhmi_setState`, Content-`rhmi_setData`. Reihenfolge am F20: setResource-Ergebnis abwarten vor initialize (0.4.2). Siehe [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md).
