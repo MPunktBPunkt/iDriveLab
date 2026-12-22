@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -108,6 +109,7 @@ class AmMenuClientTest {
                         AmAppSpec.BASIC,
                         timeoutMs = 400,
                         clock = { now },
+                        monotonicMs = { now },
                         menuProfile = profile,
                     ).register().toList()
                 }
@@ -135,7 +137,104 @@ class AmMenuClientTest {
         val rejected = events.filterIsInstance<HuMenuEvent.RhmiSetResult>().single()
         assertEquals(56L, rejected.elapsedMs)
         assertEquals("setResource failed.", rejected.exceptionText)
+        assertEquals(
+            HuMenuEvent.RhmiMeasurement(1_056, "rhmi_setResource", 56, "HU_EXCEPTION", RhmiResourceType.DESCRIPTION),
+            events.filterIsInstance<HuMenuEvent.RhmiMeasurement>().last(),
+        )
         assertTrue(events.any { it is HuMenuEvent.RhmiFailed })
+    }
+
+    @Test
+    fun `mixed cache hits and upload measure the actual resource through the final handler`() = runBlocking {
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")), simulatorOnly = true)
+        var ticks = 0L
+        val client = AmMenuClient(
+            session,
+            menuProfile = reference(RhmiMenuProfileSource.SIMULATOR),
+            clock = { 100L - ticks }, // Wall clock moves backwards.
+            monotonicMs = { ticks },
+        )
+        val events = withTimeout(5_000) {
+            val ready = CompletableDeferred<Unit>()
+            val result = async {
+                client.register().onEach { if (it is HuMenuEvent.RhmiReady) ready.complete(Unit) }.toList()
+            }
+            var count = 4
+            suspend fun reply(operation: String, elapsed: Long, value: String? = null) {
+                session.awaitFrames(count++)
+                ticks += elapsed
+                session.emit("_result_rhmi_$operation", value?.let { mapOf("result" to it) }.orEmpty())
+            }
+            reply("create", 1, "21")
+            reply("checkResource", 2, "true")
+            reply("checkResource", 3, "false")
+            reply("setResource", 4)
+            reply("checkResource", 5, "true")
+            reply("initialize", 6)
+            reply("addHmiEventHandler", 7)
+            reply("addActionEventHandler", 8)
+            ready.await()
+            session.close()
+            result.await()
+        }
+        val state = events.fold(HuMenuState(), HuMenuState::withEvent)
+        assertTrue(events.last() is HuMenuEvent.Closed)
+        assertEquals(
+            listOf(
+                HuMenuEvent.RhmiMeasurement(99, "rhmi_create", 1, "OK"),
+                HuMenuEvent.RhmiMeasurement(97, "rhmi_checkResource", 2, "CACHED", RhmiResourceType.DESCRIPTION),
+                HuMenuEvent.RhmiMeasurement(94, "rhmi_checkResource", 3, "MISS", RhmiResourceType.TEXTDB),
+                HuMenuEvent.RhmiMeasurement(90, "rhmi_setResource", 4, "OK", RhmiResourceType.TEXTDB),
+                HuMenuEvent.RhmiMeasurement(85, "rhmi_checkResource", 5, "CACHED", RhmiResourceType.IMAGEDB),
+                HuMenuEvent.RhmiMeasurement(79, "rhmi_initialize", 6, "OK"),
+                HuMenuEvent.RhmiMeasurement(72, "rhmi_addHmiEventHandler", 7, "OK"),
+                HuMenuEvent.RhmiMeasurement(64, "rhmi_addActionEventHandler", 8, "OK"),
+            ),
+            state.measurements,
+        )
+        assertEquals(RhmiResourceType.entries, events.filterIsInstance<HuMenuEvent.RhmiResourceCheck>().map { it.type })
+    }
+
+    @Test
+    fun `failed or interrupted check completes exactly once and ignores unrelated and late results`() = runBlocking {
+        for (outcome in listOf("UNKNOWN", "ERROR", "MALFORMED", "TIMEOUT", "NOT_SENT", "CLOSED")) {
+            val session = FakeSession(
+                mapOf("_result_am_create" to mapOf("result" to "1")),
+                rejectFrame = if (outcome == "NOT_SENT") 5 else null,
+            )
+            val client = AmMenuClient(
+                session, rhmiDescription = byteArrayOf(1), timeoutMs = if (outcome == "TIMEOUT") 300 else 8_000,
+            )
+            val events = withTimeout(5_000) {
+                val failed = CompletableDeferred<Unit>()
+                val result = async {
+                    client.register().onEach { if (it is HuMenuEvent.RhmiFailed) failed.complete(Unit) }.toList()
+                }
+                session.awaitFrames(4)
+                session.emit("_result_rhmi_create", mapOf("result" to "21"))
+                session.awaitFrames(5)
+                session.emit("_result_rhmi_setResource", emptyMap())
+                when (outcome) {
+                    "UNKNOWN" -> session.emit("_result_rhmi_checkResource", emptyMap())
+                    "ERROR" -> session.emit("_result_rhmi_checkResource", mapOf("exceptionText" to "check failed"))
+                    "MALFORMED" -> session.emit("_result_rhmi_checkResource", mapOf("resultKind" to "MALFORMED"))
+                }
+                if (outcome != "CLOSED") {
+                    failed.await()
+                    session.emit("_result_rhmi_checkResource", mapOf("result" to "true"))
+                    session.idle()
+                }
+                session.close()
+                result.await()
+            }
+            val measurements = events.filterIsInstance<HuMenuEvent.RhmiMeasurement>()
+            assertEquals(listOf("OK", outcome), measurements.map { it.outcome })
+            assertEquals("rhmi_checkResource", measurements.last().operation)
+            assertEquals(RhmiResourceType.DESCRIPTION, measurements.last().resource)
+            assertEquals(5, session.frames.size)
+            assertTrue(events.none { it is HuMenuEvent.RhmiSetResult })
+            assertTrue(events.last() is HuMenuEvent.Closed)
+        }
     }
 
     @Test
@@ -189,6 +288,9 @@ class AmMenuClientTest {
         assertTrue(steps.contains("rhmi_ackActionEvent"))
         assertTrue(events.any { it is HuMenuEvent.RhmiReady })
         assertTrue(events.none { it is HuMenuEvent.RhmiFailed })
+        val writes = events.filterIsInstance<HuMenuEvent.RhmiMeasurement>().filter { it.isSendOnly }
+        assertEquals(listOf("rhmi_triggerEvent", "rhmi_setData", "rhmi_ackActionEvent"), writes.map { it.operation })
+        assertTrue(writes.all { it.outcome == "SENT" && it.resource == null })
     }
 
     @Test
@@ -241,7 +343,12 @@ class AmMenuClientTest {
             session.awaitFrames(21)
             assertEquals(1, models.subscriptionCount.value)
             session.close()
-            assertTrue(result.await().last() is HuMenuEvent.Closed)
+            val events = result.await()
+            assertTrue(events.last() is HuMenuEvent.Closed)
+            val dataWrites = events.filterIsInstance<HuMenuEvent.RhmiMeasurement>()
+                .filter { it.operation == "rhmi_setData" }
+            assertEquals(9, dataWrites.size) // Two static labels and seven live model writes.
+            assertTrue(dataWrites.all { it.isSendOnly && it.outcome == "SENT" })
             assertEquals(0, models.subscriptionCount.value)
         }
     }
@@ -354,6 +461,7 @@ class AmMenuClientTest {
     private class FakeSession(
         private val replies: Map<String, Map<String, String>>,
         override val simulatorOnly: Boolean = false,
+        private val rejectFrame: Int? = null,
     ) : EtchSession {
         private val items = MutableSharedFlow<StreamItem>(extraBufferCapacity = 64)
         private val closed = CompletableDeferred<Unit>()
@@ -368,7 +476,7 @@ class AmMenuClientTest {
 
         override suspend fun send(frame: ByteArray): Boolean {
             frames += frame
-            return true
+            return frames.size != rejectFrame
         }
 
         override suspend fun call(

@@ -19,6 +19,7 @@ class RhmiLiveModels(
         session: EtchSession,
         handle: Int,
         encoding: LinkEncoding,
+        sendFrame: suspend (ByteArray) -> Boolean,
         onFailure: suspend (Int) -> Unit,
     ) {
         var previous = emptyMap<Int, String>()
@@ -26,7 +27,7 @@ class RhmiLiveModels(
             val changed = snapshot.filter { (id, text) -> previous[id] != text }
             for ((id, text) in changed) {
                 val frame = RhmiCalls.rhmiSetDataString(session.nextId(), handle, id, text, encoding)
-                if (!session.send(frame)) {
+                if (!sendFrame(frame)) {
                     onFailure(id)
                     return@takeWhile false
                 }
