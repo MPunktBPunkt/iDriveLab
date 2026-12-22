@@ -254,6 +254,7 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
     val source = when (profile.source) {
         RhmiMenuProfileSource.BUILTIN -> "builtin"
         RhmiMenuProfileSource.ASSET -> "asset"
+        RhmiMenuProfileSource.SIMULATOR -> "iDriveSim"
         RhmiMenuProfileSource.SFTP -> "sftp${profile.storageDirName?.let { "/$it" }.orEmpty()}"
     }
     MenuLine(stringResource(R.string.menu_profile_meta, profile.version, source))

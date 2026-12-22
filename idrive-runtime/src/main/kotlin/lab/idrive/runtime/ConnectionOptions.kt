@@ -8,4 +8,10 @@ data class ConnectionOptions(
     val retryMs: Long = 3_000,
     val connectTimeoutMs: Int = 2_500,
     val loginTimeoutMs: Long = 15_000,
-)
+    /** Use the dedicated adb-reverse endpoint exclusively, even if a car is announced. */
+    val simulatorOnly: Boolean = false,
+) {
+    companion object {
+        const val SIMULATOR_PORT = 43804
+    }
+}

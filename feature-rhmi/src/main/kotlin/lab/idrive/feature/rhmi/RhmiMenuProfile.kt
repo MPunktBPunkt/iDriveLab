@@ -9,14 +9,17 @@ enum class RhmiMenuMode {
 
     /** Minimal DESCRIPTION from [resources] plus [openBehavior]. */
     RHMI_MINIMAL,
+
+    /** External layout for the simulator; no Basic label or action bindings. */
+    RHMI_REFERENCE,
 }
 
 /** Opens the first hmiState when the user taps the AM entry (after RHMI is ready). */
 data class RhmiOpenBehavior(
     val focusEventId: Int,
     val stateId: Int,
-    val labelModelId: Int,
-    val labelText: String,
+    val labelModelId: Int? = null,
+    val labelText: String = "",
 )
 
 /**
@@ -36,6 +39,12 @@ data class RhmiMenuProfile(
 ) {
     fun rhmiEnabled(): Boolean = mode != RhmiMenuMode.AM_ONLY && resources.isNotEmpty()
 
+    fun canRegister(): Boolean = when (mode) {
+        RhmiMenuMode.AM_ONLY -> true
+        RhmiMenuMode.RHMI_MINIMAL -> rhmiEnabled()
+        RhmiMenuMode.RHMI_REFERENCE -> openBehavior != null && RhmiResourceType.entries.all { it in resources }
+    }
+
     fun shortSha(): String? = sha256Hex[RhmiResourceType.DESCRIPTION]?.take(12)
 
     fun descriptionSizeBytes(): Int? = resources[RhmiResourceType.DESCRIPTION]?.size
@@ -45,6 +54,7 @@ enum class RhmiMenuProfileSource {
     BUILTIN,
     ASSET,
     SFTP,
+    SIMULATOR,
 }
 
 fun RhmiMenuProfile.descriptionBytes(): ByteArray? = resources[RhmiResourceType.DESCRIPTION]

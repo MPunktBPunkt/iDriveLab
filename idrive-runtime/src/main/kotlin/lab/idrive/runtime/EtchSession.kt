@@ -27,6 +27,9 @@ import java.util.concurrent.atomic.AtomicLong
  * reader; features send through [send] and observe [incoming].
  */
 interface EtchSession {
+    /** Explicit simulator route, never inferred from a normal myBMW loopback address. */
+    val simulatorOnly: Boolean get() = false
+
     /** Decoded HU messages. Items emitted while nobody collects are not kept. */
     val incoming: SharedFlow<StreamItem>
 
@@ -53,7 +56,10 @@ sealed interface CallResult {
     data class Reply(val item: StreamItem) : CallResult
 }
 
-internal class SocketEtchSession private constructor(private val socket: Socket) : EtchSession {
+internal class SocketEtchSession private constructor(
+    private val socket: Socket,
+    override val simulatorOnly: Boolean,
+) : EtchSession {
     private val items = MutableSharedFlow<StreamItem>(extraBufferCapacity = 64)
     private val closed = CompletableDeferred<Unit>()
     private val ids = AtomicLong(1)
@@ -115,8 +121,8 @@ internal class SocketEtchSession private constructor(private val socket: Socket)
 
     companion object {
         /** Runs [block] on [socket] and returns when the link has closed. */
-        suspend fun run(socket: Socket, block: suspend (EtchSession) -> Unit) = coroutineScope {
-            val session = SocketEtchSession(socket)
+        suspend fun run(socket: Socket, simulatorOnly: Boolean, block: suspend (EtchSession) -> Unit) = coroutineScope {
+            val session = SocketEtchSession(socket, simulatorOnly)
             val reader = launch(Dispatchers.IO) { session.readLoop() }
             try {
                 block(session)

@@ -39,6 +39,7 @@ class IdriveConnection(
         retryMs = options.retryMs,
         connectTimeoutMs = options.connectTimeoutMs,
         loginTimeoutMs = options.loginTimeoutMs,
+        simulatorOnly = options.simulatorOnly,
         session = { session ->
             val client = CdsClient(session, cdsPolicy)
             activeCds = client

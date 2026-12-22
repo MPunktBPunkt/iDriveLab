@@ -11,25 +11,18 @@ internal fun rhmiOpenOnPressFrames(
     rhmiHandle: Int,
     behavior: RhmiOpenBehavior,
     encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
-): List<RhmiNamedFrame> = listOf(
-    RhmiNamedFrame(
-        "rhmi_triggerEvent",
-        RhmiCalls.rhmiTriggerEvent(
-            session.nextId(),
-            rhmiHandle,
-            behavior.focusEventId,
-            behavior.stateId,
-            encoding,
+): List<RhmiNamedFrame> = buildList {
+    add(
+        RhmiNamedFrame(
+            "rhmi_triggerEvent",
+            RhmiCalls.rhmiTriggerEvent(session.nextId(), rhmiHandle, behavior.focusEventId, behavior.stateId, encoding),
         ),
-    ),
-    RhmiNamedFrame(
-        "rhmi_setData",
-        RhmiCalls.rhmiSetDataString(
-            session.nextId(),
-            rhmiHandle,
-            behavior.labelModelId,
-            behavior.labelText,
-            encoding,
+    )
+    val modelId = behavior.labelModelId ?: return@buildList
+    add(
+        RhmiNamedFrame(
+            "rhmi_setData",
+            RhmiCalls.rhmiSetDataString(session.nextId(), rhmiHandle, modelId, behavior.labelText, encoding),
         ),
-    ),
-)
+    )
+}
