@@ -76,8 +76,10 @@ private val HuRowIdle = Color(0xFF1C2533)
 fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val state = tab.state
     val selected = tab.profiles.firstOrNull { it.id == tab.selectedProfileId }
-    val launch = (LocalContext.current.applicationContext as? BasicApplication)?.menuLaunch ?: MenuLaunch.NORMAL
+    val app = LocalContext.current.applicationContext as? BasicApplication
+    val launch = app?.menuLaunch ?: MenuLaunch.NORMAL
     val field = launch == MenuLaunch.F20
+    val experiment = launch != MenuLaunch.NORMAL
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (launch == MenuLaunch.SIMULATOR) {
             MenuLine(stringResource(R.string.menu_simulator_only), accent)
@@ -96,10 +98,11 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.selectedProfileId,
             tab.onSelectProfile,
             tab.onRefreshProfiles,
-            registerLocked = state.phase != MenuPhase.IDLE && (field || state.phase != MenuPhase.FAILED),
+            registerLocked = state.phase != MenuPhase.IDLE && (experiment || state.phase != MenuPhase.FAILED),
         )
-        if (!field || !state.sessionLost) RhmiInstallCard(state)
-        MenuRegistration(tab, selected, accent, live, field)
+        if (!experiment) RhmiInstallCard(state)
+        MenuRegistration(tab, selected, accent, live, launch)
+        if (BuildConfig.DEBUG && app != null) FieldAssistant(app.fieldJournal, launch)
         ErrorsCard(state.errors)
         LogCard(tab, launch, live)
     }
@@ -111,10 +114,12 @@ private fun MenuRegistration(
     selected: RhmiMenuProfile?,
     accent: Color,
     live: Boolean,
-    field: Boolean,
+    launch: MenuLaunch,
 ) {
+    val field = launch == MenuLaunch.F20
     val moving = field && tab.speedKmh != null && tab.speedKmh != 0f
-    val enabled = live && selected?.canRegister() == true && !moving && (!field || tab.state.phase == MenuPhase.IDLE)
+    val enabled = live && selected?.canRegister() == true && !moving &&
+        (launch == MenuLaunch.NORMAL || tab.state.phase == MenuPhase.IDLE)
     var confirming by remember(selected?.id, enabled) { mutableStateOf(false) }
     if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
     RegisterCard(tab.state, accent, enabled) {
@@ -260,7 +265,7 @@ private fun MenuProfileCard(
 
 @Composable
 private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
-    val reference = selected?.id == BasicRhmiCatalog.PROFILE_REFERENCE
+    val focusOnly = selected?.openBehavior?.labelModelId == null
     if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
         MenuHint(stringResource(R.string.menu_vehicle_hint))
     }
@@ -272,7 +277,7 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
             RhmiExperimentPhase.OFF -> MenuHint(stringResource(R.string.menu_rhmi_pending_register))
             RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
             RhmiExperimentPhase.READY -> MenuLine(
-                stringResource(if (reference) R.string.menu_reference_ready else R.string.menu_rhmi_ready),
+                stringResource(if (focusOnly) R.string.menu_reference_ready else R.string.menu_rhmi_ready),
                 BasicLiveGreen,
             )
             RhmiExperimentPhase.FAILED -> MenuLine(
@@ -282,7 +287,7 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
         }
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
-        if (!reference) MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+        if (!focusOnly) MenuHint(stringResource(R.string.menu_rhmi_press_hint))
     }
 }
 
@@ -441,7 +446,7 @@ private fun LogCard(
                 Text(stringResource(R.string.menu_copy))
             }
         }
-        if (launch == MenuLaunch.F20 && state.canEndFieldRun()) {
+        if (launch != MenuLaunch.NORMAL && state.canEndFieldRun()) {
             MenuHint(stringResource(R.string.menu_field_save))
             OutlinedButton(onClick = tab.onNextFieldRun, enabled = live, modifier = Modifier.fillMaxWidth()) {
                 Text(stringResource(R.string.menu_field_next))
@@ -517,6 +522,9 @@ internal fun menuLogText(
     appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
     appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
     appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())
+    state.measurements.forEach {
+        appendLine("${it.operation} ${it.resource ?: "-"} outcome=${it.outcome} elapsedMs=${it.elapsedMs}")
+    }
     state.lastSetResourceElapsedMs?.let { elapsed ->
         appendLine("setResource outcome=${state.lastSetResourceOutcome.orEmpty()} elapsedMs=$elapsed")
     }

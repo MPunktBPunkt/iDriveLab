@@ -42,4 +42,5 @@ data class BasicFieldStep(
     val resource: String?,
     val outcome: String,
     val elapsedMs: Long,
+    val sendOnly: Boolean,
 )

@@ -137,7 +137,7 @@
     <string name="pdc_raw">%1$d (raw)</string>
     <string name="pdc_hint">Raw values, unit not established</string>
     <string name="menu_tab">Menu</string>
-    <string name="menu_scope_hint">Before registering, choose what “iDrive Basic” should open in the media menu.</string>
+    <string name="menu_scope_hint">Choose a profile for the “iDrive Basic” entry before registering.</string>
     <string name="menu_offline_hint">Registering works once the car connection is up.</string>
     <string name="menu_hero_title">HU media list</string>
     <string name="menu_phase_idle">not registered</string>
@@ -167,7 +167,21 @@
     <string name="menu_field_warning">Basic will register this profile on the real iDrive. RHMI may transfer missing resources. Proceed only with authorized test files, while parked and with AAIdrive and other lab clients disconnected.</string>
     <string name="menu_field_confirm">Parked – register once</string>
     <string name="menu_field_moving">Registration blocked: speed is not zero.</string>
-    <string name="menu_field_save">Copy the log now. Reconnecting ends the run. The next registration starts with an empty log.</string>
+    <string name="menu_field_save">The run history is retained. Reconnecting ends this run and unlocks profile selection.</string>
+    <string name="field_title">Field test assistant · History</string>
+    <string name="field_progress">Profiles tested in this mode: %1$d of %2$d</string>
+    <string name="field_observations">Observed on iDrive · blank = not checked</string>
+    <string name="field_entry">Entry visible</string>
+    <string name="field_icon">Icon visible</string>
+    <string name="field_spinner">Loading spinner</string>
+    <string name="field_view">View opened</string>
+    <string name="field_controls">Controls working</string>
+    <string name="field_yes">Yes</string>
+    <string name="field_no">No</string>
+    <string name="field_export">Save all runs as JSON (%1$d)</string>
+    <string name="field_saved">Runs exported.</string>
+    <string name="field_storage_error">Incomplete local history. Export before closing the app.</string>
+    <string name="field_export_error">Export failed. Check the selected destination.</string>
     <string name="menu_field_next">Next run – reconnect</string>
     <string name="menu_reference_missing">Locked. Start with lab-basic-multimedia.py and all three verified ID5 files. Default: iDriveSim. The F20 requires a separate field test launch.</string>
     <string name="menu_reference_hint">All three ID5 resources verified. Layout test only, no playback or music controls.</string>

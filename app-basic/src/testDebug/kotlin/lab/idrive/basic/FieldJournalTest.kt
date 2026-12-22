@@ -1,0 +1,109 @@
+package lab.idrive.basic
+
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
+import lab.idrive.domain.BasicFieldReport
+import lab.idrive.domain.DomainJson
+import lab.idrive.feature.rhmi.HuMenuEvent
+import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.MenuStep
+import lab.idrive.feature.rhmi.RhmiMenuMode
+import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.rhmi.withEvent
+import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.protocol.etch.RhmiResourceType
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import java.io.File
+
+class FieldJournalTest {
+    @Test
+    fun historySurvivesReconnectAndRestartWithoutPayloads(
+        @TempDir dir: File,
+    ) = runBlocking {
+        val worker = CoroutineScope(Job())
+        try {
+            withTimeout(5_000) {
+                val journal = FieldJournal(dir, worker)
+                val profile = RhmiMenuProfile(
+                    BasicRhmiCatalog.PROFILE_MINIMAL,
+                    "Minimal",
+                    "1",
+                    RhmiMenuMode.RHMI_MINIMAL,
+                    resources = mapOf(RhmiResourceType.DESCRIPTION to "private XML".encodeToByteArray()),
+                    sha256Hex = mapOf(RhmiResourceType.DESCRIPTION to "digest"),
+                )
+                val first = journal.begin(MenuLaunch.F20, profile, AmAppSpec.BASIC)
+                var menu = HuMenuState()
+                val events = listOf(
+                    HuMenuEvent.Outgoing(1, MenuStep.CREATE),
+                    HuMenuEvent.Handle(2, 7),
+                    HuMenuEvent.Registered(3),
+                    HuMenuEvent.RhmiStarted(4),
+                    HuMenuEvent.RhmiMeasurement(5, "rhmi_checkResource", 12, "MISS", RhmiResourceType.DESCRIPTION),
+                    HuMenuEvent.RhmiMeasurement(6, "rhmi_setResource", 56, "HU_EXCEPTION", RhmiResourceType.DESCRIPTION),
+                    HuMenuEvent.RhmiFailed(7, "setResource failed."),
+                    HuMenuEvent.Pressed(8, "private details"),
+                    HuMenuEvent.Closed(9),
+                )
+                for (event in events) {
+                    menu = menu.withEvent(event)
+                    first.record(event, menu)
+                }
+                journal.observe(1, HuObservation.ENTRY_VISIBLE, true)
+                journal.begin(MenuLaunch.SIMULATOR, profile, AmAppSpec.BASIC)
+                first.finish()
+                journal.observe(1, HuObservation.VIEW_OPENED, false)
+                journal.observe(1, HuObservation.SPINNER, true)
+                journal.observe(1, HuObservation.SPINNER, null)
+                val report = journal.report()
+                val json = DomainJson.pretty.encodeToString(report)
+                assertFalse("private" in json)
+                assertEquals(report, DomainJson.json.decodeFromString<BasicFieldReport>(json))
+                assertEquals(listOf("F20", "SIMULATOR"), report.runs.map { it.launch })
+                val run = report.runs.first()
+                assertEquals(mapOf("ENTRY_VISIBLE" to true, "VIEW_OPENED" to false), run.observations)
+                assertEquals("FAILED", run.rhmiPhase)
+                assertEquals(7, run.amHandle)
+                assertEquals(1, run.presses)
+                assertEquals(listOf("MISS", "HU_EXCEPTION"), run.steps.map { it.outcome })
+                assertEquals(56L, run.steps.last().elapsedMs)
+                assertEquals("DESCRIPTION", run.steps.last().resource)
+                assertNotNull(run.endedAtMs)
+                assertTrue(report.runs.last().steps.isEmpty())
+                assertTrue(report.runs.last().observations.isEmpty())
+                val restored = FieldJournal(dir, worker)
+                assertEquals(report, restored.report())
+                restored.begin(MenuLaunch.F20, BasicRhmiCatalog.profileAmOnly(), AmAppSpec.BASIC)
+                assertEquals(3L, restored.report().runs.last().number)
+            }
+        } finally {
+            worker.cancel()
+        }
+    }
+
+    @Test
+    fun unreadableRecordDoesNotOverwriteHistoryOrReuseNumbers(
+        @TempDir dir: File,
+    ) = runBlocking {
+        val worker = CoroutineScope(Job())
+        try {
+            dir.resolve("7.json").writeText("incomplete")
+            val journal = FieldJournal(dir, worker)
+            journal.begin(MenuLaunch.F20, BasicRhmiCatalog.profileAmOnly(), AmAppSpec.BASIC)
+            val report = withTimeout(5_000) { journal.report() }
+            assertEquals(8L, report.runs.single().number)
+            assertTrue(journal.state.value.storageError)
+            assertEquals("incomplete", dir.resolve("7.json").readText())
+        } finally {
+            worker.cancel()
+        }
+    }
+}
