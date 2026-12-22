@@ -55,7 +55,7 @@ private suspend fun uploadRun(
             json.byteInputStream().use { channel.put(it, partial) }
             channel.rename(partial, path)
         } catch (failure: Exception) {
-            runCatching { channel.rm(partial) }
+            runCatching { channel.rm(partial) }.exceptionOrNull()?.let(failure::addSuppressed)
             throw failure
         }
     }
