@@ -5,7 +5,7 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## 0.2.5
 
-Version **0.2.5** / `versionCode` 47. Abnahme der sichtbaren HU-Interaktion steht noch aus.
+Version **0.2.5** / `versionCode` 47. **Simulator-Abnahme E10–E12** am 7T: [accept-025](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) (E13 offen).
 
 - **Roadmap:** [RHMI-PLAN-032.md](RHMI-PLAN-032.md) trennt Simulator-Funktion, Fahrzeugfreigabe und Simulationsparität. 0.2.5 zielt auf E10–E13, nicht nur auf `rhmi/ready`.
 - **Evidenz:** E6 bleibt der gemessene MISS-Pfad. 56 ms sind `MEASURED`. Die Ursache bleibt Hypothese. E7 ist `UNREADABLE`, nicht `NO`.

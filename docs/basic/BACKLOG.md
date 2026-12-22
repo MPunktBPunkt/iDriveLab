@@ -13,7 +13,7 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 2 | Occupant-PNGs verkleinern / vereinfachen | offen | `docs/basic/assets/seat_occupant_*` |
 | 1 | Tab „Menü“ Stufe 1: AM-Eintrag `lab.idrive.basic` am F20 messen (sichtbar? `am_onAppEvent`?) | erledigt | 0.2.1 + **Regression 0.2.3** — [Tagesauswertung](../lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md) |
 | 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | F20 **MISS→failed** in 56 ms [22.12.](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); Ursache bleibt Hypothese, W0 war `UNREADABLE` |
-| 1 | 0.2.5: Menütipp → `triggerEvent`/`setData` → sichtbare HU-Änderung im Simulator | in Arbeit | [RHMI-PLAN-032.md](RHMI-PLAN-032.md) |
+| 1 | 0.2.5: Menütipp → `triggerEvent`/`setData` → sichtbare HU-Änderung im Simulator | erledigt (E10–E12 SIM) | [accept-025](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) |
 | 1 | W0-Digest-Matrix: `MATCH` / `NO_MATCH` / `UNREADABLE` / `NOT_AVAILABLE` | in Arbeit | `tools/rhmi-digest-matrix.py` |
 | 2 | CDS Capability Corpus für die 22 Basic-Properties | offen | `CdsGroup`; `subscribed` zählt Requests, nicht Werte |
 | 3 | Eigenes AM-Icon statt 1×1-PNG (Format am F20 offen, z. B. 48×48) | offen | `AmAppSpec.iconPng` |

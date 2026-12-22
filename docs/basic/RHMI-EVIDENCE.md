@@ -18,12 +18,12 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E6c | Ob CMS/ASN.1/Digest vollständig geprüft wurden | **UNKNOWN** | HU-Implementierung unbekannt | W0 + autorisiertes Referenzpaket |
 | E6d | Ursache der Ablehnung ist eine fehlende oder unpassende Autorisierung | **HYPOTHESIS** | E6, W0 noch unlesbar | Digest ist nur eine Unterhypothese |
 | E7 | Eigene DESCRIPTION-SHA in `SAS.Digests.*` | **UNREADABLE** | W0 fand im Roh-`sas-app.p7b` keine auswertbare Digest-Liste; das alte `NO` war kein `NO_MATCH` | Repariertes Tool, lokales Session-P7B |
-| E8 | `basic-minimal` → `rhmi/ready` auf iDriveSim Lab-Profil | **SIM** | [7T 22.12.](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | E10–E13 |
+| E8 | `basic-minimal` → `rhmi/ready` auf iDriveSim Lab-Profil | **SIM** | [7T 22.12.](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | — |
 | E9 | Handle 21 ist eine Sequenz, keine fachliche Calendar-ID | **DESK** | Review | — |
-| E10 | Menütipp nach `ready` löst `rhmi_triggerEvent` aus | **OPEN** | Client sendet den Schritt; Sim-Nachweis fehlt | 0.2.5 |
-| E11 | `rhmi_setData` ändert das HU-Modell | **OPEN** | — | 0.2.5 |
-| E12 | Eigenes Layout wird sichtbar dargestellt | **OPEN** | — | 0.2.5, Screenshot |
-| E13 | Aktion auf der HU wird empfangen und bestätigt | **OPEN** | — | 0.2.5 |
+| E10 | Menütipp nach `ready` löst `rhmi_triggerEvent` aus | **SIM** | [Abnahme 0.2.5 7T](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) | — |
+| E11 | `rhmi_setData` ändert das HU-Modell | **SIM** | Abnahme 0.2.5, ConnectionDiag `rhmi/open` | — |
+| E12 | Eigenes Layout wird sichtbar dargestellt | **SIM** | Abnahme 0.2.5, Operator + `/api/rhmi/preview-model` | E13 optional |
+| E13 | Aktion auf der HU wird empfangen und bestätigt | **OPEN** | Client `ackAction` in 0.2.5; Sim-Wire im Lauf nicht archiviert | 0.2.6 / manueller Lauf |
 | E14 | Live-CDS-Wert erscheint im RHMI-Layout | **OPEN** | — | 0.2.6 |
 | E15 | Wiederanmeldung und Cache-Hit reproduzierbar | **OPEN** | Sim-Paritätstest prüft den zweiten `checkResource` nur im Stub | 0.2.8 |
 
