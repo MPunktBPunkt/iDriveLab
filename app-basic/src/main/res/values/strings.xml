@@ -170,7 +170,7 @@
     <string name="menu_field_moving">Anmeldung gesperrt: Geschwindigkeit ungleich null.</string>
     <string name="menu_field_save">Jetzt das Protokoll kopieren. Neu verbinden beendet den Versuch. Die nächste Anmeldung beginnt mit leerem Protokoll.</string>
     <string name="menu_field_next">Nächster Versuch – neu verbinden</string>
-    <string name="menu_reference_missing">Gesperrt. Mit lab-basic-multimedia.py und allen drei geprüften ID5-Dateien starten. Standard: iDriveSim. Feldtest nur mit --f20.</string>
+    <string name="menu_reference_missing">Gesperrt. Mit lab-basic-multimedia.py und allen drei geprüften ID5-Dateien starten. Standard: iDriveSim. Für den F20 ist ein eigener Teststart erforderlich.</string>
     <string name="menu_reference_hint">Alle drei ID5-Ressourcen geprüft. Nur Layout-Test, keine Wiedergabe oder Musiksteuerung.</string>
     <string name="menu_reference_focus">Fokus: Ereignis %1$d → Ansicht %2$d</string>
     <string name="menu_reference_ready">RHMI bereit · „iDrive Basic“ unter Media/Radio öffnen und Ansicht prüfen.</string>

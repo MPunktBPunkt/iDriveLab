@@ -228,6 +228,11 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         if (service != null) {
+            // A foreground service can outlive the activity and its profile selection.
+            val current = service.menu.value
+            if ((service.application as BasicApplication).menuLaunch == MenuLaunch.F20 && !current.sessionLost) {
+                current.menuProfileId?.let { menuProfileId.value = it }
+            }
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
                 combine(

@@ -169,7 +169,7 @@
     <string name="menu_field_moving">Registration blocked: speed is not zero.</string>
     <string name="menu_field_save">Copy the log now. Reconnecting ends the run. The next registration starts with an empty log.</string>
     <string name="menu_field_next">Next run – reconnect</string>
-    <string name="menu_reference_missing">Locked. Start with lab-basic-multimedia.py and all three verified ID5 files. Default: iDriveSim. Field test requires --f20.</string>
+    <string name="menu_reference_missing">Locked. Start with lab-basic-multimedia.py and all three verified ID5 files. Default: iDriveSim. The F20 requires a separate field test launch.</string>
     <string name="menu_reference_hint">All three ID5 resources verified. Layout test only, no playback or music controls.</string>
     <string name="menu_reference_focus">Focus: event %1$d → state %2$d</string>
     <string name="menu_reference_ready">RHMI ready · Open “iDrive Basic” under Media/Radio and check the view.</string>
