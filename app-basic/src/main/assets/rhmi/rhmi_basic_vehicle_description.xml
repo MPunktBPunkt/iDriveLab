@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pluginApps>
+    <pluginApp applicationType="Multimedia" text="iDrive Basic" applicationWeight="500">
+        <actions>
+            <raAction id="100"/>
+            <raAction id="101"/>
+        </actions>
+        <models>
+            <raDataModel id="10"/>
+            <raDataModel id="41"/>
+            <raDataModel id="42"/>
+            <raDataModel id="43"/>
+            <raDataModel id="44"/>
+            <raDataModel id="45"/>
+            <raDataModel id="444"/>
+        </models>
+        <hmiStates>
+            <hmiState id="1" textModel="10">
+                <components>
+                    <label id="11" model="41"/>
+                    <label id="12" model="42"/>
+                    <label id="13" model="43"/>
+                    <label id="14" model="44"/>
+                    <label id="15" model="45"/>
+                    <button id="16" action="101" model="444"/>
+                </components>
+            </hmiState>
+        </hmiStates>
+        <events>
+            <focusEvent id="1" targetModel="10"/>
+        </events>
+        <entryButton id="200" action="100" model="10"/>
+    </pluginApp>
+</pluginApps>

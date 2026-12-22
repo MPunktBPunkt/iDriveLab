@@ -137,7 +137,7 @@
     <string name="pdc_raw">%1$d (raw)</string>
     <string name="pdc_hint">Raw values, unit not established</string>
     <string name="menu_tab">Menu</string>
-    <string name="menu_scope_hint">Stage 1: AM entry “iDrive Basic”. Stage 2 (optional): RHMI minimal experiment — see card below.</string>
+    <string name="menu_scope_hint">Before registering, choose what “iDrive Basic” should open in the media menu.</string>
     <string name="menu_offline_hint">Registering works once the car connection is up.</string>
     <string name="menu_hero_title">HU media list</string>
     <string name="menu_phase_idle">not registered</string>
@@ -159,7 +159,12 @@
     <string name="menu_log_clear">Clear</string>
     <string name="menu_copy">Copy</string>
     <string name="menu_rhmi_card">Stage 2 — RHMI (experiment)</string>
-    <string name="menu_rhmi_aaidrive_hint">AAIdrive or iDriveLab DESCRIPTION bytes cannot be sent for lab.idrive.basic: the HU checks SHA-256 whitelists on the SAS-APP certificate per applicationId. Approved bundles only via rhmi-authorized/ (see DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION).</string>
+    <string name="menu_rhmi_aaidrive_hint">The AAIdrive music view does not establish approval for Basic. Test it separately in AAIdrive.</string>
+    <string name="menu_vehicle_title">Basic · Vehicle data</string>
+    <string name="menu_vehicle_hint">For iDriveSim · Not verified in the car. Once opened, five readings update automatically. “Refresh” resends all values.</string>
+    <string name="menu_vehicle_refresh">Refresh</string>
+    <string name="menu_vehicle_range">Range</string>
+    <string name="menu_gear_code">Raw code</string>
     <string name="menu_profile_label">Menu profile (pick before registering)</string>
     <string name="menu_profile_refresh">Refresh</string>
     <string name="menu_profile_meta">Version %1$s · source %2$s</string>
@@ -174,7 +179,7 @@
     <string name="menu_rhmi_sync_hint">Downloads catalog.json and profile folders from idrive-lab/dist/basic-rhmi/ (same credentials as theme update).</string>
     <string name="menu_rhmi_sync_button">Sync RHMI profiles</string>
     <string name="menu_rhmi_sync_ok">Loaded %1$d profile(s).</string>
-    <string name="menu_rhmi_pending_register">Switch is on — Register menu entry will run rhmi_create and setResource (~1 KiB DESCRIPTION).</string>
+    <string name="menu_rhmi_pending_register">When registering, Basic checks the HU cache and sends missing resources.</string>
     <string name="menu_rhmi_bootstrap">RHMI bootstrap running …</string>
     <string name="menu_rhmi_ready">RHMI ready — after a tap the app sends triggerEvent and setData.</string>
     <string name="menu_rhmi_failed">RHMI aborted: %1$s</string>

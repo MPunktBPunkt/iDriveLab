@@ -14,6 +14,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
@@ -22,9 +23,10 @@ import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
-import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.RhmiLiveModels
+import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
 import lab.idrive.protocol.etch.AmAppSpec
@@ -83,8 +85,11 @@ class CarService : Service() {
                 if (continuing.value) {
                     runCatching { updateForegroundNotification(status) }
                 }
-                if (status != ConnectionState.AUTHENTICATED) {
-                    // Old values stay visible; rates and trip integration need a live link.
+                if (status == ConnectionState.AUTHENTICATED) {
+                    // Authentication precedes CDS subscription. Never present offline readings as live.
+                    telemetryDisplay.value = CarTelemetry()
+                } else {
+                    // Old values stay visible while offline; rates and trip integration need a live link.
                     tripMeter.onSpeedSample(null)
                     consumptionRate.reset()
                     telemetryDisplay.update { it.copy(consumptionRatePerS = null) }
@@ -167,7 +172,12 @@ class CarService : Service() {
         menuJob?.cancel()
         menuJob = scope.launch {
             menuDisplay.update { it.withProfile(profile) }
-            AmMenuClient(session, AmAppSpec.BASIC, menuProfile = profile).register().collect { event ->
+            val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
+                RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
+            } else {
+                null
+            }
+            AmMenuClient(session, AmAppSpec.BASIC, menuProfile = profile, liveModels = models).register().collect { event ->
                 menuDisplay.update { state -> state.withEvent(event) }
             }
         }

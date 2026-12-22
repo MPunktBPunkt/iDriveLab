@@ -70,7 +70,7 @@ private const val PRESS_FLASH_MS = 900L
 private val HuScreen = Color(0xFF05080E)
 private val HuRowIdle = Color(0xFF1C2533)
 
-/** HU menu tab: own AM entry (no RHMI upload), its press events, HU errors and the AM/RHMI log. */
+/** HU menu tab: AM entry, optional RHMI profile, press events, HU errors and log. */
 @Composable
 fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val state = tab.state
@@ -134,7 +134,9 @@ private fun MenuHero(state: HuMenuState, accent: Color) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (state.pressCount > 0) BasicLiveGreen else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (state.pressCount > 0) MenuHint(stringResource(R.string.menu_press_hint))
+            if (state.pressCount > 0 && state.rhmiPhase != RhmiExperimentPhase.READY) {
+                MenuHint(stringResource(R.string.menu_press_hint))
+            }
         }
     }
 }
@@ -220,7 +222,12 @@ private fun MenuProfileCard(
             }
         }
         selected?.let { ProfileMetadataLines(it) }
-        state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
+        if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
+            MenuHint(stringResource(R.string.menu_vehicle_hint))
+        }
+        if (state.phase == MenuPhase.REGISTERED) {
+            state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
+        }
         when (state.rhmiPhase) {
             RhmiExperimentPhase.OFF -> {
                 if (selected?.rhmiEnabled() == true) {

@@ -9,6 +9,15 @@ import java.io.File
 
 class BasicRhmiCatalogTest {
     @Test
+    fun syncedProfilesCannotReplaceBuiltins(@TempDir tmp: java.nio.file.Path) {
+        val manifest = tmp.resolve("menu.json").toFile()
+        for (id in listOf("am-only", "basic-minimal", "basic-vehicle")) {
+            manifest.writeText("""{"id":"$id","title":"Remote","mode":"am_only"}""")
+            assertTrue(BasicRhmiCatalog.validateProfileDir(tmp.toFile()).isFailure)
+        }
+    }
+
+    @Test
     fun parsesOpenBehaviorFromMenuJson(@TempDir tmp: java.nio.file.Path) {
         val dir = tmp.resolve("prof").also { java.nio.file.Files.createDirectories(it) }.toFile()
         File(dir, "menu.json").writeText(
