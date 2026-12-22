@@ -14,7 +14,10 @@ import java.security.MessageDigest
 internal enum class MenuLaunch { NORMAL, SIMULATOR, F20 }
 
 /** Private, one-process opt-in. A simulator marker always keeps the route isolated. */
-internal fun consumeMenuLaunch(dir: File, debug: Boolean): MenuLaunch {
+internal fun consumeMenuLaunch(
+    dir: File,
+    debug: Boolean,
+): MenuLaunch {
     if (!debug) return MenuLaunch.NORMAL
     val sim = dir.resolve("launch")
     val field = dir.resolve("launch-f20")
@@ -27,7 +30,10 @@ internal fun consumeMenuLaunch(dir: File, debug: Boolean): MenuLaunch {
     return if (f20) MenuLaunch.F20 else MenuLaunch.NORMAL
 }
 
-internal fun multimediaReferenceProfile(context: Context, launch: MenuLaunch): RhmiMenuProfile {
+internal fun multimediaReferenceProfile(
+    context: Context,
+    launch: MenuLaunch,
+): RhmiMenuProfile {
     val placeholder = RhmiMenuProfile(
         id = BasicRhmiCatalog.PROFILE_REFERENCE,
         title = context.getString(R.string.menu_reference_title),

@@ -14,7 +14,9 @@ import java.io.File
 
 class FieldMenuTest {
     @Test
-    fun onlyOneDebugProcessConsumesTheFieldMarker(@TempDir dir: File) {
+    fun onlyOneDebugProcessConsumesTheFieldMarker(
+        @TempDir dir: File,
+    ) {
         dir.resolve("DESCRIPTION").writeText("cached")
         assertEquals(MenuLaunch.NORMAL, consumeMenuLaunch(dir, debug = true))
         dir.resolve("launch-f20").createNewFile()

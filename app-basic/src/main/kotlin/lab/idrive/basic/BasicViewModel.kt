@@ -160,11 +160,12 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun bind(context: Context) {
         if (boundContext != null) return
         expertMode.value = BasicPrefs.expertMode(context)
-        menuProfileId.value = when ((context.applicationContext as BasicApplication).menuLaunch) {
-            MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
-            MenuLaunch.SIMULATOR -> BasicRhmiCatalog.PROFILE_REFERENCE
-            MenuLaunch.F20 -> BasicRhmiCatalog.PROFILE_AM_ONLY
-        }
+        menuProfileId.value =
+            when ((context.applicationContext as BasicApplication).menuLaunch) {
+                MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
+                MenuLaunch.SIMULATOR -> BasicRhmiCatalog.PROFILE_REFERENCE
+                MenuLaunch.F20 -> BasicRhmiCatalog.PROFILE_AM_ONLY
+            }
         refreshMenuProfiles(context)
         val app = context.applicationContext
         if (app.bindService(Intent(app, CarService::class.java), this, Context.BIND_AUTO_CREATE)) {

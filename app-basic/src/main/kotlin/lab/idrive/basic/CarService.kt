@@ -168,8 +168,11 @@ class CarService : Service() {
 
     fun menuProfiles(): List<RhmiMenuProfile> = BasicRhmiCatalog.allProfiles(applicationContext)
 
-    /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
-    fun registerHuMenu(menuProfileId: String, confirmedFieldProfile: String?) {
+    /** A field confirmation applies only to the selected profile, once per open session. */
+    fun registerHuMenu(
+        menuProfileId: String,
+        confirmedFieldProfile: String?,
+    ) {
         val session = connection.session.value ?: return
         if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
