@@ -49,3 +49,5 @@ Leere Detail-Zeilen bei erfolgreichen `_result_am_registerApp` sind **normal**.
 
 **Evidenztabelle:** [RHMI-EVIDENCE.md](../basic/RHMI-EVIDENCE.md)  
 **Architektur / Profile:** [DEVELOPER-MENU-RHMI.md](../basic/DEVELOPER-MENU-RHMI.md)
+
+**Fortsetzung 22.12. (Nachmittag):** [0.2.6.4 Achtfach-Feld + AAIdrive](lab-results-20261222-f20-basic-tagesauswertung.md) — elf `basic-menu`-Senden, Diagnose **0.2.6.4**, AAIdrive labdbg Spotify-/Mirroring-Analyse.

@@ -6,13 +6,14 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | ID | Aussage | Status | Quelle | Nächster Messpunkt |
 |----|---------|--------|--------|---------------------|
 | E1 | Basic erreicht AUTHENTICATED am F20 | **FIELD** | lab-results-20261217, 0.2.1 | — |
-| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | 0.2.1, Regression 0.2.3 und 0.2.4 `am-only` | [lab-results-20261222-f20-basic-0.2.4-checkresource.md](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
+| E2 | AM-Eintrag `lab.idrive.basic` sichtbar, Tipp → `am_onAppEvent` | **FIELD** | 0.2.1; Regression 0.2.3/0.2.4; **0.2.6.4** Läufe #1–#4, #7–#11 (`basic-menu` Senden) | [22.12. Tagesauswertung](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md) |
+| E2c | Kategorie `VehicleInformation` (`am-alternative-category`) → **kein** HU-Eintrag | **FIELD** | 0.2.6.4 Läufe #5–#6, Operator-Kommentar | [22.12. Tagesauswertung](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md) |
 | E2a | Tab-Kopieren: `_result_am_create` mit `resultKind=INT` | **FIELD** | 0.2.3/0.2.4 `am-only` | — |
 | E2b | Basic-Diagnose-JSON deckt AM, kein Wire-Journal | **FIELD** | status-20261221-202155Z, 202446Z | — |
 | E3 | `rhmi_create` liefert Handle (z. B. 21) | **FIELD** | 0.2.2 und 0.2.4 | — |
 | E4 | `_result_rhmi_checkResource` mit dekodiertem `result` + `resultKind` | **FIELD** | F20 0.2.4: `result=false`, `resultKind=BOOL` | Pfad **CACHED** am F20 erst nach erfolgreichem Upload |
 | E5 | Etch-Boolean für `checkResource`-`result` | **FIELD** | 0.2.4 F20 | — |
-| E6 | Beobachteter Pfad: MISS → `setResource` → `setResource failed.` → kein `initialize` | **FIELD** | 0.2.4, 22.12. | CACHED-Pfad ohne `setResource` |
+| E6 | Beobachteter Pfad: MISS → `setResource` → `setResource failed.` → kein `initialize` | **FIELD** | 0.2.4; **0.2.6.4** `basic-vehicle`, `basic-minimal`, `basic-static`, `basic-focus-only` | CACHED-Pfad ohne `setResource` |
 | E6a | Antwort auf `rhmi_setResource` nach 56 ms | **MEASURED** | 08:20:40.488 → 08:20:40.544 | Weitere Läufe mit `elapsedMs` |
 | E6b | Kurze Latenz spricht für eine frühe Policy-Entscheidung | **INFERENCE** | E6a | Nicht als Beweis werten |
 | E6c | Ob CMS/ASN.1/Digest vollständig geprüft wurden | **UNKNOWN** | HU-Implementierung unbekannt | W0 + autorisiertes Referenzpaket |
