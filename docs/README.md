@@ -59,7 +59,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.4** (Dez. 2026):
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.5 in Arbeit** (Dez. 2026; Feldstand 0.2.4):
 Dist `~/idrive-lab/dist/iDriveBasic-debug.apk`; Pre-Release [`basic-v0.2.4-debug`](https://github.com/MPunktBPunkt/iDriveLab/releases/tag/basic-v0.2.4-debug).
 HU-Menü (21.12. F20): [Tagesauswertung](lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md).  
 7T+iDriveSim: [0.2.4 Regression 21.12.](lab-results/lab-results-20261221-basic-7t-idrivesim-0.2.4.md), [22.12. Sim-Lauf](lab-results/lab-results-20261222-basic-7t-idrivesim-tunnel.md), [22.12. RHMI ready](lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md).  

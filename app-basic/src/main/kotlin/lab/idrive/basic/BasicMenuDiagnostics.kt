@@ -29,6 +29,8 @@ internal fun buildMenuHuSnapshot(
         rhmiPhase = menu.rhmiPhase.name,
         rhmiHandle = menu.rhmiHandle,
         lastCheckResource = menu.lastRhmiResourceCheck.orEmpty(),
+        setResourceOutcome = menu.lastSetResourceOutcome.orEmpty(),
+        setResourceElapsedMs = menu.lastSetResourceElapsedMs,
         vehicleRelease = "ungeklärt",
         rhmiSteps = menu.rhmiInstallSteps().map {
             BasicMenuRhmiStep(it.id, it.label, it.status.name, it.detail)

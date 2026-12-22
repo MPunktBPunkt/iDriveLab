@@ -26,4 +26,15 @@ class MenuLogTextTest {
         assertTrue(": x" in text)
         assertTrue(text.indexOf("-> am_registerApp") < text.indexOf("<- _result_am_registerApp exceptionText=x"))
     }
+
+    @Test
+    fun copiesSetResourceLatency() {
+        val text = menuLogText(
+            HuMenuState(
+                lastSetResourceElapsedMs = 56,
+                lastSetResourceOutcome = "HU_EXCEPTION",
+            ),
+        )
+        assertTrue("setResource outcome=HU_EXCEPTION elapsedMs=56" in text)
+    }
 }

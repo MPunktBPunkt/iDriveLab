@@ -58,6 +58,15 @@ class HuMenuStateTest {
     }
 
     @Test
+    fun `setResource latency is stored without treating malformed result as the cause`() {
+        val state = HuMenuState().withEvent(
+            HuMenuEvent.RhmiSetResult(10, elapsedMs = 56, exceptionText = "setResource failed."),
+        )
+        assertEquals(56L, state.lastSetResourceElapsedMs)
+        assertEquals("HU_EXCEPTION", state.lastSetResourceOutcome)
+    }
+
+    @Test
     fun `closing the link drops the entry and flags it only when one was attempted`() {
         val idle = HuMenuState().withEvent(HuMenuEvent.Closed(1))
         assertFalse(idle.sessionLost)

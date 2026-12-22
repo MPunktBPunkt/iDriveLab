@@ -71,6 +71,13 @@ sealed interface HuMenuEvent {
     ) : HuMenuEvent
 
     data class ProfileSelected(override val atMs: Long, val profileId: String, val title: String) : HuMenuEvent
+
+    /** Outcome of `_result_rhmi_setResource`. [elapsedMs] is send-to-reply, not a cause. */
+    data class RhmiSetResult(
+        override val atMs: Long,
+        val elapsedMs: Long,
+        val exceptionText: String?,
+    ) : HuMenuEvent
 }
 
 data class HuMenuState(
@@ -89,6 +96,8 @@ data class HuMenuState(
     val menuProfileId: String? = null,
     val menuProfileTitle: String? = null,
     val lastRhmiResourceCheck: String? = null,
+    val lastSetResourceElapsedMs: Long? = null,
+    val lastSetResourceOutcome: String? = null,
 ) {
     fun clearedLog(): HuMenuState = copy(log = emptyList(), errors = emptyList())
 
@@ -128,6 +137,8 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         rhmiFailure = null,
         rhmiHandle = null,
         lastRhmiResourceCheck = null,
+        lastSetResourceElapsedMs = null,
+        lastSetResourceOutcome = null,
     )
     is HuMenuEvent.RhmiStarted -> copy(
         rhmiPhase = RhmiExperimentPhase.BOOTSTRAPPING,
@@ -146,6 +157,10 @@ fun HuMenuState.withEvent(event: HuMenuEvent): HuMenuState = when (event) {
         errors = errors.appendBounded(HuError(event.atMs, "rhmi", event.reason), HuMenuState.ERROR_SIZE),
     )
     is HuMenuEvent.ProfileSelected -> copy(menuProfileId = event.profileId, menuProfileTitle = event.title)
+    is HuMenuEvent.RhmiSetResult -> copy(
+        lastSetResourceElapsedMs = event.elapsedMs,
+        lastSetResourceOutcome = if (event.exceptionText.isNullOrBlank()) "OK" else "HU_EXCEPTION",
+    )
     is HuMenuEvent.RhmiHandle -> copy(rhmiHandle = event.handle)
     is HuMenuEvent.RhmiResourceCheck -> {
         val label = "${event.type.name} ${event.outcome.name.lowercase()}" +

@@ -1,4 +1,4 @@
-# iDrive Basic — priorisierte Maßnahmen (Stand 0.2.3)
+# iDrive Basic — priorisierte Maßnahmen (Stand 2026-12-22)
 
 Abgestimmt auf [ROADMAP](ROADMAP.md), [DEVELOPER-BASIC](DEVELOPER-BASIC.md) und Feld-Risiken.
 Status: **erledigt** | **teilweise** | **offen**.
@@ -12,7 +12,10 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 1 | Verbrauch/Gang Klartext nach Feldbeweis | offen | `DriveGauges`, `BasicCdsValues` |
 | 2 | Occupant-PNGs verkleinern / vereinfachen | offen | `docs/basic/assets/seat_occupant_*` |
 | 1 | Tab „Menü“ Stufe 1: AM-Eintrag `lab.idrive.basic` am F20 messen (sichtbar? `am_onAppEvent`?) | erledigt | 0.2.1 + **Regression 0.2.3** — [Tagesauswertung](../lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md) |
-| 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | F20 **MISS→failed** belegt [22.12.](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); Sim-Lab `lab-basic-idrivesim-rhmi-menu.sh`; autorisiertes Paket noch offen |
+| 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | F20 **MISS→failed** in 56 ms [22.12.](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); Ursache bleibt Hypothese, W0 war `UNREADABLE` |
+| 1 | 0.2.5: Menütipp → `triggerEvent`/`setData` → sichtbare HU-Änderung im Simulator | in Arbeit | [RHMI-PLAN-032.md](RHMI-PLAN-032.md) |
+| 1 | W0-Digest-Matrix: `MATCH` / `NO_MATCH` / `UNREADABLE` / `NOT_AVAILABLE` | in Arbeit | `tools/rhmi-digest-matrix.py` |
+| 2 | CDS Capability Corpus für die 22 Basic-Properties | offen | `CdsGroup`; `subscribed` zählt Requests, nicht Werte |
 | 3 | Eigenes AM-Icon statt 1×1-PNG (Format am F20 offen, z. B. 48×48) | offen | `AmAppSpec.iconPng` |
 
 ## 2. Stabilität & Testbarkeit
@@ -45,10 +48,11 @@ Status: **erledigt** | **teilweise** | **offen**.
 | — | DATENSCHUTZ vs. Diagnose-JSON | bei neuen `cds/*`-Tags prüfen |
 | — | Play / OEM-Client | Roadmap Phase 2/Release |
 
-## Empfohlene Reihenfolge (unverändert)
+## Empfohlene Reihenfolge
 
-1. Feld-Messplan → Mapper in `:domain`
-2. Sim-/F20-Smoke (Checkliste + CI-Hilfen)
-3. `:feature-cds` ausbauen (weitere Reducer, öffentliche API)
-4. Auth-Modul + Runtime-Verträge
-5. Lab an Runtime
+1. W0-Tool reparieren und Evidenz E7 nicht als negatives Ergebnis lesen
+2. 0.2.5: bedienbare RHMI-Kette im Simulator (E10–E13)
+3. CDS-Corpus für die 22 Basic-Properties, parallel
+4. 0.2.6: Live-CDS im RHMI-Layout
+5. F20 nur mit neuer Information (W0-Befund oder freigegebenes Paket)
+6. Feld-Messplan Rohcodes und Mapper in `:domain` bleiben parallel offen

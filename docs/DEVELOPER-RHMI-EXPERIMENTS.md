@@ -50,8 +50,10 @@ python3 tools/rhmi-digest-matrix.py \
 
 Ergebnis interpretieren:
 
-- `in SAS.Digests.RHMIDescriptions: YES` → Digest-Konsistenz für dieses **Cert+Ressource**-Paar am Schreibtisch.
-- `NO` → Upload würde bei durchgesetzter `verifyResource` scheitern (unabhängig von Cache).
+- `MATCH` → SHA-256 steht in der vollständig gelesenen Liste.
+- `NO_MATCH` → Liste vollständig gelesen, SHA-256 fehlt.
+- `UNREADABLE` → Zertifikat oder Liste nicht zuverlässig auswertbar. Das ist kein negatives Ergebnis.
+- `NOT_AVAILABLE` → Datei fehlt.
 - **Kein PKCS#7 ins Git.**
 
 ## W1 — Feld (eine Session, RHMI-Tab)
