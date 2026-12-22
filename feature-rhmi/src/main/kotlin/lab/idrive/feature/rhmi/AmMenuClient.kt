@@ -212,7 +212,8 @@ class AmMenuClient(
         if (target != null && target.toIntOrNull() != handle) return
         if (ident != null && ident != rhmiMeta.eventIdent) return
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
-        val refresh = liveJob != null && actionId == liveModels?.refreshActionId
+        ConnectionDiagLog.event("rhmi", "action", mapOf("handle" to "$handle", "actionId" to "$actionId"))
+        val refresh = liveJob?.isActive == true && actionId == liveModels?.refreshActionId
         val success = actionId == BasicRhmiMinimal.ENTRY_ACTION_ID || refresh
         val frame = RhmiCalls.rhmiAckActionEvent(session.nextId(), handle, actionId, success, encoding)
         if (!session.send(frame)) {

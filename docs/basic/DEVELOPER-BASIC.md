@@ -214,7 +214,7 @@ zum Verbindungsende nur gelesen; ein neuer Versuch kommt erst mit der nächsten 
 `CarTelemetry.withCdsEvent` in `:feature-cds` übernimmt nur Ereignisse der Klasse `VALUE`.
 Fehlerobjekte, leere Werte und Sentinels (-1/255) ändern nichts; ein nicht lesbares Feld
 behält seinen letzten Wert. Bei Linkverlust bleiben die letzten Werte sichtbar, nur die
-Zählerrate wird gelöscht. Decoder liegen in
+Zählerrate wird gelöscht. Bei neuer Authentifizierung beginnt `CarTelemetry` ab 0.2.6 leer. Decoder liegen in
 [BasicCdsValues.kt](../../domain/src/main/kotlin/lab/idrive/domain/BasicCdsValues.kt),
 Antwortklassen in der [CDS-Referenz](../DEVELOPER-CDS-PROPERTY-REFERENCE.md).
 
@@ -294,7 +294,9 @@ den alten. Ohne Stufe-2-Schalter wird **kein** RHMI hochgeladen und nach dem Tip
 gesendet — der Ladekreis ist erwartet. Bei Linkverlust ist der Eintrag weg (Hinweis „neu
 anmelden“), die Zahl der Tipps bleibt bis zum App-Ende stehen.
 
-**Stufe 2 (Experiment, ab 0.2.2):** Menü-**Profil** `basic-minimal` startet nach AM-Registrierung
+**Stufe 2 (Experiment):** Ab 0.2.6 zeigt `basic-vehicle` („Basic · Fahrzeugdaten“) im
+Simulator fünf Live-Werte aus `CarTelemetry` und einen Aktualisieren-Button (Abnahme offen).
+Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `rhmi_create` und die `rhmi_setResourceCached`-Kette (DESCRIPTION ~1 KiB aus
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
 `lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Die Karte erklärt, dass **AAIdrive-
