@@ -26,6 +26,16 @@ class BasicFieldComparisonTest(unittest.TestCase):
         self.assertEqual("SAME_PROTOCOL", result["status"])
         self.assertEqual([False, None], result["observations"]["VIEW_OPENED"])
 
+    def test_latest_comment_wins_on_resend_and_normal_is_not_a_vehicle_run(self):
+        def report(at, run):
+            return {"schema": "idrive.basic.field-runs.v1", "exportedAtMs": at, "runs": [run]}
+
+        reports = [report(400, dict(car, comment="Gelber Kreis")), report(300, car),
+                   report(500, dict(car, launch="NORMAL", profile="other"))]
+        pairs = tool["latest"](reports)
+        self.assertEqual({"basic-minimal"}, set(pairs))
+        self.assertEqual(["Gelber Kreis", None], tool["compare"](pairs["basic-minimal"])["comments"])
+
     def test_bootstrap_divergence_keeps_resource_and_outcome(self):
         rejected = dict(car, rhmiPhase="FAILED", failure="setResource failed.",
                         steps=[dict(car["steps"][0], outcome="MISS"),

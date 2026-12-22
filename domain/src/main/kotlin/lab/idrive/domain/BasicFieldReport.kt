@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class BasicFieldReport(
     val runs: List<BasicFieldRun>,
     val schema: String = "idrive.basic.field-runs.v1",
+    val exportedAtMs: Long? = null,
 )
 
 @Serializable
@@ -33,6 +34,7 @@ data class BasicFieldRun(
     val events: List<String> = emptyList(),
     /** Absence means unobserved, not false. */
     val observations: Map<String, Boolean> = emptyMap(),
+    val comment: String = "",
 )
 
 @Serializable

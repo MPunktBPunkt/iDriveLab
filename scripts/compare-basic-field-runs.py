@@ -7,25 +7,32 @@ from pathlib import Path
 
 def latest(reports):
     pairs = {}
+    timestamps = {}
     for report in reports:
         if report["schema"] != "idrive.basic.field-runs.v1":
             raise ValueError("unsupported field-run schema")
         for run in report["runs"]:
             launch = run["launch"]
+            if launch == "NORMAL":
+                continue  # Normal myBMW routing is not evidence of an F20 field launch.
             if launch not in ("F20", "SIMULATOR"):
                 raise ValueError("unknown launch mode")
             pair = pairs.setdefault(run["profile"], {})
-            key = (run["startedAtMs"], run["number"])
-            if launch not in pair or key > (pair[launch]["startedAtMs"], pair[launch]["number"]):
+            key = (run["startedAtMs"], run["number"], report.get("exportedAtMs") or 0)
+            slot = (run["profile"], launch)
+            if launch not in pair or key > timestamps[slot]:
                 pair[launch] = run
+                timestamps[slot] = key
     return pairs
 
 
 def compare(pair):
     if "F20" not in pair or "SIMULATOR" not in pair:
-        return {"status": "MISSING_PEER", "available": sorted(pair)}
+        return {"status": "MISSING_PEER", "available": sorted(pair),
+                "comments": [pair.get(mode, {}).get("comment") for mode in ("F20", "SIMULATOR")]}
     car, sim = pair["F20"], pair["SIMULATOR"]
-    result = {"F20": car["number"], "SIMULATOR": sim["number"]}
+    result = {"F20": car["number"], "SIMULATOR": sim["number"],
+              "comments": [car.get("comment"), sim.get("comment")]}
     settings = ("version", "category", "iconSha256", "resourceSha256", "focusEventId", "stateId", "labelModelId")
     changed = [k for k in settings if car.get(k) != sim.get(k)]
     if changed:

@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,7 @@ import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiLiveModels
@@ -79,7 +81,17 @@ class CarService : Service() {
             continuing.value = false
         }
         scope.launch {
-            attempts.collectLatest { connection.run() }
+            attempts.collectLatest {
+                // The previous tunnel has been closed and joined. Do not rely on a final
+                // callback from the old socket to unlock the profile picker.
+                if (it > 0) {
+                    menuJob?.cancelAndJoin()
+                    menuDisplay.update { previous ->
+                        if (previous.phase == MenuPhase.IDLE) previous else previous.withEvent(HuMenuEvent.Closed(System.currentTimeMillis()))
+                    }
+                }
+                connection.run()
+            }
         }
         scope.launch {
             state.collect { status ->
@@ -160,7 +172,7 @@ class CarService : Service() {
 
     /** collectLatest joins the previous connection before opening a new one. Never re-register automatically. */
     fun nextFieldRun() {
-        if (menuLaunch != MenuLaunch.NORMAL && menuDisplay.value.canEndFieldRun()) {
+        if (BuildConfig.DEBUG && connection.session.value != null && menuDisplay.value.canEndFieldRun()) {
             attempts.update { it + 1 }
         }
     }
@@ -185,10 +197,9 @@ class CarService : Service() {
         val session = connection.session.value ?: return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
         if (!canRegister(profile, confirmedFieldProfile)) return
-        val experiment = menuLaunch != MenuLaunch.NORMAL
         menuJob?.cancel()
         menuJob = scope.launch {
-            menuDisplay.update { (if (experiment) HuMenuState() else it).withProfile(profile) }
+            menuDisplay.update { (if (BuildConfig.DEBUG) HuMenuState() else it).withProfile(profile) }
             val spec = profile.basicAmSpec(applicationContext)
             val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
                 RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
@@ -202,7 +213,7 @@ class CarService : Service() {
                 liveModels = models,
                 f20ReferenceConfirmed = menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
             )
-            val recorder = if (experiment) {
+            val recorder = if (BuildConfig.DEBUG) {
                 (application as BasicApplication).fieldJournal.begin(menuLaunch, profile, spec)
             } else {
                 null

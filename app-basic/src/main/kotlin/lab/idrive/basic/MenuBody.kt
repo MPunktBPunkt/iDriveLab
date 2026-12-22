@@ -104,7 +104,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
         MenuRegistration(tab, selected, accent, live, launch)
         if (BuildConfig.DEBUG && app != null) FieldAssistant(app.fieldJournal, launch)
         ErrorsCard(state.errors)
-        LogCard(tab, launch, live)
+        LogCard(tab, launch)
     }
 }
 
@@ -124,6 +124,12 @@ private fun MenuRegistration(
     if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
     RegisterCard(tab.state, accent, enabled) {
         if (field) confirming = true else tab.onRegister(null)
+    }
+    if (BuildConfig.DEBUG && tab.state.canEndFieldRun()) {
+        OutlinedButton(onClick = tab.onNextFieldRun, enabled = live && !moving, modifier = Modifier.fillMaxWidth()) {
+            Text(stringResource(R.string.menu_field_next))
+        }
+        MenuHint(stringResource(R.string.menu_field_save))
     }
     if (confirming && selected != null) {
         FieldRunConfirmation(selected.title, onDismiss = { confirming = false }) {
@@ -425,7 +431,6 @@ private fun ErrorsCard(errors: List<HuError>) {
 private fun LogCard(
     tab: MenuTab,
     launch: MenuLaunch,
-    live: Boolean,
 ) {
     val state = tab.state
     val clipboard = LocalClipboardManager.current
@@ -444,12 +449,6 @@ private fun LogCard(
                 modifier = Modifier.weight(1f),
             ) {
                 Text(stringResource(R.string.menu_copy))
-            }
-        }
-        if (launch != MenuLaunch.NORMAL && state.canEndFieldRun()) {
-            MenuHint(stringResource(R.string.menu_field_save))
-            OutlinedButton(onClick = tab.onNextFieldRun, enabled = live, modifier = Modifier.fillMaxWidth()) {
-                Text(stringResource(R.string.menu_field_next))
             }
         }
         if (state.log.isEmpty()) MenuHint(stringResource(R.string.menu_log_empty))

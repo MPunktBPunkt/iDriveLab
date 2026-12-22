@@ -84,7 +84,7 @@ internal suspend fun uploadBasicStatus(server: Server, password: String, json: S
     return remote
 }
 
-private fun ensureRemoteDir(channel: ChannelSftp, path: String) {
+internal fun ensureRemoteDir(channel: ChannelSftp, path: String) {
     val parts = path.split('/').filter { it.isNotEmpty() }
     var current = ""
     for (part in parts) {

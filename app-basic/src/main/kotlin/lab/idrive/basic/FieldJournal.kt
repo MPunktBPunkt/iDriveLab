@@ -19,6 +19,8 @@ import lab.idrive.protocol.etch.AmAppSpec
 import java.io.File
 import java.security.MessageDigest
 
+internal const val FIELD_COMMENT_LIMIT = 1000
+
 internal enum class HuObservation(val label: Int) {
     ENTRY_VISIBLE(R.string.field_entry),
     ICON_VISIBLE(R.string.field_icon),
@@ -89,6 +91,15 @@ internal class FieldJournal(
         return result.await()
     }
 
+    fun comment(
+        number: Long,
+        text: String,
+    ) {
+        changes.trySend {
+            history.value.runs.find { it.number == number }?.copy(comment = text.take(FIELD_COMMENT_LIMIT))
+        }
+    }
+
     fun observe(
         number: Long,
         observation: HuObservation,
@@ -109,7 +120,7 @@ internal class FieldJournal(
         profile: RhmiMenuProfile,
         spec: AmAppSpec,
     ): Recorder {
-        require(launch != MenuLaunch.NORMAL && profile.id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
+        require(launch == MenuLaunch.NORMAL || profile.id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
         val started = System.currentTimeMillis()
         val recorder = Recorder()
         changes.trySend {

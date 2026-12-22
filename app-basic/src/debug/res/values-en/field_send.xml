@@ -1,0 +1,10 @@
+<resources>
+    <string name="field_comment">Comment on run #%1$d</string>
+    <string name="field_comment_example">e.g. yellow spinner, head unit shuts down …</string>
+    <string name="field_send_hint">Send only this run with measurements, observations and comment via SFTP. Do not enter personal information.</string>
+    <string name="field_send">Send run #%1$d</string>
+    <string name="field_sending">Sending run #%1$d …</string>
+    <string name="field_sent">Run #%1$d: Sent · idrive-lab/inbox/basic-menu</string>
+    <string name="field_missing_target">Run #%1$d: Not sent. Save the SSH target and password in Settings first.</string>
+    <string name="field_send_failed">Run #%1$d: Not sent. Check VPN, SFTP credentials and write permissions. History is retained.</string>
+</resources>

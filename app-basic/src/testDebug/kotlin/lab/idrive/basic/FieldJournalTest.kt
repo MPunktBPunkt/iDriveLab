@@ -25,6 +25,54 @@ import java.io.File
 
 class FieldJournalTest {
     @Test
+    fun sendOnlySelectedRunWithLatestCommentAndRetryAfterNetworkFailure(
+        @TempDir dir: File,
+    ) = runBlocking {
+        val worker = CoroutineScope(Job())
+        try {
+            withTimeout(5_000) {
+                val journal = FieldJournal(dir, worker)
+                val profile = BasicRhmiCatalog.profileAmOnly()
+                journal.begin(MenuLaunch.F20, profile, AmAppSpec.BASIC).finish()
+                journal.begin(MenuLaunch.NORMAL, profile, AmAppSpec.BASIC)
+                journal.comment(2, "other private note")
+                journal.comment(1, "gelber Kreis")
+                journal.observe(1, HuObservation.SPINNER, true)
+                val paths = mutableSetOf<String>()
+                val failed = runCatching {
+                    journal.sendRun(1) { path, _ ->
+                        paths.add(path)
+                        error("offline")
+                    }
+                }
+                assertTrue(failed.isFailure)
+                val note = "Gelber Kreis\nHU schaltet ab – nach dem Tipp."
+                journal.comment(1, note)
+                journal.sendRun(1) { path, json ->
+                    assertTrue(path.startsWith("idrive-lab/inbox/basic-menu/run-") && path.endsWith(".json"))
+                    assertTrue(paths.add(path))
+                    val sent = DomainJson.json.decodeFromString<BasicFieldReport>(json)
+                    assertNotNull(sent.exportedAtMs)
+                    assertEquals(note, sent.runs.single().comment)
+                    assertEquals(1L, sent.runs.single().number)
+                    assertEquals(true, sent.runs.single().observations["SPINNER"])
+                    assertFalse("private" in json || "sasTrace" in json || "password" in json || "server" in json)
+                }
+                val restored = FieldJournal(dir, worker).report()
+                assertEquals(listOf(note, "other private note"), restored.runs.map { it.comment })
+                journal.comment(2, "x".repeat(FIELD_COMMENT_LIMIT + 4))
+                assertEquals(FIELD_COMMENT_LIMIT, journal.report().runs.last().comment.length)
+                val missing = runCatching {
+                    journal.sendRun(3) { _, _ -> error("missing run must never be uploaded") }
+                }
+                assertTrue(missing.exceptionOrNull() is NoSuchElementException)
+            }
+        } finally {
+            worker.cancel()
+        }
+    }
+
+    @Test
     fun historySurvivesReconnectAndRestartWithoutPayloads(
         @TempDir dir: File,
     ) = runBlocking {

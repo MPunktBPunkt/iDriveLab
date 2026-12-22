@@ -14,9 +14,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -63,7 +65,7 @@ private fun FieldRunPicker(
     journal: FieldJournal,
 ) {
     val latest = runs.last()
-    var selected by remember(latest.number) { mutableStateOf(latest.number) }
+    var selected by remember(latest.number) { mutableLongStateOf(latest.number) }
     var expanded by remember { mutableStateOf(false) }
     val run = runs.last { it.number == selected }
     Box {
@@ -107,6 +109,23 @@ private fun FieldRunPicker(
             }
         }
     }
+    var comment by remember(run.number) { mutableStateOf(run.comment) }
+    OutlinedTextField(
+        value = comment,
+        onValueChange = { text ->
+            if (text.length <= FIELD_COMMENT_LIMIT) {
+                comment = text
+                journal.comment(run.number, text)
+            }
+        },
+        label = { Text(stringResource(R.string.field_comment, run.number)) },
+        placeholder = { Text(stringResource(R.string.field_comment_example)) },
+        supportingText = { Text("${comment.length}/$FIELD_COMMENT_LIMIT") },
+        minLines = 2,
+        maxLines = 5,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    SendFieldRun(journal, run)
 }
 
 @Composable
@@ -121,7 +140,8 @@ private fun FieldExport(
             scope.launch {
                 val ok = withContext(Dispatchers.IO) {
                     runCatching {
-                        val json = DomainJson.pretty.encodeToString(journal.report())
+                        val report = journal.report().copy(exportedAtMs = System.currentTimeMillis())
+                        val json = DomainJson.pretty.encodeToString(report)
                         checkNotNull(context.contentResolver.openOutputStream(uri, "wt")).bufferedWriter().use { it.write(json) }
                     }.isSuccess
                 }
