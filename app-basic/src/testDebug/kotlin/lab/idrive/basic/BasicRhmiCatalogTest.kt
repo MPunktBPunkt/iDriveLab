@@ -4,22 +4,138 @@ import lab.idrive.feature.rhmi.BasicRhmiMinimal
 import lab.idrive.feature.rhmi.RhmiMenuMode
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiOpenBehavior
+import lab.idrive.feature.rhmi.descriptionBytes
+import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.RhmiResourceType
 import org.json.JSONObject
+import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertSame
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.security.MessageDigest
+import javax.imageio.ImageIO
+import javax.xml.parsers.DocumentBuilderFactory
 
 class BasicRhmiCatalogTest {
+    private val fieldIds = listOf(
+        "am-only",
+        "am-custom-icon",
+        "am-alternative-category",
+        "basic-minimal",
+        "basic-static",
+        "basic-focus-only",
+        "basic-vehicle",
+        "multimedia-reference",
+    )
+    private val placeholder = RhmiMenuProfile("multimedia-reference", "ID5", "1", RhmiMenuMode.RHMI_REFERENCE)
+
+    private fun profiles(
+        launch: MenuLaunch,
+        reference: RhmiMenuProfile? = placeholder,
+        synced: () -> List<RhmiMenuProfile> = { emptyList() },
+    ) = BasicRhmiCatalog.profilesForLaunch(
+        launch,
+        reference,
+        text = { it.toString() },
+        description = { filename ->
+            val main = File("src/main/assets/rhmi", filename)
+            val file = if (launch == MenuLaunch.NORMAL || main.exists()) main else File("src/debug/assets/rhmi", filename)
+            file.readBytes()
+        },
+        synced = synced,
+    )
+
+    @Test
+    fun onlyOptInLaunchesShowAllEightProfilesInOrder() {
+        val standard = listOf("am-only", "basic-minimal", "basic-vehicle")
+        assertEquals(standard, profiles(MenuLaunch.NORMAL, reference = null).map { it.id })
+        val normal = profiles(MenuLaunch.NORMAL) { listOf(BasicRhmiCatalog.profileAmOnly().copy(id = "synced")) }
+        assertEquals(standard + listOf("multimedia-reference", "synced"), normal.map { it.id })
+        for (launch in listOf(MenuLaunch.F20, MenuLaunch.SIMULATOR)) {
+            val builtins = profiles(launch) { error("Experiment must not read synced profiles") }
+            assertEquals(fieldIds, builtins.map { it.id })
+            assertEquals(fieldIds.size, builtins.map { it.title }.distinct().size)
+            assertSame(placeholder, builtins.last())
+            assertFalse(builtins.last().canRegister())
+            assertTrue(builtins.dropLast(1).all { it.canRegister() })
+        }
+    }
+
+    @Test
+    fun amExperimentsChangeOnlyOneFieldAndKeepBasicIdentity() {
+        val basic = AmAppSpec.BASIC
+        for (profile in profiles(MenuLaunch.F20)) {
+            val spec = profile.basicAmSpec { File("src/debug/assets", it).readBytes() }
+            assertEquals(basic.appId, spec.appId)
+            assertEquals(basic.name, spec.name)
+            assertEquals(basic.eventIdent, spec.eventIdent)
+            if (profile.id.startsWith("am-")) {
+                assertEquals(RhmiMenuMode.AM_ONLY, profile.mode)
+                assertTrue(profile.resources.isEmpty())
+                assertNull(profile.openBehavior)
+            }
+            when (profile.id) {
+                "am-custom-icon" -> {
+                    assertEquals(basic.category, spec.category)
+                    val image = ImageIO.read(spec.iconPng.inputStream())
+                    assertEquals(48, image.width)
+                    assertEquals(48, image.height)
+                    assertNotEquals(image.getRGB(0, 0), image.getRGB(24, 24))
+                }
+                "am-alternative-category" -> {
+                    assertEquals("VehicleInformation", spec.category)
+                    assertArrayEquals(basic.iconPng, spec.iconPng)
+                }
+                else -> assertSame(basic, spec)
+            }
+        }
+    }
+
+    @Test
+    fun focusOnlyReusesMinimalDescriptionButOmitsLabelWrite() {
+        val profiles = profiles(MenuLaunch.SIMULATOR).associateBy { it.id }
+        val minimal = profiles.getValue("basic-minimal")
+        val focus = profiles.getValue("basic-focus-only")
+        assertEquals(BasicRhmiMinimal.OPEN_BEHAVIOR, minimal.openBehavior)
+        assertArrayEquals(minimal.descriptionBytes(), focus.descriptionBytes())
+        assertEquals(minimal.sha256Hex, focus.sha256Hex)
+        assertEquals(BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelModelId = null, labelText = ""), focus.openBehavior)
+    }
+
+    @Test
+    fun staticBannerTargetsItsOwnLabelWithNoRefreshAction() {
+        val profiles = profiles(MenuLaunch.F20).associateBy { it.id }
+        val banner = profiles.getValue("basic-static")
+        assertNotEquals(profiles.getValue("basic-minimal").sha256Hex, banner.sha256Hex)
+        assertEquals(setOf(RhmiResourceType.DESCRIPTION), banner.resources.keys)
+        val open = requireNotNull(banner.openBehavior)
+        assertTrue(open.labelText.isNotBlank())
+        val xml = DocumentBuilderFactory.newInstance().newDocumentBuilder()
+            .parse(requireNotNull(banner.descriptionBytes()).inputStream())
+        fun attribute(tag: String, name: String): Int =
+            xml.getElementsByTagName(tag).item(0).attributes.getNamedItem(name).nodeValue.toInt()
+
+        assertEquals(open.focusEventId, attribute("focusEvent", "id"))
+        assertEquals(open.stateId, attribute("hmiState", "id"))
+        assertEquals(open.labelModelId, attribute("label", "model"))
+        assertEquals(2, xml.getElementsByTagName("separator").length)
+        assertEquals(0, xml.getElementsByTagName("button").length)
+        assertEquals(1, xml.getElementsByTagName("raAction").length)
+        assertEquals(BasicRhmiMinimal.ENTRY_ACTION_ID, attribute("entryButton", "action"))
+    }
+
     @Test
     fun syncedProfilesCannotReplaceBuiltins(@TempDir tmp: java.nio.file.Path) {
         val manifest = tmp.resolve("menu.json").toFile()
-        for (id in listOf("am-only", "basic-minimal", "basic-vehicle", "multimedia-reference")) {
+        assertEquals(fieldIds.toSet(), BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
+        for (id in fieldIds) {
             manifest.writeText("""{"id":"$id","title":"Remote","mode":"am_only"}""")
             assertTrue(BasicRhmiCatalog.validateProfileDir(tmp.toFile()).isFailure)
         }

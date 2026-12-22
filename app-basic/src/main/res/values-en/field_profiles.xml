@@ -1,0 +1,7 @@
+<resources>
+    <string name="menu_custom_icon_title">AM · Basic icon (48×48)</string>
+    <string name="menu_alternative_category_title">AM · Vehicle info (experiment)</string>
+    <string name="menu_static_title">Basic · Static display</string>
+    <string name="menu_static_label">iDrive Basic · No live data</string>
+    <string name="menu_focus_only_title">Basic · Focus only (no setData)</string>
+</resources>
