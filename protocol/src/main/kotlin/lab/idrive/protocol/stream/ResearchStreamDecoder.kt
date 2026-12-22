@@ -6,11 +6,11 @@ import lab.idrive.protocol.bcl.BclConstants
 import lab.idrive.protocol.bcl.BclDecoder
 import lab.idrive.protocol.bcl.BclEvent
 import lab.idrive.protocol.bcl.parseHandshake
+import lab.idrive.protocol.etch.EtchCorrelationReader
 import lab.idrive.protocol.etch.EtchFields
 import lab.idrive.protocol.etch.EtchFieldReader
 import lab.idrive.protocol.etch.EtchResultField
 import lab.idrive.protocol.etch.EtchResultKind
-import lab.idrive.protocol.toHex
 import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
 import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
@@ -28,6 +28,14 @@ data class StreamItem(
     val evidence: String,
     val unknown: Boolean,
 )
+
+/** This Etch message's own `_messageId`, including for a reply. */
+val StreamItem.messageId: Long?
+    get() = protocol["messageId"]?.toLongOrNull()?.takeIf { it > 0 }
+
+/** The request identified explicitly by `_inReplyTo`; never inferred from [messageId]. */
+val StreamItem.inReplyTo: Long?
+    get() = protocol["inReplyTo"]?.toLongOrNull()?.takeIf { it > 0 }
 
 /**
  * One direction of a byte stream: BCL frames, then Etch envelopes inside DATA
@@ -179,6 +187,9 @@ class ResearchStreamDecoder(
                         "knownMethod" to message.knownMethod.toString(),
                     )
                     message.typeHash?.let { protocol["typeHash"] = "0x%08x".format(it.toLong()) }
+                    val correlation = EtchCorrelationReader(message.body).read()
+                    correlation?.messageId?.let { protocol["messageId"] = it.toString() }
+                    correlation?.inReplyTo?.let { protocol["inReplyTo"] = it.toString() }
                     val semantic = linkedMapOf<String, String>()
                     if (message.method != null) {
                         semantic["method"] = message.method

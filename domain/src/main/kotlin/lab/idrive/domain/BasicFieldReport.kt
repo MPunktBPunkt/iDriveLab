@@ -36,6 +36,36 @@ data class BasicFieldRun(
     /** Absence means unobserved, not false. */
     val observations: Map<String, Boolean> = emptyMap(),
     val comment: String = "",
+    val endReason: String? = null,
+    val timeline: List<BasicFieldEvent> = emptyList(),
+    val droppedEvents: Int = 0,
+    val analysis: BasicFieldAnalysis? = null,
+)
+
+/** TX = attempted write, RX = decoder observation, LOCAL = outcome or lifecycle. Never contains a frame. */
+@Serializable
+data class BasicFieldEvent(
+    val atMs: Long,
+    val direction: String,
+    val operation: String,
+    val fields: Map<String, String> = emptyMap(),
+    val requestId: Long? = null,
+    val messageId: Long? = null,
+    val inReplyTo: Long? = null,
+    val correlation: String? = null,
+    val elapsedMs: Long? = null,
+    val sequence: Long = 0,
+    val offsetMs: Long = 0,
+)
+
+@Serializable
+data class BasicFieldAnalysis(
+    val lastStep: String?,
+    val missingReplies: List<String>,
+    val pendingReplies: List<String>,
+    val unconfirmedWrites: Map<String, Int>,
+    val unknownMessages: Int,
+    val decoderFaults: Int,
 )
 
 @Serializable

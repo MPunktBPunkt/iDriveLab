@@ -105,6 +105,16 @@ class CdsClientTest {
         assertTrue(events.isEmpty())
     }
 
+    @Test
+    fun `legacy sessions inherit name only calls and unknown close details`() = runBlocking {
+        val session = FakeSession(handle = "7")
+        val result = session.callCorrelated(byteArrayOf(1), "_result_cds_create", 1_000, requestId = 42)
+        assertEquals("7", (result as CallResult.Reply).item.semantic["result"])
+        session.close()
+        session.awaitClosed()
+        assertNull(session.closeInfo)
+    }
+
     private class FakeSession(private val handle: String?) : EtchSession {
         private val items = MutableSharedFlow<StreamItem>(extraBufferCapacity = 64)
         private val closed = CompletableDeferred<Unit>()

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
@@ -59,6 +60,7 @@ class CarService : Service() {
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
+    private var fieldRecorder: FieldJournal.Recorder? = null
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -95,6 +97,8 @@ class CarService : Service() {
         }
         scope.launch {
             state.collect { status ->
+                // Include recovery states after a disconnect, but never the next session's menu traffic.
+                fieldRecorder?.connection(status)
                 if (continuing.value) {
                     runCatching { updateForegroundNotification(status) }
                 }
@@ -198,6 +202,7 @@ class CarService : Service() {
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
         if (!canRegister(profile, confirmedFieldProfile)) return
         menuJob?.cancel()
+        val attempt = attempts.value
         menuJob = scope.launch {
             menuDisplay.update { (if (BuildConfig.DEBUG) HuMenuState() else it).withProfile(profile) }
             val spec = profile.basicAmSpec(applicationContext)
@@ -206,25 +211,36 @@ class CarService : Service() {
             } else {
                 null
             }
+            val recorder = if (BuildConfig.DEBUG) {
+                (application as BasicApplication).fieldJournal.begin(menuLaunch, profile, spec)
+            } else {
+                null
+            }
+            fieldRecorder = recorder
+            recorder?.connection(state.value)
             val client = AmMenuClient(
                 session,
                 spec,
                 menuProfile = profile,
                 liveModels = models,
                 f20ReferenceConfirmed = menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
+                onTrace = recorder?.let { it::trace },
             )
-            val recorder = if (BuildConfig.DEBUG) {
-                (application as BasicApplication).fieldJournal.begin(menuLaunch, profile, spec)
-            } else {
-                null
-            }
             try {
                 client.register().collect { event ->
                     menuDisplay.update { state -> state.withEvent(event) }
                     recorder?.record(event, menuDisplay.value)
                 }
             } finally {
-                recorder?.finish()
+                val close = session.closeInfo
+                val reason = when {
+                    attempts.value != attempt -> "MANUAL_RECONNECT"
+                    close != null -> close.reason
+                    !isActive -> "CANCELLED"
+                    else -> "MENU_ENDED"
+                }
+                recorder?.finish(close, reason)
+                if (fieldRecorder === recorder) fieldRecorder = null
             }
         }
     }

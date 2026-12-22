@@ -95,6 +95,25 @@ private fun FieldRunPicker(
         )
     }
     run.failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    run.endReason?.let { Text(stringResource(R.string.field_end_reason, it), style = MaterialTheme.typography.bodySmall) }
+    run.analysis?.let { analysis ->
+      if (analysis.pendingReplies.isNotEmpty()) {
+        Text(
+          stringResource(R.string.field_pending_replies, analysis.pendingReplies.joinToString()),
+          style = MaterialTheme.typography.bodySmall,
+          color = MaterialTheme.colorScheme.error,
+        )
+      }
+      if (analysis.missingReplies.isNotEmpty()) {
+        Text(stringResource(R.string.field_missing_replies, analysis.missingReplies.joinToString()))
+      }
+      if (analysis.unconfirmedWrites.isNotEmpty()) {
+        Text(stringResource(R.string.field_unconfirmed_writes, analysis.unconfirmedWrites.size))
+      }
+      if (run.droppedEvents > 0) {
+        Text(stringResource(R.string.field_dropped_events, run.droppedEvents), color = MaterialTheme.colorScheme.error)
+      }
+    }
     Text(stringResource(R.string.field_observations), style = MaterialTheme.typography.labelLarge)
     for (key in HuObservation.entries) {
         val answer = run.observations[key.name]

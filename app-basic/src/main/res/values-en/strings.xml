@@ -183,6 +183,11 @@
     <string name="field_storage_error">Incomplete local history. Export before closing the app.</string>
     <string name="field_export_error">Export failed. Check the selected destination.</string>
     <string name="menu_field_next">Next run – reconnect</string>
+    <string name="field_end_reason">Ended: %1$s</string>
+    <string name="field_pending_replies">Pending replies: %1$s</string>
+    <string name="field_missing_replies">Missing replies: %1$s</string>
+    <string name="field_unconfirmed_writes">Send-only steps: %1$d</string>
+    <string name="field_dropped_events">Timeline incomplete (%1$d events)</string>
     <string name="menu_reference_missing">Locked. Start with lab-basic-multimedia.py and all three verified ID5 files. Default: iDriveSim. The F20 requires a separate field test launch.</string>
     <string name="menu_reference_hint">All three ID5 resources verified. Layout test only, no playback or music controls.</string>
     <string name="menu_reference_focus">Focus: event %1$d → state %2$d</string>

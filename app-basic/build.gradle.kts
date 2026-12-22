@@ -14,8 +14,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 51
-        versionName = "0.2.6.3"
+        versionCode = 52
+        versionName = "0.2.6.4"
     }
     buildFeatures {
         compose = true
