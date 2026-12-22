@@ -23,7 +23,7 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `am-only` | eingebaut | nein |
 | `basic-minimal` | Asset `rhmi/rhmi_basic_minimal_description.xml` | ja (nur DESCRIPTION) |
 | `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
-| `multimedia-reference` | Debug, lokale ID5-Dateien | Layout-Experiment nur über den separaten iDriveSim-Tunnel |
+| `multimedia-reference` | Debug, lokale ID5-Dateien | Layout-Experiment: isolierter iDriveSim-Tunnel oder expliziter F20-Teststart |
 | weitere | SFTP-Sync (Debug) | laut `menu.json` |
 
 Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelden; bei
@@ -35,7 +35,8 @@ Das vierte Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
 [A-2026-190](https://github.com/MPunktBPunkt/technology-audit/blob/79e0f88/audits/bmw-rhmi-resource-package-differential-2026-12/RESOURCE-INVENTORY.md)
 mit der eigenen Basic-Identität. Es ist keine Musik-App: keine Player-Anbindung, Titel,
 Cover oder Bedienlogik. Im normalen Debug-Start ist der Eintrag sichtbar, die Anmeldung
-dafür aber gesperrt. Im Release fehlt der Eintrag. Das F20-Experiment bleibt bei AAIdrive.
+dafür aber gesperrt. Im Release fehlt der Eintrag. Ab **0.2.6.2 (50)** gibt es zusätzlich
+den [F20-Feldtest](#f20-feldtest). AAIdrive bleibt ein separater Sichtvergleich.
 
 **Schnelltest am 7T:** Ohne Fahrzeugverbindung, mit dem bekannten iDriveSim-Labprofil
 (`IDRIVESIM_TCP_ETCH_TUNNEL=1`, HTTP 38304, TCP 4004) und dem für diesen Test freigegebenen
@@ -68,6 +69,52 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
 4. Für den normalen Betrieb Basic vollständig beenden und ohne Skript neu starten.
    Nur die für den Test eingerichtete Weiterleitung bei Bedarf entfernen:
    `adb -s "$ADB_SERIAL" reverse --remove tcp:43804`.
+
+### F20-Feldtest
+
+**Nur geparkt.** AAIdrive und andere Lab-Clients trennen, myBMW aktiv lassen. Den
+Debug-Build mit der gewohnten lokalen Basic-Konfiguration installieren (siehe oben).
+Nur für diesen Test freigegebene Dateien verwenden. Die Prüfung gegen das Inventar
+bestätigt die Dateiversion, nicht die Freigabe durch das Fahrzeug.
+
+```bash
+# REF und ADB_SERIAL wie beim Schnelltest, kein laufender Simulator erforderlich
+python3 scripts/lab-basic-multimedia.py --f20 "$REF"
+```
+
+Das Skript prüft und überträgt die Dateien einmalig und startet Basic neu. Es legt keine
+Portweiterleitung an und bricht bei `adb reverse` auf Geräteports 4004–4008 ab. Ohne
+`--f20` bleibt es beim isolierten Simulator. Der F20-Start nutzt den **normalen myBMW-Tunnel**
+und ändert weder Basic-Identität noch SAS-Anmeldung. Das Startkennzeichen gilt nur für
+diesen Prozess. Wenn Android ihn beendet, ist für die Referenz ein neuer Skriptstart nötig.
+
+1. Im Tab **Menü** das Banner **F20-Feldtest** und `AUTHENTICATED` prüfen. Die Auswahl
+   beginnt bei `am-only`, enthält keine SFTP-Profile und wird nicht gespeichert.
+2. Ein Profil wählen, **Menüeintrag anmelden**, Profil und Stillstand bestätigen.
+   Bei gemeldeter Geschwindigkeit ungleich null ist die Anmeldung gesperrt. Ohne Messwert
+   kann Basic den Stillstand nicht prüfen. Nicht losfahren, solange der Versuch läuft.
+3. Auf das Ergebnis warten. **Vor dem Trennen** im Protokoll **Kopieren**, den Text pro
+   Lauf separat sichern und sichtbare HU-Reaktion mit Zeitstempel ergänzen.
+   `launch=F20` bezeichnet den gewählten Modus, keinen Nachweis der Gegenstelle.
+4. **Nächster Versuch – neu verbinden** beendet die bisherige Verbindung. Auf die neue
+   Authentifizierung warten und das nächste Profil manuell wählen und bestätigen. Erst die
+   neue Anmeldung setzt Protokoll, Fehler und Tippzähler zurück. Keine automatische Testfolge.
+   Bei Fehler 204, Verbindungsproblemen oder auffälliger HU-Reaktion abbrechen.
+5. Nach dem letzten Lauf Basic vollständig beenden (auch den Hintergrunddienst).
+   Beim normalen Prozessstart ist die Referenz wieder gesperrt. AAIdrive nur separat starten.
+
+| Lauf | Profil | Beobachtung |
+|------|--------|-------------|
+| A | `am-only` | Eintrag unter Media/Radio, ein Tipp → `am_onAppEvent`, kein RHMI |
+| B | `multimedia-reference` | Drei geprüfte Dateien; bei `ready` einmal öffnen, sichtbaren State dokumentieren. Keine Wiedergabe erwarten. |
+| C | `basic-vehicle` | Bei `ready` öffnen, fünf Anzeigen mit der Fahrt-Ansicht vergleichen, einmal „Aktualisieren“ testen |
+| D (optional) | `basic-minimal` | Vergleich nur bei geänderter Ausgangslage; identische Ablehnung ist bereits [dokumentiert](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
+
+Bei RHMI für jede tatsächlich erreichte Ressource `checkResource`, ggf. `setResource`
+mit Ergebnis und Laufzeit, dann `initialize`, `ready`, Tipp und **sichtbare Ansicht**
+getrennt erfassen. Bei Ablehnung endet die Kette, keine erzwungene Initialisierung.
+Ein Cache-Treffer belegt keine Upload-Freigabe. `setResource failed.` allein belegt
+keine bestimmte Ursache. [Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
 
 ### RHMI-Öffnen nach Tipp
 

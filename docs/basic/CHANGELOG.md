@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.2
+
+`versionCode` 50. [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) per
+`lab-basic-multimedia.py --f20`: vier manuell wählbare Debug-Profile, Bestätigung im Stand,
+eigene Verbindung und Protokoll je Versuch. Standard bleibt iDriveSim beim Skriptstart
+ohne `--f20`. Keine bestätigte RHMI-Freigabe, Fahrzeugtest offen.
+
 ## 0.2.6.1
 
 `versionCode` 49. **Menü → Multimedia-Referenz (Experiment)**: zusätzlicher Debug-Eintrag für

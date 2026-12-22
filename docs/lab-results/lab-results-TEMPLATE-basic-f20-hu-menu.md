@@ -1,4 +1,4 @@
-# F20 Feldtest — iDrive Basic Tab „Menü“ (AM-Eintrag, Vorlage)
+# F20 Feldtest — iDrive Basic Tab „Menü“ (AM/RHMI, Vorlage)
 
 **Build:** `lab.idrive.basic` **0.2.x** (versionName)  
 **Gerät:** (Modell)  
@@ -9,8 +9,17 @@
 
 ## Ausgangslage
 
-Belegt (Lab 0.4.4, `lab.idrive.console`, Session `075256`): AM-Eintrag sichtbar, Tipp → `am_onAppEvent`,
-danach gelber Ladekreis. Offen: Annahme unter `lab.idrive.basic`.
+Nur geparkt, je Profil eine frische Verbindung. [Ablauf 0.2.6.2](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest).
+Nicht erreichte Schritte als „–“ markieren. Vor dem Neuverbinden den Export sichern.
+
+| Lauf / Uhrzeit | Profil | AM / RHMI Handle | check / set je Ressource | initialize / ready | Tipp / sichtbares Ergebnis | Export / Foto |
+|---|---|---|---|---|---|---|
+| A | am-only | | – | – | | |
+| B | multimedia-reference | | | | | |
+| C | basic-vehicle | | | | | |
+| D (optional) | basic-minimal | | | | | |
+
+Ab hier pro Lauf kopieren. **Profil / Lauf:** …
 
 ## Ablauf
 
@@ -20,8 +29,8 @@ danach gelber Ladekreis. Offen: Annahme unter `lab.idrive.basic`.
 | **Menüeintrag anmelden** | | Chips create → addAppEventHandler → registerApp grün, Handle angezeigt | Handle: |
 | HU: Medienliste öffnen | | Eintrag „iDrive Basic“ (Kategorie Multimedia) | sichtbar? Position/Icon: |
 | Eintrag antippen | | Zähler +1, `am_onAppEvent` im Protokoll | Verzögerung: |
-| Reaktion HU nach dem Tipp | | Ladekreis (erwartet) | |
-| Zweiter Tipp | | Zähler +1 | |
+| Reaktion HU nach dem Tipp | | Ladekreis / sichtbare Ansicht, ggf. Vergleich der fünf Werte | |
+| Nur `basic-vehicle` bei sichtbarer Ansicht | | Aktualisieren | |
 | Verbindung trennen / neu verbinden | | Hinweis „neu anmelden“; Eintrag auf der HU? | |
 
 ## HU-Fehler (wörtlich aus Karte „HU-Fehler“)
