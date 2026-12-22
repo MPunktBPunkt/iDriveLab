@@ -78,6 +78,16 @@ class BasicMultimediaTest(unittest.TestCase):
 
     @patch("subprocess.check_output", return_value="")
     @patch("subprocess.run")
+    def test_no_reference_disarms_cached_bundle_before_field_launch(self, run, mappings):
+        with patch("sys.argv", ["lab-basic-multimedia.py", "--without-reference", "--f20"]):
+            helper["main"]()
+        commands = [call.args[0] for call in run.call_args_list]
+        self.assertFalse(any("dd" in cmd or "reverse" in cmd for cmd in commands))
+        self.assertEqual(["rm", "-f", "cache/rhmi-reference/focus.json"], commands[-3][-3:])
+        self.assertEqual(["touch", "cache/rhmi-reference/launch-f20"], commands[-2][-2:])
+
+    @patch("subprocess.check_output", return_value="")
+    @patch("subprocess.run")
     def test_failed_start_disarms_field_marker(self, run, mappings):
         def fail_start(cmd, **kwargs):
             if "start" in cmd:

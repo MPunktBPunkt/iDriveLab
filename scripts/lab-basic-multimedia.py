@@ -76,9 +76,13 @@ def launch(resources, focus, serial, *, f20=False):
             raise ValueError("adb reverse on a myBMW port (4004–4008); disconnect the lab route first")
     elif [PORT, "tcp:4004"] not in routes:
         run("reverse", "--no-rebind", PORT, "tcp:4004")
-    for name in ("DESCRIPTION", "TEXTDB", "IMAGEDB"):
-        run(*private, "dd", f"of={STAGE}/{name}", data=resources[name])
-    run(*private, "dd", f"of={STAGE}/focus.json", data=json.dumps(focus).encode())
+    if resources is None:
+        # Do not enable the reference based on a previous launch's cached inventory.
+        run(*private, "rm", "-f", f"{STAGE}/focus.json")
+    else:
+        for name in ("DESCRIPTION", "TEXTDB", "IMAGEDB"):
+            run(*private, "dd", f"of={STAGE}/{name}", data=resources[name])
+        run(*private, "dd", f"of={STAGE}/focus.json", data=json.dumps(focus).encode())
     marker = f"{STAGE}/launch-f20" if f20 else f"{STAGE}/launch"
     run(*private, "touch", marker)
     try:
@@ -88,13 +92,16 @@ def launch(resources, focus, serial, *, f20=False):
         raise
     if f20:
         print("F20-Feldtest · Nur im Stand, AAIdrive getrennt. Menü → Profil wählen → einmal anmelden.")
+    elif resources is None:
+        print("iDriveSim → Menü → Profil wählen → Menüeintrag anmelden (ohne Multimedia-Referenz)")
     else:
         print("Basic → Menü → Multimedia-Referenz (Experiment) → Menüeintrag anmelden")
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("directory", type=Path, help="Authorized local ID5 rhmi/ with ui_description.xml and bmw/*.zip")
+    parser.add_argument("directory", nargs="?", type=Path, help="Authorized local ID5 rhmi/ with ui_description.xml and bmw/*.zip")
+    parser.add_argument("--without-reference", action="store_true", help="Use only the seven Basic profiles; no ID5 files needed")
     parser.add_argument("--state-id", type=int)
     parser.add_argument("--focus-id", type=int)
     parser.add_argument("--serial", default=os.environ.get("ADB_SERIAL"))
@@ -102,6 +109,13 @@ def main():
     parser.add_argument("--check", action="store_true", help="Validate locally without contacting adb or iDriveSim")
     args = parser.parse_args()
     try:
+        if args.without_reference:
+            if args.directory or args.check or args.state_id is not None or args.focus_id is not None:
+                parser.error("--without-reference cannot be combined with ID5 inputs or --check")
+            launch(None, None, args.serial, f20=args.f20)
+            return
+        if not args.directory:
+            parser.error("provide the ID5 directory or explicitly use --without-reference")
         resources = load_bundle(args.directory, json.loads(INVENTORY.read_text()))
         focus = focus_target(resources["DESCRIPTION"], args.state_id, args.focus_id)
         if not args.check:
