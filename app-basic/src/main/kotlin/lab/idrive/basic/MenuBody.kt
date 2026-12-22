@@ -60,7 +60,9 @@ data class MenuTab(
     val profiles: List<RhmiMenuProfile>,
     val selectedProfileId: String,
     val onSelectProfile: (String) -> Unit,
-    val onRegister: () -> Unit,
+    val onRegister: (confirmedFieldProfile: String?) -> Unit,
+    val onNextFieldRun: () -> Unit,
+    val speedKmh: Float?,
     val onClearLog: () -> Unit,
     val onRefreshProfiles: () -> Unit = {},
 )
@@ -74,9 +76,13 @@ private val HuRowIdle = Color(0xFF1C2533)
 fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Modifier) {
     val state = tab.state
     val selected = tab.profiles.firstOrNull { it.id == tab.selectedProfileId }
+    val launch = (LocalContext.current.applicationContext as? BasicApplication)?.menuLaunch ?: MenuLaunch.NORMAL
+    val field = launch == MenuLaunch.F20
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        if ((LocalContext.current.applicationContext as? BasicApplication)?.simulatorOnly == true) {
+        if (launch == MenuLaunch.SIMULATOR) {
             MenuLine(stringResource(R.string.menu_simulator_only), accent)
+        } else if (field) {
+            MenuLine(stringResource(R.string.menu_field_title), MaterialTheme.colorScheme.error)
         }
         Text(
             stringResource(if (live) R.string.menu_scope_hint else R.string.menu_offline_hint),
@@ -90,12 +96,35 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.selectedProfileId,
             tab.onSelectProfile,
             tab.onRefreshProfiles,
-            registerLocked = state.phase == MenuPhase.REGISTERING || state.phase == MenuPhase.REGISTERED,
+            registerLocked = state.phase != MenuPhase.IDLE && (field || state.phase != MenuPhase.FAILED),
         )
         RhmiInstallCard(state)
-        RegisterCard(state, accent, live && selected?.canRegister() == true, tab.onRegister)
+        MenuRegistration(tab, selected, accent, live, field)
         ErrorsCard(state.errors)
-        LogCard(state, tab.onClearLog)
+        LogCard(state, tab.onClearLog, launch)
+        if (field && state.canEndFieldRun()) {
+            MenuHint(stringResource(R.string.menu_field_save))
+            OutlinedButton(onClick = tab.onNextFieldRun, enabled = live, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.menu_field_next))
+            }
+        }
+    }
+}
+
+@Composable
+private fun MenuRegistration(tab: MenuTab, selected: RhmiMenuProfile?, accent: Color, live: Boolean, field: Boolean) {
+    val moving = field && tab.speedKmh != null && tab.speedKmh != 0f
+    val enabled = live && selected?.canRegister() == true && !moving && (!field || tab.state.phase == MenuPhase.IDLE)
+    var confirming by remember(selected?.id, enabled) { mutableStateOf(false) }
+    if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
+    RegisterCard(tab.state, accent, enabled) {
+        if (field) confirming = true else tab.onRegister(null)
+    }
+    if (confirming && selected != null) {
+        FieldRunConfirmation(selected.title, onDismiss = { confirming = false }) {
+            confirming = false
+            tab.onRegister(selected.id)
+        }
     }
 }
 
@@ -266,6 +295,7 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
         RhmiMenuProfileSource.BUILTIN -> "builtin"
         RhmiMenuProfileSource.ASSET -> "asset"
         RhmiMenuProfileSource.SIMULATOR -> "iDriveSim"
+        RhmiMenuProfileSource.F20_EXPERIMENT -> "F20"
         RhmiMenuProfileSource.SFTP -> "sftp${profile.storageDirName?.let { "/$it" }.orEmpty()}"
     }
     MenuLine(stringResource(R.string.menu_profile_meta, profile.version, source))
@@ -387,7 +417,7 @@ private fun ErrorsCard(errors: List<HuError>) {
 }
 
 @Composable
-private fun LogCard(state: HuMenuState, onClear: () -> Unit) {
+private fun LogCard(state: HuMenuState, onClear: () -> Unit, launch: MenuLaunch) {
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     MenuCard(stringResource(R.string.menu_log_title)) {
@@ -399,7 +429,7 @@ private fun LogCard(state: HuMenuState, onClear: () -> Unit) {
             }
             OutlinedButton(
                 onClick = {
-                    clipboard.setText(AnnotatedString(menuLogText(state)))
+                    clipboard.setText(AnnotatedString(menuLogText(state, launch)))
                     Toast.makeText(context, R.string.expert_copied, Toast.LENGTH_SHORT).show()
                 },
                 enabled = state.log.isNotEmpty() || state.errors.isNotEmpty(),
@@ -467,8 +497,9 @@ internal fun clock(epochMs: Long): String =
     Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).format(clockFormat)
 
 /** Plain-text export of the tab log and HU errors for field notes. */
-internal fun menuLogText(state: HuMenuState): String = buildString {
+internal fun menuLogText(state: HuMenuState, launch: MenuLaunch = MenuLaunch.NORMAL): String = buildString {
     appendLine("iDrive Basic ${BuildConfig.VERSION_NAME} — AM ${AmAppSpec.BASIC.appId}")
+    appendLine("launch=$launch")
     appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
     appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
     appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())

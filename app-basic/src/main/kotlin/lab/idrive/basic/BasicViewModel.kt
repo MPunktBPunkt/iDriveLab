@@ -160,10 +160,10 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun bind(context: Context) {
         if (boundContext != null) return
         expertMode.value = BasicPrefs.expertMode(context)
-        menuProfileId.value = if ((context.applicationContext as BasicApplication).simulatorOnly) {
-            BasicRhmiCatalog.PROFILE_REFERENCE
-        } else {
-            BasicPrefs.menuProfileId(context)
+        menuProfileId.value = when ((context.applicationContext as BasicApplication).menuLaunch) {
+            MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
+            MenuLaunch.SIMULATOR -> BasicRhmiCatalog.PROFILE_REFERENCE
+            MenuLaunch.F20 -> BasicRhmiCatalog.PROFILE_AM_ONLY
         }
         refreshMenuProfiles(context)
         val app = context.applicationContext
@@ -204,15 +204,18 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun setMenuProfileId(context: Context, id: String) {
         menuProfileId.value = id
-        if (id != BasicRhmiCatalog.PROFILE_REFERENCE && !(context.applicationContext as BasicApplication).simulatorOnly) {
-            BasicPrefs.setMenuProfileId(context.applicationContext, id)
+        val app = context.applicationContext as BasicApplication
+        if (id != BasicRhmiCatalog.PROFILE_REFERENCE && app.menuLaunch == MenuLaunch.NORMAL) {
+            BasicPrefs.setMenuProfileId(app, id)
         }
-        service?.setMenuProfileId(id)
     }
 
-    fun registerHuMenu() {
-        service?.setMenuProfileId(menuProfileId.value)
-        service?.registerHuMenu()
+    fun registerHuMenu(confirmedFieldProfile: String?) {
+        service?.registerHuMenu(menuProfileId.value, confirmedFieldProfile)
+    }
+
+    fun nextFieldRun() {
+        service?.nextFieldRun()
     }
 
     fun clearMenuLog() {
@@ -225,7 +228,6 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         if (service != null) {
-            service.setMenuProfileId(menuProfileId.value)
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
                 combine(

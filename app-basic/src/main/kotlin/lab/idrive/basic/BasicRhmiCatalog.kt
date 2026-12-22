@@ -22,7 +22,7 @@ object BasicRhmiCatalog {
     const val MAX_RESOURCE_BYTES = 512 * 1024
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
-        val synced = loadSyncedProfiles(context)
+        val app = context.applicationContext as BasicApplication
         val builtins = listOfNotNull(
             profileAmOnly(),
             profileMinimal(context),
@@ -33,10 +33,11 @@ object BasicRhmiCatalog {
                 "rhmi_basic_vehicle_description.xml",
                 BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = context.getString(R.string.menu_vehicle_refresh)),
             ),
-            (context.applicationContext as BasicApplication).multimediaReference,
+            app.multimediaReference,
         )
+        if (app.menuLaunch == MenuLaunch.F20) return builtins
         val byId = linkedMapOf<String, RhmiMenuProfile>()
-        for (profile in builtins + synced) {
+        for (profile in builtins + loadSyncedProfiles(context)) {
             byId[profile.id] = profile
         }
         return byId.values.toList()

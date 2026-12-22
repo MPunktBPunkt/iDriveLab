@@ -40,12 +40,13 @@ import lab.idrive.runtime.IdriveConnection
 class CarService : Service() {
     private val scope = MainScope()
     private val attempts = MutableStateFlow(0)
+    private val menuLaunch get() = (application as BasicApplication).menuLaunch
     private val connection by lazy {
         IdriveConnection(
             applicationContext,
             BasicSection.cdsProperties,
             CdsPolicy.F20.copy(fastProperties = CdsGroup.PARKING.properties.toSet()),
-            ConnectionOptions(simulatorOnly = (application as BasicApplication).simulatorOnly),
+            ConnectionOptions(simulatorOnly = menuLaunch == MenuLaunch.SIMULATOR),
         )
     }
     private val continuing = MutableStateFlow(false)
@@ -57,7 +58,6 @@ class CarService : Service() {
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
-    private var menuProfileId: String = BasicRhmiCatalog.PROFILE_AM_ONLY
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -159,27 +159,41 @@ class CarService : Service() {
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
 
-    fun setMenuProfileId(id: String) {
-        menuProfileId = id
+    /** collectLatest joins the previous connection before opening a new one. Never re-register automatically. */
+    fun nextFieldRun() {
+        if (menuLaunch == MenuLaunch.F20 && menuDisplay.value.canEndFieldRun()) {
+            attempts.update { it + 1 }
+        }
     }
 
     fun menuProfiles(): List<RhmiMenuProfile> = BasicRhmiCatalog.allProfiles(applicationContext)
 
     /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
-    fun registerHuMenu() {
+    fun registerHuMenu(menuProfileId: String, confirmedFieldProfile: String?) {
         val session = connection.session.value ?: return
         if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
         if (!profile.canRegister()) return
+        val field = menuLaunch == MenuLaunch.F20
+        if (field) {
+            if (menuJob?.isActive == true) return
+            if (!menuDisplay.value.canStartFieldRun(profile.id, confirmedFieldProfile, telemetry.value.speedKmh)) return
+        }
         menuJob?.cancel()
         menuJob = scope.launch {
-            menuDisplay.update { it.withProfile(profile) }
+            menuDisplay.update { (if (field) HuMenuState() else it).withProfile(profile) }
             val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
                 RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
             } else {
                 null
             }
-            AmMenuClient(session, AmAppSpec.BASIC, menuProfile = profile, liveModels = models).register().collect { event ->
+            AmMenuClient(
+                session,
+                AmAppSpec.BASIC,
+                menuProfile = profile,
+                liveModels = models,
+                f20ReferenceConfirmed = field && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
+            ).register().collect { event ->
                 menuDisplay.update { state -> state.withEvent(event) }
             }
         }
