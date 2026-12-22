@@ -116,17 +116,7 @@ object BasicRhmiCatalog {
         for (key in resourcesJson.keys()) {
             val type = RhmiResourceType.entries.firstOrNull { it.name == key.uppercase() }
                 ?: error("unbekannter Ressourcentyp: $key")
-            val fileName = resourcesJson.getString(key)
-            require(!fileName.contains("..") && !fileName.contains('/')) {
-                "unsicherer Dateiname: $fileName"
-            }
-            val file = File(root, fileName).canonicalFile
-            require(file.parentFile?.canonicalPath == root.canonicalPath) { "Pfad außerhalb des Profils: $fileName" }
-            if (!file.isFile) error("Ressource fehlt: $fileName")
-            val bytes = file.readBytes()
-            require(bytes.size <= MAX_RESOURCE_BYTES) {
-                "$fileName zu groß (${bytes.size} > $MAX_RESOURCE_BYTES)"
-            }
+            val bytes = readResource(root, resourcesJson.getString(key))
             resources[type] = bytes
             val expected = shaJson.optString(key).takeIf { it.isNotBlank() }
             val actual = sha256Hex(bytes)
@@ -151,6 +141,16 @@ object BasicRhmiCatalog {
             sha256Hex = sha,
             storageDirName = root.name,
         )
+    }
+
+    private fun readResource(root: File, fileName: String): ByteArray {
+        require(!fileName.contains("..") && !fileName.contains('/')) { "unsicherer Dateiname: $fileName" }
+        val file = File(root, fileName).canonicalFile
+        require(file.parentFile?.canonicalPath == root.canonicalPath) { "Pfad außerhalb des Profils: $fileName" }
+        if (!file.isFile) error("Ressource fehlt: $fileName")
+        val bytes = file.readBytes()
+        require(bytes.size <= MAX_RESOURCE_BYTES) { "$fileName zu groß (${bytes.size} > $MAX_RESOURCE_BYTES)" }
+        return bytes
     }
 
     internal fun parseOpenBehavior(json: JSONObject): RhmiOpenBehavior? {

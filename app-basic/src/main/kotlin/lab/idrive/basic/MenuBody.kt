@@ -19,7 +19,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -222,18 +221,21 @@ private fun MenuProfileCard(
             }
         }
         selected?.let { ProfileMetadataLines(it) }
-        if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
-            MenuHint(stringResource(R.string.menu_vehicle_hint))
-        }
-        if (state.phase == MenuPhase.REGISTERED) {
-            state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
-        }
+        ProfileStatus(state, selected)
+    }
+}
+
+@Composable
+private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
+    if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
+        MenuHint(stringResource(R.string.menu_vehicle_hint))
+    }
+    if (state.phase == MenuPhase.REGISTERED) {
+        state.menuProfileTitle?.let { MenuLine(stringResource(R.string.menu_profile_active, it)) }
+    }
+    if (selected?.rhmiEnabled() == true) {
         when (state.rhmiPhase) {
-            RhmiExperimentPhase.OFF -> {
-                if (selected?.rhmiEnabled() == true) {
-                    MenuHint(stringResource(R.string.menu_rhmi_pending_register))
-                }
-            }
+            RhmiExperimentPhase.OFF -> MenuHint(stringResource(R.string.menu_rhmi_pending_register))
             RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
             RhmiExperimentPhase.READY -> MenuLine(stringResource(R.string.menu_rhmi_ready), BasicLiveGreen)
             RhmiExperimentPhase.FAILED -> MenuLine(
