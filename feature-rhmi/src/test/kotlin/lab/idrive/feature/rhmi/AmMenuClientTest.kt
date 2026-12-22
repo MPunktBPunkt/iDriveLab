@@ -246,19 +246,54 @@ class AmMenuClientTest {
         }
     }
 
-    @Test
-    fun `reference requires simulator and all three resources then opens with focus only`() = runBlocking {
-        val profile = RhmiMenuProfile(
+    private fun reference(source: RhmiMenuProfileSource) =
+        RhmiMenuProfile(
             "multimedia-reference", "Reference", "1", RhmiMenuMode.RHMI_REFERENCE,
             RhmiResourceType.entries.associateWith { it.name.encodeToByteArray() },
             RhmiOpenBehavior(9, 72),
+            source,
         )
+
+    @Test
+    fun `field reference needs explicit confirmation and stops on HU rejection`() = runBlocking {
+        val field = reference(RhmiMenuProfileSource.F20_EXPERIMENT)
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        withTimeout(5_000) {
+            for (client in listOf(
+                AmMenuClient(car, menuProfile = field),
+                AmMenuClient(car, menuProfile = field.copy(source = RhmiMenuProfileSource.SIMULATOR), f20ReferenceConfirmed = true),
+                AmMenuClient(car, menuProfile = field.copy(resources = emptyMap()), f20ReferenceConfirmed = true),
+                AmMenuClient(car, menuProfile = field, rhmiMeta = RhmiMeta.LAB, f20ReferenceConfirmed = true),
+            )) {
+                assertTrue(client.register().toList().single() is HuMenuEvent.Failed)
+                assertTrue(car.frames.isEmpty())
+            }
+            val client = AmMenuClient(car, menuProfile = field, f20ReferenceConfirmed = true)
+            val events = async { client.register().toList() }
+            car.awaitFrames(4)
+            assertTrue(String(car.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))
+            car.emit("_result_rhmi_create", mapOf("result" to "21"))
+            car.awaitFrames(5)
+            car.emit("_result_rhmi_checkResource", mapOf("result" to "false", "resultKind" to "BOOL"))
+            car.awaitFrames(6)
+            car.emit("_result_rhmi_setResource", mapOf("exceptionText" to "setResource failed."))
+            car.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
+            car.idle()
+            car.close()
+            assertTrue(events.await().any { it is HuMenuEvent.RhmiFailed })
+            assertEquals(6, car.frames.size)
+        }
+    }
+
+    @Test
+    fun `simulator reference requires all three resources then opens with focus only`() = runBlocking {
+        val profile = reference(RhmiMenuProfileSource.SIMULATOR)
         val am = mapOf("_result_am_create" to mapOf("result" to "1"))
         val car = FakeSession(am)
         val sim = FakeSession(am, simulatorOnly = true)
         withTimeout(5_000) {
             val missing = profile.copy(resources = profile.resources - RhmiResourceType.IMAGEDB)
-            for ((link, selection) in listOf(car to profile, sim to missing)) {
+            for ((link, selection) in listOf(car to profile, sim to missing, sim to reference(RhmiMenuProfileSource.F20_EXPERIMENT))) {
                 val events = AmMenuClient(link, menuProfile = selection).register().toList()
                 assertTrue(events.single() is HuMenuEvent.Failed)
                 assertTrue(link.frames.isEmpty())

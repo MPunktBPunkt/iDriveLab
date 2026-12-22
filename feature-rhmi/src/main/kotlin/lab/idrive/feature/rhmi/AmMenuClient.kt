@@ -37,6 +37,7 @@ class AmMenuClient(
     private val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     private val openRhmiOnPress: Boolean = true,
     private val liveModels: RhmiLiveModels? = null,
+    private val f20ReferenceConfirmed: Boolean = false,
 ) {
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
@@ -51,10 +52,17 @@ class AmMenuClient(
     private val openBehavior: RhmiOpenBehavior? =
         menuProfile?.openBehavior ?: if (rhmiDescription != null) BasicRhmiMinimal.OPEN_BEHAVIOR else null
 
+    private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
+        if (!profile.canRegister() || liveModels != null) return false
+        if (session.simulatorOnly) return profile.source == RhmiMenuProfileSource.SIMULATOR
+        return f20ReferenceConfirmed && profile.source == RhmiMenuProfileSource.F20_EXPERIMENT &&
+            spec == AmAppSpec.BASIC && rhmiMeta == RhmiMeta.BASIC
+    }
+
     /** Runs the registration and keeps reporting until the link closes. */
     fun register(): Flow<HuMenuEvent> = channelFlow {
-        if (menuProfile?.mode == RhmiMenuMode.RHMI_REFERENCE && (!session.simulatorOnly || !menuProfile.canRegister())) {
-            send(HuMenuEvent.Failed(clock(), MenuStep.CREATE, "simulator_reference_unavailable"))
+        if (menuProfile?.mode == RhmiMenuMode.RHMI_REFERENCE && !referenceAllowed(menuProfile)) {
+            send(HuMenuEvent.Failed(clock(), MenuStep.CREATE, "reference_unavailable"))
             return@channelFlow
         }
         menuProfile?.let { send(HuMenuEvent.ProfileSelected(clock(), it.id, it.title)) }
