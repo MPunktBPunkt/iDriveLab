@@ -18,12 +18,14 @@ class BasicFieldComparisonTest(unittest.TestCase):
         return tool["compare"](tool["latest"](reports)["basic-minimal"])
 
     def test_last_attempt_and_visible_results_are_independent(self):
-        newer = dict(car, number=3, startedAtMs=300, observations={"VIEW_OPENED": False},
+        errors = [dict(atMs=301, operation="_result_rhmi_triggerEvent", text="focus failed")]
+        newer = dict(car, number=3, startedAtMs=300, observations={"VIEW_OPENED": False}, errors=errors,
                      steps=[dict(car["steps"][0], elapsedMs=123),
                             dict(operation="rhmi_triggerEvent", outcome="SENT", sendOnly=True)])
         result = self.compare(newer, sim, car)
         self.assertEqual(3, result["F20"])
         self.assertEqual("SAME_PROTOCOL", result["status"])
+        self.assertEqual([errors, None], result["errors"])
         self.assertEqual([False, None], result["observations"]["VIEW_OPENED"])
 
     def test_latest_comment_wins_on_resend_and_normal_is_not_a_vehicle_run(self):

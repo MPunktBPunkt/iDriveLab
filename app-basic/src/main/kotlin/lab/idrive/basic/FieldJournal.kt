@@ -8,6 +8,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import lab.idrive.domain.BasicFieldError
 import lab.idrive.domain.BasicFieldReport
 import lab.idrive.domain.BasicFieldRun
 import lab.idrive.domain.BasicFieldStep
@@ -150,7 +151,10 @@ internal class FieldJournal(
             menu: HuMenuState,
         ) {
             // Do not persist arbitrary incoming fields, raw frames, or CDS samples.
-            if (event is HuMenuEvent.Incoming && !event.name.startsWith("rhmi_on")) return
+            val error = (event as? HuMenuEvent.Incoming)?.exceptionText?.takeIf { it.isNotBlank() }?.let {
+                BasicFieldError(event.atMs, event.name, it.take(160))
+            }
+            if (event is HuMenuEvent.Incoming && error == null && !event.name.startsWith("rhmi_on")) return
             if (event is HuMenuEvent.Closed) return
             changes.trySend {
                 val run = history.value.runs.lastOrNull { it.number == number } ?: return@trySend null
@@ -168,6 +172,7 @@ internal class FieldJournal(
                     rhmiHandle = menu.rhmiHandle,
                     failure = (menu.rhmiFailure ?: menu.failure)?.take(160),
                     presses = menu.pressCount,
+                    errors = if (error == null) run.errors else (run.errors + error).takeLast(HuMenuState.ERROR_SIZE),
                     events = if (name == null) run.events else (run.events + name).takeLast(HuMenuState.LOG_SIZE),
                     steps = menu.measurements.map {
                         BasicFieldStep(it.atMs, it.operation, it.resource?.name, it.outcome, it.elapsedMs, it.isSendOnly)

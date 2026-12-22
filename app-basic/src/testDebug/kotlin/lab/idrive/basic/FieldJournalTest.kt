@@ -138,6 +138,36 @@ class FieldJournalTest {
     }
 
     @Test
+    fun lateHuErrorSurvivesCloseWithoutReplacingReadyOrIncludingRawDetails(
+        @TempDir dir: File,
+    ) = runBlocking {
+        val worker = CoroutineScope(Job())
+        try {
+            val journal = FieldJournal(dir, worker)
+            val profile = BasicRhmiCatalog.profileAmOnly()
+            val recorder = journal.begin(MenuLaunch.F20, profile, AmAppSpec.BASIC)
+            var state = HuMenuState()
+            for (event in listOf(
+                HuMenuEvent.Registered(1),
+                HuMenuEvent.RhmiReady(2),
+                HuMenuEvent.Incoming(3, "_result_rhmi_triggerEvent", "private", "focus failed"),
+                HuMenuEvent.Closed(4),
+            )) {
+                state = state.withEvent(event)
+                recorder.record(event, state)
+            }
+            recorder.finish()
+            val run = withTimeout(5_000) { journal.report().runs.single() }
+            assertEquals("READY", run.rhmiPhase)
+            assertEquals("focus failed", run.errors.single().text)
+            assertEquals("_result_rhmi_triggerEvent", run.errors.single().operation)
+            assertFalse("private" in DomainJson.json.encodeToString(run))
+        } finally {
+            worker.cancel()
+        }
+    }
+
+    @Test
     fun unreadableRecordDoesNotOverwriteHistoryOrReuseNumbers(
         @TempDir dir: File,
     ) = runBlocking {

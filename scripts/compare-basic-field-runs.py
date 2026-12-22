@@ -27,12 +27,13 @@ def latest(reports):
 
 
 def compare(pair):
+    modes = ("F20", "SIMULATOR")
+    result = {"comments": [pair.get(mode, {}).get("comment") for mode in modes],
+              "errors": [pair.get(mode, {}).get("errors") for mode in modes]}
     if "F20" not in pair or "SIMULATOR" not in pair:
-        return {"status": "MISSING_PEER", "available": sorted(pair),
-                "comments": [pair.get(mode, {}).get("comment") for mode in ("F20", "SIMULATOR")]}
+        return dict(result, status="MISSING_PEER", available=sorted(pair))
     car, sim = pair["F20"], pair["SIMULATOR"]
-    result = {"F20": car["number"], "SIMULATOR": sim["number"],
-              "comments": [car.get("comment"), sim.get("comment")]}
+    result.update(F20=car["number"], SIMULATOR=sim["number"])
     settings = ("version", "category", "iconSha256", "resourceSha256", "focusEventId", "stateId", "labelModelId")
     changed = [k for k in settings if car.get(k) != sim.get(k)]
     if changed:

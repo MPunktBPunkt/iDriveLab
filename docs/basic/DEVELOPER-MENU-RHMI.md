@@ -188,8 +188,10 @@ desselben Versuchs zählt die letzte Fassung (`exportedAtMs`). Reihenfolge in Pa
 F20, Simulator. `MISSING_PEER`, `DIFFERENT_INPUTS` und `INCOMPLETE` markieren fehlende
 Vergleichbarkeit. `SAME_PROTOCOL`/`DIFFERENT_PROTOCOL` beziehen sich ausschließlich auf
 AM-/RHMI-Phasen, Fehler und die erreichte Bootstrap-Sequenz einschließlich Cache-Ergebnissen.
-Auch zwei Ablehnungen können gleich sein. Klicks und Beobachtungen (`null` = nicht geprüft)
-separat lesen; Latenzen und Handle-Nummern entscheiden nicht über Gleichheit.
+Auch zwei Ablehnungen können gleich sein. Klicks, Beobachtungen (`null` = nicht geprüft)
+und `errors` separat lesen. Dort stehen die letzten 20 Fehlermeldungen aus dem Menüverkehr
+(je bis zu 160 Zeichen), auch nach `ready`, etwa eine abgelehnte Fokusanforderung.
+Latenzen und Handle-Nummern entscheiden nicht über Gleichheit.
 Abweichungen mit redigierten Belegen im Simulator nachstellen, nicht als generelle
 HU-Regel übernehmen.
 

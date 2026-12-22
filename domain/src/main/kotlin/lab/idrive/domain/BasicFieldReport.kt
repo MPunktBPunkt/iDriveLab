@@ -32,9 +32,17 @@ data class BasicFieldRun(
     val presses: Int = 0,
     val steps: List<BasicFieldStep> = emptyList(),
     val events: List<String> = emptyList(),
+    val errors: List<BasicFieldError> = emptyList(),
     /** Absence means unobserved, not false. */
     val observations: Map<String, Boolean> = emptyMap(),
     val comment: String = "",
+)
+
+@Serializable
+data class BasicFieldError(
+    val atMs: Long,
+    val operation: String,
+    val text: String,
 )
 
 @Serializable
