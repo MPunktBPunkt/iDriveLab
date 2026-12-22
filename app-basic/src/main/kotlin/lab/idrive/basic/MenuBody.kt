@@ -232,9 +232,6 @@ private fun MenuProfileCard(
 @Composable
 private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
     val reference = selected?.id == BasicRhmiCatalog.PROFILE_REFERENCE
-    if (reference) {
-        MenuHint(stringResource(if (selected.canRegister()) R.string.menu_reference_hint else R.string.menu_reference_missing))
-    }
     if (selected?.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
         MenuHint(stringResource(R.string.menu_vehicle_hint))
     }
@@ -262,6 +259,9 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
 
 @Composable
 private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
+    if (profile.id == BasicRhmiCatalog.PROFILE_REFERENCE) {
+        MenuHint(stringResource(if (profile.canRegister()) R.string.menu_reference_hint else R.string.menu_reference_missing))
+    }
     val source = when (profile.source) {
         RhmiMenuProfileSource.BUILTIN -> "builtin"
         RhmiMenuProfileSource.ASSET -> "asset"
@@ -274,7 +274,8 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
         MenuLine(stringResource(R.string.menu_profile_sha, full.take(16) + "…", size))
     }
     profile.openBehavior?.let { ob ->
-        if (ob.labelModelId == null) {
+        val modelId = ob.labelModelId
+        if (modelId == null) {
             MenuLine(stringResource(R.string.menu_reference_focus, ob.focusEventId, ob.stateId))
             return@let
         }
@@ -282,7 +283,7 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
             stringResource(
                 R.string.menu_profile_open,
                 ob.stateId,
-                ob.labelModelId,
+                modelId,
                 ob.labelText,
             ),
         )
