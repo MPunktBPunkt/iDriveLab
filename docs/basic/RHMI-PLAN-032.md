@@ -74,8 +74,8 @@ Basic initialisiert RHMI bereits nach der AM-Registrierung, vor dem Tipp. Diese 
 - 0.2.6.3: Acht Vergleichsprofile, lokaler Verlauf mit Bewertung und Kommentar, SFTP je Versuch
   und [Vergleich F20 ↔ iDriveSim](DEVELOPER-MENU-RHMI.md#vergleich-mit-idrivesim).
   Vergleichsläufe und Übernahme bestätigter Abweichungen in iDriveSim offen.
-- 0.2.6.4: Deep Logging mit Richtungszeitleiste, Reply-Korrelation und Mehrfachvergleich.
-  HU-Feldtestreihe und Simulator-Übernahme offen.
+- 0.2.6.4: [Deep Logging](DEVELOPER-MENU-RHMI.md#deep-logging-0264) mit Richtungszeitleiste,
+  Reply-Korrelation und Mehrfachvergleich. HU-Feldtestreihe und Simulator-Übernahme offen.
 
 **Abnahme:** Jede der 22 Properties hat einen Status `MEASURED`, `DERIVED` oder `UNKNOWN` mit Quelle. Mindestens ein Live-Wert erscheint im RHMI-Layout.
 

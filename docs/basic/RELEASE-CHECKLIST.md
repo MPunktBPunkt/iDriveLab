@@ -40,6 +40,11 @@ Regression `basic-minimal`, dann `basic-vehicle` mit gezielter Wertänderung und
 
 ## F20 (feldrelevante 0.2.x)
 
+Menü-Feldtest mit **0.2.6.4+**: nach Profilreihe mindestens einen Versuch per **Senden** oder
+lokalen JSON-Export prüfen (`timeline`, `analysis`, `endReason`); optional
+`python3 scripts/compare-basic-field-runs.py` gegen den iDriveSim-Peer (siehe
+[Deep Logging](DEVELOPER-MENU-RHMI.md#deep-logging-0264)).
+
 Nach merklicher CDS/UI-Änderung:
 
 1. Neuer `versionName` in `app-basic/build.gradle.kts`

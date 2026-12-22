@@ -14,7 +14,7 @@ Siehe [DEVELOPER-MENU-RHMI.md](../docs/basic/DEVELOPER-MENU-RHMI.md) für Profil
 
 | Typ | Zweck |
 |-----|--------|
-| `AmMenuClient` | Meldet einen `AmAppSpec` an, meldet Tipps (`am_onAppEvent`) und alle AM/RHMI-Nachrichten der HU |
+| `AmMenuClient` | Meldet einen `AmAppSpec` an, meldet Tipps (`am_onAppEvent`) und alle AM/RHMI-Nachrichten der HU; optional `onTrace` → `MenuTrace` / `BasicFieldEvent` ([Deep Logging](../docs/basic/DEVELOPER-MENU-RHMI.md#deep-logging-0264)) |
 | `HuMenuEvent` | Ereignisse des Clients (gesendet, empfangen, Handle, angemeldet, Fehler, Tipp, getrennt) |
 | `RhmiMenuProfile` | Installierbares Paket (AM-only oder Ressourcen-Map + Open-Verhalten) |
 | `HuMenuState` + `withEvent` | Zustand für die UI: Phase, Handles, Profil, RHMI-Phase, Protokoll, Fehler |

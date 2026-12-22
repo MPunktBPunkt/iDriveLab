@@ -136,6 +136,113 @@ getrennt erfassen. Bei Ablehnung endet die Kette, keine erzwungene Initialisieru
 Ein Cache-Treffer belegt keine Upload-Freigabe. `setResource failed.` allein belegt
 keine bestimmte Ursache. [Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
 
+Im Tab **Feldtest-Assistent** zeigt Basic ab **0.2.6.4** zusätzlich `endReason`,
+fehlende oder noch offene HU-Antworten sowie die Zahl nur gesendeter Schreibvorgänge
+(siehe [Deep Logging](#deep-logging-0264)).
+
+### Deep Logging (0.2.6.4) {#deep-logging-0264}
+
+Ziel: jede Menü-Anmeldung als **chronologische, protokollnahe Evidenz** auswertbar machen
+(F20, iDriveSim, später Simulator-Vergleich), ohne Rohframes, Payload-Bytes, CDS-Werte,
+SAS-Material oder freie Anzeigetexte zu exportieren. Das JSON-Schema bleibt
+`idrive.basic.field-runs.v1`; ältere Exporte ohne `timeline`/`analysis` bleiben gültig.
+
+#### Pipeline
+
+| Schicht | Rolle |
+|---------|--------|
+| `:protocol` — `EtchCorrelationReader` | Liest `_messageId` / `_inReplyTo` (SDBM-Hashes `0xd347ba08` / `0xa4881074`) nur aus der **obersten** Etch-Struktur; keine Heuristik in Byte-Arrays oder verschachtelten Custom-Feldern |
+| `:idrive-runtime` — `EtchSession` | `observeDecoded` liefert jedes dekodierte `StreamItem` synchron **vor** dem Collector (verhindert verlorene letzte Antwort vor `EOF`); `closeInfo` mit Transportgrund; `callCorrelated` filtert `_result_*` nach `inReplyTo` |
+| `:feature-rhmi` — `MenuTrace` | Wandelt TX/RX und lokale Outcomes in `BasicFieldEvent` um (`AmMenuClient.onTrace`) |
+| `:app-basic` — `FieldTrace` / `FieldJournal` | Pro Versuch: Zustand, Korrelation, `analysis`, Schreiben in `*.jsonl`; Zusammenführung nur bei **Senden** oder **Alle Versuche als JSON speichern** |
+
+#### Lokale Dateien (`files/field-runs/`)
+
+| Datei | Inhalt |
+|-------|--------|
+| `<n>.json` | Zusammenfassung des Versuchs (Phasen, `steps`, `errors`, `observations`, `comment`, `analysis`, optional ohne volle `timeline`) |
+| `<n>.jsonl` | Eine JSON-Zeile pro `BasicFieldEvent` (append-only während des Laufs) |
+
+`droppedEvents` zählt nicht geschriebene oder nicht lesbare Zeilen. Ein Hinweis im Assistenten bedeutet:
+die Auswertung kann unvollständig sein.
+
+#### Richtungen und Operationen
+
+| `direction` | Bedeutung |
+|-------------|-----------|
+| `TX` | Geplanter Schreibversuch auf dem Wire (`requestId` = Etch-Request des Clients) |
+| `RX` | Dekodierte HU-Nachricht (`am_*`, `rhmi_*`, `_result_*`, sonst `UNKNOWN` / `DECODER_FAULT`) |
+| `LOCAL` | App-seitiges Ergebnis oder Lebenszyklus (`SESSION_START`/`SESSION_END`, `CONNECTION`, Schritt-`outcome`) |
+
+Sichere `fields` (Auszug): `handle`, `modelId`, `state`, `actionId`, `eventId`, `componentId`,
+`amEventCode`, `resultKind`, skalares `result`, kurzes `exceptionText` (max. 160 Zeichen),
+`typeHash` / `bodyLength` nur bei `UNKNOWN`/`DECODER_FAULT`. **Nicht** enthalten:
+Rohbytes, `logDetail()`, CDS, Zertifikate, VIN, freie Strings aus Ressourcen.
+
+Bei `_result_*` auf RX-Zeilen zusätzlich:
+
+| `correlation` | Bedeutung |
+|---------------|-----------|
+| `BY_ID` | `_inReplyTo` trifft eine offene Anfrage |
+| `METHOD_ONLY` | Kein `_inReplyTo`, genau eine passende offene Operation |
+| `LATE_BY_ID` | Antwort nach lokalem `TIMEOUT`/`CLOSED` |
+| `UNMATCHED` | Keine sichere Zuordnung |
+
+`elapsedMs` auf korrelierten RX-Zeilen = Zeit von TX bis Antwort (`offsetMs`-Differenz).
+
+Nur gesendete Runtime-Schritte (ohne HU-Bestätigung): `rhmi_triggerEvent`, `rhmi_setData`,
+`rhmi_ackActionEvent` — in `analysis.unconfirmedWrites` gezählt, sobald lokales `outcome`
+`SENT` ist. Das ist **kein** Nachweis, dass die HU den Fokus oder die Daten übernommen hat.
+
+#### `steps` vs. `timeline`
+
+- `timeline`: vollständige Ereigniskette (Export).
+- `steps`: kompakte Messtabelle — RHMI-Bootstrap wie bisher **plus** ab 0.2.6.4 AM-Schritte
+  (`am_create`, `am_addAppEventHandler`, `am_registerApp`) mit Roundtrip-`elapsedMs`, sofern
+  eine HU-Antwort korreliert wurde.
+- `sendOnly=true`: weiterhin nur lokale Schreibdauer (`SENT`), keine HU-Roundtrip-Zeit.
+
+#### `endReason` (Versuchsende)
+
+| Wert | Typische Ursache |
+|------|------------------|
+| `MENU_ENDED` | Registrierungs-Flow endete, Verbindung noch offen |
+| `MANUAL_RECONNECT` | **Nächster Versuch – neu verbinden** während eines Laufs |
+| `EOF` / `READ_ERROR` / `DECODER_ERROR` | Transport-Leseende oder Decoder-Abbruch |
+| `LOCAL_CLOSE` | Socket lokal geschlossen |
+| `CANCELLED` | Coroutine/Job abgebrochen |
+| `UNKNOWN` | Kein `SessionCloseInfo` verfügbar |
+
+`SESSION_END` in der `timeline` trägt dieselbe Information in `fields.reason` und optional
+`fields.transport` (Rohtransportcode).
+
+#### `analysis` (automatische Kurzauswertung)
+
+| Feld | Bedeutung |
+|------|-----------|
+| `lastStep` | Letzte gestartete Wire-Operation vor Ende |
+| `missingReplies` | Offene Anfragen nach Ende oder nach `TIMEOUT`/`CLOSED` |
+| `pendingReplies` | Noch offen, obwohl der Versuch formal beendet ist |
+| `unconfirmedWrites` | Anzahl `SENT` ohne passende `_result_*` je Operation |
+| `unknownMessages` / `decoderFaults` | Zähler aus `RX` |
+
+Die Karte **HU-Fehler** und die Felder `errors`/`failure` bleiben für Operatoren lesbar;
+die `timeline` ist die maschinenlesbare Quelle für Latenz und Antwortlücken.
+
+#### Mini-Beispiel (gekürzt)
+
+```json
+{
+  "direction": "RX",
+  "operation": "_result_am_create",
+  "inReplyTo": 10,
+  "correlation": "BY_ID",
+  "requestId": 10,
+  "elapsedMs": 84,
+  "fields": { "resultKind": "INT", "result": "3" }
+}
+```
+
 ### Senden im Menü
 
 Einmalig in **Einstellungen** SSH-Ziel und Passwort speichern. Nur im vertrauenswürdigen
@@ -204,6 +311,11 @@ Klicks, Beobachtungen (`null` = nicht geprüft) und `errors` separat lesen.
 Latenzen und Handle-Nummern entscheiden nicht über Gleichheit.
 Abweichungen mit redigierten Belegen im Simulator nachstellen, nicht als generelle
 HU-Regel übernehmen.
+
+Unter `groups[].interactionPatterns` vergleicht das Skript wiederholte Läufe mit gleichen
+Eingaben (`SETTINGS`: Version, Kategorie, Icon-/Ressourcen-Hashes, Fokus-/State-/Label-IDs).
+`variable` listet Felder mit unterschiedlichen Outcomes oder Endgründen; `stepLatenciesMs`
+fasst Roundtrips pro `(operation, resource)` zusammen (Median/Min/Max über Wiederholungen).
 
 ### RHMI-Öffnen nach Tipp
 
