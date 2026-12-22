@@ -281,7 +281,7 @@ UI in `MenuBody.kt`.
 | Eigene RHMI-DESCRIPTION → `setResource failed.`, danach `Error: 204` / `RHMI application was already connected` | F20-Feld, Lab 0.4.1–0.4.13 | [DEVELOPER-RHMI.md](../DEVELOPER-RHMI.md) |
 | `am_create` → … → `am_registerApp` unter `lab.idrive.basic`, Eintrag sichtbar | F20-Feld, Basic **0.2.1** | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
 | Tipp → `am_onAppEvent`, HU-Ladekreis (ohne freigegebenes RHMI) | F20-Feld, Basic **0.2.1** | dieselbe Quelle |
-| AAIdrive/iDriveLab DESCRIPTION-Bytes für `lab.idrive.basic` | **blockiert** (Whitelist pro `applicationId`) | [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md) |
+| Multimedia-Referenz für `lab.idrive.basic.rhmi` | **offen** – keine aus AAIdrive ableitbare Freigabe | [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) |
 | Eigenes RHMI-Minimal (Asset) unter `lab.idrive.basic.rhmi` → `setResource failed.` | F20-Feld, Basic **0.2.2**, RHMI-Handle **21** | [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](../lab-results/lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md) |
 | Nach RHMI-Ablehnung: Menü-Tipp → `am_onAppEvent`, kein `rhmi_triggerEvent` | F20-Feld, Basic **0.2.2** | dieselbe Quelle |
 
@@ -299,11 +299,14 @@ Simulator fünf Live-Werte aus `CarTelemetry` und einen Aktualisieren-Button (Ab
 Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `rhmi_create` und die `rhmi_setResourceCached`-Kette (DESCRIPTION ~1 KiB aus
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
-`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Die Karte erklärt, dass **AAIdrive-
-oder Lab-XML-Bytes nicht für Basic wiederverwendet** werden können (SHA-Whitelist im SAS-APP-
-Zertifikat pro Paket-ID). Am F20 ohne freigegebenes `rhmi-authorized/`-Bundle ist
-**`setResource failed.`** die Norm; wenn RHMI dennoch `ready` wird, sendet die App beim Tipp
-`rhmi_triggerEvent` und `rhmi_setData`. Details: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md).
+`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.2** erlaubt der
+[F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) einen bestätigten Versuch pro Verbindung.
+Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
+auch `rhmi_setData`. Die Multimedia-Referenz ist ein reiner Layout-Test ohne Musiksteuerung.
+Ab **0.2.6.3** führt der Debug-Tab **Menü** den lokalen Versuchsverlauf mit Bewertung und
+Kommentar. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt ausschließlich den
+ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
+**Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 
 #### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
 

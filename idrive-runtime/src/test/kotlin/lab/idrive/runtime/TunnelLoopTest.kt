@@ -3,6 +3,8 @@ package lab.idrive.runtime
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -145,6 +147,38 @@ class TunnelLoopTest {
             assertEquals(listOf(first, second), calls)
         }
         assertTrue(second.isClosed)
+    }
+
+    @Test
+    fun `manual profile change joins the blocked reader before a fresh login`() = runBlocking {
+        withTimeout(5_000) {
+            val first = FakeSocket()
+            val second = FakeSocket()
+            val sockets = ArrayDeque(listOf(first, second))
+            val attempts = MutableStateFlow(0)
+            val sessions = mutableListOf<EtchSession>()
+            val loop = TunnelLoop(
+                { true },
+                MyBmwLogin { socket ->
+                    if (socket === second) assertTrue(first.isClosed)
+                    true
+                },
+                session = { sessions.add(it); it.awaitClosed() },
+                newSocket = { sockets.removeFirst() },
+            )
+            val owner = launch { attempts.collectLatest { loop.run() } }
+            try {
+                first.readStarted.await()
+                attempts.value++
+                second.readStarted.await()
+                assertEquals(ConnectionState.AUTHENTICATED, loop.state.value)
+            } finally {
+                owner.cancelAndJoin()
+            }
+            assertEquals(2, sessions.distinct().size)
+            sessions.forEach { it.awaitClosed() }
+            assertTrue(second.isClosed)
+        }
     }
 
     @Test

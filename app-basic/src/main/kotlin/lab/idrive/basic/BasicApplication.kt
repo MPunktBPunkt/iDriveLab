@@ -11,11 +11,12 @@ import java.net.Socket
 class BasicApplication : Application(), MyBmwLogin, SasAuthEventsProvider {
     private val sas by lazy { MyBmwTunnelSas(this) }
 
-    // The lab helper arms exactly one process. Never persist simulator routing in user preferences.
-    internal val simulatorOnly by lazy { BuildConfig.DEBUG && cacheDir.resolve("rhmi-reference/launch").delete() }
+    internal val menuLaunch by lazy { consumeMenuLaunch(cacheDir.resolve("rhmi-reference"), BuildConfig.DEBUG) }
+
+    internal val fieldJournal by lazy { FieldJournal(filesDir.resolve("field-runs")) }
 
     internal val multimediaReference by lazy {
-        if (BuildConfig.DEBUG) multimediaReferenceProfile(this, simulatorOnly) else null
+        if (BuildConfig.DEBUG) multimediaReferenceProfile(this, menuLaunch) else null
     }
 
     override val sasAuthEvents: SharedFlow<SasAuthEvent> get() = sas.authEvents

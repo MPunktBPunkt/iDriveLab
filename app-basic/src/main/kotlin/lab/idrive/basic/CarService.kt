@@ -10,6 +10,7 @@ import androidx.core.app.NotificationCompat
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,13 +24,13 @@ import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiLiveModels
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
-import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.runtime.CdsEvent
 import lab.idrive.runtime.CdsPolicy
 import lab.idrive.runtime.ConnectionDiagLog
@@ -40,12 +41,13 @@ import lab.idrive.runtime.IdriveConnection
 class CarService : Service() {
     private val scope = MainScope()
     private val attempts = MutableStateFlow(0)
+    private val menuLaunch get() = (application as BasicApplication).menuLaunch
     private val connection by lazy {
         IdriveConnection(
             applicationContext,
             BasicSection.cdsProperties,
             CdsPolicy.F20.copy(fastProperties = CdsGroup.PARKING.properties.toSet()),
-            ConnectionOptions(simulatorOnly = (application as BasicApplication).simulatorOnly),
+            ConnectionOptions(simulatorOnly = menuLaunch == MenuLaunch.SIMULATOR),
         )
     }
     private val continuing = MutableStateFlow(false)
@@ -57,7 +59,6 @@ class CarService : Service() {
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
-    private var menuProfileId: String = BasicRhmiCatalog.PROFILE_AM_ONLY
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -80,7 +81,17 @@ class CarService : Service() {
             continuing.value = false
         }
         scope.launch {
-            attempts.collectLatest { connection.run() }
+            attempts.collectLatest {
+                // The previous tunnel has been closed and joined. Do not rely on a final
+                // callback from the old socket to unlock the profile picker.
+                if (it > 0) {
+                    menuJob?.cancelAndJoin()
+                    menuDisplay.update { previous ->
+                        if (previous.phase == MenuPhase.IDLE) previous else previous.withEvent(HuMenuEvent.Closed(System.currentTimeMillis()))
+                    }
+                }
+                connection.run()
+            }
         }
         scope.launch {
             state.collect { status ->
@@ -159,28 +170,61 @@ class CarService : Service() {
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
 
-    fun setMenuProfileId(id: String) {
-        menuProfileId = id
+    /** collectLatest joins the previous connection before opening a new one. Never re-register automatically. */
+    fun nextFieldRun() {
+        if (BuildConfig.DEBUG && connection.session.value != null && menuDisplay.value.canEndFieldRun()) {
+            attempts.update { it + 1 }
+        }
     }
 
-    fun menuProfiles(): List<RhmiMenuProfile> = BasicRhmiCatalog.allProfiles(applicationContext)
+    private fun canRegister(
+        profile: RhmiMenuProfile,
+        confirmedFieldProfile: String?,
+    ): Boolean {
+        if (!profile.canRegister()) return false
+        val menu = menuDisplay.value
+        if (menuLaunch == MenuLaunch.NORMAL) return menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED
+        if (menuJob?.isActive == true || menu.phase != MenuPhase.IDLE) return false
+        return menuLaunch == MenuLaunch.SIMULATOR ||
+            menu.canStartFieldRun(profile.id, confirmedFieldProfile, telemetry.value.speedKmh)
+    }
 
-    /** Registers the Basic AM entry on the open session; a new attempt replaces a failed one. */
-    fun registerHuMenu() {
+    /** A field confirmation applies only to the selected profile, once per open session. */
+    fun registerHuMenu(
+        menuProfileId: String,
+        confirmedFieldProfile: String?,
+    ) {
         val session = connection.session.value ?: return
-        if (menuDisplay.value.phase == MenuPhase.REGISTERING || menuDisplay.value.phase == MenuPhase.REGISTERED) return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
-        if (!profile.canRegister()) return
+        if (!canRegister(profile, confirmedFieldProfile)) return
         menuJob?.cancel()
         menuJob = scope.launch {
-            menuDisplay.update { it.withProfile(profile) }
+            menuDisplay.update { (if (BuildConfig.DEBUG) HuMenuState() else it).withProfile(profile) }
+            val spec = profile.basicAmSpec(applicationContext)
             val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
                 RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
             } else {
                 null
             }
-            AmMenuClient(session, AmAppSpec.BASIC, menuProfile = profile, liveModels = models).register().collect { event ->
-                menuDisplay.update { state -> state.withEvent(event) }
+            val client = AmMenuClient(
+                session,
+                spec,
+                menuProfile = profile,
+                liveModels = models,
+                f20ReferenceConfirmed = menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
+            )
+            val recorder = if (BuildConfig.DEBUG) {
+                (application as BasicApplication).fieldJournal.begin(menuLaunch, profile, spec)
+            } else {
+                null
+            }
+            try {
+                client.register().collect { event ->
+                    menuDisplay.update { state -> state.withEvent(event) }
+                    recorder?.record(event, menuDisplay.value)
+                }
+            } finally {
+                recorder?.finish()
             }
         }
     }

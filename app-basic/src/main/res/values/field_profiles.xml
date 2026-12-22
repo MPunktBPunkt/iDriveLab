@@ -1,0 +1,7 @@
+<resources>
+    <string name="menu_custom_icon_title">AM · Basic-Symbol (48×48)</string>
+    <string name="menu_alternative_category_title">AM · Fahrzeuginfo (Experiment)</string>
+    <string name="menu_static_title">Basic · Statische Anzeige</string>
+    <string name="menu_static_label">iDrive Basic · Keine Live-Daten</string>
+    <string name="menu_focus_only_title">Basic · Nur Fokus (ohne setData)</string>
+</resources>

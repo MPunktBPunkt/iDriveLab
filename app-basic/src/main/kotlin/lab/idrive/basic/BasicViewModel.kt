@@ -160,13 +160,15 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun bind(context: Context) {
         if (boundContext != null) return
         expertMode.value = BasicPrefs.expertMode(context)
-        menuProfileId.value = if ((context.applicationContext as BasicApplication).simulatorOnly) {
-            BasicRhmiCatalog.PROFILE_REFERENCE
-        } else {
-            BasicPrefs.menuProfileId(context)
-        }
+        val app = context.applicationContext as BasicApplication
+        menuProfileId.value =
+            when {
+                app.menuLaunch == MenuLaunch.NORMAL -> BasicPrefs.menuProfileId(context)
+                app.menuLaunch == MenuLaunch.SIMULATOR && app.multimediaReference?.canRegister() == true ->
+                    BasicRhmiCatalog.PROFILE_REFERENCE
+                else -> BasicRhmiCatalog.PROFILE_AM_ONLY
+            }
         refreshMenuProfiles(context)
-        val app = context.applicationContext
         if (app.bindService(Intent(app, CarService::class.java), this, Context.BIND_AUTO_CREATE)) {
             boundContext = app
         } else {
@@ -204,15 +206,18 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun setMenuProfileId(context: Context, id: String) {
         menuProfileId.value = id
-        if (id != BasicRhmiCatalog.PROFILE_REFERENCE && !(context.applicationContext as BasicApplication).simulatorOnly) {
-            BasicPrefs.setMenuProfileId(context.applicationContext, id)
+        val app = context.applicationContext as BasicApplication
+        if (id != BasicRhmiCatalog.PROFILE_REFERENCE && app.menuLaunch == MenuLaunch.NORMAL) {
+            BasicPrefs.setMenuProfileId(app, id)
         }
-        service?.setMenuProfileId(id)
     }
 
-    fun registerHuMenu() {
-        service?.setMenuProfileId(menuProfileId.value)
-        service?.registerHuMenu()
+    fun registerHuMenu(confirmedFieldProfile: String?) {
+        service?.registerHuMenu(menuProfileId.value, confirmedFieldProfile)
+    }
+
+    fun nextFieldRun() {
+        service?.nextFieldRun()
     }
 
     fun clearMenuLog() {
@@ -225,7 +230,11 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         if (service != null) {
-            service.setMenuProfileId(menuProfileId.value)
+            // A foreground service can outlive the activity and its profile selection.
+            val current = service.menu.value
+            if ((service.application as BasicApplication).menuLaunch != MenuLaunch.NORMAL && !current.sessionLost) {
+                current.menuProfileId?.let { menuProfileId.value = it }
+            }
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
                 combine(

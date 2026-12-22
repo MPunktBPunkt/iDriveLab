@@ -10,7 +10,7 @@ enum class RhmiMenuMode {
     /** Minimal DESCRIPTION from [resources] plus [openBehavior]. */
     RHMI_MINIMAL,
 
-    /** External layout for the simulator; no Basic label or action bindings. */
+    /** External layout; no Basic label or action bindings. */
     RHMI_REFERENCE,
 }
 
@@ -42,7 +42,8 @@ data class RhmiMenuProfile(
     fun canRegister(): Boolean = when (mode) {
         RhmiMenuMode.AM_ONLY -> true
         RhmiMenuMode.RHMI_MINIMAL -> rhmiEnabled()
-        RhmiMenuMode.RHMI_REFERENCE -> openBehavior != null && RhmiResourceType.entries.all { it in resources }
+        RhmiMenuMode.RHMI_REFERENCE -> openBehavior != null && openBehavior.labelModelId == null &&
+            RhmiResourceType.entries.all { resources[it]?.isNotEmpty() == true }
     }
 
     fun shortSha(): String? = sha256Hex[RhmiResourceType.DESCRIPTION]?.take(12)
@@ -55,6 +56,7 @@ enum class RhmiMenuProfileSource {
     ASSET,
     SFTP,
     SIMULATOR,
+    F20_EXPERIMENT,
 }
 
 fun RhmiMenuProfile.descriptionBytes(): ByteArray? = resources[RhmiResourceType.DESCRIPTION]

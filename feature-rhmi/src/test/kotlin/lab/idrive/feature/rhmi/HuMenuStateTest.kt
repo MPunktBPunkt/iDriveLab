@@ -67,6 +67,21 @@ class HuMenuStateTest {
     }
 
     @Test
+    fun `bootstrap survives live traffic and close until a new run starts`() {
+        val create = HuMenuEvent.RhmiMeasurement(1, "rhmi_create", 7, "OK")
+        var state = HuMenuState().withEvent(create)
+        repeat(HuMenuState.LOG_SIZE + 2) {
+            state = state.withEvent(HuMenuEvent.RhmiMeasurement(it + 2L, "rhmi_setData", 1, "SENT"))
+        }
+        val closed = state.clearedLog().withEvent(HuMenuEvent.Closed(100))
+        assertEquals(create, closed.measurements.first())
+        assertEquals(HuMenuState.LOG_SIZE + 1, closed.measurements.size)
+        assertEquals(4L, closed.measurements[1].atMs)
+        assertTrue(closed.withEvent(HuMenuEvent.Outgoing(101, MenuStep.CREATE)).measurements.isEmpty())
+        assertTrue(closed.withEvent(HuMenuEvent.RhmiStarted(101)).measurements.isEmpty())
+    }
+
+    @Test
     fun `closing the link drops the entry and flags it only when one was attempted`() {
         val idle = HuMenuState().withEvent(HuMenuEvent.Closed(1))
         assertFalse(idle.sessionLost)

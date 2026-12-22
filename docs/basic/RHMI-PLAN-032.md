@@ -68,7 +68,12 @@ Basic initialisiert RHMI bereits nach der AM-Registrierung, vor dem Tipp. Diese 
   [Abnahme E13/E14](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) am 7T offen.
   Original-Musikansicht separat über AAIdrive im F20 prüfen.
 - 0.2.6.1: [Multimedia-Referenz](DEVELOPER-MENU-RHMI.md#multimedia-referenz-experiment)
-  als isolierter Layout-Test in iDriveSim. Kein Fahrzeugversuch mit dem Referenzpaket aus Basic.
+  als isolierter Layout-Test in iDriveSim.
+- 0.2.6.2: [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) mit manueller Profilwahl,
+  einer Anmeldung pro Verbindung und separatem Protokoll. Fahrzeugergebnisse offen.
+- 0.2.6.3: Acht Vergleichsprofile, lokaler Verlauf mit Bewertung und Kommentar, SFTP je Versuch
+  und [Vergleich F20 ↔ iDriveSim](DEVELOPER-MENU-RHMI.md#vergleich-mit-idrivesim).
+  Vergleichsläufe und Übernahme bestätigter Abweichungen in iDriveSim offen.
 
 **Abnahme:** Jede der 22 Properties hat einen Status `MEASURED`, `DERIVED` oder `UNKNOWN` mit Quelle. Mindestens ein Live-Wert erscheint im RHMI-Layout.
 

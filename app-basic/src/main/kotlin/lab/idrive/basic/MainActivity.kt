@@ -38,6 +38,8 @@ class MainActivity : ComponentActivity() {
                     selectedProfileId = menuProfileId,
                     onSelectProfile = { model.setMenuProfileId(this@MainActivity, it) },
                     onRegister = model::registerHuMenu,
+                    onNextFieldRun = model::nextFieldRun,
+                    speedKmh = dashboard.telemetry.speedKmh,
                     onClearLog = model::clearMenuLog,
                     onRefreshProfiles = { model.refreshMenuProfiles(this@MainActivity) },
                 ),

@@ -1,4 +1,4 @@
-# F20 Feldtest — iDrive Basic Tab „Menü“ (AM-Eintrag, Vorlage)
+# F20 Feldtest — iDrive Basic Tab „Menü“ (AM/RHMI, Vorlage)
 
 **Build:** `lab.idrive.basic` **0.2.x** (versionName)  
 **Gerät:** (Modell)  
@@ -9,8 +9,22 @@
 
 ## Ausgangslage
 
-Belegt (Lab 0.4.4, `lab.idrive.console`, Session `075256`): AM-Eintrag sichtbar, Tipp → `am_onAppEvent`,
-danach gelber Ladekreis. Offen: Annahme unter `lab.idrive.basic`.
+Nur geparkt, je Profil eine frische Verbindung. [Ablauf 0.2.6.3](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest).
+Nicht erreichte Schritte als „–“ markieren. Versuch bewerten, kommentieren und ggf. über
+**Senden** als Einzelbericht nach `idrive-lab/inbox/basic-menu/` übertragen.
+
+| Lauf / Uhrzeit | Profil | AM / RHMI Handle | check / set je Ressource | initialize / ready | Tipp / sichtbares Ergebnis | Export / Foto |
+|---|---|---|---|---|---|---|
+| A | am-only | | – | – | | |
+| B | am-custom-icon | | – | – | | |
+| C | am-alternative-category | | – | – | | |
+| D | basic-minimal | | | | | |
+| E | basic-static | | | | | |
+| F (nur bei D ready) | basic-focus-only | | | | | |
+| G | basic-vehicle | | | | | |
+| H | multimedia-reference | | | | | |
+
+Ab hier pro Lauf kopieren. **Profil / Lauf:** …
 
 ## Ablauf
 
@@ -18,10 +32,10 @@ danach gelber Ladekreis. Offen: Annahme unter `lab.idrive.basic`.
 |---------|-----------------|-----------|-------------|
 | Basic **AUTHENTICATED**, Tab „Menü“ | | Button aktiv | |
 | **Menüeintrag anmelden** | | Chips create → addAppEventHandler → registerApp grün, Handle angezeigt | Handle: |
-| HU: Medienliste öffnen | | Eintrag „iDrive Basic“ (Kategorie Multimedia) | sichtbar? Position/Icon: |
+| HU: Eintrag suchen | | „iDrive Basic“ unter Multimedia bzw. bei C Fahrzeuginfo prüfen | sichtbar? Position/Icon: |
 | Eintrag antippen | | Zähler +1, `am_onAppEvent` im Protokoll | Verzögerung: |
-| Reaktion HU nach dem Tipp | | Ladekreis (erwartet) | |
-| Zweiter Tipp | | Zähler +1 | |
+| Reaktion HU nach dem Tipp | | Ladekreis / sichtbare Ansicht, ggf. Vergleich der fünf Werte | |
+| Nur `basic-vehicle` bei sichtbarer Ansicht | | Aktualisieren | |
 | Verbindung trennen / neu verbinden | | Hinweis „neu anmelden“; Eintrag auf der HU? | |
 
 ## HU-Fehler (wörtlich aus Karte „HU-Fehler“)
