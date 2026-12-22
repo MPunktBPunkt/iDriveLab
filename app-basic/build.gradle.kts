@@ -83,8 +83,15 @@ tasks.named("preBuild").configure {
 
 val basicDistDir = file("${System.getProperty("user.home")}/idrive-lab/dist")
 
+tasks.register<Exec>("syncBasicRhmiDist") {
+    group = "distribution"
+    description = "Copy docs/basic/assets/basic-rhmi to ~/idrive-lab/dist/basic-rhmi for SFTP sync"
+    workingDir = rootProject.layout.projectDirectory.asFile
+    commandLine("bash", "scripts/sync-basic-rhmi-dist.sh")
+}
+
 tasks.register<Copy>("publishBasicDist") {
-    dependsOn("assembleDebug")
+    dependsOn("assembleDebug", "syncBasicRhmiDist")
     from(layout.buildDirectory.file("outputs/apk/debug/app-basic-debug.apk")) {
         rename { "iDriveBasic-debug.apk" }
     }

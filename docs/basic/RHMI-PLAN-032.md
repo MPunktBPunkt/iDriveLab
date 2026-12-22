@@ -41,7 +41,10 @@ Nach AUTHENTICATED, Profil `basic-minimal`:
 
 ## 0.2.5 — Eigenes Menü im Simulator
 
-- Navigation + CDS-Datenbindung ohne F20-Upload-Abhängigkeit.
+- [x] `scripts/sync-basic-rhmi-dist.sh` + `publishBasicDist` → `~/idrive-lab/dist/basic-rhmi/`
+- [x] `scripts/lab-basic-idrivesim-rhmi-menu.sh` (manueller Menü-Tab, Logcat `rhmi/ready`)
+- [ ] DESCRIPTION-Layout mit CDS-Labels im Sim preview (ohne F20-Upload)
+- [ ] Navigation / `rhmi_triggerEvent` nach `ready` am 7T dokumentieren
 
 ## 0.2.6 — Feldkalibrierung
 

@@ -12,6 +12,7 @@ Optional Grafik-Sync nach Asset-Änderung:
 
 ```bash
 ./scripts/sync-basic-drawable-sources.sh
+./scripts/sync-basic-rhmi-dist.sh   # optional: auch Teil von publishBasicDist
 ```
 
 ## Manuell (7T + iDriveSim, Pfad B)
@@ -25,6 +26,14 @@ dist-APK aus demselben Commit.
 
 Erwartung: **Authentifiziert**, logcat `ConnectionDiag` mit SAS `accepted`, `cds/subscribed`,
 `cds/first_event`.
+
+RHMI Stufe 2 auf dem **Simulator** (nicht F20 — dort weiterhin Digest-Blocker):
+
+```bash
+./scripts/lab-basic-idrivesim-rhmi-menu.sh   # DISPLAY an, PROMPT_SEC=75
+```
+
+Erwartung im **lab**-Profil: `ConnectionDiag` **`rhmi/ready`** nach `basic-minimal` anmelden.
 
 ## F20 (feldrelevante 0.2.x)
 

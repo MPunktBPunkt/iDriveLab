@@ -91,8 +91,19 @@ Modus `am_only` / `am-only` lädt keine RHMI-Ressourcen. Keys unter `resources` 
 Nach Sync liegen Bundles unter `files/basic-rhmi/<dir>/`. Profil-Liste:
 `BasicRhmiCatalog.allProfiles(context)`.
 
-Skript-Idee für den Host: analog `sync-basic-drawable-sources.sh` — Ordner unter
-`dist/basic-rhmi/` bereitstellen, nicht ins APK packen, bis SHA in SAS freigegeben ist.
+Host-Sync (auch automatisch mit `publishBasicDist`):
+
+```bash
+./scripts/sync-basic-rhmi-dist.sh
+```
+
+Ziel: `~/idrive-lab/dist/basic-rhmi/`. Nicht ins APK packen, bis SHA in SAS freigegeben ist.
+
+Sim-Regression (lab-Profil, erwartet `rhmi/ready`):
+
+```bash
+./scripts/lab-basic-idrivesim-rhmi-menu.sh
+```
 
 ## Autorisierte Bundles
 

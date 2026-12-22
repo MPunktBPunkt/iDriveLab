@@ -10,7 +10,9 @@
 | **0.2.1** (43) | Stufe 1 AM | **OK** | Eintrag sichtbar, 1× Tipp, Ladekreis | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
 | **0.2.2** (44) | Stufe 2 Minimal + Schalter | **RHMI reject** | `setResource failed.`, RHMI-Handle 21 | [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md) |
 | **0.2.3** (45) | `am-only` Regression | **OK** | `resultKind=INT` bei `am_create`, 1× `am_onAppEvent` | [lab-results-20261221-f20-basic-0.2.3-am-only.md](lab-results-20261221-f20-basic-0.2.3-am-only.md) |
-| **0.2.3** (45) | `basic-minimal` + `checkResource` | **offen** | Kein F20-Kopier-Log / keine `rhmi/*`-Diagnose am 21.12. | [Vorlage](lab-results-TEMPLATE-basic-f20-0.2.3-checkresource.md) |
+| **0.2.3** (45) | `basic-minimal` + `checkResource` | **ersetzt durch 0.2.4** | Am 21.12. kein Kopier-Log | [Vorlage](lab-results-TEMPLATE-basic-f20-0.2.3-checkresource.md) |
+| **0.2.4** (46) | `basic-minimal` + `checkResource` | **MISS → failed** | `resultKind=BOOL`, rhmi-steps, Handle **21** | [22.12. Auswertung](lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
+| **0.2.4** (46) | `am-only` Regression | **OK** | `am_onAppEvent`, `presses=1` | [22.12. Auswertung](lab-results-20261222-f20-basic-0.2.4-checkresource.md) |
 
 ## Diagnose-Uploads 0.2.3 (dieselbe Fahrzeug-Session)
 
@@ -42,7 +44,7 @@ Leere Detail-Zeilen bei erfolgreichen `_result_am_registerApp` sind **normal**.
 
 1. **AM unter `lab.idrive.basic`** — mehrfach belegt (0.2.1, 0.2.3-Regression).  
 2. **Eigene RHMI-DESCRIPTION** ohne Whitelist — belegt 0.2.2 (und Lab-Historie).  
-3. **0.2.3 Protokoll** — `resultKind` am Feld für AM bestätigt; RHMI-`checkResource` am F20 **noch messen**.  
+3. **0.2.4 Protokoll** — `checkResource` am F20 mit **BOOL** und Pfad **MISS** belegt; `setResource failed.` wie 0.2.2, aber ohne Decode-Unsicherheit.  
 4. **Produktiv-Menü auf der HU** — weiter nur über `rhmi-authorized/` + P7B-Digests ([DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](../DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md)).
 
 **Evidenztabelle:** [RHMI-EVIDENCE.md](../basic/RHMI-EVIDENCE.md)  

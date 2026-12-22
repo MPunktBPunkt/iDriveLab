@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## Unreleased (0.2.5 tooling)
+
+- **Feld 22.12.:** [checkResource F20](lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); [RHMI-EVIDENCE](RHMI-EVIDENCE.md) E4/E6 aktualisiert.
+- **Dist:** `sync-basic-rhmi-dist.sh`, an `publishBasicDist` gekoppelt; Sim-Hilfe `lab-basic-idrivesim-rhmi-menu.sh`.
+
 ## 0.2.4
 
 - **Menü-Profile:** Dropdown (wahl ohne Fahrzeugverbindung), Metadaten, **Aktual.**, RHMI-Schrittekarte,
