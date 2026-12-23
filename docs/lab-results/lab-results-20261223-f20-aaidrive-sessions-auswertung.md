@@ -1,7 +1,7 @@
 # F20 AAIdrive labdbg — Session-Auswertung 23.12.2026 (vollständiger Tag)
 
 **Inbox:** `~/idrive-lab/inbox/`  
-**Kontext:** Nachmittags-Fahrt + mehrfach **Lab-Diagnose senden**; APK auf dem Feldtelefon noch **`untagged-3-f929252-dirty-labdbg`** (Manifest `capturedAt` **14.12.**) — **nicht** der Stand **`ba8be35`** mit strukturiertem Logging.  
+**Kontext:** Nachmittags-Fahrt + mehrfach **Lab-Diagnose senden**. Ab **~16:24 Z** lief auf dem Feldtelefon **`untagged-4-18a19de-dirty-labdbg`**, geholt per **AAIdrive Lab holen** (SFTP `~/idrive-lab/dist/AAIdrive-labdbg-debug.apk`) — belegt in **`sas-wire/manifest.json`** (`capturedAt` **2026-12-23T16:24:40Z**). Die **Root-**`manifest.json` in den Uploads ist **irreführend** (`untagged-3-f929252`, `capturedAt` **14.12.**): bei **18a19de** wird sie nur beim **ersten** Lab-Setup geschrieben, nicht bei jedem Upload. **Nicht** auf dem Telefon am 23.12.: **`ba8be35`** (strukturiertes Logging, frisches Upload-Manifest) — bis **23.12. Abend** nur auf dem Rechner; danach im Dist ([Abschnitt 6](#6-nächste-schritte)).  
 **Vormittag:** [Musik-Tiefenanalyse](lab-results-20261223-f20-aaidrive-music-deep-analysis.md), [Tages-Paket](lab-results-20261223-f20-inbox-datapackage-auswertung.md).
 
 ---
@@ -11,12 +11,13 @@
 | Thema | Befund |
 |-------|--------|
 | **Uploads 23.12.** | **9** Ordner `aaidrive-lab-20261223-*` (5× Vormittag, 4× Nachmittag ~16:26–16:45 Z) |
-| **`rhmi_setData` (ganzer Tag)** | Weiter **0** Zeilen mit `ts` **2026-12-23** in allen kumulativen Journals — **Cover-Logging-Lücke unverändert** bis labdbg mit Proxy-Fix installiert + Upload nach Fahrtende |
+| **Feld-APK (Nachmittag)** | **`18a19de`** per Lab-Button (**16:24:40 Z**), nicht `ba8be35` |
+| **`rhmi_setData` (ganzer Tag)** | **0** Zeilen mit `ts` **2026-12-23** — erwartbar für **18a19de** (kein `rpc_proxy`-`setData`); **Cover-Lücke** schließt erst mit **`ba8be35`** + Upload nach Fahrtende |
 | **`rhmi_checkResource`** | **13** Aufrufe in der Kernsequenz **16:24:56–16:25:10 Z** (erstmals auswertbar aus `detail.args`) |
 | **Musik-RHMI (Handle 23)** | DESCRIPTION **92 085 B** (`sha256` **`8e1d0b21…`**), TEXTDB **393 B**, IMAGEDB **162 483 B** → `rhmi_initialize` **23** |
 | **Aktion 336** | **3×** `rhmi_onActionEvent` / `rhmi_ackActionEvent` **success** (Tagesfilter Journal `162727`) |
 | **Spotify OAuth** | **21×** `spotify_connect_failed` (kumulativ Tag); `notificationListenerGranted: true` |
-| **Manifest** | Veraltet in allen Uploads — Analyzer-Warnung `capturedAt` &lt; erstes Journal-Event |
+| **Root-Manifest** | Scheinbar veraltet (**14.12.** / **f929252**) — **nicht** die laufende APK; für Version **`sas-wire/manifest.json`** nutzen |
 
 ---
 
@@ -33,11 +34,18 @@
 
 **Auswertungsanker:** `aaidrive-lab-20261223-162727` (vollständigste Nachmittags-Spur).
 
+**Versionsnachweis (Nachmittag):**
+
+```json
+// …/aaidrive-lab-20261223-162727/sas-wire/manifest.json
+{ "versionName": "untagged-4-18a19de-dirty-labdbg", "capturedAt": "2026-12-23T16:24:40Z" }
+```
+
 ```bash
 python3 ~/projects/AAIdrive/scripts/analyze-lab-music-journal.py \
   ~/idrive-lab/inbox/aaidrive-lab-20261223-162727/remoting-journal.jsonl \
   --since 2026-12-23 \
-  --manifest ~/idrive-lab/inbox/aaidrive-lab-20261223-162727/manifest.json
+  --manifest ~/idrive-lab/inbox/aaidrive-lab-20261223-162727/sas-wire/manifest.json
 ```
 
 ---
@@ -109,8 +117,8 @@ Die **13** `checkResource`-Zeilen stammen aus **einem** Verbindungs-/App-Start u
 
 ## 6. Nächste Schritte
 
-1. **AAIdrive labdbg** bauen/installieren (`~/projects/AAIdrive`, Commit **`ba8be35`** auf Fork) → **AAIdrive Lab holen**
-2. **Eine** Fahrt → **genau ein** Lab-Diagnose **nach** Ende (frisches `manifest.json` mit `versionName`/`capturedAt`)
+1. **Am Telefon:** **AAIdrive Lab holen** (lädt `~/idrive-lab/dist/AAIdrive-labdbg-debug.apk`) — ab **23.12.2026 Abend** Dist-Stand **Commit `ba8be35`** (`publish-lab-apk.sh` auf dem Research-Host).
+2. **Eine** Fahrt → **genau ein** Lab-Diagnose **nach** Ende; Root-`manifest.json` soll dann `versionName`/`capturedAt` des Uploads tragen (**ba8be35** schreibt Manifest pro Upload).
 3. Erwartung im neuen Journal: `rhmi_setData` mit `valueKind=bytes` + `byteLength`, `rhmi_checkResource` **rpc_in** mit `result`/`elapsedMs`, `actionKey` für **336**
 
 ---

@@ -16,7 +16,7 @@ Vorberichte: [AAIdrive Tiefenanalyse](lab-results-20261223-f20-aaidrive-music-de
 |------|----------|
 | **Basic 0.2.6.4** (Läufe #1–#11, `launch=NORMAL`) | Wie 22.12.: eigene RHMI-Layouts → `checkResource` MISS → `setResource failed`; **`am-custom-icon`**: Eintrag + Icon + Spinner; **`am-alternative-category`**: kein sichtbarer HU-Eintrag |
 | **Basic 0.2.6.5** (Läufe #12–#14, `launch=F20`, OnePlus 12) | Nur **AM-Kontrollprofile** (`am-only`, `am-custom-icon`, `am-alternative-category`); **kein** `basic-vehicle` / ZIP-Import / Aktion **101**; Export **ohne** `endReason` → Auswertung **INCOMPLETE** (→ Fix **0.2.6.6** `EXPORT_SNAPSHOT` beim Senden) |
-| **AAIdrive** (5 Uploads) | Morgen: AM **Audible/VLC**, AV **Audible granted**, Aktion **336** OK; **Nachmittag** `113523`: weiter **`spotify_connect_failed`**, `amRegisterCount=0` am Ende; **`rhmi_setData` im gesamten Tagesjournal: 0** trotz sichtbarer Spotify-Cover (Operator) — **Logging-Lücke** (sync-Etch, Fix in AAIdrive `LabRemotingServerProxy`) |
+| **AAIdrive** (9 Uploads; [Sessions](lab-results-20261223-f20-aaidrive-sessions-auswertung.md)) | Morgen: AM **Audible/VLC**, AV **Audible granted**, Aktion **336** OK; Nachmittag **18a19de** (Lab-Button **16:24 Z**), **13×** `checkResource`; **`rhmi_setData` am 23.12.: 0** trotz Cover — **18a19de** ohne Proxy-Fix; nächster Dist **`ba8be35`** |
 
 ---
 

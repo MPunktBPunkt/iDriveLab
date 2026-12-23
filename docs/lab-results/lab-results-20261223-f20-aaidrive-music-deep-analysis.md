@@ -12,7 +12,7 @@
 | `aaidrive-lab-20261223-074906` | ~08:49 | Kurzes Segment **07:48:16–07:49:07Z** |
 | `aaidrive-lab-20261223-075019` | ~08:50 | Segment **07:49:22–07:50:20Z** + Archiv-Kette bis `074921` |
 
-**Hinweis APK:** `manifest.json` in den Uploads nennt noch `versionName: untagged-3-f929252-dirty-labdbg` (erfasst bei erster Installation 14.12.). Am **7T** wurde am 23.12. **`untagged-4-18a19de-dirty-labdbg`** installiert — das **Feldtelefon** kann abweichen, bis dort ebenfalls **AAIdrive Lab holen** / Dist-Update.
+**Hinweis APK:** Root-`manifest.json` in Uploads bleibt oft bei **`untagged-3-f929252`** / **14.12.** (einmaliges Snapshot bei erstem Lab-Setup). **Feld-F20 Nachmittag 23.12.:** **`untagged-4-18a19de-dirty-labdbg`** per **AAIdrive Lab holen**, Nachweis **`sas-wire/manifest.json`** (`capturedAt` **16:24:40 Z**) — siehe [Sessions-Auswertung](lab-results-20261223-f20-aaidrive-sessions-auswertung.md). Dist auf dem Research-Host danach **`ba8be35`** für den nächsten Button-Klick.
 
 ---
 
@@ -117,7 +117,7 @@ Spätere Upload-Segmente: viele `rhmi_onActionEvent` / `rhmi_ackActionEvent` (u.
 2. **Wahrscheinliche Ursachen für die Lücke im Upload:**
    - **Zeitfenster:** Letztes Segment endet ~**07:50Z**; längere Spotify-Wiedergabe / Titelwechsel **danach** landen nur auf dem Gerät, bis erneut **Lab-Diagnose senden**.
    - **Rotation:** Mehrfach-Senden rotiert `remoting-journal.jsonl` → Archive unter `upload-archive/`; Cover-`setData` können in einem Archiv liegen, das nicht mit dem `--since 2026-12-23`-Filter der Tagesauswertung verknüpft wurde (Stichprobe: **0** `rhmi_setData` mit `ts` 2026-12-23 in `074407`).
-   - **APK-Stand:** Upload-Manifest noch **`f929252-labdbg`** — älterer labdbg-Stand kann abweichende `LabRemotingLog`-Hooks haben vs. Dist **`18a19de`**.
+   - **APK-Stand:** Root-Manifest **`f929252`** irreführend; Nachmittag **`18a19de`** (`sas-wire`); Dist danach **`ba8be35`** für strukturiertes `setData`/Manifest.
 3. **„Doppelt“ beim Titelwechsel:** kein Fehler — **zwei** sichtbare Albumart-Slots in der Spotify-ID5-Oberfläche werden pro Metadaten-Update befüllt (`PlaybackView`).
 4. **Kein JPEG-Artefakt** — labdbg speichert **keine** Cover-Binärdateien, nur `bytes:N` in `remoting-journal.jsonl`.
 5. **IMAGEDB-Inhalt nicht aufgeschlüsselt** — 162 KiB Binär liegt vor, aber kein automatisches „Icon-ID → PNG“ im Inbox-Workflow (manuell / RHMI-Tooling).
