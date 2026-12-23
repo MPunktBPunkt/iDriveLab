@@ -27,7 +27,7 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-static` | Debug-Teststart, `rhmi_basic_static_description.xml` | fester Text, kein Live-Versand |
 | `basic-focus-only` | Debug-Teststart, identische DESCRIPTION wie `basic-minimal` | Fokus ohne Modellschreibzugriff |
 | `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
-| `multimedia-reference` | Debug, lokale ID5-Dateien | Layout-Experiment: isolierter iDriveSim-Tunnel oder expliziter F20-Teststart |
+| `multimedia-reference` | Debug, lokale ID5-Dateien | ID5-Layout; iDriveSim/F20-Teststart; ab **0.2.6.7** optional [Demo-Shell](#multimedia-shell-0267) nach `READY` |
 | weitere | SFTP-Sync (Debug) | laut `menu.json` |
 
 Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelden; bei
@@ -35,12 +35,14 @@ Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelde
 
 ### Multimedia-Referenz (Experiment)
 
-Das vierte Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
+Das Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
 [A-2026-190](https://github.com/MPunktBPunkt/technology-audit/blob/79e0f88/audits/bmw-rhmi-resource-package-differential-2026-12/RESOURCE-INVENTORY.md)
-mit der eigenen Basic-Identität. Es ist keine Musik-App: keine Player-Anbindung, Titel,
-Cover oder Bedienlogik. Im normalen Debug-Start ist der Eintrag sichtbar, die Anmeldung
-dafür aber gesperrt. Im Release fehlt der Eintrag. Ab **0.2.6.2 (50)** gibt es zusätzlich
-den [F20-Feldtest](#f20-feldtest). AAIdrive bleibt ein separater Sichtvergleich.
+mit der eigenen Basic-Identität (`lab.idrive.basic.rhmi`). Es ist **keine** Musik-App:
+keine MediaSession, kein Spotify-/AV-Pfad. Im normalen Debug-Start ist der Eintrag sichtbar,
+die Anmeldung dafür aber gesperrt. Im Release fehlt der Eintrag. Ab **0.2.6.2 (50)** gibt es
+den [F20-Feldtest](#f20-feldtest). Ab **0.2.6.7** kann im Debug nach `READY` eine
+[lokale Demo-Shell](#multimedia-shell-0267) Metadaten tauschen — weiterhin ohne echte
+Wiedergabe. AAIdrive bleibt ein separater Sichtvergleich.
 
 **Schnelltest am 7T:** Ohne Fahrzeugverbindung, mit dem bekannten iDriveSim-Labprofil
 (`IDRIVESIM_TCP_ETCH_TUNNEL=1`, HTTP 38304, TCP 4004) und dem für diesen Test freigegebenen
@@ -66,16 +68,42 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
    aller drei Ressourcen prüfen. **Menüeintrag anmelden** drücken.
 2. Drei `checkResource`-Ergebnisse, ggf. `setResource`, `initialize` und `ready` protokollieren.
 3. In iDriveSim **Media/Radio → iDrive Basic** öffnen. Basic fokussiert den Audio-/Playback-State
-   oder sonst den ersten State der XML. **0.2.6.7 (Debug):** bei geladenem
-   `multimedia-shell-bindings.json` bestätigt Basic die AAIdrive-Aktions-IDs (272/334/315/298/336)
-   und sendet Demo-Titel/Artist/Cover (`rhmi_setData`, Cover nur als Byte-Länge im Feldtrace). Das
-   ist **keine** Spotify-/AV-Steuerung — nur ein Sichttest unter `lab.idrive.basic.rhmi`. Mit
-   `--state-id N` und `--focus-id N` lassen sich andere IDs aus der XML auswählen. Sichtbare Ansicht
-   und `/api/rhmi/preview-model` getrennt prüfen; ein erfolgreicher Fokusversand garantiert keine
-   sichtbare Wiedergabeansicht.
+   oder sonst den ersten State der XML. Optional [Shell-Bedienung](#multimedia-shell-0267) (Prev/Next,
+   Demo-Titel/Cover). Mit `--state-id N` und `--focus-id N` lassen sich andere IDs aus der XML
+   auswählen. Sichtbare Ansicht und `/api/rhmi/preview-model` getrennt prüfen; ein erfolgreicher
+   Fokusversand garantiert keine sichtbare Wiedergabeansicht.
 4. Für den normalen Betrieb Basic vollständig beenden und ohne Skript neu starten.
    Nur die für den Test eingerichtete Weiterleitung bei Bedarf entfernen:
    `adb -s "$ADB_SERIAL" reverse --remove tcp:43804`.
+
+### Multimedia-Shell (0.2.6.7, Debug) {#multimedia-shell-0267}
+
+Ziel: nach erfolgreichem RHMI-Bootstrap die **ID5-Spotify-Oberfläche** unter Basic-Identität mit
+**lokalen Demo-Daten** füttern und typische HU-Aktionen bestätigen — Vorbereitung für spätere echte
+Medienquellen, **ohne** AAIdrive-Bytes oder SAS-Freigabe zu ersetzen.
+
+| Datei | Rolle |
+|-------|--------|
+| [`multimedia-shell-bindings.json`](../../app-basic/src/debug/assets/multimedia-shell-bindings.json) | Aktion-IDs (272/334/315/298/336, optional `entry` 100), `searchEventIds`, Modell-IDs per `models` oder `modelPatterns` gegen die DESCRIPTION-XML |
+| [`multimedia-demo-playlist.json`](../../app-basic/src/main/assets/multimedia-demo-playlist.json) | Drei Demo-Titel mit generierten Cover-JPEGs |
+| Cache `rhmi-reference/` | `DESCRIPTION`, `TEXTDB`, `IMAGEDB`, `focus.json` — wie beim Sichttest |
+
+Aktivierung: Debug-APK, Referenz-Bundle vollständig und inventarkonform, Profil
+`multimedia-reference` mit `MenuLaunch.SIMULATOR` oder F20 inkl. Bestätigung. `CarService`
+erzeugt dann `RhmiMultimediaShell` (`:feature-rhmi`). Nach AM-Tipp und `READY` sendet die Shell
+beim Öffnen und nach bestätigten Transportaktionen `rhmi_setData` (String + JPEG). Cover erscheinen
+im Feldtrace nur als **`bytes=<n>`** auf dem TX-Event, nicht als Payload.
+
+**Abgrenzung**
+
+- Kein `am_registerApp` für Spotify, kein `av_*`, keine OAuth-/Web-API-Suche.
+- F20 ohne freigegebenes Paket endet wie bisher bei `setResource failed.` — die Shell läuft **nicht**.
+- Ein exportiertes `rhmi_ackActionEvent` oder `rhmi_setData` ist **kein** Abnahme-Nachweis wie
+  Aktion **101** bei `basic-vehicle` (siehe [F20-Feldtest](#f20-feldtest)).
+
+**Auswertung:** In `timeline` nach `LOCAL ACTION_ACCEPTED` mit passender `actionId`, danach
+`rhmi_setData` mit `modelId`; bei Bildern zusätzlich `bytes` in den sicheren Feldern. Suche:
+`rhmi_onHmiEvent` mit Text in `text` oder `hmiEventDetail`, gefolgt von aktualisiertem Titel-`setData`.
 
 ### F20-Feldtest
 
@@ -97,9 +125,10 @@ belegt drei Ressourcen und Aktion 336 für AAIdrive, keine Berechtigung für Bas
 3. Beobachtungen im Assistenten einzeln markieren, Ungeprüftes leer lassen. **Nächster
    Versuch – neu verbinden** beendet den Lauf. Erst nach neuer Authentifizierung manuell
    anmelden. Die Bestätigung gilt weder nach einem Reconnect noch für ein anderes Profil.
-4. **Optionaler Sichttest `multimedia-reference`:** nur mit ausdrücklicher Erlaubnis.
-   Nach `READY` einmal öffnen und den sichtbaren State festhalten. Keine Basic-Aktion,
-   kein Modell 444, keine Wiedergabe. Eine sichtbare Referenz ist kein Bediennachweis.
+4. **Optional `multimedia-reference`:** nur mit ausdrücklicher Erlaubnis. Nach `READY` öffnen,
+   sichtbaren State dokumentieren. Ab **0.2.6.7** kann die [Demo-Shell](#multimedia-shell-0267)
+   zusätzliche Aktionen bestätigen und Demo-Metadaten senden — das zählt **nicht** als Bediennachweis
+   für F20-Abnahme (weiterhin kein Ersatz für freigegebenes `basic-vehicle` / Aktion **101**).
 5. **Bedienversuch `basic-vehicle`:** nur mit für Basic freigegebenem interaktivem
    Paket und geklärter Änderung gegenüber der bisherigen Ablehnung. Nach `READY` öffnen,
    sichtbare Ansicht bewerten, genau einmal **Aktualisieren** drücken. Nur eine reale
@@ -181,7 +210,7 @@ Historische Vergleichsmatrix für Skriptstarts, **keine** Aufforderung zur Wiede
 | E | `basic-static` | Bei `ready` öffnen: feste Textzeile zwischen zwei Trennlinien, keine Live-Daten. |
 | F | `basic-focus-only` | Nur sinnvoll, wenn D `ready` erreicht. Identische XML, gleicher Fokus, kein `setData`. Sichtbare Ansicht mit D vergleichen. |
 | G | `basic-vehicle` | Bei `ready` öffnen, fünf Anzeigen mit der Fahrt-Ansicht vergleichen, einmal „Aktualisieren“ testen. |
-| H | `multimedia-reference` | Drei geprüfte Dateien; bei `ready` einmal öffnen, sichtbaren State dokumentieren. Keine Wiedergabe erwarten. |
+| H | `multimedia-reference` | Drei geprüfte Dateien; bei `ready` öffnen, State dokumentieren. Ab **0.2.6.7** optional Shell (Transport + Demo-Metadaten) nur auf iDriveSim — keine echte Wiedergabe. |
 
 Bei RHMI für jede tatsächlich erreichte Ressource `checkResource`, ggf. `setResource`
 mit Ergebnis und Laufzeit, dann `initialize`, `ready`, Tipp und **sichtbare Ansicht**

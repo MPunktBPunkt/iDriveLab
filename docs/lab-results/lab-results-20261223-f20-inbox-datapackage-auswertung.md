@@ -187,7 +187,7 @@ python3 ~/projects/AAIdrive/scripts/analyze-lab-music-journal.py \
 
 ## 5. Offene Punkte und empfohlene Feldfolge
 
-1. **Basic 0.2.6.6** installieren → `basic-vehicle` mit **`launch=F20`**, optional importiertes **`multimedia-reference`**, Aktion **101**, dann **Feldtest beenden** und Senden (vollständiger `endReason` + `interaction`).  
+1. **Basic 0.2.6.7** installieren → `basic-vehicle` mit **`launch=F20`**, optional importiertes **`multimedia-reference`** (F20 nur Sichttest; Shell-Demo auf Sim siehe [Multimedia-Shell](../basic/DEVELOPER-MENU-RHMI.md#multimedia-shell-0267)), Aktion **101**, dann **Feldtest beenden** und Senden (vollständiger `endReason` + `interaction`).  
 2. **AAIdrive:** labdbg mit **`rhmi_setData`-Proxy-Log** neu bauen; eine Lab-Diagnose **nach** Fahrtende; `rhmi_setData` mit großen Byte-Payloads erwarten.  
 3. **Spotify:** OAuth in AAIdrive **Musik → Berechtigungen** (HU-Suche).  
 4. Nach nächster Session: `python3 scripts/export-f20-field-inbox-to-repo.py` erneut ausführen oder Tagesanalyse `analyze-inbox-f20-day.py`.

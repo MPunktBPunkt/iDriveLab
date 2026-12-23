@@ -309,7 +309,9 @@ Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.2** erlaubt der
 [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) einen bestätigten Versuch pro Verbindung.
 Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
-auch `rhmi_setData`. Die Multimedia-Referenz ist ein reiner Layout-Test ohne Musiksteuerung.
+auch `rhmi_setData`. Die Multimedia-Referenz ist ein Layout-Test; ab **0.2.6.7** kann sie auf
+iDriveSim zusätzlich eine [Demo-Shell](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) mit
+lokaler Playlist bedienen — weiterhin ohne Spotify-/AV-Anbindung.
 Ab **0.2.6.3** führt der Debug-Tab **Menü** den lokalen Versuchsverlauf mit Bewertung und
 Kommentar. Ab **0.2.6.4** ergänzt [Deep Logging](DEVELOPER-MENU-RHMI.md#deep-logging-0264)
 eine Richtungszeitleiste (`TX`/`RX`/`LOCAL`), Etch-Antwort-Korrelation, AM-Roundtrip-Messung,
@@ -323,6 +325,9 @@ direkt im Debug-Tab. Der Telefonmodus erlaubt drei AM-Kontrollen und zwei privat
 Paketprofile. Die Referenz dient nur dem Sichttest; `basic-vehicle` bindet „Aktualisieren“
 an Aktion 101. `analysis.interaction` trennt Aktion, lokalen Versand und HU-Rückmeldung.
 Ein lokaler Versand ist keine bestätigte Fahrzeugbedienung.
+Ab **0.2.6.6** schließt **Senden** einen offenen Feld-Lauf mit `endReason=EXPORT_SNAPSHOT`.
+Ab **0.2.6.7** ergänzt die Referenz-Shell `analysis.interaction` um transportnahe Aktionen
+(272/334/…), sofern sie im Export vorkommen — kein Nachweis echter Medienwiedergabe.
 
 #### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
 

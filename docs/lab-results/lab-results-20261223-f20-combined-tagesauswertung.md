@@ -60,6 +60,7 @@ Musik-Journal (113523, `--since 2026-12-23`): `spotify_connect_failed` (OAuth), 
 | Maßnahme | Repo | Status |
 |----------|------|--------|
 | **Senden** schließt offene Feld-Läufe (`EXPORT_SNAPSHOT`) | iDriveLab **0.2.6.6** | umgesetzt |
+| **Multimedia-Referenz-Shell** (Demo-Metadaten, Sim) | iDriveLab **0.2.6.7** | umgesetzt — [Doku](../basic/DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) |
 | Inbox-Tagesauswertung Basic+AAIdrive | `scripts/analyze-inbox-f20-day.py` | umgesetzt |
 | **`rhmi_setData`-Fallback** für sync-Etch (Cover-Forensik) | AAIdrive `LabRemotingServerProxy` | umgesetzt — **neues labdbg-APK** bauen/installieren |
 | Nächster Feldversuch Basic | Operator | `basic-vehicle` + ZIP, **Feldtest beenden** vor Vergleichsexport |
@@ -69,10 +70,11 @@ Musik-Journal (113523, `--since 2026-12-23`): `spotify_connect_failed` (OAuth), 
 
 ## 4. Nächste Schritte (Priorität)
 
-1. **OnePlus 12:** Basic **0.2.6.6** holen → F20-Feldtest → **`am-custom-icon`** (Kontrolle) → importiertes **`basic-vehicle`**-Paket → Aktion **101** → **Feldtest beenden** → Senden.
-2. **AAIdrive:** labdbg mit Proxy-`setData`-Log neu bauen, Fahrt + **eine** Lab-Diagnose nach Ende; `rhmi_setData` mit `bytes:>3000` erwarten.
-3. **Spotify:** OAuth in **Musik → Berechtigungen** (Suche HU).
-4. Host: `analyze-inbox-f20-day.py --day 2026-12-23` nach nächster Session.
+1. **OnePlus 12:** Basic **0.2.6.7** holen → F20-Feldtest → **`am-custom-icon`** (Kontrolle) → importiertes **`basic-vehicle`**-Paket → Aktion **101** → **Feldtest beenden** → Senden.
+2. **7T/Sim:** `multimedia-reference` mit ID5-Bundle → nach `READY` [Shell-Bedienung](../basic/DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) (Transport, Demo-Cover im Export).
+3. **AAIdrive:** labdbg mit Proxy-`setData`-Log neu bauen, Fahrt + **eine** Lab-Diagnose nach Ende; `rhmi_setData` mit `bytes:>3000` erwarten.
+4. **Spotify:** OAuth in **Musik → Berechtigungen** (Suche HU).
+5. Host: `analyze-inbox-f20-day.py --day 2026-12-23` nach nächster Session.
 
 ---
 

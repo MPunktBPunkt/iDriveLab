@@ -3,6 +3,16 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.7
+
+`versionCode` 55. **Multimedia-Referenz-Shell (Debug):** bei geladenem
+[`multimedia-shell-bindings.json`](../../app-basic/src/debug/assets/multimedia-shell-bindings.json)
+und vollständigem ID5-Bundle im Cache bestätigt `multimedia-reference` auf iDriveSim
+AAIdrive-typische Aktionen (272/334/315/298/336) und sendet Demo-Metadaten
+(`multimedia-demo-playlist.json`: Titel, Artist, Cover-JPEG). Keine MediaSession-/AV-Steuerung;
+Cover im Feldtrace nur als Byte-Länge. F20 weiter nur nach `READY` und freier HU-RHMI-Kette —
+kein Ersatz für `rhmi-authorized/`. Details: [DEVELOPER-MENU-RHMI → Multimedia-Shell](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267).
+
 ## 0.2.6.6
 
 `versionCode` 54. **Senden** schließt offene Feld-Läufe mit `endReason=EXPORT_SNAPSHOT`, wenn vor

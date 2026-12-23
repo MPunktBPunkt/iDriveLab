@@ -1,6 +1,6 @@
 # Gradle-Module — Ist-Stand (Baukasten)
 
-Stand **0.2.6.4** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
+Stand **0.2.6.7** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
 
 ## Übersicht
 
@@ -52,7 +52,7 @@ flowchart LR
 | `:idrive-auth-sas` | `lab.idrive.security` | `OemSecurityBridge`, Zertifikat-Wire, Strategien, PEM/P7B-Hilfen |
 | `:idrive-runtime` | `lab.idrive.runtime`, `lab.idrive.console.link` | `IdriveConnection`, `TunnelLoop`, `CdsClient`, `MyBmwTunnelSas`, `EtchSession` (`closeInfo`, `observeDecoded`, `callCorrelated`), `ConnectionDiagLog`, `BasicTripMeter` |
 | `:feature-cds` | `lab.idrive.feature.cds` | `CarTelemetry`, `VehicleState`, `CdsDashboard` + Reducer |
-| `:feature-rhmi` | `lab.idrive.feature.rhmi` | `AmMenuClient`, `MenuTrace`, `HuMenuState`; optional `onTrace` für Feld-Timeline |
+| `:feature-rhmi` | `lab.idrive.feature.rhmi` | `AmMenuClient`, `MenuTrace`, `HuMenuState`; `RhmiMultimediaShell` / `RhmiShellBindings` (Debug-Referenz); optional `onTrace` für Feld-Timeline |
 | `:app-basic` | `lab.idrive.basic` | Compose-UI, `CarService`, `FieldJournal` / `FieldTrace` (`files/field-runs/`), Dist `publishBasicDist` |
 | `:app-demo` | `lab.idrive.demo` | Baukasten-Muster: 2 CDS, Status + Tacho (siehe `app-demo/README.md`) |
 | `:app` | `lab.idrive.console` | iDriveLab (`ConsoleViewModel`, RHMI, SFTP, …) |

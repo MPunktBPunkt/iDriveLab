@@ -1,6 +1,6 @@
 # F20 Feldtest — iDrive Basic Tab „Menü“ (AM/RHMI, Vorlage)
 
-**Build:** `lab.idrive.basic` **0.2.6.4** (52) oder neuer (versionName / versionCode)  
+**Build:** `lab.idrive.basic` **0.2.6.4** (52) oder neuer (versionName / versionCode); Referenz-Shell ab **0.2.6.7** nur Sim — siehe [Multimedia-Shell](../basic/DEVELOPER-MENU-RHMI.md#multimedia-shell-0267)  
 **Gerät:** (Modell)  
 **Datum / Zeitzone:**  
 **Tunnel-Port:**  
