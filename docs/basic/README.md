@@ -2,7 +2,8 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Quellstand (Dez. 2026):** App **0.2.6.6** — [F20-Feldtest direkt am Telefon](DEVELOPER-MENU-RHMI.md#f20-feldtest),
+**Quellstand (Dez. 2026):** App **0.2.6.7** — [F20-Feldtest direkt am Telefon](DEVELOPER-MENU-RHMI.md#f20-feldtest),
+[Multimedia-Referenz-Shell (Debug)](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267),
 [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
 Menü-[Deep Logging](DEVELOPER-MENU-RHMI.md#deep-logging-0264) für F20/iDriveSim-Feldtests,
 [Baukasten — neue App](BAUKASTEN.md), [Module Ist](MODULES-IST.md), [Changelog](CHANGELOG.md),
@@ -31,7 +32,7 @@ Dual-Fahrt mit Lab:
 **Sim:** [lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
 
 Planungsdokumente unten = Zielbild und Extraktionspfad (teilweise älter als der
-ausgelieferte MVP). Dist / Release **0.2.6.4**: [CHANGELOG](CHANGELOG.md), Lab-App-Stand [docs/README.md](../README.md).
+ausgelieferte MVP). Dist / Release **0.2.6.7**: [CHANGELOG](CHANGELOG.md), Lab-App-Stand [docs/README.md](../README.md).
 
 ## Lesereihenfolge
 
