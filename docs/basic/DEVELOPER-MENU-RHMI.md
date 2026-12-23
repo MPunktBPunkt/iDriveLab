@@ -27,7 +27,7 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-static` | Debug-Teststart, `rhmi_basic_static_description.xml` | fester Text, kein Live-Versand |
 | `basic-focus-only` | Debug-Teststart, identische DESCRIPTION wie `basic-minimal` | Fokus ohne Modellschreibzugriff |
 | `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
-| `multimedia-reference` | Debug, lokale ID5-Dateien | ID5-Layout; iDriveSim/F20-Teststart; ab **0.2.6.7** optional [Demo-Shell](#multimedia-shell-0267) nach `READY` |
+| `multimedia-reference` | Debug, lokale ID5-Dateien | ID5-Layout; ab **0.2.6.8** im normalen Debug-Start; ab **0.2.6.7** optional [Demo-Shell](#multimedia-shell-0267) nach `READY` |
 | weitere | SFTP-Sync (Debug) | laut `menu.json` |
 
 Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelden; bei
@@ -38,9 +38,9 @@ Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelde
 Das Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
 [A-2026-190](https://github.com/MPunktBPunkt/technology-audit/blob/79e0f88/audits/bmw-rhmi-resource-package-differential-2026-12/RESOURCE-INVENTORY.md)
 mit der eigenen Basic-Identität (`lab.idrive.basic.rhmi`). Es ist **keine** Musik-App:
-keine MediaSession, kein Spotify-/AV-Pfad. Im normalen Debug-Start ist der Eintrag sichtbar,
-die Anmeldung dafür aber gesperrt. Im Release fehlt der Eintrag. Ab **0.2.6.2 (50)** gibt es
-den [F20-Feldtest](#f20-feldtest). Ab **0.2.6.7** kann im Debug nach `READY` eine
+keine MediaSession, kein Spotify-/AV-Pfad. Ab **0.2.6.8** ist der Eintrag im normalen
+Debug-Start sichtbar und anmeldbar, sobald die drei Dateien im Cache oder als geprüftes ZIP
+vorliegen. Im Release fehlt der Eintrag. Ab **0.2.6.7** kann im Debug nach `READY` eine
 [lokale Demo-Shell](#multimedia-shell-0267) Metadaten tauschen — weiterhin ohne echte
 Wiedergabe. AAIdrive bleibt ein separater Sichtvergleich.
 
@@ -64,8 +64,8 @@ Debug-Cache und startet **Basic neu**. Nur dieser Prozess nutzt `adb reverse tcp
 ohne Rückfall auf myBMW-Ports oder Fahrzeugmeldungen. Basic prüft die Dateien erneut gegen
 das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
 
-1. Tab **Menü**: „Nur iDriveSim“, „Multimedia-Referenz (Experiment)“ und die Bestätigung
-   aller drei Ressourcen prüfen. **Menüeintrag anmelden** drücken.
+1. Tab **Menü**: „Nur iDriveSim“ und „Multimedia-Referenz (Experiment)“ prüfen, sobald
+   die drei Ressourcen geladen sind. **Menüeintrag anmelden** drücken.
 2. Drei `checkResource`-Ergebnisse, ggf. `setResource`, `initialize` und `ready` protokollieren.
 3. In iDriveSim **Media/Radio → iDrive Basic** öffnen. Basic fokussiert den Audio-/Playback-State
    oder sonst den ersten State der XML. Optional [Shell-Bedienung](#multimedia-shell-0267) (Prev/Next,
@@ -89,10 +89,10 @@ Medienquellen, **ohne** AAIdrive-Bytes oder SAS-Freigabe zu ersetzen.
 | Cache `rhmi-reference/` | `DESCRIPTION`, `TEXTDB`, `IMAGEDB`, `focus.json` — wie beim Sichttest |
 
 Aktivierung: Debug-APK, Referenz-Bundle vollständig und inventarkonform, Profil
-`multimedia-reference` mit `MenuLaunch.SIMULATOR` oder F20 inkl. Bestätigung. `CarService`
-erzeugt dann `RhmiMultimediaShell` (`:feature-rhmi`). Nach AM-Tipp und `READY` sendet die Shell
-beim Öffnen und nach bestätigten Transportaktionen `rhmi_setData` (String + JPEG). Cover erscheinen
-im Feldtrace nur als **`bytes=<n>`** auf dem TX-Event, nicht als Payload.
+`multimedia-reference`. `CarService` erzeugt dann `RhmiMultimediaShell` (`:feature-rhmi`).
+Nach AM-Tipp und `READY` sendet die Shell beim Öffnen und nach bestätigten Transportaktionen
+`rhmi_setData` (String + JPEG). Cover erscheinen im Feldtrace nur als **`bytes=<n>`** auf
+dem TX-Event, nicht als Payload.
 
 **Abgrenzung**
 
@@ -107,57 +107,54 @@ im Feldtrace nur als **`bytes=<n>`** auf dem TX-Event, nicht als Payload.
 
 ### F20-Feldtest
 
-**0.2.6.5 (53) · OnePlus 12 ohne Rechner.** Ziel ist eine sichtbare Basic-Ansicht und
-genau eine bestätigte Bedienaktion, keine Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)
+**0.2.6.8 (56) · Debug-Menü ohne Testmodus-Sperre.** Der normale Debug-Start zeigt alle
+acht Profile. **Menüeintrag anmelden** braucht keinen F20-Umschalter, keinen
+Nutzungsdialog und keine einmalige Standbestätigung. Ein geprüftes ZIP gilt sofort.
+`multimedia-reference` braucht weiter die drei Dateien aus Cache oder ZIP. Die HU kann
+`setResource` weiter ablehnen. Bewegung (`Geschwindigkeit ≠ 0`) sperrt die Anmeldung.
+
+Ziel bleibt eine sichtbare Basic-Ansicht und eine bestätigte Bedienaktion, keine
+Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)
 waren Eintrag, eigenes Icon und Tipp belegt. Alle sechs Versuche mit eigenen Layouts
 endeten vor `initialize` bei `DESCRIPTION → MISS → setResource failed.`. Die
 [AAIdrive-Messung vom 23.12.](../lab-results/lab-results-20261223-f20-aaidrive-music-deep-analysis.md)
 belegt drei Ressourcen und Aktion 336 für AAIdrive, keine Berechtigung für Basic.
 
 1. Fahrzeug parken, nur Basic als Testclient aktiv lassen, myBMW beibehalten.
-   Debug-App normal starten. **Menü → F20-Feldtest starten** wechselt die Verbindung,
-   meldet aber nichts an. Auf das F20-Banner und `AUTHENTICATED` warten. Kein Wechsel
-   aus einem Simulator- oder Skriptstart oder während eines aktiven Versuchs.
-2. **Kontrolle `am-custom-icon`:** einmal **Menüeintrag anmelden** und den Stand für
-   dieses Profil bestätigen. Bewegung sperrt die Anmeldung; bei fehlender Geschwindigkeit
-   muss der Stillstand selbst sichergestellt sein. Unter Media/Radio Eintrag, Icon und
-   einen Tipp prüfen. Ein Ladekreis ohne RHMI ist hier kein Bediennachweis.
-3. Beobachtungen im Assistenten einzeln markieren, Ungeprüftes leer lassen. **Nächster
-   Versuch – neu verbinden** beendet den Lauf. Erst nach neuer Authentifizierung manuell
-   anmelden. Die Bestätigung gilt weder nach einem Reconnect noch für ein anderes Profil.
-4. **Optional `multimedia-reference`:** nur mit ausdrücklicher Erlaubnis. Nach `READY` öffnen,
-   sichtbaren State dokumentieren. Ab **0.2.6.7** kann die [Demo-Shell](#multimedia-shell-0267)
-   zusätzliche Aktionen bestätigen und Demo-Metadaten senden — das zählt **nicht** als Bediennachweis
-   für F20-Abnahme (weiterhin kein Ersatz für freigegebenes `basic-vehicle` / Aktion **101**).
-5. **Bedienversuch `basic-vehicle`:** nur mit für Basic freigegebenem interaktivem
-   Paket und geklärter Änderung gegenüber der bisherigen Ablehnung. Nach `READY` öffnen,
-   sichtbare Ansicht bewerten, genau einmal **Aktualisieren** drücken. Nur eine reale
-   Aktion 101 mit passender positiver Bestätigung zählt. `SENT` allein bleibt offen:
-   korrelierte erfolgreiche HU-Antwort oder unabhängig geprüfter Empfang an der HU nötig.
-   Die beobachtete Reaktion separat festhalten; gleiche Werte können unverändert bleiben.
+   Debug-App normal starten. Auf `AUTHENTICATED` warten.
+2. Profil wählen und **Menüeintrag anmelden**. Unter Media/Radio Eintrag und Tipp prüfen.
+   Ein Ladekreis ohne RHMI ist hier kein Bediennachweis.
+3. Beobachtungen im Assistenten einzeln markieren, Ungeprüftes leer lassen. Nach einem
+   Fehlschlag kann dasselbe oder ein anderes Profil erneut angemeldet werden.
+   **Nächster Versuch – neu verbinden** beendet den Lauf und verbindet neu.
+4. **Optional `multimedia-reference`:** ZIP mit `DESCRIPTION`, `TEXTDB`, `IMAGEDB`
+   importieren oder den Simulator-Cache nutzen. Nach `READY` öffnen und den sichtbaren
+   State dokumentieren. Ab **0.2.6.7** kann die [Demo-Shell](#multimedia-shell-0267)
+   zusätzliche Aktionen bestätigen und Demo-Metadaten senden — das zählt **nicht** als
+   Bediennachweis für F20-Abnahme.
+5. **Bedienversuch `basic-vehicle`:** eingebautes Fahrzeuglayout oder geprüftes ZIP.
+   Nach `READY` öffnen, sichtbare Ansicht bewerten, **Aktualisieren** drücken. Nur eine
+   reale Aktion 101 mit passender positiver Bestätigung zählt. `SENT` allein bleibt offen.
 6. **Stopp** bei Ablehnung, unklarer Antwort, Timeout, Abbruch, unerwarteter HU-Reaktion
-   oder Bewegung. Ersten Fehler mit Ressource und Schritt notieren. Keine Initialisierung
-   erzwingen, keinen unveränderten Fehlversuch wiederholen. Ohne geeignetes Paket nach
-   der AM-Kontrolle aufhören. Nach Abschluss im Stand **F20-Feldtest beenden**, dann
-   den beendeten Lauf lokal exportieren. Keine persönlichen Angaben in Kommentaren.
+   oder Bewegung. Ersten Fehler mit Ressource und Schritt notieren. Den Lauf lokal
+   exportieren. Keine persönlichen Angaben in Kommentaren.
 
-**Privates Paket vorbereiten:** im Telefonmodus vor der jeweiligen Anmeldung das Profil
+**Privates Paket vorbereiten:** Profil `multimedia-reference` oder `basic-vehicle`
 wählen und **ZIP auswählen und privat importieren**. Flaches ZIP bis 512 KiB, keine
 Ordner, Zusatzdateien oder Manifestdateien. Für `basic-vehicle` nur `DESCRIPTION`,
 bytegleich mit [dem Fahrzeuglayout](../../app-basic/src/main/assets/rhmi/rhmi_basic_vehicle_description.xml)
 (Einstieg 100, Button 16 → 101, Modelle 41–45). Für die Referenz `DESCRIPTION`,
 `TEXTDB`, `IMAGEDB` exakt nach [ID5-Inventar](../../app-basic/src/debug/assets/multimedia-reference.json);
 Fokus und State werden aus der geprüften XML abgeleitet. Basic speichert privat ohne
-Backup. Fehlend, ungültig und Nutzung ungeklärt bleiben gesperrt. Die separate
-Nutzungsbestätigung gilt nur im aktuellen Prozess. Die Dateiprüfung erteilt **keine**
-Freigabe. Neben den zwei Paketprofilen gibt es nur die drei AM-Kontrollen, keinen
-SFTP-Katalog. `launch=F20`, `launchSource=PHONE` beschreibt die Auswahl, nicht den
-Nachweis einer Fahrzeugverbindung. [Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
+Backup. Fehlend oder ungültig bleibt nicht anmeldbar. Die Dateiprüfung erteilt **keine**
+Fahrzeugfreigabe. Der optionale Schalter **F20-Feldtest starten** bleibt für den
+bisherigen Telefonmodus; der normale Debug-Start braucht ihn nicht.
+[Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
 
 #### Bisheriger Rechnerstart und Katalogvergleich
 
-Seit **0.2.6.4 (52)** bietet Basic dieselben acht Profile bei beiden expliziten Debug-Skriptstarts
-an, ohne SFTP-Einträge. Der normale Start behält den bisherigen Katalog. Kein automatischer
+Seit **0.2.6.4 (52)** bieten die Debug-Skriptstarts dieselben acht Profile ohne SFTP-Einträge.
+Ab **0.2.6.8** zeigt auch der normale Debug-Start diese acht Profile. Kein automatischer
 Versand beim Start oder Profilwechsel.
 
 **Nur geparkt.** AAIdrive und andere Lab-Clients trennen, myBMW aktiv lassen. Den
@@ -180,9 +177,9 @@ diesen Prozess. Wenn Android ihn beendet, ist für die Referenz ein neuer Skript
 
 1. Im Tab **Menü** das Banner **F20-Feldtest** und `AUTHENTICATED` prüfen. Die Auswahl
    beginnt bei `am-only`, enthält keine SFTP-Profile und wird nicht gespeichert.
-2. Ein Profil wählen, **Menüeintrag anmelden**, Profil und Stillstand bestätigen.
-   Bei gemeldeter Geschwindigkeit ungleich null ist die Anmeldung gesperrt. Ohne Messwert
-   kann Basic den Stillstand nicht prüfen. Nicht losfahren, solange der Versuch läuft.
+2. Ein Profil wählen und **Menüeintrag anmelden**. Bei gemeldeter Geschwindigkeit
+   ungleich null ist die Anmeldung gesperrt. Ohne Messwert kann Basic den Stillstand
+   nicht prüfen. Nicht losfahren, solange der Versuch läuft.
 3. Auf das Ergebnis warten. Unter **Feldtest-Assistent** den Eintrag, das Icon, den
    Ladekreis, die geöffnete Ansicht und die Bedienung einzeln mit **Ja** oder **Nein**
    bewerten. Nicht geprüft = frei lassen. Nochmaliges Tippen hebt die Auswahl auf.
@@ -192,12 +189,11 @@ diesen Prozess. Wenn Android ihn beendet, ist für die Referenz ein neuer Skript
    `launch=F20` bezeichnet den gewählten Modus, keinen Nachweis der Gegenstelle.
 4. **Nächster Versuch – neu verbinden** unter der Anmeldung beendet die bisherige Verbindung
    ohne App-Neustart. Auf die neue
-   Authentifizierung warten und das nächste Profil manuell wählen und bestätigen. Erst die
+   Authentifizierung warten und das nächste Profil manuell wählen. Erst die
    neue Anmeldung setzt Protokoll, Fehler und Tippzähler zurück. Keine automatische Testfolge.
    Bei Fehler 204, Verbindungsproblemen oder auffälliger HU-Reaktion abbrechen.
 5. Optional **Alle Versuche als JSON speichern** und den Zielordner wählen. Nach dem letzten Lauf
-   Basic vollständig beenden (auch den Hintergrunddienst).
-   Beim normalen Prozessstart ist die Referenz wieder gesperrt. AAIdrive nur separat starten.
+   Basic vollständig beenden (auch den Hintergrunddienst). AAIdrive nur separat starten.
 
 Historische Vergleichsmatrix für Skriptstarts, **keine** Aufforderung zur Wiederholung im F20:
 

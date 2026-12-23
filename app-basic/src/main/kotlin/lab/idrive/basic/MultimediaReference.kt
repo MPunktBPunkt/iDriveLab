@@ -41,7 +41,6 @@ internal fun multimediaReferenceProfile(
         mode = RhmiMenuMode.RHMI_REFERENCE,
         source = if (launch == MenuLaunch.F20) RhmiMenuProfileSource.F20_EXPERIMENT else RhmiMenuProfileSource.SIMULATOR,
     )
-    if (launch == MenuLaunch.NORMAL) return placeholder
     return runCatching {
         val inventory = context.assets.open("multimedia-reference.json").bufferedReader().use { JSONObject(it.readText()) }
         loadReferenceBundle(context.cacheDir.resolve("rhmi-reference"), inventory, placeholder, context)

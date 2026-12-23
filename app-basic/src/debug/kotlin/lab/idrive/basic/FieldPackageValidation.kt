@@ -18,6 +18,7 @@ internal class FieldPackageValidation(
     private val inventory: () -> JSONObject,
     private val vehicleDescription: () -> ByteArray,
     private val vehicleRefresh: () -> String,
+    private val shellBindingsJson: () -> JSONObject? = { null },
 ) {
     fun validate(file: File, profileId: String): RhmiMenuProfile {
         require(file.isFile && file.length() in 1L..BasicRhmiCatalog.MAX_RESOURCE_BYTES.toLong())
@@ -34,7 +35,11 @@ internal class FieldPackageValidation(
         val resources = readArchive(file, sizes)
         val hashes = referenceHashes(resources, expected)
         // Parse only the exact APK-inventoried bytes, never unverified XML or an imported focus.json.
-        val open = referenceTarget(resources.getValue(RhmiResourceType.DESCRIPTION))
+        val description = resources.getValue(RhmiResourceType.DESCRIPTION)
+        val open = referenceTarget(description)
+        val shell = shellBindingsJson()?.let { json ->
+            runCatching { lab.idrive.feature.rhmi.RhmiShellBindings.fromJson(description, json) }.getOrNull()
+        }
         return RhmiMenuProfile(
             id = BasicRhmiCatalog.PROFILE_REFERENCE,
             title = "ID5 v3",
@@ -44,6 +49,7 @@ internal class FieldPackageValidation(
             openBehavior = open,
             source = RhmiMenuProfileSource.F20_EXPERIMENT,
             sha256Hex = hashes,
+            shellBindings = shell,
         )
     }
 

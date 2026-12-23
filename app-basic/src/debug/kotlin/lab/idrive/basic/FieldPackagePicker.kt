@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -45,21 +44,27 @@ private object PhoneFieldPackages {
                 app.assets.open("rhmi/rhmi_basic_vehicle_description.xml").use { it.readBytes() }
             },
             vehicleRefresh = { app.getString(R.string.menu_vehicle_refresh) },
+            shellBindingsJson = {
+                runCatching {
+                    app.assets.open("multimedia-shell-bindings.json").bufferedReader().use { JSONObject(it.readText()) }
+                }.getOrNull()
+            },
         )
         return FieldPackageStore(app.noBackupFilesDir, validation).also { current = it }
     }
 }
 
-internal fun phoneFieldProfile(context: Context, profile: RhmiMenuProfile): RhmiMenuProfile? =
-    resolvePhoneProfile(profile) {
-        val app = context.applicationContext as? BasicApplication
-        if (app?.phoneField == true) PhoneFieldPackages.store(app).resolve(it) else null
-    }
+internal fun phoneFieldProfile(context: Context, profile: RhmiMenuProfile): RhmiMenuProfile? {
+    val app = context.applicationContext as? BasicApplication ?: return null
+    if (!BuildConfig.DEBUG) return null
+    PhoneFieldPackages.store(app).inspect(profile.id)
+    return PhoneFieldPackages.store(app).resolve(profile)
+}
 
 @Composable
 internal fun FieldPackagePicker(profileId: String, enabled: Boolean, onChanged: () -> Unit) {
     val app = LocalContext.current.applicationContext as? BasicApplication ?: return
-    if (!app.phoneField || !isFieldPackage(profileId)) return
+    if (!BuildConfig.DEBUG || !isFieldPackage(profileId)) return
     key(profileId) {
         PackageControls(app, profileId, enabled, onChanged)
     }
@@ -85,7 +90,7 @@ private fun PackageControls(app: BasicApplication, profileId: String, enabled: B
     }
 
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null && enabled && app.phoneField) {
+        if (uri != null && enabled) {
             update {
                 store.replace(profileId) {
                     require(uri.scheme == ContentResolver.SCHEME_CONTENT)
@@ -116,12 +121,6 @@ private fun PackageControls(app: BasicApplication, profileId: String, enabled: B
                     }
                 },
             ) { Text(stringResource(R.string.field_package_pick)) }
-            if (status == FieldPackageStatus.UNCONFIRMED) {
-                Button(
-                    enabled = enabled,
-                    onClick = { update { store.inspect(profileId, confirmUse = true) } },
-                ) { Text(stringResource(R.string.field_package_confirm)) }
-            }
         }
     }
 }

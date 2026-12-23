@@ -43,8 +43,13 @@ object BasicRhmiCatalog {
             description = { filename -> context.assets.open("rhmi/$filename").use { it.readBytes() } },
             synced = { loadSyncedProfiles(context) },
         )
-        if (!app.phoneField) return profiles
-        return phoneCatalog(profiles) { phoneFieldProfile(context, it) }
+        if (!BuildConfig.DEBUG) return profiles
+        return profiles.map { profile ->
+            when (profile.id) {
+                PROFILE_REFERENCE, PROFILE_VEHICLE -> phoneFieldProfile(context, profile) ?: profile
+                else -> profile
+            }
+        }
     }
 
     /** Keep locked entries selectable for import, but never fall back to a bundled layout. */
@@ -97,8 +102,7 @@ object BasicRhmiCatalog {
         text: (Int) -> String,
         description: (String) -> ByteArray,
     ): List<RhmiMenuProfile> = buildList {
-        val experiments = BuildConfig.DEBUG &&
-            (launch != MenuLaunch.NORMAL || BuildConfig.EXPOSE_FIELD_TEST_PROFILES)
+        val experiments = BuildConfig.DEBUG
         val am = profileAmOnly()
         add(am)
         if (experiments) {

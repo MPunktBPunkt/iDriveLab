@@ -3,9 +3,9 @@
     <string name="field_package_vehicle">Vehicle · ZIP up to 512 KiB, no folders: only DESCRIPTION, byte-for-byte identical to rhmi_basic_vehicle_description.xml.</string>
     <string name="field_package_checking">Checking package…</string>
     <string name="field_package_missing">Private package missing.</string>
-    <string name="field_package_invalid">Invalid or unreadable package. Use is blocked.</string>
-    <string name="field_package_unconfirmed">Files verified. Permission to use them is unclear.</string>
-    <string name="field_package_confirmed">Files verified. Use confirmed for this app process.</string>
+    <string name="field_package_invalid">Invalid or unreadable package.</string>
+    <string name="field_package_unconfirmed">Files verified.</string>
+    <string name="field_package_confirmed">Files verified. Ready to register.</string>
     <string name="field_package_warning">File verification does not imply vehicle approval or prove usage rights.</string>
     <string name="field_package_pick">Choose ZIP and import privately</string>
     <string name="field_package_no_picker">No Android document picker available.</string>

@@ -80,9 +80,7 @@ class AmMenuClient(
 
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
         if (!profile.canRegister() || liveModels != null) return false
-        if (session.simulatorOnly) return profile.source == RhmiMenuProfileSource.SIMULATOR
-        return f20ReferenceConfirmed && profile.source == RhmiMenuProfileSource.F20_EXPERIMENT &&
-            spec == AmAppSpec.BASIC && rhmiMeta == RhmiMeta.BASIC
+        return spec == AmAppSpec.BASIC && rhmiMeta == RhmiMeta.BASIC
     }
 
     /** Runs the registration and keeps reporting until the link closes. */

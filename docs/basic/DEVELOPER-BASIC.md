@@ -306,8 +306,8 @@ Simulator fünf Live-Werte aus `CarTelemetry` und einen Aktualisieren-Button (Ab
 Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `rhmi_create` und die `rhmi_setResourceCached`-Kette (DESCRIPTION ~1 KiB aus
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
-`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.2** erlaubt der
-[F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) einen bestätigten Versuch pro Verbindung.
+`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.8** zeigt der
+Debug-Start alle acht Profile und meldet ohne F20-Umschalter oder Nutzungsdialog an.
 Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
 auch `rhmi_setData`. Die Multimedia-Referenz ist ein Layout-Test; ab **0.2.6.7** kann sie auf
 iDriveSim zusätzlich eine [Demo-Shell](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) mit
@@ -321,10 +321,11 @@ JSON-Export. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt aussch
 ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
 **Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 Ab **0.2.6.5** startet der [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)
-direkt im Debug-Tab. Der Telefonmodus erlaubt drei AM-Kontrollen und zwei privat geprüfte
-Paketprofile. Die Referenz dient nur dem Sichttest; `basic-vehicle` bindet „Aktualisieren“
-an Aktion 101. `analysis.interaction` trennt Aktion, lokalen Versand und HU-Rückmeldung.
-Ein lokaler Versand ist keine bestätigte Fahrzeugbedienung.
+direkt im Debug-Tab. Ab **0.2.6.8** braucht der Debug-Start dafür keinen eigenen Telefonmodus:
+alle acht Profile sind wählbar, ein geprüftes ZIP gilt sofort. Die Referenz dient nur dem
+Sichttest; `basic-vehicle` bindet „Aktualisieren“ an Aktion 101. `analysis.interaction`
+trennt Aktion, lokalen Versand und HU-Rückmeldung. Ein lokaler Versand ist keine
+bestätigte Fahrzeugbedienung.
 Ab **0.2.6.6** schließt **Senden** einen offenen Feld-Lauf mit `endReason=EXPORT_SNAPSHOT`.
 Ab **0.2.6.7** ergänzt die Referenz-Shell `analysis.interaction` um transportnahe Aktionen
 (272/334/…), sofern sie im Export vorkommen — kein Nachweis echter Medienwiedergabe.

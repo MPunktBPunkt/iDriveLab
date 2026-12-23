@@ -207,7 +207,7 @@
     <string name="field_missing_replies">Fehlende Antworten: %1$s</string>
     <string name="field_unconfirmed_writes">Nur gesendete Schritte: %1$d</string>
     <string name="field_dropped_events">Zeitleiste unvollständig (%1$d Ereignisse)</string>
-    <string name="menu_reference_missing">Gesperrt. Für den Sichttest sind ein expliziter Testmodus und drei geprüfte, freigegebene Ressourcen erforderlich.</string>
+    <string name="menu_reference_missing">Drei geprüfte Dateien fehlen. ZIP mit DESCRIPTION, TEXTDB und IMAGEDB importieren oder den Simulator-Cache laden.</string>
     <string name="menu_reference_hint">Alle drei ID5-Ressourcen geprüft. Nur Layout-Test, keine Wiedergabe oder Musiksteuerung.</string>
     <string name="menu_reference_focus">Fokus: Ereignis %1$d → Ansicht %2$d</string>
     <string name="menu_reference_ready">RHMI bereit · „iDrive Basic“ unter Media/Radio öffnen und Ansicht prüfen.</string>

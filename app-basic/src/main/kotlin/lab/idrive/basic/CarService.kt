@@ -220,13 +220,7 @@ class CarService : Service() {
     ): Boolean {
         if (!profile.canRegister()) return false
         val menu = menuDisplay.value
-        if (menuLaunch == MenuLaunch.NORMAL) {
-            return confirmation == null && (menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED)
-        }
-        if (menuJob?.isActive == true || menu.phase != MenuPhase.IDLE) return false
-        if (menuLaunch == MenuLaunch.SIMULATOR) return confirmation == null
-        return confirmation != null && confirmation.matches(ticket.value) &&
-            menu.canStartFieldRun(profile.id, confirmation.profileId, telemetry.value.speedKmh)
+        return confirmation == null && (menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED)
     }
 
     /** A field confirmation applies only to the selected profile, once per open session. */
@@ -269,7 +263,7 @@ class CarService : Service() {
                 menuProfile = profile,
                 liveModels = models,
                 multimediaShell = shell,
-                f20ReferenceConfirmed = menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
+                f20ReferenceConfirmed = profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
                 onTrace = recorder?.let { it::trace },
             )
             try {

@@ -441,20 +441,18 @@ class AmMenuClientTest {
         )
 
     @Test
-    fun `field reference needs explicit confirmation and stops on HU rejection`() = runBlocking {
+    fun `field reference stops on incomplete resources or HU rejection`() = runBlocking {
         val field = reference(RhmiMenuProfileSource.F20_EXPERIMENT)
         val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
         withTimeout(5_000) {
             for (client in listOf(
-                AmMenuClient(car, menuProfile = field),
-                AmMenuClient(car, menuProfile = field.copy(source = RhmiMenuProfileSource.SIMULATOR), f20ReferenceConfirmed = true),
                 AmMenuClient(car, menuProfile = field.copy(resources = emptyMap()), f20ReferenceConfirmed = true),
                 AmMenuClient(car, menuProfile = field, rhmiMeta = RhmiMeta.LAB, f20ReferenceConfirmed = true),
             )) {
                 assertTrue(client.register().toList().single() is HuMenuEvent.Failed)
                 assertTrue(car.frames.isEmpty())
             }
-            val client = AmMenuClient(car, menuProfile = field, f20ReferenceConfirmed = true)
+            val client = AmMenuClient(car, menuProfile = field)
             val events = async { client.register().toList() }
             car.awaitFrames(4)
             assertTrue(String(car.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))
@@ -479,8 +477,8 @@ class AmMenuClientTest {
         val sim = FakeSession(am, simulatorOnly = true)
         withTimeout(5_000) {
             val missing = profile.copy(resources = profile.resources - RhmiResourceType.IMAGEDB)
-            for ((link, selection) in listOf(car to profile, sim to missing, sim to reference(RhmiMenuProfileSource.F20_EXPERIMENT))) {
-                val events = AmMenuClient(link, menuProfile = selection).register().toList()
+            for (link in listOf(car, sim)) {
+                val events = AmMenuClient(link, menuProfile = missing).register().toList()
                 assertTrue(events.single() is HuMenuEvent.Failed)
                 assertTrue(link.frames.isEmpty())
             }

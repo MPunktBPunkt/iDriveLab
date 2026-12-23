@@ -77,12 +77,10 @@ class FieldPackageTest {
     }
 
     @Test
-    fun referenceNeedsPerProcessConfirmationAndDerivesOnlyFocusFromVerifiedXml() {
+    fun verifiedReferenceIsReadyWithoutExtraConfirmation() {
         val store = newStore()
         assertEquals(FieldPackageStatus.MISSING, store.inspect(reference.id, confirmUse = true))
-        assertEquals(FieldPackageStatus.UNCONFIRMED, store.replace(reference.id) { zip(entries).inputStream() })
-        assertNull(store.resolve(reference))
-        assertEquals(FieldPackageStatus.CONFIRMED, store.inspect(reference.id, confirmUse = true))
+        assertEquals(FieldPackageStatus.CONFIRMED, store.replace(reference.id) { zip(entries).inputStream() })
         val profile = requireNotNull(resolvePhoneProfile(reference, store::resolve))
         assertTrue(profile.canRegister())
         assertEquals(RhmiMenuMode.RHMI_REFERENCE, profile.mode)
@@ -94,10 +92,10 @@ class FieldPackageTest {
         assertArrayEquals(entries.getValue("TEXTDB"), again.resources.getValue(RhmiResourceType.TEXTDB))
         assertNull(store.resolve(vehicle))
         val nextProcess = newStore()
-        assertEquals(FieldPackageStatus.UNCONFIRMED, nextProcess.inspect(reference.id))
-        assertNull(nextProcess.resolve(reference))
-        assertEquals(FieldPackageStatus.UNCONFIRMED, store.replace(reference.id) { zip(entries).inputStream() })
-        assertNull(store.resolve(reference))
+        assertEquals(FieldPackageStatus.CONFIRMED, nextProcess.inspect(reference.id))
+        assertTrue(requireNotNull(nextProcess.resolve(reference)).canRegister())
+        assertEquals(FieldPackageStatus.CONFIRMED, store.replace(reference.id) { zip(entries).inputStream() })
+        assertTrue(requireNotNull(store.resolve(reference)).canRegister())
     }
 
     @Test
@@ -153,8 +151,7 @@ class FieldPackageTest {
     fun exactVehicleAssetOnlyAndFailedReplacementPreservesFileButRevokesConsent() {
         val store = newStore()
         val archive = zip(vehicleEntries)
-        assertEquals(FieldPackageStatus.UNCONFIRMED, store.replace(vehicle.id) { archive.inputStream() })
-        assertNull(store.resolve(vehicle))
+        assertEquals(FieldPackageStatus.CONFIRMED, store.replace(vehicle.id) { archive.inputStream() })
         assertEquals(FieldPackageStatus.CONFIRMED, store.inspect(vehicle.id, confirmUse = true))
         val ready = requireNotNull(store.resolve(vehicle))
         assertEquals(BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = "Refresh"), ready.openBehavior)
@@ -168,10 +165,10 @@ class FieldPackageTest {
             assertEquals(FieldPackageStatus.INVALID, store.replace(vehicle.id) { zip(files).inputStream() })
         }
         assertEquals(FieldPackageStatus.INVALID, store.replace(vehicle.id) { zip(entries).inputStream() })
-        assertNull(store.resolve(vehicle))
+        assertTrue(requireNotNull(store.resolve(vehicle)).canRegister())
         val saved = requireNotNull(root.listFiles()).single()
         assertArrayEquals(archive, saved.readBytes())
-        assertEquals(FieldPackageStatus.UNCONFIRMED, store.inspect(vehicle.id))
+        assertEquals(FieldPackageStatus.CONFIRMED, store.inspect(vehicle.id))
         saved.writeBytes(byteArrayOf(1))
         assertEquals(FieldPackageStatus.INVALID, store.inspect(vehicle.id, confirmUse = true))
         assertNull(store.resolve(vehicle))
