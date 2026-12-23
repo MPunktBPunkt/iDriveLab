@@ -1,0 +1,60 @@
+package lab.idrive.feature.rhmi
+
+import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.takeWhile
+import lab.idrive.protocol.etch.LinkEncoding
+import lab.idrive.runtime.ConnectionDiagLog
+import lab.idrive.runtime.EtchSession
+
+internal class RhmiMultimediaPublisher(
+    private val shell: RhmiMultimediaShell,
+) {
+    suspend fun publish(
+        session: EtchSession,
+        handle: Int,
+        encoding: LinkEncoding,
+        sendFrame: suspend (RhmiNamedFrame) -> Boolean,
+        onFailure: suspend (Int) -> Unit,
+    ) {
+        var previous: RhmiMultimediaSnapshot? = null
+        shell.snapshots.conflate().takeWhile { snapshot ->
+            val previousSnapshot = previous
+            val changedStrings = if (previousSnapshot == null) {
+                snapshot.strings
+            } else {
+                snapshot.strings.filter { (id, text) -> previousSnapshot.strings[id] != text }
+            }
+            val changedImages = if (previousSnapshot == null) {
+                snapshot.images
+            } else {
+                snapshot.images.filter { (id, bytes) ->
+                    previousSnapshot.images[id]?.contentEquals(bytes) != true
+                }
+            }
+            for ((id, text) in changedStrings) {
+                if (!sendFrame(session.dataFrame(handle, id, text, encoding))) {
+                    onFailure(id)
+                    return@takeWhile false
+                }
+            }
+            for ((id, bytes) in changedImages) {
+                if (!sendFrame(session.imageFrame(handle, id, bytes, encoding))) {
+                    onFailure(id)
+                    return@takeWhile false
+                }
+            }
+            if (previousSnapshot == null) {
+                ConnectionDiagLog.event(
+                    "rhmi",
+                    "shell_snapshot",
+                    mapOf(
+                        "strings" to changedStrings.keys.joinToString(","),
+                        "images" to changedImages.map { "${it.key}:${it.value.size}" }.joinToString(","),
+                    ),
+                )
+            }
+            previous = snapshot
+            true
+        }.collect { }
+    }
+}

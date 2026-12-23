@@ -66,10 +66,13 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
    aller drei Ressourcen prüfen. **Menüeintrag anmelden** drücken.
 2. Drei `checkResource`-Ergebnisse, ggf. `setResource`, `initialize` und `ready` protokollieren.
 3. In iDriveSim **Media/Radio → iDrive Basic** öffnen. Basic fokussiert den Audio-/Playback-State
-   oder sonst den ersten State der XML. Es schreibt **nicht** in Basic-Modell 444 und bestätigt
-   keine Musikaktion als ausgeführt. Mit `--state-id N` und `--focus-id N` lassen sich andere
-   IDs aus der XML auswählen. Sichtbare Ansicht und `/api/rhmi/preview-model` getrennt prüfen;
-   ein erfolgreicher Fokusversand garantiert keine sichtbare Wiedergabeansicht.
+   oder sonst den ersten State der XML. **0.2.6.7 (Debug):** bei geladenem
+   `multimedia-shell-bindings.json` bestätigt Basic die AAIdrive-Aktions-IDs (272/334/315/298/336)
+   und sendet Demo-Titel/Artist/Cover (`rhmi_setData`, Cover nur als Byte-Länge im Feldtrace). Das
+   ist **keine** Spotify-/AV-Steuerung — nur ein Sichttest unter `lab.idrive.basic.rhmi`. Mit
+   `--state-id N` und `--focus-id N` lassen sich andere IDs aus der XML auswählen. Sichtbare Ansicht
+   und `/api/rhmi/preview-model` getrennt prüfen; ein erfolgreicher Fokusversand garantiert keine
+   sichtbare Wiedergabeansicht.
 4. Für den normalen Betrieb Basic vollständig beenden und ohne Skript neu starten.
    Nur die für den Test eingerichtete Weiterleitung bei Bedarf entfernen:
    `adb -s "$ADB_SERIAL" reverse --remove tcp:43804`.

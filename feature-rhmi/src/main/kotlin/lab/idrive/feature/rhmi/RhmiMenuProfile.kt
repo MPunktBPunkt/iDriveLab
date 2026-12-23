@@ -34,6 +34,8 @@ data class RhmiMenuProfile(
     val openBehavior: RhmiOpenBehavior? = null,
     val source: RhmiMenuProfileSource = RhmiMenuProfileSource.BUILTIN,
     val sha256Hex: Map<RhmiResourceType, String> = emptyMap(),
+    /** Optional ID5 shell bindings for [RhmiMenuMode.RHMI_REFERENCE] interaction tests. */
+    val shellBindings: RhmiShellBindings? = null,
     /** Local folder name under `filesDir/basic-rhmi/` for [RhmiMenuProfileSource.SFTP] profiles. */
     val storageDirName: String? = null,
 ) {

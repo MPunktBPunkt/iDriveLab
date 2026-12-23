@@ -5,6 +5,7 @@ import lab.idrive.feature.rhmi.RhmiMenuMode
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
 import lab.idrive.feature.rhmi.RhmiOpenBehavior
+import lab.idrive.feature.rhmi.RhmiShellBindings
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.runtime.ConnectionDiagLog
 import org.json.JSONObject
@@ -43,7 +44,7 @@ internal fun multimediaReferenceProfile(
     if (launch == MenuLaunch.NORMAL) return placeholder
     return runCatching {
         val inventory = context.assets.open("multimedia-reference.json").bufferedReader().use { JSONObject(it.readText()) }
-        loadReferenceBundle(context.cacheDir.resolve("rhmi-reference"), inventory, placeholder)
+        loadReferenceBundle(context.cacheDir.resolve("rhmi-reference"), inventory, placeholder, context)
     }.getOrElse {
         ConnectionDiagLog.event("rhmi", "reference_invalid", mapOf("error" to it.javaClass.simpleName))
         placeholder
@@ -61,7 +62,12 @@ internal fun referenceHashes(
     BasicRhmiCatalog.sha256Hex(bytes).also { require(it == expected.getString("sha256")) }
 }
 
-internal fun loadReferenceBundle(dir: File, inventory: JSONObject, profile: RhmiMenuProfile): RhmiMenuProfile {
+internal fun loadReferenceBundle(
+    dir: File,
+    inventory: JSONObject,
+    profile: RhmiMenuProfile,
+    context: Context? = null,
+): RhmiMenuProfile {
     val resources = RhmiResourceType.entries.associateWith { type ->
         val expected = inventory.getJSONObject(type.name)
         val file = dir.resolve(type.name)
@@ -73,5 +79,20 @@ internal fun loadReferenceBundle(dir: File, inventory: JSONObject, profile: Rhmi
     val event = focus.getInt("focusEventId")
     val state = focus.getInt("stateId")
     require(event > 0 && state > 0)
-    return profile.copy(resources = resources, sha256Hex = hashes, openBehavior = RhmiOpenBehavior(event, state))
+    val description = resources.getValue(RhmiResourceType.DESCRIPTION)
+    val shell = if (BuildConfig.DEBUG && context != null) {
+        runCatching {
+            context.assets.open("multimedia-shell-bindings.json").bufferedReader().use {
+                RhmiShellBindings.fromJson(description, JSONObject(it.readText()))
+            }
+        }.getOrNull()
+    } else {
+        null
+    }
+    return profile.copy(
+        resources = resources,
+        sha256Hex = hashes,
+        openBehavior = RhmiOpenBehavior(event, state),
+        shellBindings = shell,
+    )
 }
