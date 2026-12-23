@@ -40,6 +40,8 @@ data class BasicFieldRun(
     val timeline: List<BasicFieldEvent> = emptyList(),
     val droppedEvents: Int = 0,
     val analysis: BasicFieldAnalysis? = null,
+    /** How this mode was selected; older reports do not distinguish launch paths. */
+    val launchSource: String? = null,
 )
 
 /** TX = attempted write, RX = decoder observation, LOCAL = outcome or lifecycle. Never contains a frame. */
@@ -66,6 +68,21 @@ data class BasicFieldAnalysis(
     val unconfirmedWrites: Map<String, Int>,
     val unknownMessages: Int,
     val decoderFaults: Int,
+    val interaction: BasicFieldInteraction? = null,
+)
+
+/** Latest focus and refresh within this run only. A missing HU reply is never success. */
+@Serializable
+data class BasicFieldInteraction(
+    val focusRequestId: Long? = null,
+    val focusSent: Boolean = false,
+    val focusReply: String? = null,
+    val actionSequence: Long? = null,
+    val actionId: Int? = null,
+    val handle: Int? = null,
+    val ackRequestId: Long? = null,
+    val ackSent: Boolean = false,
+    val ackReply: String? = null,
 )
 
 @Serializable
