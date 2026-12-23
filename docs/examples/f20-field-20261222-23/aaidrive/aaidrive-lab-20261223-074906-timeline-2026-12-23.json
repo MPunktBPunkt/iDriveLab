@@ -1,0 +1,36 @@
+[
+  {
+    "ts": "2026-12-23T07:48:21Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "336",
+        {
+          "kind": "map",
+          "keys": ""
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:48:24Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  }
+]

@@ -1,0 +1,1729 @@
+{
+  "order": [
+    "F20",
+    "SIMULATOR"
+  ],
+  "profiles": {
+    "am-alternative-category": {
+      "comments": [
+        "",
+        null
+      ],
+      "errors": [
+        [],
+        null
+      ],
+      "status": "MISSING_PEER",
+      "available": [
+        "F20"
+      ],
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.5",
+            "category": "VehicleInformation",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "F20": {
+            "count": 1,
+            "numbers": [
+              14
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 127,
+                  "median": 127,
+                  "max": 127
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 73,
+                  "median": 73,
+                  "max": 73
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 102,
+                  "median": 102,
+                  "max": 102
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              "PHONE"
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "OFF": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "SIMULATOR": {
+            "count": 0,
+            "numbers": [],
+            "steps": [],
+            "runStatus": [],
+            "refreshStatus": [],
+            "launchSource": [],
+            "unconfirmedWrites": {},
+            "amPhase": {},
+            "rhmiPhase": {},
+            "endReason": {},
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {},
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 6
+            }
+          }
+        }
+      ]
+    },
+    "am-custom-icon": {
+      "comments": [
+        "",
+        null
+      ],
+      "errors": [
+        [],
+        null
+      ],
+      "status": "MISSING_PEER",
+      "available": [
+        "F20"
+      ],
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.5",
+            "category": "Multimedia",
+            "iconSha256": "ac4c432a597c5b5a3be95ffab5d7415c66f6821f6d8855810d7b16bcec268f89",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "F20": {
+            "count": 1,
+            "numbers": [
+              13
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 93,
+                  "median": 93,
+                  "max": 93
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 45,
+                  "median": 45,
+                  "max": 45
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 80,
+                  "median": 80,
+                  "max": 80
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              "PHONE"
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "OFF": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "SIMULATOR": {
+            "count": 0,
+            "numbers": [],
+            "steps": [],
+            "runStatus": [],
+            "refreshStatus": [],
+            "launchSource": [],
+            "unconfirmedWrites": {},
+            "amPhase": {},
+            "rhmiPhase": {},
+            "endReason": {},
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {},
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 7
+            }
+          }
+        }
+      ]
+    },
+    "am-only": {
+      "comments": [
+        "",
+        null
+      ],
+      "errors": [
+        [],
+        null
+      ],
+      "status": "MISSING_PEER",
+      "available": [
+        "F20"
+      ],
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.5",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "F20": {
+            "count": 1,
+            "numbers": [
+              12
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 36,
+                  "median": 36,
+                  "max": 36
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 53,
+                  "median": 53,
+                  "max": 53
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 67,
+                  "median": 67,
+                  "max": 67
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              "PHONE"
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "OFF": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "SIMULATOR": {
+            "count": 0,
+            "numbers": [],
+            "steps": [],
+            "runStatus": [],
+            "refreshStatus": [],
+            "launchSource": [],
+            "unconfirmedWrites": {},
+            "amPhase": {},
+            "rhmiPhase": {},
+            "endReason": {},
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 0,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {},
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 7
+            }
+          }
+        }
+      ]
+    }
+  },
+  "normal": {
+    "am-alternative-category": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "VehicleInformation",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "NORMAL": {
+            "count": 2,
+            "numbers": [
+              5,
+              6
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 52,
+                  "median": 53.5,
+                  "max": 55
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 47,
+                  "median": 48.0,
+                  "max": 49
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 49,
+                  "median": 49.5,
+                  "max": 50
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE",
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE",
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null,
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 2
+            },
+            "rhmiPhase": {
+              "OFF": 2
+            },
+            "endReason": {
+              "UNKNOWN": 2
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 2
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 6
+            }
+          }
+        }
+      ]
+    },
+    "am-custom-icon": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ac4c432a597c5b5a3be95ffab5d7415c66f6821f6d8855810d7b16bcec268f89",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "NORMAL": {
+            "count": 2,
+            "numbers": [
+              4,
+              11
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 53,
+                  "median": 73.0,
+                  "max": 93
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 38,
+                  "median": 47.0,
+                  "max": 56
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 68,
+                  "median": 73.5,
+                  "max": 79
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE",
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE",
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null,
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 2
+            },
+            "rhmiPhase": {
+              "OFF": 2
+            },
+            "endReason": {
+              "UNKNOWN": 2
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 2
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 7
+            }
+          }
+        }
+      ]
+    },
+    "am-only": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {},
+            "focusEventId": null,
+            "stateId": null,
+            "labelModelId": null
+          },
+          "NORMAL": {
+            "count": 1,
+            "numbers": [
+              3
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 36,
+                  "median": 36,
+                  "max": 36
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 47,
+                  "median": 47,
+                  "max": 47
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 50,
+                  "median": 50,
+                  "max": 50
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "OFF": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 7
+            }
+          }
+        }
+      ]
+    },
+    "basic-focus-only": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {
+              "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+            },
+            "focusEventId": 1,
+            "stateId": 1,
+            "labelModelId": null
+          },
+          "NORMAL": {
+            "count": 1,
+            "numbers": [
+              9
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 56,
+                  "median": 56,
+                  "max": 56
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 42,
+                  "median": 42,
+                  "max": 42
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 39,
+                  "median": 39,
+                  "max": 39
+                }
+              },
+              {
+                "operation": "rhmi_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 254,
+                  "median": 254,
+                  "max": 254
+                }
+              },
+              {
+                "operation": "rhmi_checkResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "MISS": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 38,
+                  "median": 38,
+                  "max": 38
+                }
+              },
+              {
+                "operation": "rhmi_setResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "HU_EXCEPTION": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 78,
+                  "median": 78,
+                  "max": 78
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "FAILED": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 13
+            }
+          }
+        }
+      ]
+    },
+    "basic-minimal": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {
+              "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+            },
+            "focusEventId": 1,
+            "stateId": 1,
+            "labelModelId": 444
+          },
+          "NORMAL": {
+            "count": 2,
+            "numbers": [
+              2,
+              7
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 82,
+                  "median": 87.0,
+                  "max": 92
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 40,
+                  "median": 68.0,
+                  "max": 96
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 67,
+                  "median": 84.0,
+                  "max": 101
+                }
+              },
+              {
+                "operation": "rhmi_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 153,
+                  "median": 166.5,
+                  "max": 180
+                }
+              },
+              {
+                "operation": "rhmi_checkResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "MISS": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 52,
+                  "median": 62.5,
+                  "max": 73
+                }
+              },
+              {
+                "operation": "rhmi_setResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "HU_EXCEPTION": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 73,
+                  "median": 98.5,
+                  "max": 124
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE",
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE",
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null,
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 2
+            },
+            "rhmiPhase": {
+              "FAILED": 2
+            },
+            "endReason": {
+              "UNKNOWN": 2
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 2
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 13
+            }
+          }
+        }
+      ]
+    },
+    "basic-static": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {
+              "DESCRIPTION": "2bed937fc4daac5eb2037221c28142ac74d618e66ac3ced4be298c0b0ee1be37"
+            },
+            "focusEventId": 1,
+            "stateId": 2,
+            "labelModelId": 20
+          },
+          "NORMAL": {
+            "count": 1,
+            "numbers": [
+              8
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 78,
+                  "median": 78,
+                  "max": 78
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 54,
+                  "median": 54,
+                  "max": 54
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 72,
+                  "median": 72,
+                  "max": 72
+                }
+              },
+              {
+                "operation": "rhmi_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "OK": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 199,
+                  "median": 199,
+                  "max": 199
+                }
+              },
+              {
+                "operation": "rhmi_checkResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "MISS": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 41,
+                  "median": 41,
+                  "max": 41
+                }
+              },
+              {
+                "operation": "rhmi_setResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 1,
+                "outcomes": {
+                  "HU_EXCEPTION": 1
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 1,
+                  "min": 91,
+                  "median": 91,
+                  "max": 91
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "NOT_APPLICABLE"
+            ],
+            "launchSource": [
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 1
+            },
+            "rhmiPhase": {
+              "FAILED": 1
+            },
+            "endReason": {
+              "UNKNOWN": 1
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "ENTRY_VISIBLE": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 1,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 1,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 1
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 13
+            }
+          }
+        }
+      ]
+    },
+    "basic-vehicle": {
+      "groups": [
+        {
+          "inputs": {
+            "version": "0.2.6.4",
+            "category": "Multimedia",
+            "iconSha256": "ebf4f635a17d10d6eb46ba680b70142419aa3220f228001a036d311a22ee9d2a",
+            "resourceSha256": {
+              "DESCRIPTION": "5327ff04ddeb44e2f6324a95904c5d98048de76ac75de50d1a3892fb21620fa8"
+            },
+            "focusEventId": 1,
+            "stateId": 1,
+            "labelModelId": 444
+          },
+          "NORMAL": {
+            "count": 2,
+            "numbers": [
+              1,
+              10
+            ],
+            "steps": [
+              {
+                "operation": "am_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 42,
+                  "median": 82.5,
+                  "max": 123
+                }
+              },
+              {
+                "operation": "am_addAppEventHandler",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 41,
+                  "median": 65.0,
+                  "max": 89
+                }
+              },
+              {
+                "operation": "am_registerApp",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 95,
+                  "median": 103.5,
+                  "max": 112
+                }
+              },
+              {
+                "operation": "rhmi_create",
+                "resource": null,
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "OK": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 80,
+                  "median": 107.0,
+                  "max": 134
+                }
+              },
+              {
+                "operation": "rhmi_checkResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "MISS": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 47,
+                  "median": 49.0,
+                  "max": 51
+                }
+              },
+              {
+                "operation": "rhmi_setResource",
+                "resource": "DESCRIPTION",
+                "sendOnly": false,
+                "count": 2,
+                "outcomes": {
+                  "HU_EXCEPTION": 2
+                },
+                "variable": false,
+                "missingResponses": 0,
+                "notSent": 0,
+                "replyMs": {
+                  "count": 2,
+                  "min": 80,
+                  "median": 92.0,
+                  "max": 104
+                }
+              }
+            ],
+            "runStatus": [
+              "INCOMPLETE",
+              "INCOMPLETE"
+            ],
+            "refreshStatus": [
+              "UNAVAILABLE",
+              "UNAVAILABLE"
+            ],
+            "launchSource": [
+              null,
+              null
+            ],
+            "unconfirmedWrites": {},
+            "amPhase": {
+              "REGISTERED": 2
+            },
+            "rhmiPhase": {
+              "FAILED": 2
+            },
+            "endReason": {
+              "UNKNOWN": 2
+            },
+            "observations": {
+              "CONTROLS_WORK": {
+                "true": 0,
+                "false": 1,
+                "unknown": 1
+              },
+              "ENTRY_VISIBLE": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "ICON_VISIBLE": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              },
+              "SPINNER": {
+                "true": 2,
+                "false": 0,
+                "unknown": 0
+              },
+              "VIEW_OPENED": {
+                "true": 0,
+                "false": 2,
+                "unknown": 0
+              }
+            },
+            "interactionPatterns": {
+              "1": 2
+            },
+            "variable": []
+          },
+          "interactionPatterns": {
+            "1": {
+              "eventCount": 13
+            }
+          }
+        }
+      ]
+    }
+  }
+}

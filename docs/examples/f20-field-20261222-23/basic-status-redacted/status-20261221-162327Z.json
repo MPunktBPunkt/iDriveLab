@@ -1,0 +1,735 @@
+{
+  "schema": "idrive-basic-connection-status",
+  "version": 1,
+  "capturedAt": "2026-12-21T16:23:27.581582Z",
+  "capturedAtLocal": "2026-12-21T17:23:27.581582+01:00[Europe/Berlin]",
+  "timeZoneId": "Europe/Berlin",
+  "app": {
+    "versionName": "0.2.0",
+    "versionCode": 42,
+    "manufacturer": "OnePlus",
+    "model": "CPH2581",
+    "sdkInt": 36
+  },
+  "connection": {
+    "phase": "AUTHENTICATED",
+    "myBmwVisible": true,
+    "loginClientBound": true,
+    "telemetryLive": true
+  },
+  "sasTrace": "",
+  "sasSecretsSummary": "sas-app.p7b, wire-one-shot",
+  "oemPackages": [
+    "de.bmw.connected.mobile20.row"
+  ],
+  "server": {
+    "host": "REDACTED",
+    "port": "22",
+    "username": "REDACTED"
+  },
+  "events": [
+    {
+      "at": "2026-12-21T16:20:23.028Z",
+      "tag": "sas",
+      "message": "reader_stopped",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T16:20:23.028Z",
+      "tag": "login",
+      "message": "accepted",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T16:20:23.029Z",
+      "tag": "state",
+      "message": "AUTHENTICATED",
+      "fields": {
+        "from": "CONNECTED"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:23.031Z",
+      "tag": "cds",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T16:20:23.566Z",
+      "tag": "cds",
+      "message": "create_sent",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T16:20:23.567Z",
+      "tag": "cds",
+      "message": "handle",
+      "fields": {
+        "id": "3"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:23.631Z",
+      "tag": "cds",
+      "message": "first_event",
+      "fields": {
+        "property": "engine.RPMSpeed"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:23.792Z",
+      "tag": "cds",
+      "message": "gear_code",
+      "fields": {
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.173Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "10203",
+        "perS": "-"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.258Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "pdcStatus",
+        "code": "2"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.539Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.driver",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.539Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.passenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.539Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.driverRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.539Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.passengerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.582Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "trunk",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.670Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedDriver",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.675Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.795Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedRearLeft",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.828Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedRearRight",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.948Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.driverFront",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.948Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.passengerFront",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.948Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.driverRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.948Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.passengerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:24.948Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.centerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:25.088Z",
+      "tag": "cds",
+      "message": "subscribed",
+      "fields": {
+        "count": "22"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:34.568Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "13958",
+        "perS": "294.64285"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:45.578Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "17486",
+        "perS": "305.52863"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:51.243Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.driverFront",
+        "code": "1"
+      }
+    },
+    {
+      "at": "2026-12-21T16:20:56.552Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "20938",
+        "perS": "318.08942"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:06.562Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "24054",
+        "perS": "329.43677"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:17.076Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "3"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:17.538Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "27412",
+        "perS": "300.3992"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:18.169Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:19.458Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "3"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:20.548Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:21.526Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "3"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:22.530Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:28.535Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "30998",
+        "perS": "332.3442"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:38.634Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "34220",
+        "perS": "313.50806"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:49.616Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "37557",
+        "perS": "297.7023"
+      }
+    },
+    {
+      "at": "2026-12-21T16:21:52.002Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "communication.lastCallInfo",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:00.613Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "40802",
+        "perS": "291.0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:10.650Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "43731",
+        "perS": "304.0153"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:14.593Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "sensors.seatOccupiedDriver",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:20.697Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "46593",
+        "perS": "286.72034"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:24.579Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "sensors.seatOccupiedPassenger",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:26.955Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "3"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:27.807Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "sensors.seatOccupiedPassenger",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:28.992Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:30.004Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "sensors.seatOccupiedPassenger",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:30.707Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "49430",
+        "perS": "282.30615"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:41.678Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "52519",
+        "perS": "286.15073"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:51.785Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "55342",
+        "perS": "281.25"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:53.548Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:22:56.974Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:02.786Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "58405",
+        "perS": "271.30264"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:08.319Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:08.881Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:09.471Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:10.048Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:10.651Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:11.218Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:11.802Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:12.388Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:13.051Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:13.629Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:13.768Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "61449",
+        "perS": "280.12048"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:14.186Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:14.802Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:15.393Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:16.009Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:16.596Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:17.190Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:17.803Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:18.415Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:19.024Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:19.616Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:20.191Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:20.771Z",
+      "tag": "cds",
+      "message": "expert_read",
+      "fields": {
+        "property": "controls.windowDriverFront",
+        "quality": "VALUE"
+      }
+    },
+    {
+      "at": "2026-12-21T16:23:23.781Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "64221",
+        "perS": "266.47"
+      }
+    }
+  ]
+}

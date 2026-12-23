@@ -1,0 +1,672 @@
+[
+  {
+    "bundle": "aaidrive-lab-20261222-150420",
+    "since": "2026-12-22",
+    "journalBytes": 608772,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "uploaded to idrive-lab/inbox/aaidrive-lab-20261215-134300",
+      "updatedAt": "2026-12-15T13:43:08Z"
+    },
+    "eventsOnDay": 765,
+    "rhmi_setDataOnDay": 71,
+    "spotify_connect_failed": 0,
+    "music_discovery": {},
+    "rpc_out_top": [
+      [
+        "rhmi_setData",
+        71
+      ],
+      [
+        "rhmi_setResourceCached",
+        3
+      ],
+      [
+        "am_create",
+        2
+      ],
+      [
+        "am_addAppEventHandler",
+        2
+      ],
+      [
+        "am_registerApp",
+        2
+      ],
+      [
+        "sas_certificate",
+        1
+      ],
+      [
+        "sas_login",
+        1
+      ],
+      [
+        "rhmi_getCapabilities",
+        1
+      ],
+      [
+        "rhmi_create",
+        1
+      ],
+      [
+        "rhmi_initialize",
+        1
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        664
+      ],
+      [
+        "rhmi_onHmiEvent",
+        6
+      ],
+      [
+        "rhmi_onActionEvent",
+        1
+      ]
+    ],
+    "last_environment": null,
+    "last_am_sync": null
+  },
+  {
+    "bundle": "aaidrive-lab-20261222-150748",
+    "since": "2026-12-22",
+    "journalBytes": 678852,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "uploaded to idrive-lab/inbox/aaidrive-lab-20261222-150420",
+      "updatedAt": "2026-12-22T15:04:28Z"
+    },
+    "eventsOnDay": 963,
+    "rhmi_setDataOnDay": 86,
+    "spotify_connect_failed": 0,
+    "music_discovery": {},
+    "rpc_out_top": [
+      [
+        "rhmi_setData",
+        86
+      ],
+      [
+        "rhmi_setResourceCached",
+        3
+      ],
+      [
+        "am_create",
+        2
+      ],
+      [
+        "am_addAppEventHandler",
+        2
+      ],
+      [
+        "am_registerApp",
+        2
+      ],
+      [
+        "sas_certificate",
+        1
+      ],
+      [
+        "sas_login",
+        1
+      ],
+      [
+        "rhmi_getCapabilities",
+        1
+      ],
+      [
+        "rhmi_create",
+        1
+      ],
+      [
+        "rhmi_initialize",
+        1
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        845
+      ],
+      [
+        "rhmi_onHmiEvent",
+        8
+      ],
+      [
+        "rhmi_onActionEvent",
+        1
+      ]
+    ],
+    "last_environment": null,
+    "last_am_sync": null
+  },
+  {
+    "bundle": "aaidrive-lab-20261223-074407",
+    "since": "2026-12-23",
+    "journalBytes": 1084005,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "uploaded to idrive-lab/inbox/aaidrive-lab-20261222-150748",
+      "updatedAt": "2026-12-22T15:07:57Z"
+    },
+    "eventsOnDay": 763,
+    "rhmi_setDataOnDay": 0,
+    "spotify_connect_failed": 63,
+    "music_discovery": {
+      "am_sync": 15,
+      "environment": 27,
+      "media_sessions": 48,
+      "probe_batch_start": 27,
+      "probe_finished": 1,
+      "spotify_connect_failed": 63
+    },
+    "rpc_out_top": [
+      [
+        "rhmi_triggerEvent",
+        60
+      ],
+      [
+        "rhmi_ackActionEvent",
+        48
+      ],
+      [
+        "cds_addPropertyChangedEventHandler",
+        32
+      ],
+      [
+        "cds_getPropertyAsync",
+        32
+      ],
+      [
+        "rhmi_checkResource",
+        13
+      ],
+      [
+        "sas_certificate",
+        9
+      ],
+      [
+        "sas_login",
+        9
+      ],
+      [
+        "cds_create",
+        5
+      ],
+      [
+        "rhmi_addActionEventHandler",
+        5
+      ],
+      [
+        "rhmi_addHmiEventHandler",
+        5
+      ],
+      [
+        "am_registerApp",
+        4
+      ],
+      [
+        "rhmi_getCapabilities",
+        3
+      ],
+      [
+        "rhmi_setResourceCached",
+        3
+      ],
+      [
+        "am_create",
+        2
+      ],
+      [
+        "am_addAppEventHandler",
+        2
+      ],
+      [
+        "rhmi_create",
+        1
+      ],
+      [
+        "rhmi_initialize",
+        1
+      ],
+      [
+        "av_create",
+        1
+      ],
+      [
+        "av_requestConnection",
+        1
+      ],
+      [
+        "av_playerStateChanged",
+        1
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        238
+      ],
+      [
+        "rhmi_onHmiEvent",
+        48
+      ],
+      [
+        "rhmi_onActionEvent",
+        48
+      ],
+      [
+        "av_requestPlayerState",
+        1
+      ],
+      [
+        "av_connectionGranted",
+        1
+      ]
+    ],
+    "last_environment": {
+      "spotifyApiKeyConfigured": true,
+      "spotifyInstalled": true,
+      "notificationListenerGranted": true,
+      "id5Playback": false
+    },
+    "last_am_sync": {
+      "validCount": 3,
+      "amRegisterCount": 2,
+      "id5Playback": true,
+      "spotifyExcludedFromAm": true,
+      "registered": [
+        {
+          "amAppId": "androidautoidrive.com.audible.application",
+          "packageName": "com.audible.application",
+          "name": "Audible"
+        },
+        {
+          "amAppId": "androidautoidrive.org.videolan.vlc",
+          "packageName": "org.videolan.vlc",
+          "name": "VLC"
+        }
+      ]
+    }
+  },
+  {
+    "bundle": "aaidrive-lab-20261223-074758",
+    "since": "2026-12-23",
+    "journalBytes": 209173,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "rotated journals after upload \u2192 upload-archive/20261223-074454",
+      "updatedAt": "2026-12-23T07:44:54Z"
+    },
+    "eventsOnDay": 701,
+    "rhmi_setDataOnDay": 0,
+    "spotify_connect_failed": 0,
+    "music_discovery": {
+      "am_sync": 20,
+      "media_sessions": 4
+    },
+    "rpc_out_top": [
+      [
+        "rhmi_ackActionEvent",
+        103
+      ],
+      [
+        "rhmi_triggerEvent",
+        49
+      ],
+      [
+        "am_removeAppEventHandler",
+        1
+      ],
+      [
+        "am_dispose",
+        1
+      ],
+      [
+        "am_create",
+        1
+      ],
+      [
+        "am_addAppEventHandler",
+        1
+      ],
+      [
+        "am_registerApp",
+        1
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        342
+      ],
+      [
+        "rhmi_onActionEvent",
+        103
+      ],
+      [
+        "rhmi_onHmiEvent",
+        75
+      ]
+    ],
+    "last_environment": null,
+    "last_am_sync": {
+      "validCount": 2,
+      "amRegisterCount": 1,
+      "id5Playback": true,
+      "spotifyExcludedFromAm": true,
+      "registered": [
+        {
+          "amAppId": "androidautoidrive.com.audible.application",
+          "packageName": "com.audible.application",
+          "name": "Audible"
+        }
+      ]
+    }
+  },
+  {
+    "bundle": "aaidrive-lab-20261223-074906",
+    "since": "2026-12-23",
+    "journalBytes": 34358,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "rotated journals after upload \u2192 upload-archive/20261223-074814",
+      "updatedAt": "2026-12-23T07:48:14Z"
+    },
+    "eventsOnDay": 107,
+    "rhmi_setDataOnDay": 0,
+    "spotify_connect_failed": 0,
+    "music_discovery": {
+      "am_sync": 6,
+      "media_sessions": 1
+    },
+    "rpc_out_top": [
+      [
+        "rhmi_triggerEvent",
+        16
+      ],
+      [
+        "rhmi_ackActionEvent",
+        2
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        69
+      ],
+      [
+        "rhmi_onHmiEvent",
+        11
+      ],
+      [
+        "rhmi_onActionEvent",
+        2
+      ]
+    ],
+    "last_environment": null,
+    "last_am_sync": {
+      "validCount": 2,
+      "amRegisterCount": 1,
+      "id5Playback": true,
+      "spotifyExcludedFromAm": true,
+      "registered": [
+        {
+          "amAppId": "androidautoidrive.com.audible.application",
+          "packageName": "com.audible.application",
+          "name": "Audible"
+        }
+      ]
+    }
+  },
+  {
+    "bundle": "aaidrive-lab-20261223-075019",
+    "since": "2026-12-23",
+    "journalBytes": 180960,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "rotated journals after upload \u2192 upload-archive/20261223-074921",
+      "updatedAt": "2026-12-23T07:49:21Z"
+    },
+    "eventsOnDay": 772,
+    "rhmi_setDataOnDay": 0,
+    "spotify_connect_failed": 0,
+    "music_discovery": {
+      "am_sync": 6
+    },
+    "rpc_out_top": [
+      [
+        "rhmi_triggerEvent",
+        60
+      ],
+      [
+        "cds_addPropertyChangedEventHandler",
+        46
+      ],
+      [
+        "cds_getPropertyAsync",
+        46
+      ],
+      [
+        "cds_removePropertyChangedEventHandler",
+        23
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        591
+      ]
+    ],
+    "last_environment": null,
+    "last_am_sync": {
+      "validCount": 2,
+      "amRegisterCount": 1,
+      "id5Playback": true,
+      "spotifyExcludedFromAm": true,
+      "registered": [
+        {
+          "amAppId": "androidautoidrive.com.audible.application",
+          "packageName": "com.audible.application",
+          "name": "Audible"
+        }
+      ]
+    }
+  },
+  {
+    "bundle": "aaidrive-lab-20261223-113523",
+    "since": "2026-12-23",
+    "journalBytes": 803209,
+    "manifest": {
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-3-f929252-dirty-labdbg",
+      "capturedAt": "2026-12-14T14:26:55Z",
+      "artifacts": [
+        "remoting-journal.jsonl",
+        "screen-mirror-journal.jsonl",
+        "rhmi/",
+        "sas-wire/"
+      ],
+      "uploadNote": "rotated journals after upload \u2192 upload-archive/20261223-075037",
+      "updatedAt": "2026-12-23T07:50:37Z"
+    },
+    "eventsOnDay": 2839,
+    "rhmi_setDataOnDay": 0,
+    "spotify_connect_failed": 5,
+    "music_discovery": {
+      "am_sync": 86,
+      "environment": 4,
+      "media_sessions": 23,
+      "probe_batch_start": 5,
+      "spotify_connect_failed": 5
+    },
+    "rpc_out_top": [
+      [
+        "rhmi_triggerEvent",
+        91
+      ],
+      [
+        "rhmi_ackActionEvent",
+        40
+      ],
+      [
+        "cds_addPropertyChangedEventHandler",
+        32
+      ],
+      [
+        "cds_getPropertyAsync",
+        32
+      ],
+      [
+        "rhmi_checkResource",
+        13
+      ],
+      [
+        "sas_certificate",
+        9
+      ],
+      [
+        "sas_login",
+        9
+      ],
+      [
+        "cds_create",
+        5
+      ],
+      [
+        "rhmi_addActionEventHandler",
+        5
+      ],
+      [
+        "rhmi_addHmiEventHandler",
+        5
+      ],
+      [
+        "am_registerApp",
+        3
+      ],
+      [
+        "rhmi_getCapabilities",
+        3
+      ],
+      [
+        "rhmi_setResourceCached",
+        3
+      ],
+      [
+        "am_create",
+        2
+      ],
+      [
+        "am_addAppEventHandler",
+        2
+      ],
+      [
+        "av_playerStateChanged",
+        2
+      ],
+      [
+        "rhmi_create",
+        1
+      ],
+      [
+        "rhmi_initialize",
+        1
+      ],
+      [
+        "av_create",
+        1
+      ]
+    ],
+    "rpc_in_top": [
+      [
+        "cds_onPropertyChangedEvent",
+        2324
+      ],
+      [
+        "rhmi_onHmiEvent",
+        72
+      ],
+      [
+        "rhmi_onActionEvent",
+        48
+      ],
+      [
+        "av_requestPlayerState",
+        2
+      ],
+      [
+        "am_onAppEvent",
+        1
+      ],
+      [
+        "av_connectionGranted",
+        1
+      ]
+    ],
+    "last_environment": {
+      "spotifyApiKeyConfigured": true,
+      "spotifyInstalled": true,
+      "notificationListenerGranted": true,
+      "id5Playback": false
+    },
+    "last_am_sync": {
+      "validCount": 1,
+      "amRegisterCount": 0,
+      "id5Playback": true,
+      "spotifyExcludedFromAm": true,
+      "registered": []
+    }
+  }
+]

@@ -1,0 +1,586 @@
+{
+  "schema": "idrivelab.basic-runs-index.v1",
+  "runs": [
+    {
+      "exportFile": "run-1797951196334-1-4ee6340b-9620-4983-829a-ed343d619172.json",
+      "exportedAtMs": 1797951196334,
+      "number": 1,
+      "startedAtMs": 1797951154551,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-vehicle",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "5327ff04ddeb44e2f6324a95904c5d98048de76ac75de50d1a3892fb21620fa8"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951254918-2-e0ff44a1-4387-47dc-9ed9-07813ca8b307.json",
+      "exportedAtMs": 1797951254918,
+      "number": 2,
+      "startedAtMs": 1797951231328,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-minimal",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951422014-3-95ae4e88-c6ec-4c93-975c-19c658528d7e.json",
+      "exportedAtMs": 1797951422014,
+      "number": 3,
+      "startedAtMs": 1797951405446,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "am-only",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951475565-4-1aec8f00-e2ea-4e73-9330-e123785af7fd.json",
+      "exportedAtMs": 1797951475565,
+      "number": 4,
+      "startedAtMs": 1797951447329,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "am-custom-icon",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": true,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "icon ist sichtbar",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951544197-5-2f8de774-daf7-4d9d-8e31-410c63b6a378.json",
+      "exportedAtMs": 1797951544197,
+      "number": 5,
+      "startedAtMs": 1797951489732,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "am-alternative-category",
+      "category": "VehicleInformation",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": false,
+        "ICON_VISIBLE": false,
+        "SPINNER": false,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "kein Eintrag, ich wiederhole",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951576627-6-e8878ca7-b252-4062-b450-1ac11c376299.json",
+      "exportedAtMs": 1797951576627,
+      "number": 6,
+      "startedAtMs": 1797951558481,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "am-alternative-category",
+      "category": "VehicleInformation",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": false,
+        "ICON_VISIBLE": false,
+        "SPINNER": false,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951612804-7-d561c5d6-ba39-4c2b-a768-213f0c790fbc.json",
+      "exportedAtMs": 1797951612804,
+      "number": 7,
+      "startedAtMs": 1797951597040,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-minimal",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951639784-8-444f80cd-c954-4da0-bcab-d375c62a3af9.json",
+      "exportedAtMs": 1797951639784,
+      "number": 8,
+      "startedAtMs": 1797951626284,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-static",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "2bed937fc4daac5eb2037221c28142ac74d618e66ac3ced4be298c0b0ee1be37"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951672970-9-f60c8322-1e8e-4eb1-be9d-e874a17dd991.json",
+      "exportedAtMs": 1797951672970,
+      "number": 9,
+      "startedAtMs": 1797951659862,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-focus-only",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "7a68e6b55cf815c4464c97b3b66e91dcdedef76c40f7056e83541b2e1a737e7e"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951702385-10-ccf35597-3ea7-4f03-9b00-b58647e006a0.json",
+      "exportedAtMs": 1797951702385,
+      "number": 10,
+      "startedAtMs": 1797951686408,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "basic-vehicle",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "FAILED",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {
+        "DESCRIPTION": "5327ff04ddeb44e2f6324a95904c5d98048de76ac75de50d1a3892fb21620fa8"
+      },
+      "rhmiChain": [
+        [
+          "rhmi_create",
+          null,
+          "OK"
+        ],
+        [
+          "rhmi_checkResource",
+          "DESCRIPTION",
+          "MISS"
+        ],
+        [
+          "rhmi_setResource",
+          "DESCRIPTION",
+          "HU_EXCEPTION"
+        ]
+      ],
+      "analysis": {
+        "lastStep": "rhmi_setResource",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1797951748468-11-dbf0d339-989b-4506-a5c9-c83936519793.json",
+      "exportedAtMs": 1797951748468,
+      "number": 11,
+      "startedAtMs": 1797951732318,
+      "version": "0.2.6.4",
+      "launch": "NORMAL",
+      "launchSource": null,
+      "profile": "am-custom-icon",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": true,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1798025448870-12-2581c284-06a2-47cc-a314-78f2169a13e0.json",
+      "exportedAtMs": 1798025448870,
+      "number": 12,
+      "startedAtMs": 1798025422937,
+      "version": "0.2.6.5",
+      "launch": "F20",
+      "launchSource": "PHONE",
+      "profile": "am-only",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": false,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0,
+        "interaction": {
+          "focusSent": false,
+          "ackSent": false
+        }
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1798025511268-13-78f54289-4c2b-4d94-84d0-5b262747d3f1.json",
+      "exportedAtMs": 1798025511268,
+      "number": 13,
+      "startedAtMs": 1798025484564,
+      "version": "0.2.6.5",
+      "launch": "F20",
+      "launchSource": "PHONE",
+      "profile": "am-custom-icon",
+      "category": "Multimedia",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": true,
+        "ICON_VISIBLE": true,
+        "SPINNER": true,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0,
+        "interaction": {
+          "focusSent": false,
+          "ackSent": false
+        }
+      },
+      "droppedEvents": 0
+    },
+    {
+      "exportFile": "run-1798025558778-14-db7beae1-50f4-4cf7-9b99-0526656cf43e.json",
+      "exportedAtMs": 1798025558778,
+      "number": 14,
+      "startedAtMs": 1798025526840,
+      "version": "0.2.6.5",
+      "launch": "F20",
+      "launchSource": "PHONE",
+      "profile": "am-alternative-category",
+      "category": "VehicleInformation",
+      "amPhase": "REGISTERED",
+      "rhmiPhase": "OFF",
+      "endReason": null,
+      "observations": {
+        "ENTRY_VISIBLE": false,
+        "ICON_VISIBLE": false,
+        "SPINNER": false,
+        "VIEW_OPENED": false,
+        "CONTROLS_WORK": false
+      },
+      "comment": "",
+      "resourceSha256": {},
+      "rhmiChain": [],
+      "analysis": {
+        "lastStep": "am_registerApp",
+        "missingReplies": [],
+        "pendingReplies": [],
+        "unconfirmedWrites": {},
+        "unknownMessages": 0,
+        "decoderFaults": 0,
+        "interaction": {
+          "focusSent": false,
+          "ackSent": false
+        }
+      },
+      "droppedEvents": 0
+    }
+  ]
+}

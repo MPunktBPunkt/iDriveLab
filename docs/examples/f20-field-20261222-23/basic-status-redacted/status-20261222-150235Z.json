@@ -1,0 +1,675 @@
+{
+  "schema": "idrive-basic-connection-status",
+  "version": 1,
+  "capturedAt": "2026-12-22T15:02:35.007687Z",
+  "capturedAtLocal": "2026-12-22T16:02:35.007687+01:00[Europe/Berlin]",
+  "timeZoneId": "Europe/Berlin",
+  "app": {
+    "versionName": "0.2.6.4",
+    "versionCode": 52,
+    "manufacturer": "OnePlus",
+    "model": "CPH2581",
+    "sdkInt": 36
+  },
+  "connection": {
+    "phase": "AUTHENTICATED",
+    "myBmwVisible": true,
+    "loginClientBound": true,
+    "telemetryLive": true
+  },
+  "sasTrace": "",
+  "sasSecretsSummary": "sas-app.p7b, wire-one-shot",
+  "oemPackages": [
+    "de.bmw.connected.mobile20.row"
+  ],
+  "server": {
+    "host": "REDACTED",
+    "port": "22",
+    "username": "REDACTED"
+  },
+  "events": [
+    {
+      "at": "2026-12-22T15:00:49.044Z",
+      "tag": "sas",
+      "message": "done",
+      "fields": {
+        "ok": "true"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:49.449Z",
+      "tag": "sas",
+      "message": "reader_stopped",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:00:49.451Z",
+      "tag": "login",
+      "message": "accepted",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:00:49.452Z",
+      "tag": "state",
+      "message": "AUTHENTICATED",
+      "fields": {
+        "from": "CONNECTED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:49.454Z",
+      "tag": "cds",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:00:49.908Z",
+      "tag": "cds",
+      "message": "create_sent",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:00:49.908Z",
+      "tag": "cds",
+      "message": "handle",
+      "fields": {
+        "id": "12"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:49.941Z",
+      "tag": "cds",
+      "message": "first_event",
+      "fields": {
+        "property": "engine.RPMSpeed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:50.099Z",
+      "tag": "cds",
+      "message": "gear_code",
+      "fields": {
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:51.387Z",
+      "tag": "cds",
+      "message": "subscribed",
+      "fields": {
+        "count": "22"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:52.614Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "59469",
+        "perS": "304.08774"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:59.885Z",
+      "tag": "am",
+      "message": "create",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:00:59.942Z",
+      "tag": "am",
+      "message": "handle",
+      "fields": {
+        "id": "1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:00.023Z",
+      "tag": "rhmi",
+      "message": "bootstrap",
+      "fields": {
+        "app": "lab.idrive.basic.rhmi",
+        "profile": "basic-focus-only",
+        "types": "DESCRIPTION"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:00.024Z",
+      "tag": "am",
+      "message": "registered",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:00.278Z",
+      "tag": "rhmi",
+      "message": "handle",
+      "fields": {
+        "id": "21"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:00.397Z",
+      "tag": "rhmi",
+      "message": "set_result",
+      "fields": {
+        "outcome": "HU_EXCEPTION",
+        "elapsedMs": "78",
+        "exceptionText": "setResource failed.",
+        "resultKind": "MALFORMED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:00.397Z",
+      "tag": "rhmi",
+      "message": "failed",
+      "fields": {
+        "reason": "setResource failed."
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:02.767Z",
+      "tag": "am",
+      "message": "app_event",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:03.004Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "62613",
+        "perS": "307.3073"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:14.026Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "448",
+        "perS": "294.85938"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:16.954Z",
+      "tag": "state",
+      "message": "WAITING_MYBMW",
+      "fields": {
+        "from": "AUTHENTICATED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:16.997Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_MYBMW"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.026Z",
+      "tag": "tunnel",
+      "message": "port_open",
+      "fields": {
+        "port": "4007",
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.026Z",
+      "tag": "state",
+      "message": "CONNECTED",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.027Z",
+      "tag": "login",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:17.030Z",
+      "tag": "sas",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:17.136Z",
+      "tag": "sas",
+      "message": "strategy",
+      "fields": {
+        "id": "kit_merge_external_app_p7b"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.265Z",
+      "tag": "sas",
+      "message": "challenge",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:17.372Z",
+      "tag": "sas",
+      "message": "login_result",
+      "fields": {
+        "outcome": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.372Z",
+      "tag": "sas",
+      "message": "oem_trace",
+      "fields": {
+        "line": "cert=kit_merge_external_app_p7b sha256=b512116d5a65f0fc 6774B oem=de.bmw.connected.mobile20.row appName=a4a_app_BMWTouchCommand_Connection_00.00.10 pkg=lab.idrive.basic sig=512B"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.372Z",
+      "tag": "sas",
+      "message": "done",
+      "fields": {
+        "ok": "true"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.775Z",
+      "tag": "sas",
+      "message": "reader_stopped",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:17.777Z",
+      "tag": "login",
+      "message": "accepted",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:17.778Z",
+      "tag": "state",
+      "message": "AUTHENTICATED",
+      "fields": {
+        "from": "CONNECTED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:17.780Z",
+      "tag": "cds",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:18.232Z",
+      "tag": "cds",
+      "message": "create_sent",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:18.232Z",
+      "tag": "cds",
+      "message": "handle",
+      "fields": {
+        "id": "13"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:18.275Z",
+      "tag": "cds",
+      "message": "first_event",
+      "fields": {
+        "property": "engine.RPMSpeed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:18.481Z",
+      "tag": "cds",
+      "message": "gear_code",
+      "fields": {
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:19.746Z",
+      "tag": "cds",
+      "message": "subscribed",
+      "fields": {
+        "count": "22"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:25.048Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "3791",
+        "perS": "303.58786"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.444Z",
+      "tag": "am",
+      "message": "create",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.486Z",
+      "tag": "am",
+      "message": "handle",
+      "fields": {
+        "id": "1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.640Z",
+      "tag": "rhmi",
+      "message": "bootstrap",
+      "fields": {
+        "app": "lab.idrive.basic.rhmi",
+        "profile": "basic-vehicle",
+        "types": "DESCRIPTION"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.647Z",
+      "tag": "am",
+      "message": "registered",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.774Z",
+      "tag": "rhmi",
+      "message": "handle",
+      "fields": {
+        "id": "21"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.903Z",
+      "tag": "rhmi",
+      "message": "set_result",
+      "fields": {
+        "outcome": "HU_EXCEPTION",
+        "elapsedMs": "80",
+        "exceptionText": "setResource failed.",
+        "resultKind": "MALFORMED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:26.903Z",
+      "tag": "rhmi",
+      "message": "failed",
+      "fields": {
+        "reason": "setResource failed."
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:29.636Z",
+      "tag": "am",
+      "message": "app_event",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:35.184Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "6838",
+        "perS": "288.29688"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:45.219Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "9906",
+        "perS": "316.33716"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.443Z",
+      "tag": "state",
+      "message": "WAITING_MYBMW",
+      "fields": {
+        "from": "AUTHENTICATED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.451Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_MYBMW"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.463Z",
+      "tag": "tunnel",
+      "message": "port_open",
+      "fields": {
+        "port": "4007",
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.463Z",
+      "tag": "state",
+      "message": "CONNECTED",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.463Z",
+      "tag": "login",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:52.464Z",
+      "tag": "sas",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:52.591Z",
+      "tag": "sas",
+      "message": "strategy",
+      "fields": {
+        "id": "kit_merge_external_app_p7b"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.734Z",
+      "tag": "sas",
+      "message": "challenge",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:52.833Z",
+      "tag": "sas",
+      "message": "login_result",
+      "fields": {
+        "outcome": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.834Z",
+      "tag": "sas",
+      "message": "oem_trace",
+      "fields": {
+        "line": "cert=kit_merge_external_app_p7b sha256=b512116d5a65f0fc 6774B oem=de.bmw.connected.mobile20.row appName=a4a_app_BMWTouchCommand_Connection_00.00.10 pkg=lab.idrive.basic sig=512B"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:52.834Z",
+      "tag": "sas",
+      "message": "done",
+      "fields": {
+        "ok": "true"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:53.235Z",
+      "tag": "sas",
+      "message": "reader_stopped",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:53.236Z",
+      "tag": "login",
+      "message": "accepted",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:53.236Z",
+      "tag": "state",
+      "message": "AUTHENTICATED",
+      "fields": {
+        "from": "CONNECTED"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:53.238Z",
+      "tag": "cds",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:53.687Z",
+      "tag": "cds",
+      "message": "create_sent",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-22T15:01:53.688Z",
+      "tag": "cds",
+      "message": "handle",
+      "fields": {
+        "id": "14"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:53.719Z",
+      "tag": "cds",
+      "message": "first_event",
+      "fields": {
+        "property": "engine.RPMSpeed"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:53.882Z",
+      "tag": "cds",
+      "message": "gear_code",
+      "fields": {
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:55.157Z",
+      "tag": "cds",
+      "message": "subscribed",
+      "fields": {
+        "count": "22"
+      }
+    },
+    {
+      "at": "2026-12-22T15:01:55.329Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "12943",
+        "perS": "313.33334"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:05.620Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "16003",
+        "perS": "297.89368"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:12.318Z",
+      "tag": "am",
+      "message": "create",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:12.411Z",
+      "tag": "am",
+      "message": "handle",
+      "fields": {
+        "id": "1"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:12.537Z",
+      "tag": "am",
+      "message": "registered",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:15.670Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "18984",
+        "perS": "295.45456"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:20.485Z",
+      "tag": "am",
+      "message": "app_event",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-22T15:02:25.706Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "21978",
+        "perS": "287.22382"
+      }
+    }
+  ],
+  "menuHu": {
+    "selectedProfileId": "am-custom-icon",
+    "selectedTitle": "AM · Basic-Symbol (48×48)",
+    "profileSource": "BUILTIN",
+    "profileVersion": "1",
+    "descriptionSha256": "",
+    "descriptionBytes": 0,
+    "openBehavior": "",
+    "amPhase": "REGISTERED",
+    "amHandle": 1,
+    "rhmiPhase": "OFF",
+    "lastCheckResource": "",
+    "setResourceOutcome": "",
+    "vehicleRelease": "ungeklärt",
+    "rhmiSteps": [],
+    "pressCount": 1
+  }
+}

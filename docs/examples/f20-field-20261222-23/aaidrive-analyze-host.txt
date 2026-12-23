@@ -1,0 +1,272 @@
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261222-150420/remoting-journal.jsonl
+since: 2026-12-22
+
+## music_discovery events
+
+## rpc_out (top 20)
+  rhmi_setData: 71
+  rhmi_setResourceCached: 3
+  am_create: 2
+  am_addAppEventHandler: 2
+  am_registerApp: 2
+  sas_certificate: 1
+  sas_login: 1
+  rhmi_getCapabilities: 1
+  rhmi_create: 1
+  rhmi_initialize: 1
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 664
+  rhmi_onHmiEvent: 6
+  rhmi_onActionEvent: 1
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261222-150748/remoting-journal.jsonl
+since: 2026-12-22
+
+## music_discovery events
+
+## rpc_out (top 20)
+  rhmi_setData: 86
+  rhmi_setResourceCached: 3
+  am_create: 2
+  am_addAppEventHandler: 2
+  am_registerApp: 2
+  sas_certificate: 1
+  sas_login: 1
+  rhmi_getCapabilities: 1
+  rhmi_create: 1
+  rhmi_initialize: 1
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 845
+  rhmi_onHmiEvent: 8
+  rhmi_onActionEvent: 1
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261223-074407/remoting-journal.jsonl
+since: 2026-12-23
+
+## music_discovery events
+  am_sync: 15
+  environment: 27
+  media_sessions: 48
+  probe_batch_start: 27
+  probe_finished: 1
+  spotify_connect_failed: 63
+
+## rpc_out (top 20)
+  rhmi_triggerEvent: 60
+  rhmi_ackActionEvent: 48
+  cds_addPropertyChangedEventHandler: 32
+  cds_getPropertyAsync: 32
+  rhmi_checkResource: 13
+  sas_certificate: 9
+  sas_login: 9
+  cds_create: 5
+  rhmi_addActionEventHandler: 5
+  rhmi_addHmiEventHandler: 5
+  am_registerApp: 4
+  rhmi_getCapabilities: 3
+  rhmi_setResourceCached: 3
+  am_create: 2
+  am_addAppEventHandler: 2
+  rhmi_create: 1
+  rhmi_initialize: 1
+  av_create: 1
+  av_requestConnection: 1
+  av_playerStateChanged: 1
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 238
+  rhmi_onHmiEvent: 48
+  rhmi_onActionEvent: 48
+  av_requestPlayerState: 1
+  av_connectionGranted: 1
+
+## last environment snapshot
+{
+  "id5Playback": false,
+  "notificationListenerGranted": true,
+  "spotifyApiKeyConfigured": true,
+  "spotifyInstalled": true
+}
+
+## last am_sync
+{
+  "amRegisterCount": 2,
+  "id5Playback": true,
+  "registered": [
+    {
+      "amAppId": "androidautoidrive.com.audible.application",
+      "name": "Audible",
+      "packageName": "com.audible.application"
+    },
+    {
+      "amAppId": "androidautoidrive.org.videolan.vlc",
+      "name": "VLC",
+      "packageName": "org.videolan.vlc"
+    }
+  ],
+  "spotifyExcludedFromAm": true,
+  "validCount": 3
+}
+
+spotify_connect_failed: 63
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261223-074758/remoting-journal.jsonl
+since: 2026-12-23
+
+## music_discovery events
+  am_sync: 20
+  media_sessions: 4
+
+## rpc_out (top 20)
+  rhmi_ackActionEvent: 103
+  rhmi_triggerEvent: 49
+  am_removeAppEventHandler: 1
+  am_dispose: 1
+  am_create: 1
+  am_addAppEventHandler: 1
+  am_registerApp: 1
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 342
+  rhmi_onActionEvent: 103
+  rhmi_onHmiEvent: 75
+
+## last am_sync
+{
+  "amRegisterCount": 1,
+  "id5Playback": true,
+  "registered": [
+    {
+      "amAppId": "androidautoidrive.com.audible.application",
+      "name": "Audible",
+      "packageName": "com.audible.application"
+    }
+  ],
+  "spotifyExcludedFromAm": true,
+  "validCount": 2
+}
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261223-074906/remoting-journal.jsonl
+since: 2026-12-23
+
+## music_discovery events
+  am_sync: 6
+  media_sessions: 1
+
+## rpc_out (top 20)
+  rhmi_triggerEvent: 16
+  rhmi_ackActionEvent: 2
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 69
+  rhmi_onHmiEvent: 11
+  rhmi_onActionEvent: 2
+
+## last am_sync
+{
+  "amRegisterCount": 1,
+  "id5Playback": true,
+  "registered": [
+    {
+      "amAppId": "androidautoidrive.com.audible.application",
+      "name": "Audible",
+      "packageName": "com.audible.application"
+    }
+  ],
+  "spotifyExcludedFromAm": true,
+  "validCount": 2
+}
+
+⚠ am_registerApp count 0 but am_sync logged — check validApps / notification access
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261223-075019/remoting-journal.jsonl
+since: 2026-12-23
+
+## music_discovery events
+  am_sync: 6
+
+## rpc_out (top 20)
+  rhmi_triggerEvent: 60
+  cds_addPropertyChangedEventHandler: 46
+  cds_getPropertyAsync: 46
+  cds_removePropertyChangedEventHandler: 23
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 591
+
+## last am_sync
+{
+  "amRegisterCount": 1,
+  "id5Playback": true,
+  "registered": [
+    {
+      "amAppId": "androidautoidrive.com.audible.application",
+      "name": "Audible",
+      "packageName": "com.audible.application"
+    }
+  ],
+  "spotifyExcludedFromAm": true,
+  "validCount": 2
+}
+
+⚠ am_registerApp count 0 but am_sync logged — check validApps / notification access
+
+# /home/martin/idrive-lab/inbox/aaidrive-lab-20261223-113523/remoting-journal.jsonl
+since: 2026-12-23
+
+## music_discovery events
+  am_sync: 86
+  environment: 4
+  media_sessions: 23
+  probe_batch_start: 5
+  spotify_connect_failed: 5
+
+## rpc_out (top 20)
+  rhmi_triggerEvent: 91
+  rhmi_ackActionEvent: 40
+  cds_addPropertyChangedEventHandler: 32
+  cds_getPropertyAsync: 32
+  rhmi_checkResource: 13
+  sas_certificate: 9
+  sas_login: 9
+  cds_create: 5
+  rhmi_addActionEventHandler: 5
+  rhmi_addHmiEventHandler: 5
+  am_registerApp: 3
+  rhmi_getCapabilities: 3
+  rhmi_setResourceCached: 3
+  am_create: 2
+  am_addAppEventHandler: 2
+  av_playerStateChanged: 2
+  rhmi_create: 1
+  rhmi_initialize: 1
+  av_create: 1
+
+## rpc_in / HU callbacks (top 15)
+  cds_onPropertyChangedEvent: 2324
+  rhmi_onHmiEvent: 72
+  rhmi_onActionEvent: 48
+  av_requestPlayerState: 2
+  am_onAppEvent: 1
+  av_connectionGranted: 1
+
+## last environment snapshot
+{
+  "id5Playback": false,
+  "notificationListenerGranted": true,
+  "spotifyApiKeyConfigured": true,
+  "spotifyInstalled": true
+}
+
+## last am_sync
+{
+  "amRegisterCount": 0,
+  "id5Playback": true,
+  "registered": [],
+  "spotifyExcludedFromAm": true,
+  "validCount": 1
+}
+
+spotify_connect_failed: 5

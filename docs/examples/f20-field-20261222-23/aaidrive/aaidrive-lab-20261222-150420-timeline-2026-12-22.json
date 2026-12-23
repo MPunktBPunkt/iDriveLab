@@ -1,0 +1,810 @@
+[
+  {
+    "ts": "2026-12-22T15:02:48Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "certBytes": 6774
+    },
+    "source": "carprober"
+  },
+  {
+    "ts": "2026-12-22T15:02:48Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "responseBytes": 512
+    },
+    "source": "carprober"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "rhmi_create",
+    "detail": {
+      "app": "me.hufman.androidautoidrive.music"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "DESCRIPTION",
+      "bytes": 92085,
+      "sha256": "8e1d0b21f6d7d554"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.assistant.com.google.android.googlequicksearchbox",
+      "name": "Google"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "TEXTDB",
+      "bytes": 393,
+      "sha256": "075b21ee7693ccf2"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.assistant.com.amazon.dee.app",
+      "name": "Amazon Alexa"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "IMAGEDB",
+      "bytes": 162483,
+      "sha256": "bb927bab7d37519c"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-22T15:02:54Z",
+    "direction": "TX",
+    "method": "rhmi_initialize",
+    "detail": {
+      "handle": 25
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 423,
+      "value": "resourceId:159"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 475,
+      "value": "resourceId:146"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 476,
+      "value": "resourceId:144"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 477,
+      "value": "resourceId:148"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 484,
+      "value": "resourceId:146"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 485,
+      "value": "resourceId:144"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 486,
+      "value": "resourceId:148"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 495,
+      "value": "resourceId:149"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 497,
+      "value": "resourceId:150"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 499,
+      "value": "resourceId:151"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 501,
+      "value": "resourceId:152"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 503,
+      "value": "resourceId:153"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 505,
+      "value": "resourceId:154"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 507,
+      "value": "resourceId:155"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 509,
+      "value": "resourceId:156"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 547,
+      "value": "resourceId:158"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 548,
+      "value": "resourceId:157"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 551,
+      "value": "resourceId:157"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 257,
+      "value": "int:8"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 439,
+      "value": "resourceId:164"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 465,
+      "value": "resourceId:154"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 467,
+      "value": "resourceId:155"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 469,
+      "value": "resourceId:156"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 471,
+      "value": "resourceId:157"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 473,
+      "value": "resourceId:158"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 475,
+      "value": "resourceId:159"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 476,
+      "value": "resourceId:151"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 477,
+      "value": "resourceId:149"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 478,
+      "value": "resourceId:153"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 485,
+      "value": "resourceId:151"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 486,
+      "value": "resourceId:149"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 487,
+      "value": "resourceId:153"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 496,
+      "value": "resourceId:154"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 498,
+      "value": "resourceId:155"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 500,
+      "value": "resourceId:156"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 502,
+      "value": "resourceId:157"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 504,
+      "value": "resourceId:158"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 506,
+      "value": "resourceId:159"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 508,
+      "value": "resourceId:160"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 510,
+      "value": "resourceId:161"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 639,
+      "value": "resourceId:163"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 640,
+      "value": "resourceId:162"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 643,
+      "value": "resourceId:162"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 657,
+      "value": "resourceId:163"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 658,
+      "value": "resourceId:162"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 511,
+      "value": "String:Apps"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 259,
+      "value": "int:24"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 168,
+      "value": "int:11"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 176,
+      "value": "int:12"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 184,
+      "value": "int:18"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 168,
+      "value": "int:11"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 382,
+      "value": "String:Benachrichtigungen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 393,
+      "value": "String:Optionen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 410,
+      "value": "String:Diese App muss Zugriff auf Benachrichtigungen erhalten"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 176,
+      "value": "int:12"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 180,
+      "value": "int:18"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 550,
+      "value": "String:Durchsuchen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 576,
+      "value": "String:Durchsuchen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 589,
+      "value": "String:Durchsuchen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:55Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 569,
+      "value": "String:Aktionen"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:57Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "25",
+        "me.hufman.androidautoidrive.music",
+        "336",
+        {
+          "kind": "map",
+          "keys": ""
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-22T15:02:57Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 338,
+      "value": "int:11"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:57Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@6f135fa; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:02:57Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@e44e9a1; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:01Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@14d9f61; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:11Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@8a5d9cf; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:22Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@bb98635; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:32Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@6be6680; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:42Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@bde40b5; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:57Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@dfb1477; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  },
+  {
+    "ts": "2026-12-22T15:03:57Z",
+    "direction": "TX",
+    "method": "rhmi_setData",
+    "detail": {
+      "modelId": 515,
+      "value": "RHMIDataTable:RHMIDataTable(data=[[Ljava.lang.Object;@e995868; virtualTableEnable=false; fromR"
+    },
+    "source": "rhmi_bg"
+  }
+]

@@ -4,7 +4,8 @@
 **Basic:** `basic-menu/run-*.json` (**14** Exporte, Läufe #1–#14)  
 **AAIdrive:** `aaidrive-lab-20261223-{074407,074758,074906,075019,113523}`
 
-Vorberichte: [AAIdrive Tiefenanalyse](lab-results-20261223-f20-aaidrive-music-deep-analysis.md), [Basic 0.2.6.5 Release](lab-results-20261223-basic-0265-release.md).
+Vorberichte: [AAIdrive Tiefenanalyse](lab-results-20261223-f20-aaidrive-music-deep-analysis.md), [Basic 0.2.6.5 Release](lab-results-20261223-basic-0265-release.md).  
+**Ausführliche Gesamtauswertung + Repo-Daten:** [Felddaten-Paket 22.–23.12.](lab-results-20261223-f20-inbox-datapackage-auswertung.md) → [`docs/examples/f20-field-20261222-23/`](../examples/f20-field-20261222-23/README.md).
 
 ---
 

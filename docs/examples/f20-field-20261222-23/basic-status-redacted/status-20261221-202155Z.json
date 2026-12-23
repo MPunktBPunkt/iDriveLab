@@ -1,0 +1,455 @@
+{
+  "schema": "idrive-basic-connection-status",
+  "version": 1,
+  "capturedAt": "2026-12-21T20:21:55.456535Z",
+  "capturedAtLocal": "2026-12-21T21:21:55.456535+01:00[Europe/Berlin]",
+  "timeZoneId": "Europe/Berlin",
+  "app": {
+    "versionName": "0.2.3",
+    "versionCode": 45,
+    "manufacturer": "OnePlus",
+    "model": "CPH2581",
+    "sdkInt": 36
+  },
+  "connection": {
+    "phase": "AUTHENTICATED",
+    "myBmwVisible": true,
+    "loginClientBound": true,
+    "telemetryLive": true
+  },
+  "sasTrace": "",
+  "sasSecretsSummary": "sas-app.p7b, wire-one-shot",
+  "oemPackages": [
+    "de.bmw.connected.mobile20.row"
+  ],
+  "server": {
+    "host": "REDACTED",
+    "port": "22",
+    "username": "REDACTED"
+  },
+  "events": [
+    {
+      "at": "2026-12-21T20:19:41.560Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_MYBMW"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:41.573Z",
+      "tag": "tunnel",
+      "message": "port_open",
+      "fields": {
+        "port": "4007",
+        "host": "127.0.0.1"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:41.573Z",
+      "tag": "state",
+      "message": "CONNECTED",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:41.573Z",
+      "tag": "login",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:41.574Z",
+      "tag": "sas",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:42.158Z",
+      "tag": "sas",
+      "message": "strategy",
+      "fields": {
+        "id": "kit_merge_external_app_p7b"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:42.339Z",
+      "tag": "sas",
+      "message": "challenge",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:42.403Z",
+      "tag": "sas",
+      "message": "login_result",
+      "fields": {
+        "outcome": "accepted"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:42.403Z",
+      "tag": "sas",
+      "message": "oem_trace",
+      "fields": {
+        "line": "cert=kit_merge_external_app_p7b sha256=b512116d5a65f0fc 6774B oem=de.bmw.connected.mobile20.row appName=a4a_app_BMWTouchCommand_Connection_00.00.10 pkg=lab.idrive.basic sig=512B"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:42.403Z",
+      "tag": "sas",
+      "message": "done",
+      "fields": {
+        "ok": "true"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:42.805Z",
+      "tag": "sas",
+      "message": "reader_stopped",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:42.806Z",
+      "tag": "login",
+      "message": "accepted",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:42.806Z",
+      "tag": "state",
+      "message": "AUTHENTICATED",
+      "fields": {
+        "from": "CONNECTED"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:42.808Z",
+      "tag": "cds",
+      "message": "start",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:43.343Z",
+      "tag": "cds",
+      "message": "create_sent",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T20:19:43.343Z",
+      "tag": "cds",
+      "message": "handle",
+      "fields": {
+        "id": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:43.475Z",
+      "tag": "cds",
+      "message": "first_event",
+      "fields": {
+        "property": "engine.RPMSpeed"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:43.562Z",
+      "tag": "cds",
+      "message": "gear_code",
+      "fields": {
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:43.996Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "15365",
+        "perS": "-"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.155Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "pdcStatus",
+        "code": "2"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.345Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.driver",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.346Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.passenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.346Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.driverRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.346Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "door.passengerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.441Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "trunk",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.505Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedDriver",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.511Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedPassenger",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.568Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedRearLeft",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.701Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "seat.seatOccupiedRearRight",
+        "code": "4"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.787Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.driverFront",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.788Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.passengerFront",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.788Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.driverRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.788Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.passengerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.788Z",
+      "tag": "cds",
+      "message": "vehicle_code",
+      "fields": {
+        "field": "belt.centerRear",
+        "code": "0"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:44.905Z",
+      "tag": "cds",
+      "message": "subscribed",
+      "fields": {
+        "count": "22"
+      }
+    },
+    {
+      "at": "2026-12-21T20:19:54.316Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "18329",
+        "perS": "260.35504"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:05.325Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "22609",
+        "perS": "416.5844"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:16.334Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "25644",
+        "perS": "236.94391"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:27.356Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "28301",
+        "perS": "229.22636"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:38.314Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "30921",
+        "perS": "230.3207"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:39.941Z",
+      "tag": "am",
+      "message": "create",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:40.027Z",
+      "tag": "am",
+      "message": "handle",
+      "fields": {
+        "id": "1"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:40.173Z",
+      "tag": "am",
+      "message": "registered",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:49.304Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "33495",
+        "perS": "211.57684"
+      }
+    },
+    {
+      "at": "2026-12-21T20:20:59.319Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "35850",
+        "perS": "225.96153"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:10.286Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "38430",
+        "perS": "230.69307"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:21.308Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "40998",
+        "perS": "224.25409"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:32.269Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "43548",
+        "perS": "231.30608"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:36.080Z",
+      "tag": "am",
+      "message": "app_event",
+      "fields": {
+        "app": "lab.idrive.basic"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:42.360Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "45896",
+        "perS": "233.87097"
+      }
+    },
+    {
+      "at": "2026-12-21T20:21:52.364Z",
+      "tag": "cds",
+      "message": "consumption_sample",
+      "fields": {
+        "raw": "48220",
+        "perS": "231.2253"
+      }
+    }
+  ]
+}

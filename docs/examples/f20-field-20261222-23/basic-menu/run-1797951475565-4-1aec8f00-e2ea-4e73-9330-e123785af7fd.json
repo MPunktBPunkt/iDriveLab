@@ -1,0 +1,219 @@
+{
+    "runs": [
+        {
+            "number": 4,
+            "startedAtMs": 1797951447329,
+            "version": "0.2.6.4",
+            "launch": "NORMAL",
+            "profile": "am-custom-icon",
+            "category": "Multimedia",
+            "iconSha256": "ac4c432a597c5b5a3be95ffab5d7415c66f6821f6d8855810d7b16bcec268f89",
+            "resourceSha256": {},
+            "amPhase": "REGISTERED",
+            "amHandle": 1,
+            "rhmiPhase": "OFF",
+            "presses": 1,
+            "steps": [
+                {
+                    "atMs": 1797951447407,
+                    "operation": "am_create",
+                    "outcome": "OK",
+                    "elapsedMs": 53,
+                    "sendOnly": false
+                },
+                {
+                    "atMs": 1797951447446,
+                    "operation": "am_addAppEventHandler",
+                    "outcome": "OK",
+                    "elapsedMs": 38,
+                    "sendOnly": false
+                },
+                {
+                    "atMs": 1797951447536,
+                    "operation": "am_registerApp",
+                    "outcome": "OK",
+                    "elapsedMs": 79,
+                    "sendOnly": false
+                }
+            ],
+            "events": [
+                "am_create",
+                "am_addAppEventHandler",
+                "am_registerApp",
+                "am_onAppEvent"
+            ],
+            "errors": [],
+            "observations": {
+                "ENTRY_VISIBLE": true,
+                "ICON_VISIBLE": true,
+                "SPINNER": true,
+                "VIEW_OPENED": false,
+                "CONTROLS_WORK": false
+            },
+            "comment": "icon ist sichtbar",
+            "timeline": [
+                {
+                    "atMs": 1797951447329,
+                    "direction": "LOCAL",
+                    "operation": "SESSION_START",
+                    "fields": {},
+                    "sequence": 1,
+                    "offsetMs": 0
+                },
+                {
+                    "atMs": 1797951447329,
+                    "direction": "LOCAL",
+                    "operation": "CONNECTION",
+                    "fields": {
+                        "state": "AUTHENTICATED"
+                    },
+                    "sequence": 2,
+                    "offsetMs": 0
+                },
+                {
+                    "atMs": 1797951447354,
+                    "direction": "TX",
+                    "operation": "am_create",
+                    "fields": {},
+                    "requestId": 46,
+                    "sequence": 3,
+                    "offsetMs": 24
+                },
+                {
+                    "atMs": 1797951447376,
+                    "direction": "RX",
+                    "operation": "_result_am_create",
+                    "fields": {
+                        "typeHash": "0xd46993ca",
+                        "bodyLength": "34",
+                        "resultKind": "INT",
+                        "result": "1"
+                    },
+                    "requestId": 46,
+                    "messageId": 1797951107660233,
+                    "inReplyTo": 46,
+                    "correlation": "BY_ID",
+                    "elapsedMs": 22,
+                    "sequence": 4,
+                    "offsetMs": 46
+                },
+                {
+                    "atMs": 1797951447407,
+                    "direction": "LOCAL",
+                    "operation": "am_create",
+                    "fields": {
+                        "outcome": "OK"
+                    },
+                    "requestId": 46,
+                    "elapsedMs": 53,
+                    "sequence": 5,
+                    "offsetMs": 77
+                },
+                {
+                    "atMs": 1797951447407,
+                    "direction": "TX",
+                    "operation": "am_addAppEventHandler",
+                    "fields": {
+                        "handle": "1"
+                    },
+                    "requestId": 47,
+                    "sequence": 6,
+                    "offsetMs": 78
+                },
+                {
+                    "atMs": 1797951447445,
+                    "direction": "RX",
+                    "operation": "_result_am_addAppEventHandler",
+                    "fields": {
+                        "typeHash": "0xec3a5a1e",
+                        "bodyLength": "28",
+                        "resultKind": "MISSING"
+                    },
+                    "requestId": 47,
+                    "messageId": 1797951107660234,
+                    "inReplyTo": 47,
+                    "correlation": "BY_ID",
+                    "elapsedMs": 37,
+                    "sequence": 7,
+                    "offsetMs": 115
+                },
+                {
+                    "atMs": 1797951447446,
+                    "direction": "LOCAL",
+                    "operation": "am_addAppEventHandler",
+                    "fields": {
+                        "outcome": "OK"
+                    },
+                    "requestId": 47,
+                    "elapsedMs": 38,
+                    "sequence": 8,
+                    "offsetMs": 116
+                },
+                {
+                    "atMs": 1797951447456,
+                    "direction": "TX",
+                    "operation": "am_registerApp",
+                    "fields": {
+                        "handle": "1"
+                    },
+                    "requestId": 48,
+                    "sequence": 9,
+                    "offsetMs": 127
+                },
+                {
+                    "atMs": 1797951447533,
+                    "direction": "RX",
+                    "operation": "_result_am_registerApp",
+                    "fields": {
+                        "typeHash": "0xe52b6070",
+                        "bodyLength": "28",
+                        "resultKind": "MISSING"
+                    },
+                    "requestId": 48,
+                    "messageId": 1797951107660237,
+                    "inReplyTo": 48,
+                    "correlation": "BY_ID",
+                    "elapsedMs": 77,
+                    "sequence": 10,
+                    "offsetMs": 204
+                },
+                {
+                    "atMs": 1797951447536,
+                    "direction": "LOCAL",
+                    "operation": "am_registerApp",
+                    "fields": {
+                        "outcome": "OK"
+                    },
+                    "requestId": 48,
+                    "elapsedMs": 79,
+                    "sequence": 11,
+                    "offsetMs": 206
+                },
+                {
+                    "atMs": 1797951452137,
+                    "direction": "RX",
+                    "operation": "am_onAppEvent",
+                    "fields": {
+                        "typeHash": "0x40157b49",
+                        "bodyLength": "96",
+                        "handle": "1"
+                    },
+                    "messageId": 1797951107660276,
+                    "sequence": 12,
+                    "offsetMs": 4807
+                }
+            ],
+            "droppedEvents": 0,
+            "analysis": {
+                "lastStep": "am_registerApp",
+                "missingReplies": [],
+                "pendingReplies": [],
+                "unconfirmedWrites": {},
+                "unknownMessages": 0,
+                "decoderFaults": 0
+            }
+        }
+    ],
+    "schema": "idrive.basic.field-runs.v1",
+    "exportedAtMs": 1797951475565
+}

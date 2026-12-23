@@ -1,0 +1,120 @@
+{
+  "schema": "idrive-basic-connection-status",
+  "version": 1,
+  "capturedAt": "2026-12-21T12:31:07.048943Z",
+  "capturedAtLocal": "2026-12-21T13:31:07.048943+01:00[Europe/Berlin]",
+  "timeZoneId": "Europe/Berlin",
+  "app": {
+    "versionName": "0.1.40",
+    "versionCode": 41,
+    "manufacturer": "OnePlus",
+    "model": "CPH2581",
+    "sdkInt": 36
+  },
+  "connection": {
+    "phase": "WAITING_CAR",
+    "myBmwVisible": true,
+    "loginClientBound": true,
+    "telemetryLive": false
+  },
+  "sasTrace": "",
+  "sasSecretsSummary": "sas-app.p7b, wire-one-shot",
+  "oemPackages": [
+    "de.bmw.connected.mobile20.row"
+  ],
+  "server": {
+    "host": "REDACTED",
+    "port": "22",
+    "username": "REDACTED"
+  },
+  "events": [
+    {
+      "at": "2026-12-21T12:30:55.676Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_MYBMW"
+      }
+    },
+    {
+      "at": "2026-12-21T12:30:55.686Z",
+      "tag": "tunnel",
+      "message": "no_port",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T12:30:55.687Z",
+      "tag": "state",
+      "message": "WAITING_CAR",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-21T12:30:58.688Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_CAR"
+      }
+    },
+    {
+      "at": "2026-12-21T12:30:58.701Z",
+      "tag": "tunnel",
+      "message": "no_port",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T12:30:58.701Z",
+      "tag": "state",
+      "message": "WAITING_CAR",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-21T12:31:01.704Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_CAR"
+      }
+    },
+    {
+      "at": "2026-12-21T12:31:01.712Z",
+      "tag": "tunnel",
+      "message": "no_port",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T12:31:01.713Z",
+      "tag": "state",
+      "message": "WAITING_CAR",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    },
+    {
+      "at": "2026-12-21T12:31:04.714Z",
+      "tag": "state",
+      "message": "CONNECTING",
+      "fields": {
+        "from": "WAITING_CAR"
+      }
+    },
+    {
+      "at": "2026-12-21T12:31:04.726Z",
+      "tag": "tunnel",
+      "message": "no_port",
+      "fields": {}
+    },
+    {
+      "at": "2026-12-21T12:31:04.726Z",
+      "tag": "state",
+      "message": "WAITING_CAR",
+      "fields": {
+        "from": "CONNECTING"
+      }
+    }
+  ]
+}

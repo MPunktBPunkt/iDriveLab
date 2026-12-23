@@ -1,0 +1,1222 @@
+[
+  {
+    "ts": "2026-12-23T07:42:28Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "certBytes": 6774
+    },
+    "source": "carprober"
+  },
+  {
+    "ts": "2026-12-23T07:42:28Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 6774,
+          "sha256": "b512116d5a65f0fc"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:28Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "responseBytes": 512
+    },
+    "source": "carprober"
+  },
+  {
+    "ts": "2026-12-23T07:42:28Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "4f0c03d53ac09f88"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:29Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 6648,
+          "sha256": "1dcfe6eee8fa16a2"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:29Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "98955393a2fd1160"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 6648,
+          "sha256": "1dcfe6eee8fa16a2"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 6311,
+          "sha256": "40e7427087cb3af2"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 6843,
+          "sha256": "1cdc4a790204a0bd"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 8001,
+          "sha256": "b4364f34ebc4bf28"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 8797,
+          "sha256": "0b652515a092a90e"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:32Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "5c6e211c01d4c917"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "d3f8187d1c417307"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "ba467eaa97e92419"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "eb1434f77e6e9bdd"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "de0c35da6f8cb03f"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "rhmi_create",
+    "detail": {
+      "app": "me.hufman.androidautoidrive.music"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "DESCRIPTION",
+      "bytes": 92085,
+      "sha256": "8e1d0b21f6d7d554"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.assistant.com.google.android.googlequicksearchbox",
+      "name": "Google"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-23T07:42:33Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "TEXTDB",
+      "bytes": 393,
+      "sha256": "075b21ee7693ccf2"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-23T07:42:34Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.assistant.com.amazon.dee.app",
+      "name": "Amazon Alexa"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-23T07:42:34Z",
+    "direction": "TX",
+    "method": "rhmi_setResourceCached",
+    "detail": {
+      "resourceType": "IMAGEDB",
+      "bytes": 162483,
+      "sha256": "bb927bab7d37519c"
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-23T07:42:34Z",
+    "direction": "TX",
+    "method": "rhmi_initialize",
+    "detail": {
+      "handle": 24
+    },
+    "source": "music"
+  },
+  {
+    "ts": "2026-12-23T07:42:41Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "336",
+        {
+          "kind": "map",
+          "keys": ""
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:41Z",
+    "direction": "TX",
+    "method": "av_create",
+    "detail": {
+      "instanceId": 14,
+      "ident": "me.hufman.androidautoidrive.music",
+      "handle": 1
+    },
+    "source": "av"
+  },
+  {
+    "ts": "2026-12-23T07:42:41Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.com.audible.application",
+      "name": "Audible"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-23T07:42:41Z",
+    "direction": "TX",
+    "method": "am_registerApp",
+    "detail": {
+      "handle": 1,
+      "appId": "androidautoidrive.org.videolan.vlc",
+      "name": "VLC"
+    },
+    "source": "am"
+  },
+  {
+    "ts": "2026-12-23T07:42:42Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:42Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:44Z",
+    "direction": "TX",
+    "method": "sas_certificate",
+    "detail": {
+      "method": "sas_certificate",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 7079,
+          "sha256": "43ec8368c773deae"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:45Z",
+    "direction": "TX",
+    "method": "sas_login",
+    "detail": {
+      "method": "sas_login",
+      "args": [
+        {
+          "kind": "bytes",
+          "len": 512,
+          "sha256": "b94aa198b3975bb6"
+        }
+      ]
+    },
+    "source": "sas"
+  },
+  {
+    "ts": "2026-12-23T07:42:46Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "257",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:46Z",
+    "direction": "TX",
+    "method": "av_requestConnection",
+    "detail": {
+      "handle": 1,
+      "appPackage": "com.audible.application",
+      "appName": "Audible",
+      "type": "ENTERTAINMENT"
+    },
+    "source": "av"
+  },
+  {
+    "ts": "2026-12-23T07:42:46Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "238",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:47Z",
+    "direction": "RX",
+    "method": "av_connectionGranted",
+    "detail": {
+      "method": "av_connectionGranted",
+      "args": [
+        "1",
+        "AV_CONNECTION_TYPE_ENTERTAINMENT"
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:55Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "239",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:56Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "238",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:57Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "198",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:57Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:58Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:58Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:42:59Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:00Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:01Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:02Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "257",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:06Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "239",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:07Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "240",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:08Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "241",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:09Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "242",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:09Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "241",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:10Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "207",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:10Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:11Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:12Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:12Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:12Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:13Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:13Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:14Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "334",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:15Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "329",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:17Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "329",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:25Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "242",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:26Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "243",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:27Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "242",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:27Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "241",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:27Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "240",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:28Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "239",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:29Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "201",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:30Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "315",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:33Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "300",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:36Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "315",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:36Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "298",
+        {
+          "kind": "map",
+          "keys": "8"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:42Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "238",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:43Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "198",
+        {
+          "kind": "map",
+          "keys": "99"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:43Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:44Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:44Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "272",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  },
+  {
+    "ts": "2026-12-23T07:43:47Z",
+    "direction": "RX",
+    "method": "rhmi_onActionEvent",
+    "detail": {
+      "method": "rhmi_onActionEvent",
+      "args": [
+        "24",
+        "me.hufman.androidautoidrive.music",
+        "257",
+        {
+          "kind": "map",
+          "keys": "1"
+        }
+      ]
+    }
+  }
+]
