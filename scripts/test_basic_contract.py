@@ -10,21 +10,27 @@ SOURCE = ROOT / "app-basic/src"
 ANDROID = "{http://schemas.android.com/apk/res/android}"
 
 
-def strings(directory):
-    xml = ET.parse(SOURCE / "main/res" / directory / "strings.xml")
-    return {e.attrib["name"]: e.text for e in xml.findall("string")}
+def strings(directory, variant):
+    return {
+        e.attrib["name"]: e.text
+        for path in (SOURCE / variant / "res" / directory).glob("*.xml")
+        for e in ET.parse(path).findall("string")
+    }
 
 
 class BasicContractTest(unittest.TestCase):
     def test_translations_and_format_arguments(self):
-        default, english = strings("values"), strings("values-en")
-        self.assertEqual(default.keys() - {"app_name"}, english.keys())
-        for name, text in english.items():
-            self.assertEqual(sorted(re.findall(r"%\d+\$[sd]", default[name])),
-                             sorted(re.findall(r"%\d+\$[sd]", text)), name)
+        for variant in ("main", "debug", "release"):
+            default, english = strings("values", variant), strings("values-en", variant)
+            self.assertEqual(default.keys() - {"app_name"}, english.keys())
+            for name, text in english.items():
+                self.assertEqual(sorted(re.findall(r"%\d+\$[sd]", default[name])),
+                                 sorted(re.findall(r"%\d+\$[sd]", text)), name)
+        main = strings("values", "main")
         for source in SOURCE.rglob("*.kt"):
-            used = set(re.findall(r"\bR\.string\.(\w+)", source.read_text(encoding="utf-8")))
-            self.assertFalse(used - default.keys(), source.name)
+            variant = source.relative_to(SOURCE).parts[0].removeprefix("test").lower()
+            used = set(re.findall(r"(?<!android\.)\bR\.string\.(\w+)", source.read_text(encoding="utf-8")))
+            self.assertFalse(used - main.keys() - strings("values", variant).keys(), source.name)
 
     def test_manifest_and_resources(self):
         for resource in SOURCE.rglob("*.xml"):

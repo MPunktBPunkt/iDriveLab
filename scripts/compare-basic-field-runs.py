@@ -12,9 +12,10 @@ MODES = ("F20", "SIMULATOR")
 SETTINGS = ("version", "category", "iconSha256", "resourceSha256", "focusEventId", "stateId", "labelModelId")
 MISSING_RESPONSE = {"TIMEOUT", "CLOSED", "MISSING_REPLY"}
 NO_REPLY = MISSING_RESPONSE | {"NOT_SENT", "CANCELLED"}
+ABORT_REASONS = {"CANCELLED", "MANUAL_RECONNECT", "EOF", "READ_ERROR", "DECODER_ERROR", "ABORTED"}
 
 
-def distinct_runs(reports):
+def distinct_runs(reports, include_normal=False):
     snapshots = {}
     for report in reports:
         if report["schema"] != "idrive.basic.field-runs.v1":
@@ -23,8 +24,9 @@ def distinct_runs(reports):
         for run in report["runs"]:
             launch = run["launch"]
             if launch == "NORMAL":
-                continue  # Normal myBMW routing is not evidence of an F20 field launch.
-            if launch not in MODES:
+                if not include_normal:
+                    continue
+            elif launch not in MODES:
                 raise ValueError("unknown launch mode")
             key = (run["startedAtMs"], run["number"], run["profile"], launch)
             if key not in snapshots or exported > snapshots[key][0]:
@@ -35,7 +37,8 @@ def distinct_runs(reports):
 def latest_pairs(runs):
     pairs = {}
     for run in runs:  # distinct_runs returns oldest first, independent of export order.
-        pairs.setdefault(run["profile"], {})[run["launch"]] = run
+        if run["launch"] in MODES:
+            pairs.setdefault(run["profile"], {})[run["launch"]] = run
     return pairs
 
 
@@ -97,6 +100,49 @@ def compare_interactions(car, sim):
     return dict(status="SAME")
 
 
+def refresh_status(run):
+    """Only the client can attest to action ownership; never infer it from a raw RX or TX."""
+    if run["profile"] != "basic-vehicle":
+        return "NOT_APPLICABLE"
+    evidence = (run.get("analysis") or {}).get("interaction")
+    if not evidence or run.get("droppedEvents"):
+        return "UNAVAILABLE"
+    if (evidence.get("actionId") != 101 or evidence.get("focusSent") is not True
+            or not evidence.get("actionSequence") or evidence.get("handle") is None
+            or evidence["handle"] != run.get("rhmiHandle")):
+        return "NO_ACTION"
+    if evidence.get("ackRequestId") is None or evidence.get("ackSent") is not True:
+        return "ACK_OPEN"
+    reply = evidence.get("ackReply")
+    if reply is None:
+        return "SENT_ONLY"
+    return "REPLY_OK" if reply == "OK" else "REPLY_ERROR"
+
+
+def run_status(run):
+    """Distinguish terminal protocol failures from interrupted or still open trials."""
+    if run.get("endReason") in ABORT_REASONS or any(
+            step["outcome"] in ("CANCELLED", "CLOSED") for step in run["steps"]):
+        return "ABORTED"
+    analysis = run.get("analysis") or {}
+    # Legacy exports without lifecycle fields only support a phase-based verdict.
+    tracks_end = "endedAtMs" in run or "endReason" in run or run.get("analysis") is not None
+    open_session = (tracks_end or run.get("launchSource")) and run.get("endedAtMs") is None and not run.get("endReason")
+    if open_session or analysis.get("pendingReplies") or run.get("droppedEvents"):
+        return "INCOMPLETE"
+    am, rhmi = run.get("amPhase"), run.get("rhmiPhase")
+    if am == "FAILED" or (am == "REGISTERED" and rhmi == "FAILED"):
+        return "FAILED"
+    if am != "REGISTERED" or (run["resourceSha256"] and rhmi != "READY") or analysis.get("missingReplies"):
+        return "INCOMPLETE"
+    refresh = refresh_status(run)
+    if refresh in ("NO_ACTION", "ACK_OPEN", "SENT_ONLY"):
+        return "INCOMPLETE"
+    if refresh == "REPLY_ERROR":
+        return "FAILED"
+    return "COMPLETE"
+
+
 def compare(pair):
     result = {"comments": [pair.get(mode, {}).get("comment") for mode in MODES],
               "errors": [pair.get(mode, {}).get("errors") for mode in MODES]}
@@ -108,12 +154,6 @@ def compare(pair):
     if changed:
         return dict(result, status="DIFFERENT_INPUTS", changed=changed)
 
-    def complete(run):
-        return run["amPhase"] == "FAILED" or (
-            run["amPhase"] == "REGISTERED" and
-            (not run["resourceSha256"] or run["rhmiPhase"] in ("READY", "FAILED"))
-        )
-
     differences = {}
     for key in ("amPhase", "rhmiPhase", "failure"):
         if car.get(key) != sim.get(key):
@@ -123,7 +163,7 @@ def compare(pair):
     sequences = [bootstrap(run, all(result["amStepsRecorded"])) for run in (car, sim)]
     if sequences[0] != sequences[1]:
         differences["bootstrap"] = sequences
-    if not (complete(car) and complete(sim)):
+    if any(run_status(run) in ("INCOMPLETE", "ABORTED") for run in (car, sim)):
         result["status"] = "INCOMPLETE"
     else:
         result["status"] = "DIFFERENT_PROTOCOL" if differences else "SAME_PROTOCOL"
@@ -165,6 +205,9 @@ def step_stats(runs):
 
 def mode_stats(runs, observation_keys, patterns):
     stats = dict(count=len(runs), numbers=[r["number"] for r in runs], steps=step_stats(runs))
+    stats["runStatus"] = [run_status(run) for run in runs]  # Parallel to numbers, including repeated numbers.
+    stats["refreshStatus"] = [refresh_status(run) for run in runs]
+    stats["launchSource"] = [run.get("launchSource") for run in runs]
     stats["unconfirmedWrites"] = Counter()
     for run in runs:
         stats["unconfirmedWrites"].update((run.get("analysis") or {}).get("unconfirmedWrites", {}))
@@ -198,11 +241,11 @@ def mode_stats(runs, observation_keys, patterns):
     return stats
 
 
-def summarize_group(runs):
+def summarize_group(runs, modes=MODES):
     keys = sorted({key for run in runs for key in run["observations"]})
     group = {"inputs": {key: runs[0].get(key) for key in SETTINGS}}
     patterns = {}
-    for mode in MODES:
+    for mode in modes:
         group[mode] = mode_stats([r for r in runs if r["launch"] == mode], keys, patterns)
     group["interactionPatterns"] = {}
     for events, number in patterns.items():
@@ -213,26 +256,42 @@ def summarize_group(runs):
     return group
 
 
-def compare_reports(reports):
-    runs = distinct_runs(reports)
+def grouped_runs(runs):
     groups = defaultdict(lambda: defaultdict(list))
     for run in runs:
         # Resource hashes form a map; insertion order is not an input.
         key = json.dumps([run.get(k) for k in SETTINGS], sort_keys=True)
         groups[run["profile"]][key].append(run)
+    return groups
+
+
+def compare_reports(reports, include_normal=False):
+    runs = distinct_runs(reports, include_normal)
+    groups = grouped_runs(run for run in runs if run["launch"] in MODES)
     profiles = {}
     for name, pair in sorted(latest_pairs(runs).items()):
         profiles[name] = compare(pair)
         profiles[name]["groups"] = [summarize_group(group) for group in groups[name].values()]
-    return {"order": list(MODES), "profiles": profiles}
+    result = {"order": list(MODES), "profiles": profiles}
+    if include_normal:
+        # Independent inputs, observations and pattern IDs; no implied peer or parity.
+        normal = grouped_runs(run for run in runs if run["launch"] == "NORMAL")
+        result["normal"] = {
+            name: {"groups": [summarize_group(group, ("NORMAL",)) for group in inputs.values()]}
+            for name, inputs in sorted(normal.items())
+        }
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--include-normal", action="store_true",
+                        help="Summarize NORMAL launches separately under 'normal', never as F20 or simulator peers")
     parser.add_argument("reports", type=Path, nargs="+", help="Combined JSON exports from one or both devices")
     args = parser.parse_args()
     try:
-        result = compare_reports(json.loads(path.read_text(encoding="utf-8")) for path in args.reports)
+        reports = (json.loads(path.read_text(encoding="utf-8")) for path in args.reports)
+        result = compare_reports(reports, include_normal=args.include_normal)
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
         parser.error(f"invalid field report: {error}")
     print(json.dumps(result, indent=2, ensure_ascii=False))

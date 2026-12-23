@@ -48,6 +48,79 @@ class BasicFieldComparisonTest(unittest.TestCase):
         self.assertEqual({"basic-minimal"}, set(pairs))
         self.assertEqual(["Gelber Kreis", None], tool["compare"](pairs["basic-minimal"])["comments"])
 
+    def test_normal_is_opt_in_and_never_creates_a_peer(self):
+        normal = dict(car, launch="NORMAL", comment="private", errors=[{"text": "private"}])
+        self.assertEqual({"order": ["F20", "SIMULATOR"], "profiles": {}},
+                         tool["compare_reports"]([report(normal)]))
+        result = tool["compare_reports"]([report(normal, sim)], include_normal=True)
+        self.assertEqual(tool["compare_reports"]([report(sim)])["profiles"], result["profiles"])
+        self.assertEqual(["SIMULATOR"], result["profiles"]["basic-minimal"]["available"])
+        group, = result["normal"]["basic-minimal"]["groups"]
+        self.assertEqual([1], group["NORMAL"]["numbers"])
+        self.assertNotIn("F20", group)
+        self.assertNotIn("SIMULATOR", group)
+        self.assertNotIn("private", json.dumps(result))
+
+    def test_normal_reexports_groups_and_patterns_are_isolated(self):
+        normal = dict(car, launch="NORMAL", timeline=[event("am_registerApp")])
+        revised = dict(normal, observations={"SPINNER": False}, endReason="READ_ERROR")
+        other = dict(normal, stateId=3, number=3)
+        reports = [report(revised, exported=300), report(car, sim, normal, other, exported=200)]
+        result = tool["compare_reports"](iter(reports), include_normal=True)
+        self.assertEqual(tool["compare_reports"]([report(car, sim)])["profiles"], result["profiles"])
+        first, second = result["normal"]["basic-minimal"]["groups"]
+        self.assertEqual([1], first["NORMAL"]["numbers"])
+        self.assertEqual(["ABORTED"], first["NORMAL"]["runStatus"])
+        self.assertEqual(1, first["NORMAL"]["observations"]["SPINNER"]["false"])
+        self.assertEqual({"1": 1}, first["NORMAL"]["interactionPatterns"])
+        self.assertEqual([3], second["NORMAL"]["numbers"])
+        self.assertEqual(3, second["inputs"]["stateId"])
+
+    def test_status_per_attempt_distinguishes_failures_from_partial_and_cancelled_trials(self):
+        runs = [
+            car, dict(car, number=2, rhmiPhase="FAILED", endReason="MENU_ENDED"),
+            dict(car, number=3, rhmiPhase="BOOTSTRAPPING"),
+            dict(car, number=4, amPhase="REGISTERING", endReason="MANUAL_RECONNECT"),
+            dict(car, number=5, analysis={"pendingReplies": ["am_create"]}, endedAtMs=400),
+            dict(car, number=6, analysis={"missingReplies": ["am_create"]}, endReason="LOCAL_CLOSE"),
+            dict(car, number=7, analysis={"pendingReplies": []}, endedAtMs=400),
+        ]
+        group, = self.profile(report(*runs))["groups"]
+        self.assertEqual(["COMPLETE", "FAILED", "INCOMPLETE", "ABORTED", "INCOMPLETE", "INCOMPLETE", "COMPLETE"],
+                         group["F20"]["runStatus"])
+        self.assertEqual("COMPLETE", tool["run_status"](dict(car, resourceSha256={}, rhmiPhase="OFF")))
+
+    def test_ready_does_not_hide_interrupted_or_open_exports(self):
+        for reason in ("MANUAL_RECONNECT", "CANCELLED", "EOF", "READ_ERROR", "DECODER_ERROR"):
+            with self.subTest(reason=reason):
+                aborted = dict(car, endReason=reason)
+                self.assertEqual("INCOMPLETE", self.compare(aborted, sim)["status"])
+                self.assertEqual("ABORTED", tool["run_status"](aborted))
+        for outcome in ("CLOSED", "CANCELLED"):
+            self.assertEqual("ABORTED", tool["run_status"](dict(car, steps=[dict(car["steps"][0], outcome=outcome)])))
+        for run in (dict(car, endedAtMs=None), dict(car, analysis={"pendingReplies": []}),
+                    dict(car, endReason="MENU_ENDED", droppedEvents=1)):
+            self.assertEqual("INCOMPLETE", self.compare(run, sim)["status"])
+
+    def test_vehicle_refresh_needs_client_correlation_and_separate_hu_reply(self):
+        vehicle = dict(car, profile="basic-vehicle", launchSource="PHONE", rhmiHandle=21, endReason="MENU_ENDED")
+        ack = dict(focusSent=True, handle=21, actionSequence=8, actionId=101, ackRequestId=9, ackSent=True)
+        cases = [
+            (None, "UNAVAILABLE"),
+            (dict(ack, handle=22), "NO_ACTION"),
+            (dict(ack, actionId=100), "NO_ACTION"),
+            (dict(ack, ackSent=False, ackReply="OK"), "ACK_OPEN"),
+            (ack, "SENT_ONLY"),
+            (dict(ack, ackReply="HU_EXCEPTION"), "REPLY_ERROR"),
+            (dict(ack, ackReply="OK"), "REPLY_OK"),
+        ]
+        runs = [dict(vehicle, number=i, analysis={"interaction": item}) for i, (item, _) in enumerate(cases)]
+        group, = tool["compare_reports"]([report(*runs)])["profiles"]["basic-vehicle"]["groups"]
+        self.assertEqual([status for _, status in cases], group["F20"]["refreshStatus"])
+        self.assertEqual(["COMPLETE"] + ["INCOMPLETE"] * 4 + ["FAILED", "COMPLETE"], group["F20"]["runStatus"])
+        self.assertEqual(["PHONE"] * len(cases), group["F20"]["launchSource"])
+        self.assertEqual({}, group["F20"]["observations"])
+
     def test_bootstrap_divergence_keeps_resource_and_outcome(self):
         rejected = dict(car, rhmiPhase="FAILED", failure="setResource failed.",
                         steps=[dict(car["steps"][0], outcome="MISS"),

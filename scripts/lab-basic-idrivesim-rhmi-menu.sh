@@ -42,11 +42,13 @@ fi
 mkdir -p "$OUT" "$UI_DIR"
 exec > >(tee "$LOG") 2>&1
 
-"$ROOT/../idrivesim/scripts/adb-tunnel-reverse.sh" 2>/dev/null || {
-  for p in 4004 4005 4006 4007 4008; do
-    adb_cmd reverse "tcp:$p" "tcp:$p"
-  done
-}
+if [[ "$PROFILE" == basic-minimal ]]; then
+  "$ROOT/../idrivesim/scripts/adb-tunnel-reverse.sh" 2>/dev/null || {
+    for p in 4004 4005 4006 4007 4008; do
+      adb_cmd reverse "tcp:$p" "tcp:$p"
+    done
+  }
+fi
 
 if [[ -f "$APK" ]]; then
   adb_cmd install -r "$APK"
@@ -139,6 +141,10 @@ PY
     echo "tap Menüeintrag anmelden @ $x,$y"
     return 0
   fi
+  if [[ "$PROFILE" == basic-vehicle ]]; then
+    echo "OPEN: registration button not visible" >&2
+    exit 2
+  fi
   adb_cmd shell input tap 540 1163
   echo "tap Menüeintrag anmelden @ 540,1163 (fallback)"
 }
@@ -146,7 +152,12 @@ PY
 unlock_phone
 adb_cmd shell am force-stop "$PACKAGE"
 adb_cmd logcat -c
-adb_cmd shell am start -n "$ACTIVITY"
+if [[ "$PROFILE" == basic-vehicle ]]; then
+  # Explicit simulator-only process, isolated port and no stale reference selection.
+  python3 "$ROOT/scripts/lab-basic-multimedia.py" --without-reference --serial "$SERIAL"
+else
+  adb_cmd shell am start -n "$ACTIVITY"
+fi
 
 echo "Waiting up to ${AUTH_WAIT_SEC}s for AUTHENTICATED…"
 deadline=$((SECONDS + AUTH_WAIT_SEC))
@@ -168,6 +179,10 @@ ui_dump drawer
 tap_text "$UI_DIR/drawer.xml" "Menü" || adb_cmd shell input tap 220 696
 sleep 1.2
 ui_dump menu
+if [[ "$PROFILE" == basic-vehicle ]] && ! grep -q 'Nur iDriveSim' "$UI_DIR/menu.xml"; then
+  echo "OPEN: simulator-only launch not confirmed" >&2
+  exit 2
+fi
 tap_contains "$UI_DIR/menu.xml" "AM nur" ||
   tap_contains "$UI_DIR/menu.xml" "Basic minimal" ||
   tap_contains "$UI_DIR/menu.xml" "Basic · Fahrzeugdaten" ||
@@ -187,6 +202,9 @@ adb_cmd logcat -d | grep ConnectionDiag | grep -E 'rhmi/|am/' | tail -40 || true
 diag=$(adb_cmd logcat -d -s ConnectionDiag)
 if [[ "$diag" == *"rhmi/bootstrap"*"profile=$PROFILE,"*"rhmi/ready"* ]]; then
   echo "PASS: rhmi/ready (Sim lab profile accepted $PROFILE)"
+  if [[ "$PROFILE" == basic-vehicle ]]; then
+    echo "E13 OPEN: verify action 101 and return path with lab-basic-idrivesim-accept-vehicle.py --help"
+  fi
   echo "log=$LOG ui=$UI_DIR"
   exit 0
 fi
