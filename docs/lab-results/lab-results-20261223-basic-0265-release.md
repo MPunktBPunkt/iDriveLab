@@ -1,5 +1,9 @@
 # iDrive Basic 0.2.6.5 (53) — Freigabeentscheidung & Dist
 
+**Hinweis:** Nachfolger auf `main` u. a. **0.2.6.6** (`EXPORT_SNAPSHOT`), **0.2.6.7**
+(Multimedia-Referenz-[Demo-Shell](../basic/DEVELOPER-MENU-RHMI.md#multimedia-shell-0267)) —
+siehe [CHANGELOG](../basic/CHANGELOG.md).
+
 **Leitmotiv:** Eine Ansicht, eine Bedienaktion.  
 **Dist (Research-Host):** `~/idrive-lab/dist/iDriveBasic-debug.apk` — **0.2.6.5 (53)**, ~19,1 MiB.  
 **Telefon:** iDriveLab **Host → iDrive Basic holen** (SFTP).
