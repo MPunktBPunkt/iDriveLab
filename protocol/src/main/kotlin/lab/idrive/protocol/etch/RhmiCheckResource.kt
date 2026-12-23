@@ -16,8 +16,11 @@ enum class RhmiResourceCacheFlag {
 fun parseRhmiResourceCacheFlag(semantic: Map<String, String>): RhmiResourceCacheFlag {
     semantic["exceptionText"]?.takeIf { it.isNotBlank() }?.let { return RhmiResourceCacheFlag.ERROR }
     when (semantic["resultKind"]) {
-        "MALFORMED" -> return RhmiResourceCacheFlag.MALFORMED
-        "MISSING" -> return RhmiResourceCacheFlag.UNKNOWN
+        null -> Unit
+        "MISSING" -> return if ("result" in semantic) RhmiResourceCacheFlag.MALFORMED else RhmiResourceCacheFlag.UNKNOWN
+        "INT" -> if (semantic["result"]?.toLongOrNull() == null) return RhmiResourceCacheFlag.MALFORMED
+        "BOOL" -> if (semantic["result"]?.toBooleanStrictOrNull() == null) return RhmiResourceCacheFlag.MALFORMED
+        else -> return RhmiResourceCacheFlag.MALFORMED
     }
     val raw = semantic["result"]?.trim().orEmpty()
     if (raw.isEmpty()) return RhmiResourceCacheFlag.UNKNOWN

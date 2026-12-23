@@ -2,6 +2,29 @@ package lab.idrive.protocol.etch
 
 import java.security.MessageDigest
 
+enum class MenuReplyOutcome { OK, HU_EXCEPTION, NO_HANDLE, ERROR, UNKNOWN, MALFORMED }
+
+/** AM/RHMI create and acknowledgement replies. A cache flag has different semantics. */
+fun menuReplyOutcome(semantic: Map<String, String>, expectHandle: Boolean): MenuReplyOutcome {
+    if (!semantic["exceptionText"].isNullOrBlank()) return MenuReplyOutcome.HU_EXCEPTION
+    val kind = semantic["resultKind"]
+    val result = semantic["result"]
+    if (result == null && (kind == null || kind == "MISSING")) {
+        return if (expectHandle) MenuReplyOutcome.NO_HANDLE else MenuReplyOutcome.OK
+    }
+    if (expectHandle) {
+        if (kind != null && kind != "INT") return MenuReplyOutcome.MALFORMED
+        return if ((result?.toIntOrNull() ?: 0) > 0) MenuReplyOutcome.OK else MenuReplyOutcome.NO_HANDLE
+    }
+    return when (parseRhmiResourceCacheFlag(semantic)) {
+        RhmiResourceCacheFlag.CACHED -> MenuReplyOutcome.OK
+        RhmiResourceCacheFlag.MISS -> MenuReplyOutcome.ERROR
+        RhmiResourceCacheFlag.MALFORMED -> MenuReplyOutcome.MALFORMED
+        RhmiResourceCacheFlag.UNKNOWN -> MenuReplyOutcome.UNKNOWN
+        RhmiResourceCacheFlag.ERROR -> MenuReplyOutcome.HU_EXCEPTION
+    }
+}
+
 /**
  * Client-side `rhmi_setResourceCached` sequence: create → per-type check/set → initialize → handlers.
  */
@@ -60,17 +83,21 @@ class RhmiInstallation(
     }
 
     fun accept(eventName: String, semantic: Map<String, String>): ByteArray? {
-        if (failure != null) return null
+        if (pendingId == null || eventName != "_result_${operation.substringBefore('(')}") return null
+        if (phase == Phase.CHECK_RESOURCE) return onCheckResult(semantic)
+        val outcome = menuReplyOutcome(semantic, expectHandle = phase == Phase.CREATE)
+        if (outcome != MenuReplyOutcome.OK) {
+            fail(semantic["exceptionText"]?.takeIf { it.isNotBlank() } ?: "$operation: ${outcome.name}")
+            return null
+        }
         return when (phase) {
-            Phase.CREATE -> onCreateResult(eventName, semantic)
-            Phase.CHECK_RESOURCE -> onCheckResult(eventName, semantic)
-            Phase.SET_RESOURCE -> onSetResult(eventName, semantic)
-            Phase.INITIALIZE -> onInitializeResult(eventName, semantic)
-            Phase.ADD_HMI_HANDLER -> onHandlerResult(
-                eventName,
-                semantic,
-                "_result_rhmi_addHmiEventHandler",
-            ) {
+            Phase.CREATE -> {
+                handle = semantic.getValue("result").toInt()
+                startNextResource()
+            }
+            Phase.SET_RESOURCE -> finishResource()
+            Phase.INITIALIZE -> startHmiHandler()
+            Phase.ADD_HMI_HANDLER -> {
                 phase = Phase.ADD_ACTION_HANDLER
                 operation = "rhmi_addActionEventHandler"
                 outbound { id ->
@@ -82,30 +109,15 @@ class RhmiInstallation(
                     )
                 }
             }
-            Phase.ADD_ACTION_HANDLER -> onHandlerResult(
-                eventName,
-                semantic,
-                "_result_rhmi_addActionEventHandler",
-            ) {
+            Phase.ADD_ACTION_HANDLER -> {
                 phase = Phase.DONE
                 ready = true
                 pendingId = null
                 operation = "ready"
                 null
             }
-            Phase.DONE -> null
+            Phase.CHECK_RESOURCE, Phase.DONE -> null
         }
-    }
-
-    private fun onCreateResult(eventName: String, semantic: Map<String, String>): ByteArray? {
-        if (eventName != "_result_rhmi_create") return null
-        val h = semantic["result"]?.toIntOrNull()?.takeIf { it > 0 }
-            ?: run {
-                fail(semantic["exceptionText"] ?: "rhmi_create ohne Handle")
-                return null
-            }
-        handle = h
-        return startNextResource()
     }
 
     private fun startNextResource(): ByteArray? {
@@ -132,8 +144,7 @@ class RhmiInstallation(
         }
     }
 
-    private fun onCheckResult(eventName: String, semantic: Map<String, String>): ByteArray? {
-        if (eventName != "_result_rhmi_checkResource") return null
+    private fun onCheckResult(semantic: Map<String, String>): ByteArray? {
         val flag = parseRhmiResourceCacheFlag(semantic)
         lastCheckFlag = flag
         return when (flag) {
@@ -141,18 +152,14 @@ class RhmiInstallation(
                 fail(semantic["exceptionText"] ?: "rhmi_checkResource failed")
                 null
             }
-            RhmiResourceCacheFlag.CACHED -> {
-                currentType = null
-                currentBytes = null
-                startNextResource()
-            }
+            RhmiResourceCacheFlag.CACHED -> finishResource()
             RhmiResourceCacheFlag.MISS -> sendCurrentResource()
             RhmiResourceCacheFlag.UNKNOWN -> {
-                fail("rhmi_checkResource: unklares result=${semantic["result"]}")
+                fail("$operation: unklares result (UNKNOWN)")
                 null
             }
             RhmiResourceCacheFlag.MALFORMED -> {
-                fail("rhmi_checkResource: result nicht dekodierbar")
+                fail("$operation: MALFORMED")
                 null
             }
         }
@@ -168,9 +175,7 @@ class RhmiInstallation(
         }
     }
 
-    private fun onSetResult(eventName: String, semantic: Map<String, String>): ByteArray? {
-        if (eventName != "_result_rhmi_setResource") return null
-        semantic["exceptionText"]?.let { fail(it); return null }
+    private fun finishResource(): ByteArray? {
         currentType = null
         currentBytes = null
         return startNextResource()
@@ -184,9 +189,7 @@ class RhmiInstallation(
         }
     }
 
-    private fun onInitializeResult(eventName: String, semantic: Map<String, String>): ByteArray? {
-        if (eventName != "_result_rhmi_initialize") return null
-        semantic["exceptionText"]?.let { fail(it); return null }
+    private fun startHmiHandler(): ByteArray {
         phase = Phase.ADD_HMI_HANDLER
         operation = "rhmi_addHmiEventHandler"
         return outbound { id ->
@@ -197,17 +200,6 @@ class RhmiInstallation(
                 ident = meta.eventIdent,
             )
         }
-    }
-
-    private inline fun onHandlerResult(
-        eventName: String,
-        semantic: Map<String, String>,
-        expected: String,
-        next: () -> ByteArray?,
-    ): ByteArray? {
-        if (eventName != expected) return null
-        semantic["exceptionText"]?.let { fail(it); return null }
-        return next()
     }
 
     private inline fun outbound(block: (Long) -> ByteArray): ByteArray {

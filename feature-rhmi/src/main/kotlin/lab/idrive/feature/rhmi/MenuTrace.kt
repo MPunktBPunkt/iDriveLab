@@ -2,6 +2,7 @@ package lab.idrive.feature.rhmi
 
 import lab.idrive.domain.BasicFieldEvent
 import lab.idrive.protocol.etch.EtchResultKind
+import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.protocol.stream.messageId
@@ -12,11 +13,25 @@ internal class MenuTrace(
     private val emit: (BasicFieldEvent) -> Unit,
 ) {
     fun transmit(operation: String, id: Long, fields: Map<String, String> = emptyMap()) {
-        emit(BasicFieldEvent(clock(), "TX", operation, fields, requestId = id))
+        val safeFields = buildMap {
+            putIdentifiers(fields)
+            fields["success"]?.toBooleanStrictOrNull()?.let { put("success", it.toString()) }
+            RhmiResourceType.entries.firstOrNull { it.name == fields["resource"] }?.let { put("resource", it.name) }
+        }
+        emit(BasicFieldEvent(clock(), "TX", operation, safeFields, requestId = id))
     }
 
     fun outcome(id: Long, operation: String, outcome: String, elapsedMs: Long) {
         emit(BasicFieldEvent(clock(), "LOCAL", operation, mapOf("outcome" to outcome), requestId = id, elapsedMs = elapsedMs))
+    }
+
+    fun actionAccepted(handle: Int, actionId: Int) {
+        val fields = mapOf("handle" to handle.toString(), "actionId" to actionId.toString())
+        emit(BasicFieldEvent(clock(), "LOCAL", "ACTION_ACCEPTED", fields))
+    }
+
+    fun earlyPress() {
+        emit(BasicFieldEvent(clock(), "LOCAL", "EARLY_PRESS", emptyMap()))
     }
 
     fun receive(item: StreamItem) {
@@ -30,23 +45,32 @@ internal class MenuTrace(
             item.protocol["typeHash"]?.takeIf(TYPE_HASH::matches)?.let { put("typeHash", it) }
             item.protocol["bodyLength"]?.toIntOrNull()?.let { put("bodyLength", it.toString()) }
             if (operation == "UNKNOWN" || operation == "DECODER_FAULT") return@buildMap
-            for (key in NUMERIC_FIELDS) {
-                item.semantic[key]?.toIntOrNull()?.let { put(key, it.toString()) }
-            }
+            putIdentifiers(item.semantic)
             if (operation.startsWith("_result_")) {
-                val kind = item.semantic["resultKind"]
-                put("resultKind", EtchResultKind.entries.firstOrNull { it.name == kind }?.name ?: "MISSING")
                 val value = item.semantic["result"]
-                if (kind != "STRING" && kind != "BYTES" && value != null &&
-                    (value.toLongOrNull() != null || value.toBooleanStrictOrNull() != null)
-                ) {
-                    put("result", value)
+                val kind = when (val declared = item.semantic["resultKind"]) {
+                    null -> when {
+                        value == null -> "MISSING"
+                        value.toLongOrNull() != null -> "INT"
+                        value.toBooleanStrictOrNull() != null -> "BOOL"
+                        else -> "MALFORMED"
+                    }
+                    "MISSING" -> if (value == null) "MISSING" else "MALFORMED"
+                    else -> EtchResultKind.entries.firstOrNull { it.name == declared }?.name ?: "MALFORMED"
                 }
+                put("resultKind", kind)
+                if (kind == "INT") value?.toLongOrNull()?.let { put("result", it.toString()) }
+                if (kind == "BOOL") value?.toBooleanStrictOrNull()?.let { put("result", it.toString()) }
             }
-            // Same bounded diagnostic field as the existing HU error list, not logDetail().
-            item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }?.let { put("exceptionText", it.take(160)) }
+            if (!item.semantic["exceptionText"].isNullOrBlank()) put("exceptionText", "HU_EXCEPTION")
         }
         emit(BasicFieldEvent(clock(), "RX", operation, fields, messageId = item.messageId, inReplyTo = item.inReplyTo))
+    }
+
+    private fun MutableMap<String, String>.putIdentifiers(fields: Map<String, String>) {
+        for (key in NUMERIC_FIELDS) {
+            fields[key]?.toIntOrNull()?.let { put(key, it.toString()) }
+        }
     }
 
     private companion object {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import lab.idrive.domain.BasicFieldEvent
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.RhmiCalls
@@ -34,6 +35,7 @@ class AmMenuClientTest {
         val events = run(session) {
             session.calls.first { it == 3 }
             session.emit("am_onAppEvent", mapOf("amAppId" to "lab.idrive.console", "ident" to "lab.idrive.console.am"))
+            session.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId, "ident" to AmAppSpec.LAB.eventIdent))
             session.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId, "amEventDetail" to "tap"))
             session.emit("cds_onPropertyChangedEvent", mapOf("propertyName" to "driving.gear"))
         }
@@ -87,6 +89,61 @@ class AmMenuClientTest {
         val state = events.dropLast(1).fold(HuMenuState()) { acc, event -> acc.withEvent(event) }
         assertEquals(MenuPhase.FAILED, state.phase)
         assertEquals(listOf("Could not register app."), state.errors.map { it.text })
+    }
+
+    @Test
+    fun `malformed AM handler does not register the app`() = runBlocking {
+        val session = FakeSession(
+            mapOf(
+                "_result_am_create" to mapOf("result" to "1"),
+                "_result_am_addAppEventHandler" to mapOf("resultKind" to "MALFORMED"),
+            ),
+        )
+        val events = run(session) { session.calls.first { it == 2 } }
+        assertEquals(HuMenuEvent.Failed(0, MenuStep.HANDLER, "malformed"), events.filterIsInstance<HuMenuEvent.Failed>().single())
+        assertEquals(2, session.frames.size)
+    }
+
+    @Test
+    fun `malformed upload and correlated service exception stop with consistent outcomes`() = runBlocking {
+        for (outcome in listOf("MALFORMED", "HU_EXCEPTION")) {
+            val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+            val trace = mutableListOf<BasicFieldEvent>()
+            val client = AmMenuClient(
+                session, rhmiDescription = byteArrayOf(1), onTrace = { trace += it },
+                clock = { 0 }, monotonicMs = { 0 },
+            )
+            val events = withTimeout(5_000) {
+                val failed = CompletableDeferred<Unit>()
+                val result = async {
+                    client.register().onEach { if (it is HuMenuEvent.RhmiFailed) failed.complete(Unit) }.toList()
+                }
+                session.awaitFrames(4)
+                session.emit("_result_rhmi_create", mapOf("result" to "21"))
+                session.awaitFrames(5)
+                session.emit("_result_rhmi_checkResource", mapOf("result" to "0"))
+                session.awaitFrames(6)
+                session.emit("_result_rhmi_setResource", emptyMap(), inReplyTo = null, messageId = 6)
+                session.emit("_result_rhmi_setResource", emptyMap(), inReplyTo = 5)
+                if (outcome == "MALFORMED") {
+                    session.emit("_result_rhmi_setResource", mapOf("resultKind" to "MALFORMED"))
+                } else {
+                    session.emit("ServiceException", mapOf("exceptionText" to "private-text"), inReplyTo = 6)
+                }
+                failed.await()
+                session.close()
+                result.await()
+            }
+            val state = events.dropLast(1).fold(HuMenuState(), HuMenuState::withEvent)
+            assertEquals(6, session.frames.size)
+            assertEquals(RhmiExperimentPhase.FAILED, state.rhmiPhase)
+            assertEquals(outcome, state.measurements.last().outcome)
+            assertEquals(outcome, state.lastSetResourceOutcome)
+            assertEquals(outcome, events.filterIsInstance<HuMenuEvent.RhmiSetResult>().single().outcome)
+            assertTrue(trace.none { "private-text" in it.toString() })
+            val local = BasicFieldEvent(0, "LOCAL", "rhmi_setResource", mapOf("outcome" to outcome), requestId = 6, elapsedMs = 0)
+            assertEquals(1, trace.count { it == local })
+        }
     }
 
     @Test
@@ -167,6 +224,9 @@ class AmMenuClientTest {
             }
             reply("create", 1, "21")
             reply("checkResource", 2, "true")
+            session.awaitFrames(count)
+            session.emit("_result_rhmi_checkResource", mapOf("result" to "true"), inReplyTo = 5L)
+            session.emit("_result_rhmi_checkResource", mapOf("result" to "true"), inReplyTo = null, messageId = 6L)
             reply("checkResource", 3, "false")
             reply("setResource", 4)
             reply("checkResource", 5, "true")
@@ -297,10 +357,14 @@ class AmMenuClientTest {
     fun `cached live menu sends latest snapshot deltas and scoped refresh ack then stops on close`() = runBlocking {
         val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
         val models = MutableStateFlow(mapOf(41 to "old", 42 to "zero"))
+        val trace = mutableListOf<BasicFieldEvent>()
         val client = AmMenuClient(
             session,
             rhmiDescription = byteArrayOf(1),
             liveModels = RhmiLiveModels(101, models),
+            clock = { 0 },
+            monotonicMs = { 0 },
+            onTrace = { trace += it },
         )
         val encoding = LinkEncoding.TCP_ETCH
         val press = mapOf("amAppId" to AmAppSpec.BASIC.appId)
@@ -318,7 +382,9 @@ class AmMenuClientTest {
             session.emit("_result_rhmi_addHmiEventHandler", emptyMap())
             session.awaitFrames(8)
             session.emit("_result_rhmi_addActionEventHandler", emptyMap())
+            session.emit("rhmi_onActionEvent", refresh)
             session.idle()
+            assertEquals(8, session.frames.size)
             assertEquals(0, models.subscriptionCount.value)
             models.value = models.value + (41 to "start")
             session.emit("am_onAppEvent", press)
@@ -334,17 +400,30 @@ class AmMenuClientTest {
             session.emit("rhmi_onActionEvent", refresh + ("ident" to RhmiMeta.LAB.eventIdent))
             session.emit("rhmi_onActionEvent", refresh + ("actionId" to "999"))
             session.emit("rhmi_onActionEvent", refresh)
-            session.awaitFrames(17)
-            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(14, 21, 999, false, encoding), session.frames[13])
-            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(15, 21, 101, true, encoding), session.frames[14])
-            assertArrayEquals(RhmiCalls.rhmiSetDataString(16, 21, 41, "latest", encoding), session.frames[15])
-            assertArrayEquals(RhmiCalls.rhmiSetDataString(17, 21, 42, "zero", encoding), session.frames[16])
+            session.awaitFrames(16)
+            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(14, 21, 101, true, encoding), session.frames[13])
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(15, 21, 41, "latest", encoding), session.frames[14])
+            assertArrayEquals(RhmiCalls.rhmiSetDataString(16, 21, 42, "zero", encoding), session.frames[15])
+            session.emit("_result_rhmi_ackActionEvent", emptyMap(), inReplyTo = 14L, messageId = 88L)
             session.emit("am_onAppEvent", press)
-            session.awaitFrames(21)
+            session.awaitFrames(20)
             assertEquals(1, models.subscriptionCount.value)
             session.close()
             val events = result.await()
             assertTrue(events.last() is HuMenuEvent.Closed)
+            assertEquals(listOf(true, false, false), events.filterIsInstance<HuMenuEvent.Pressed>().map { it.early })
+            assertEquals(1, trace.count { it == BasicFieldEvent(0, "LOCAL", "EARLY_PRESS", emptyMap()) })
+            val accepted = BasicFieldEvent(0, "LOCAL", "ACTION_ACCEPTED", refresh)
+            val tx = BasicFieldEvent(0, "TX", "rhmi_ackActionEvent", refresh + ("success" to "true"), requestId = 14)
+            val sent = BasicFieldEvent(0, "LOCAL", "rhmi_ackActionEvent", mapOf("outcome" to "SENT"), requestId = 14, elapsedMs = 0)
+            val rx = BasicFieldEvent(
+                0, "RX", "_result_rhmi_ackActionEvent", mapOf("resultKind" to "MISSING"), messageId = 88, inReplyTo = 14,
+            )
+            val ackTrace = trace.filter {
+                it.operation in setOf("ACTION_ACCEPTED", "rhmi_ackActionEvent", "_result_rhmi_ackActionEvent")
+            }
+            assertEquals(listOf(accepted, tx, sent, rx), ackTrace)
+            assertTrue(trace.none { "latest" in it.toString() })
             val dataWrites = events.filterIsInstance<HuMenuEvent.RhmiMeasurement>()
                 .filter { it.operation == "rhmi_setData" }
             assertEquals(9, dataWrites.size) // Two static labels and seven live model writes.
@@ -405,7 +484,10 @@ class AmMenuClientTest {
                 assertTrue(events.single() is HuMenuEvent.Failed)
                 assertTrue(link.frames.isEmpty())
             }
-            val result = async { AmMenuClient(sim, menuProfile = profile).register().toList() }
+            val trace = mutableListOf<BasicFieldEvent>()
+            val result = async {
+                AmMenuClient(sim, menuProfile = profile, onTrace = { trace += it }).register().toList()
+            }
             sim.awaitFrames(4)
             assertTrue(String(sim.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))
             sim.emit("_result_rhmi_create", mapOf("result" to "21"))
@@ -428,11 +510,13 @@ class AmMenuClientTest {
             sim.emit("am_onAppEvent", mapOf("amAppId" to AmAppSpec.BASIC.appId))
             sim.awaitFrames(count)
             sim.emit("rhmi_onActionEvent", mapOf("handle" to "21", "actionId" to "100"))
-            sim.awaitFrames(count + 1)
+            sim.emit("rhmi_onActionEvent", mapOf("handle" to "21", "actionId" to "101"))
+            sim.idle()
             assertArrayEquals(RhmiCalls.rhmiTriggerEvent(count.toLong(), 21, 9, 72, LinkEncoding.TCP_ETCH), sim.frames[count - 1])
-            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(count + 1L, 21, 100, false, LinkEncoding.TCP_ETCH), sim.frames[count])
+            assertEquals(count, sim.frames.size)
             sim.close()
             assertTrue(result.await().filterIsInstance<HuMenuEvent.RhmiStep>().none { it.operation == "rhmi_setData" })
+            assertTrue(trace.none { it.operation == "ACTION_ACCEPTED" || it.operation == "rhmi_ackActionEvent" })
         }
     }
 
@@ -510,8 +594,17 @@ class AmMenuClientTest {
 
         fun close() = closed.complete(Unit)
 
-        suspend fun emit(name: String, semantic: Map<String, String>) {
-            items.emit(StreamItem(name, null, emptyMap(), semantic, "TEST", false))
+        suspend fun emit(
+            name: String,
+            semantic: Map<String, String>,
+            inReplyTo: Long? = if (name.startsWith("_result_")) frames.size.toLong() else null,
+            messageId: Long? = null,
+        ) {
+            val protocol = buildMap {
+                inReplyTo?.let { put("inReplyTo", it.toString()) }
+                messageId?.let { put("messageId", it.toString()) }
+            }
+            items.emit(StreamItem(name, null, protocol, semantic, "TEST", false))
         }
     }
 }

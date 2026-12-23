@@ -34,6 +34,28 @@ class HuMenuStateTest {
     }
 
     @Test
+    fun `an early press remains visible when ready until the next press or registration`() {
+        val early = HuMenuState()
+            .withEvent(HuMenuEvent.RhmiStarted(1))
+            .withEvent(HuMenuEvent.Pressed(2, ""))
+            .withEvent(HuMenuEvent.RhmiReady(3))
+        assertTrue(early.earlyPress)
+        assertFalse(early.withEvent(HuMenuEvent.Pressed(4, "")).earlyPress)
+        assertFalse(early.withEvent(HuMenuEvent.Outgoing(5, MenuStep.CREATE)).earlyPress)
+        assertFalse(HuMenuState(phase = MenuPhase.REGISTERED).withEvent(HuMenuEvent.Pressed(6, "")).earlyPress)
+    }
+
+    @Test
+    fun `setResource displays explicit failure even without HU text`() {
+        val failed = HuMenuState()
+            .withEvent(HuMenuEvent.RhmiSetResult(1, 10, null, "MALFORMED"))
+        assertEquals("MALFORMED", failed.lastSetResourceOutcome)
+        val timeout = failed.withEvent(HuMenuEvent.RhmiMeasurement(2, "rhmi_setResource", 20, "TIMEOUT"))
+        assertEquals("TIMEOUT", timeout.lastSetResourceOutcome)
+        assertEquals(20L, timeout.lastSetResourceElapsedMs)
+    }
+
+    @Test
     fun `hu exception texts are listed verbatim and the log is bounded`() {
         var state = HuMenuState()
         repeat(HuMenuState.LOG_SIZE + 5) { index ->

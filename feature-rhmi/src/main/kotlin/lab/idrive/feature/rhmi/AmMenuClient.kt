@@ -14,10 +14,12 @@ import lab.idrive.domain.BasicFieldEvent
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
+import lab.idrive.protocol.etch.MenuReplyOutcome
 import lab.idrive.protocol.etch.RhmiCalls
 import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
+import lab.idrive.protocol.etch.menuReplyOutcome
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
@@ -120,7 +122,7 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.forward(item: StreamItem) {
-        if (item.name.startsWith("_result_rhmi_")) {
+        if (item.name.startsWith("_result_rhmi_") || item.name == "ServiceException" || item.name == "SecurityException") {
             bootstrapLock.withLock { driveRhmi(item) }
             return
         }
@@ -131,50 +133,47 @@ class AmMenuClient(
         }
         if (!item.isHuMenuTraffic()) return
         logIncoming(item)
-        val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
-        if (exception != null) {
-            ConnectionDiagLog.event("am", "error", mapOf("wire" to item.name, "text" to exception.take(120)))
-        }
         if (item.name == "am_onAppEvent" && item.isFor(spec)) {
             ConnectionDiagLog.event("am", "app_event", mapOf("app" to spec.appId))
-            send(HuMenuEvent.Pressed(clock(), item.semantic["amEventDetail"].orEmpty()))
-            respondRhmiOnPress()
+            val early = rhmiResourceMap() != null && rhmi?.ready != true && rhmi?.failure == null
+            if (early) trace?.earlyPress()
+            send(HuMenuEvent.Pressed(clock(), item.semantic["amEventDetail"].orEmpty(), early))
+            if (!early) respondRhmiOnPress()
         }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.logIncoming(item: StreamItem) {
         val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
         send(HuMenuEvent.Incoming(clock(), item.name, item.logDetail(), exception))
-        if (exception != null && item.name.startsWith("am_")) {
-            ConnectionDiagLog.event("am", "error", mapOf("wire" to item.name, "text" to exception.take(120)))
+        if (exception != null) {
+            ConnectionDiagLog.event("am", "error", mapOf("wire" to item.name))
         }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.driveRhmi(item: StreamItem) {
         val trip = pending
-        if (trip == null || item.name != "_result_${trip.operation}" ||
-            (item.inReplyTo != null && item.inReplyTo != trip.id)
-        ) {
+        val isException = item.name == "ServiceException" || item.name == "SecurityException"
+        if (trip == null || item.inReplyTo != trip.id || (!isException && item.name != "_result_${trip.operation}")) {
             logIncoming(item)
             return
         }
         val installation = checkNotNull(rhmi)
         pending = null
         trip.watchdog?.cancel()
-        val exception = item.semantic["exceptionText"]?.takeIf { it.isNotBlank() }
-        val check = if (trip.operation == "rhmi_checkResource") parseRhmiCheckOutcome(item.semantic) else null
-        val outcome = when {
-            check != null -> check.name
-            exception != null -> "HU_EXCEPTION"
-            trip.operation == "rhmi_create" && (item.semantic["result"]?.toIntOrNull() ?: 0) <= 0 -> "NO_HANDLE"
-            else -> "OK"
+        val semantic = when {
+            isException && item.semantic["exceptionText"].isNullOrBlank() -> mapOf("exceptionText" to item.name)
+            item.unknown -> mapOf("resultKind" to "MALFORMED")
+            else -> item.semantic
         }
+        val exception = semantic["exceptionText"]?.takeIf { it.isNotBlank() }
+        val check = if (trip.operation == "rhmi_checkResource") parseRhmiCheckOutcome(semantic) else null
+        val outcome = check?.name ?: menuReplyOutcome(semantic, expectHandle = trip.operation == "rhmi_create").name
         // Stop before accept advances the resource queue and prepares the next (possibly large) frame.
         val measurement = trip.measurement(outcome)
         logIncoming(item)
         send(measurement)
-        val outbound = installation.accept(item.name, item.semantic)
-        if (item.name == "_result_rhmi_create") {
+        val outbound = installation.accept("_result_${trip.operation}", semantic)
+        if (trip.operation == "rhmi_create") {
             installation.handle?.let { handle ->
                 ConnectionDiagLog.event("rhmi", "handle", mapOf("id" to handle.toString()))
                 send(HuMenuEvent.RhmiHandle(clock(), handle))
@@ -183,21 +182,19 @@ class AmMenuClient(
         if (check != null) {
             send(HuMenuEvent.RhmiResourceCheck(clock(), checkNotNull(trip.resource), check, item.logDetail()))
         }
-        if (item.name == "_result_rhmi_setResource") {
+        if (trip.operation == "rhmi_setResource") {
             ConnectionDiagLog.event(
                 "rhmi",
                 "set_result",
                 mapOf(
                     "outcome" to outcome,
                     "elapsedMs" to measurement.elapsedMs.toString(),
-                    "exceptionText" to exception.orEmpty().take(120),
-                    "resultKind" to item.semantic["resultKind"].orEmpty(),
                 ),
             )
-            send(HuMenuEvent.RhmiSetResult(measurement.atMs, measurement.elapsedMs, exception))
+            send(HuMenuEvent.RhmiSetResult(measurement.atMs, measurement.elapsedMs, exception, outcome))
         }
         installation.failure?.let { reason ->
-            ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to reason.take(120)))
+            ConnectionDiagLog.event("rhmi", "failed", mapOf("reason" to outcome))
             send(HuMenuEvent.RhmiFailed(clock(), reason))
         }
         if (installation.ready) {
@@ -249,6 +246,9 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {
+        if (item.unknown || !item.semantic["exceptionText"].isNullOrBlank()) return
+        if (spec != AmAppSpec.BASIC || rhmiMeta != RhmiMeta.BASIC) return
+        if (menuProfile != null && menuProfile.mode != RhmiMenuMode.RHMI_MINIMAL) return
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
         val target = item.semantic["handle"]
@@ -257,16 +257,16 @@ class AmMenuClient(
         if (target != null && target.toIntOrNull() != handle) return
         if (ident != null && ident != rhmiMeta.eventIdent) return
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
+        val refresh = actionId == 101 && actionId == liveModels?.refreshActionId && liveJob?.isActive == true
+        if (actionId != BasicRhmiMinimal.ENTRY_ACTION_ID && !refresh) return
+        trace?.actionAccepted(handle, actionId)
         ConnectionDiagLog.event("rhmi", "action", mapOf("handle" to "$handle", "actionId" to "$actionId"))
-        val refresh = liveJob?.isActive == true && actionId == liveModels?.refreshActionId
-        val success = (actionId == BasicRhmiMinimal.ENTRY_ACTION_ID && menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) ||
-            refresh
         val id = session.nextId()
         val frame = RhmiNamedFrame(
             "rhmi_ackActionEvent",
-            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, success, encoding),
+            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, true, encoding),
             id,
-            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "$success"),
+            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "true"),
         )
         if (!sendRuntime(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
@@ -275,7 +275,7 @@ class AmMenuClient(
         ConnectionDiagLog.event(
             "rhmi",
             "ack_sent",
-            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "$success"),
+            frame.fields,
         )
         send(HuMenuEvent.RhmiStep(clock(), "rhmi_ackActionEvent"))
         if (refresh) {
@@ -287,11 +287,7 @@ class AmMenuClient(
     private suspend fun ProducerScope<HuMenuEvent>.registerSteps(): Boolean {
         ConnectionDiagLog.event("am", "create", mapOf("app" to spec.appId))
         val created = step(MenuStep.CREATE) { MenuCalls.amCreate(it, encoding) } ?: return false
-        val handle = created.semantic["result"]?.toIntOrNull()
-        if (handle == null) {
-            fail(MenuStep.CREATE, "no_handle")
-            return false
-        }
+        val handle = created.semantic.getValue("result").toInt()
         ConnectionDiagLog.event("am", "handle", mapOf("id" to handle.toString()))
         send(HuMenuEvent.Handle(clock(), handle))
         step(MenuStep.HANDLER, handle) { MenuCalls.amAddAppEventHandler(it, handle, spec.eventIdent, encoding) } ?: return false
@@ -380,23 +376,22 @@ class AmMenuClient(
         val result = session.callCorrelated(frame, "_result_${step.wire}", timeoutMs, id)
         val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
         val reply = (result as? CallResult.Reply)?.item
-        val failure = when {
-            result == CallResult.NotSent -> "not_sent"
-            result == CallResult.TimedOut -> if (session.closeInfo != null) "closed" else "timeout"
-            else -> reply?.semantic?.get("exceptionText")?.takeIf { it.isNotBlank() }
-        }
         val outcome = when {
-            reply == null -> checkNotNull(failure).uppercase()
-            failure != null -> "HU_EXCEPTION"
-            step == MenuStep.CREATE && reply.semantic["result"]?.toIntOrNull() == null -> "NO_HANDLE"
-            else -> "OK"
+            result == CallResult.NotSent -> "NOT_SENT"
+            reply == null -> if (session.closeInfo != null) "CLOSED" else "TIMEOUT"
+            reply.inReplyTo != id -> "UNMATCHED"
+            reply.name == "ServiceException" || reply.name == "SecurityException" -> "HU_EXCEPTION"
+            reply.unknown || reply.name != "_result_${step.wire}" -> "MALFORMED"
+            else -> menuReplyOutcome(reply.semantic, expectHandle = step == MenuStep.CREATE).name
         }
         trace?.outcome(id, step.wire, outcome, elapsed)
-        return if (failure != null) fail(step, failure) else reply
+        if (outcome == MenuReplyOutcome.OK.name) return reply
+        val text = reply?.semantic?.get("exceptionText")?.takeIf { outcome == "HU_EXCEPTION" && it.isNotBlank() }
+        ConnectionDiagLog.event("am", "failed", mapOf("step" to step.wire, "reason" to outcome))
+        return fail(step, text ?: outcome.lowercase())
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.fail(step: MenuStep, reason: String): StreamItem? {
-        ConnectionDiagLog.event("am", "failed", mapOf("step" to step.wire, "reason" to reason.take(120)))
         send(HuMenuEvent.Failed(clock(), step, reason))
         return null
     }
@@ -419,5 +414,7 @@ internal fun StreamItem.logDetail(): String =
 
 private fun StreamItem.isFor(spec: AmAppSpec): Boolean {
     val appId = semantic["amAppId"]
-    return if (appId != null) appId == spec.appId else semantic["ident"] == spec.eventIdent
+    val ident = semantic["ident"]
+    return !unknown && semantic["exceptionText"].isNullOrBlank() && (appId != null || ident != null) &&
+        (appId == null || appId == spec.appId) && (ident == null || ident == spec.eventIdent)
 }
