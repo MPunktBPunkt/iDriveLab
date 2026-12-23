@@ -14,6 +14,7 @@ internal class FieldTrace {
     private val requests = mutableMapOf<Long, Request>()
     private val writes = mutableMapOf<Long, Request>()
     private val expired = mutableSetOf<Long>()
+    private val interaction = FieldInteraction()
     private val unconfirmed = mutableMapOf<String, Int>()
     private var unknown = 0
     private var faults = 0
@@ -22,7 +23,8 @@ internal class FieldTrace {
     private var sequence = 0L
 
     fun append(file: File, run: BasicFieldRun, event: BasicFieldEvent): BasicFieldRun {
-        val row = process(event).copy(sequence = ++sequence)
+        if (ended) return run
+        val row = interaction.accept(process(event).copy(sequence = ++sequence), run.profile)
         val saved = runCatching { file.appendText(DomainJson.json.encodeToString(row) + "\n") }.isSuccess
         val outcome = row.fields["outcome"]
         val steps = if (row.direction == "LOCAL" && row.operation.startsWith("am_") && outcome != null) {
@@ -48,6 +50,7 @@ internal class FieldTrace {
             "RX" -> when (event.operation) {
                 "UNKNOWN" -> unknown++
                 "DECODER_FAULT" -> faults++
+                "ServiceException", "SecurityException" -> return correlate(event, exception = true)
                 else -> if (event.operation.startsWith("_result_")) return correlate(event)
             }
             "LOCAL" -> {
@@ -73,27 +76,25 @@ internal class FieldTrace {
         }
     }
 
-    private fun correlate(event: BasicFieldEvent): BasicFieldEvent {
+    private fun correlate(event: BasicFieldEvent, exception: Boolean = false): BasicFieldEvent {
         val operation = event.operation.removePrefix("_result_")
         // A no-ID runtime result cannot be safely attributed to a specific live model write.
         val id = event.inReplyTo ?: requests.entries.singleOrNull { (key, request) ->
             request.operation == operation && key !in expired
         }?.key
         val request = id?.let { requests[it] ?: writes[it] }
-        if (id == null || request == null || request.operation != operation) {
+        if (id == null || request == null || (!exception && request.operation != operation)) {
             return event.copy(correlation = "UNMATCHED")
         }
+        // A diagnostic name match is not a reply to the outstanding bootstrap ID.
+        if (event.inReplyTo == null) return event.copy(correlation = "METHOD_ONLY")
         requests.remove(id)
         writes.remove(id)
         if (request.written) {
-            val count = unconfirmed.getOrDefault(operation, 0)
-            if (count > 1) unconfirmed[operation] = count - 1 else unconfirmed.remove(operation)
+            val count = unconfirmed.getOrDefault(request.operation, 0)
+            if (count > 1) unconfirmed[request.operation] = count - 1 else unconfirmed.remove(request.operation)
         }
-        val correlation = when {
-            expired.remove(id) -> "LATE_BY_ID"
-            event.inReplyTo == null -> "METHOD_ONLY"
-            else -> "BY_ID"
-        }
+        val correlation = if (expired.remove(id)) "LATE_BY_ID" else "BY_ID"
         return event.copy(requestId = id, correlation = correlation, elapsedMs = event.offsetMs - request.offset)
     }
 
@@ -105,6 +106,7 @@ internal class FieldTrace {
             unconfirmed.toMap(),
             unknown,
             faults,
+            interaction.latest,
         )
     }
 

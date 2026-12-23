@@ -9,6 +9,18 @@ import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
 
+internal fun canSwitchPhoneMode(
+    processLaunch: MenuLaunch,
+    debug: Boolean,
+    idle: Boolean,
+    speedKmh: Float?,
+): Boolean = debug && processLaunch == MenuLaunch.NORMAL && idle && (speedKmh == null || speedKmh == 0f)
+
+/** The dialog belongs to one connection. A reconnect invalidates even an open dialog. */
+class FieldConfirmation internal constructor(internal val profileId: String, private val ticket: Any) {
+    internal fun matches(currentTicket: Any?): Boolean = ticket === currentTicket
+}
+
 // Missing CDS is not evidence of standstill. Always require the operator's confirmation.
 internal fun HuMenuState.canStartFieldRun(
     profileId: String,
@@ -24,13 +36,17 @@ internal fun HuMenuState.canEndFieldRun(): Boolean =
 @Composable
 internal fun FieldRunConfirmation(
     title: String,
+    speedUnknown: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = { Text(stringResource(R.string.menu_field_warning)) },
+        text = {
+            val warning = stringResource(R.string.menu_field_warning)
+            Text(if (speedUnknown) "$warning\n\n${stringResource(R.string.field_speed_unknown)}" else warning)
+        },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(stringResource(R.string.menu_field_confirm)) }
         },

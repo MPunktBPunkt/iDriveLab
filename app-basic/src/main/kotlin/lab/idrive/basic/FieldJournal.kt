@@ -25,6 +25,19 @@ import java.security.MessageDigest
 
 internal const val FIELD_COMMENT_LIMIT = 1000
 
+/** Unknown free-form HU messages stay on screen, never in a field export. */
+internal fun String.fieldReason(): String = when (this) {
+    "setResource failed.", "Could not initialize application. Error: 204",
+    "RHMI application was already connected", "RHMI application was already connected.",
+    "param handle is invalid", "param handle is invalid.", "focus failed",
+    "timeout", "closed", "not_sent", "no_handle", "reference_unavailable" -> this
+    else -> when (val code = substringAfterLast(": ").uppercase()) {
+        "ERROR", "UNKNOWN", "MALFORMED", "NO_HANDLE", "CLOSED", "NOT_SENT", "TIMEOUT", "UNMATCHED" -> code
+        "UNKLARES RESULT (UNKNOWN)" -> "UNKNOWN"
+        else -> "HU_EXCEPTION"
+    }
+}
+
 internal enum class HuObservation(val label: Int) {
     ENTRY_VISIBLE(R.string.field_entry),
     ICON_VISIBLE(R.string.field_icon),
@@ -125,7 +138,9 @@ internal class FieldJournal(
         launch: MenuLaunch,
         profile: RhmiMenuProfile,
         spec: AmAppSpec,
+        phone: Boolean = false,
     ): Recorder {
+        require(!phone || launch == MenuLaunch.F20)
         require(launch == MenuLaunch.NORMAL || profile.id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
         val started = System.currentTimeMillis()
         val recorder = Recorder()
@@ -137,6 +152,11 @@ internal class FieldJournal(
                 startedAtMs = started,
                 version = BuildConfig.VERSION_NAME,
                 launch = launch.name,
+                launchSource = when {
+                    phone -> "PHONE"
+                    launch == MenuLaunch.NORMAL -> "NORMAL"
+                    else -> "ADB"
+                },
                 profile = profile.id,
                 category = spec.category,
                 iconSha256 = MessageDigest.getInstance("SHA-256").digest(spec.iconPng).joinToString("") { "%02x".format(it) },
@@ -174,7 +194,7 @@ internal class FieldJournal(
         ) {
             // Do not persist arbitrary incoming fields, raw frames, or CDS samples.
             val error = (event as? HuMenuEvent.Incoming)?.exceptionText?.takeIf { it.isNotBlank() }?.let {
-                BasicFieldError(event.atMs, event.name, it.take(160))
+                BasicFieldError(event.atMs, event.name, it.fieldReason())
             }
             if (event is HuMenuEvent.Incoming && error == null && !event.name.startsWith("rhmi_on")) return
             if (event is HuMenuEvent.Closed) return
@@ -192,7 +212,7 @@ internal class FieldJournal(
                     amHandle = menu.amHandle,
                     rhmiPhase = menu.rhmiPhase.name,
                     rhmiHandle = menu.rhmiHandle,
-                    failure = (menu.rhmiFailure ?: menu.failure)?.take(160),
+                    failure = (menu.rhmiFailure ?: menu.failure)?.fieldReason(),
                     presses = menu.pressCount,
                     errors = if (error == null) run.errors else (run.errors + error).takeLast(HuMenuState.ERROR_SIZE),
                     events = if (name == null) run.events else (run.events + name).takeLast(HuMenuState.LOG_SIZE),

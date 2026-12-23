@@ -37,18 +37,25 @@ import lab.idrive.runtime.CdsPolicy
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.ConnectionOptions
 import lab.idrive.runtime.ConnectionState
+import lab.idrive.runtime.EtchSession
 import lab.idrive.runtime.IdriveConnection
 
 class CarService : Service() {
     private val scope = MainScope()
     private val attempts = MutableStateFlow(0)
-    private val menuLaunch get() = (application as BasicApplication).menuLaunch
+    private val app get() = application as BasicApplication
+    private val menuLaunch get() = app.menuLaunch
+    private var connectedSession: EtchSession? = null
+    private var activeAttempt = 0
+    private var finishedAttempt: Int? = null
+    private val ticket = MutableStateFlow<Any?>(null)
+    val fieldTicket = ticket.asStateFlow()
     private val connection by lazy {
         IdriveConnection(
             applicationContext,
             BasicSection.cdsProperties,
             CdsPolicy.F20.copy(fastProperties = CdsGroup.PARKING.properties.toSet()),
-            ConnectionOptions(simulatorOnly = menuLaunch == MenuLaunch.SIMULATOR),
+            ConnectionOptions(simulatorOnly = app.processLaunch == MenuLaunch.SIMULATOR),
         )
     }
     private val continuing = MutableStateFlow(false)
@@ -92,7 +99,14 @@ class CarService : Service() {
                         if (previous.phase == MenuPhase.IDLE) previous else previous.withEvent(HuMenuEvent.Closed(System.currentTimeMillis()))
                     }
                 }
+                activeAttempt = it
                 connection.run()
+            }
+        }
+        scope.launch {
+            connection.session.collect { session ->
+                connectedSession = session
+                ticket.value = if (session == null) null else Any()
             }
         }
         scope.launch {
@@ -176,31 +190,55 @@ class CarService : Service() {
 
     /** collectLatest joins the previous connection before opening a new one. Never re-register automatically. */
     fun nextFieldRun() {
-        if (BuildConfig.DEBUG && connection.session.value != null && menuDisplay.value.canEndFieldRun()) {
-            attempts.update { it + 1 }
-        }
+        if (!BuildConfig.DEBUG || activeAttempt != attempts.value || !menuDisplay.value.canEndFieldRun()) return
+        val session = connection.session.value ?: return
+        if (session !== connectedSession || session.closeInfo != null) return
+        if (menuLaunch == MenuLaunch.F20 && telemetry.value.speedKmh?.let { it != 0f } == true) return
+        finishedAttempt = activeAttempt
+        reconnect()
+    }
+
+    private fun reconnect() {
+        ticket.value = null
+        attempts.update { it + 1 }
+    }
+
+    internal fun togglePhoneField(): Boolean {
+        val idle = menuJob?.isActive != true && menuDisplay.value.phase == MenuPhase.IDLE &&
+            activeAttempt == attempts.value
+        if (!canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle, telemetry.value.speedKmh)) return false
+        app.togglePhoneField()
+        menuDisplay.value = HuMenuState()
+        reconnect()
+        return true
     }
 
     private fun canRegister(
         profile: RhmiMenuProfile,
-        confirmedFieldProfile: String?,
+        confirmation: FieldConfirmation?,
     ): Boolean {
         if (!profile.canRegister()) return false
         val menu = menuDisplay.value
-        if (menuLaunch == MenuLaunch.NORMAL) return menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED
+        if (menuLaunch == MenuLaunch.NORMAL) {
+            return confirmation == null && (menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED)
+        }
         if (menuJob?.isActive == true || menu.phase != MenuPhase.IDLE) return false
-        return menuLaunch == MenuLaunch.SIMULATOR ||
-            menu.canStartFieldRun(profile.id, confirmedFieldProfile, telemetry.value.speedKmh)
+        if (menuLaunch == MenuLaunch.SIMULATOR) return confirmation == null
+        return confirmation != null && confirmation.matches(ticket.value) &&
+            menu.canStartFieldRun(profile.id, confirmation.profileId, telemetry.value.speedKmh)
     }
 
     /** A field confirmation applies only to the selected profile, once per open session. */
     fun registerHuMenu(
         menuProfileId: String,
-        confirmedFieldProfile: String?,
+        confirmation: FieldConfirmation?,
     ) {
         val session = connection.session.value ?: return
+        if (activeAttempt != attempts.value || state.value != ConnectionState.AUTHENTICATED) return
+        if (menuLaunch == MenuLaunch.F20 && connectedSession !== session) return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
-        if (!canRegister(profile, confirmedFieldProfile)) return
+        if (!canRegister(profile, confirmation) || session !== connection.session.value) return
+        if (menuLaunch == MenuLaunch.F20) ticket.value = null
         menuJob?.cancel()
         val attempt = attempts.value
         menuJob = scope.launch {
@@ -212,7 +250,7 @@ class CarService : Service() {
                 null
             }
             val recorder = if (BuildConfig.DEBUG) {
-                (application as BasicApplication).fieldJournal.begin(menuLaunch, profile, spec)
+                app.fieldJournal.begin(menuLaunch, profile, spec, phone = app.phoneField)
             } else {
                 null
             }
@@ -234,6 +272,7 @@ class CarService : Service() {
             } finally {
                 val close = session.closeInfo
                 val reason = when {
+                    finishedAttempt == attempt -> "MENU_ENDED"
                     attempts.value != attempt -> "MANUAL_RECONNECT"
                     close != null -> close.reason
                     !isActive -> "CANCELLED"

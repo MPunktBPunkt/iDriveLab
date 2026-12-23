@@ -9,7 +9,6 @@ import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.runtime.ConnectionDiagLog
 import org.json.JSONObject
 import java.io.File
-import java.security.MessageDigest
 
 internal enum class MenuLaunch { NORMAL, SIMULATOR, F20 }
 
@@ -51,19 +50,25 @@ internal fun multimediaReferenceProfile(
     }
 }
 
-/** Recheck the private copies against the APK's inventory, not an adb-supplied digest. */
+/** Both import paths use the APK's inventory, never a digest supplied by the package. */
+internal fun referenceHashes(
+    resources: Map<RhmiResourceType, ByteArray>,
+    inventory: JSONObject,
+): Map<RhmiResourceType, String> = RhmiResourceType.entries.associateWith { type ->
+    val expected = inventory.getJSONObject(type.name)
+    val bytes = resources.getValue(type)
+    require(bytes.size == expected.getInt("size"))
+    BasicRhmiCatalog.sha256Hex(bytes).also { require(it == expected.getString("sha256")) }
+}
+
 internal fun loadReferenceBundle(dir: File, inventory: JSONObject, profile: RhmiMenuProfile): RhmiMenuProfile {
-    val hashes = mutableMapOf<RhmiResourceType, String>()
     val resources = RhmiResourceType.entries.associateWith { type ->
         val expected = inventory.getJSONObject(type.name)
         val file = dir.resolve(type.name)
         require(file.isFile && file.length() == expected.getLong("size"))
-        val bytes = file.readBytes()
-        val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
-        require(sha == expected.getString("sha256"))
-        hashes[type] = sha
-        bytes
+        file.readBytes()
     }
+    val hashes = referenceHashes(resources, inventory)
     val focus = JSONObject(dir.resolve("focus.json").readText())
     val event = focus.getInt("focusEventId")
     val state = focus.getInt("stateId")

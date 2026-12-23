@@ -56,6 +56,8 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val expertModeState = expertMode.asStateFlow()
     private val menu = MutableStateFlow(HuMenuState())
     val menuState = menu.asStateFlow()
+    private val ticket = MutableStateFlow<Any?>(null)
+    val fieldTicket = ticket.asStateFlow()
     private var subscription: Job? = null
     private var expertWatchJob: Job? = null
     private var boundContext: Context? = null
@@ -212,8 +214,19 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         }
     }
 
-    fun registerHuMenu(confirmedFieldProfile: String?) {
-        service?.registerHuMenu(menuProfileId.value, confirmedFieldProfile)
+    fun togglePhoneField() {
+        val app = boundContext as? BasicApplication ?: return
+        if (service?.togglePhoneField() != true) return
+        menuProfileId.value = if (app.phoneField) {
+            BasicRhmiCatalog.PROFILE_AM_CUSTOM_ICON
+        } else {
+            BasicPrefs.menuProfileId(app)
+        }
+        refreshMenuProfiles(app)
+    }
+
+    fun registerHuMenu(confirmation: FieldConfirmation?) {
+        service?.registerHuMenu(menuProfileId.value, confirmation)
     }
 
     fun nextFieldRun() {
@@ -229,6 +242,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         subscription?.cancel()
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
+        ticket.value = null
         if (service != null) {
             // A foreground service can outlive the activity and its profile selection.
             val current = service.menu.value
@@ -237,6 +251,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
             }
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
+                launch { service.fieldTicket.collect { ticket.value = it } }
                 combine(
                     service.state,
                     service.background,

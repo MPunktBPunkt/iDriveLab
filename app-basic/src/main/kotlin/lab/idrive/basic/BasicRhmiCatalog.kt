@@ -36,13 +36,32 @@ object BasicRhmiCatalog {
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val app = context.applicationContext as BasicApplication
-        return profilesForLaunch(
+        val profiles = profilesForLaunch(
             launch = app.menuLaunch,
             reference = app.multimediaReference,
             text = context::getString,
             description = { filename -> context.assets.open("rhmi/$filename").use { it.readBytes() } },
             synced = { loadSyncedProfiles(context) },
         )
+        if (!app.phoneField) return profiles
+        return phoneCatalog(profiles) { phoneFieldProfile(context, it) }
+    }
+
+    /** Keep locked entries selectable for import, but never fall back to a bundled layout. */
+    internal fun phoneCatalog(
+        profiles: List<RhmiMenuProfile>,
+        resolvePackage: (RhmiMenuProfile) -> RhmiMenuProfile?,
+    ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
+        when (profile.id) {
+            PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
+            PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
+                resources = emptyMap(),
+                sha256Hex = emptyMap(),
+                openBehavior = null,
+                source = RhmiMenuProfileSource.F20_EXPERIMENT,
+            )
+            else -> null
+        }
     }
 
     internal fun profilesForLaunch(
@@ -229,6 +248,6 @@ object BasicRhmiCatalog {
         )
     }
 
-    private fun sha256Hex(bytes: ByteArray): String =
+    internal fun sha256Hex(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
 }

@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
             val menu by model.menuState.collectAsStateWithLifecycle()
             val menuProfiles by model.menuProfilesState.collectAsStateWithLifecycle()
             val menuProfileId by model.menuProfileIdState.collectAsStateWithLifecycle()
+            val fieldTicket by model.fieldTicket.collectAsStateWithLifecycle()
             BasicScreen(
                 state = dashboard,
                 menu = MenuTab(
@@ -38,6 +39,8 @@ class MainActivity : ComponentActivity() {
                     selectedProfileId = menuProfileId,
                     onSelectProfile = { model.setMenuProfileId(this@MainActivity, it) },
                     onRegister = model::registerHuMenu,
+                    fieldTicket = fieldTicket,
+                    onTogglePhoneField = model::togglePhoneField,
                     onNextFieldRun = model::nextFieldRun,
                     speedKmh = dashboard.telemetry.speedKmh,
                     onClearLog = model::clearMenuLog,

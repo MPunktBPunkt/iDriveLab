@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import lab.idrive.feature.rhmi.HuError
 import lab.idrive.feature.rhmi.HuLogLine
@@ -60,7 +61,9 @@ data class MenuTab(
     val profiles: List<RhmiMenuProfile>,
     val selectedProfileId: String,
     val onSelectProfile: (String) -> Unit,
-    val onRegister: (confirmedFieldProfile: String?) -> Unit,
+    val onRegister: (FieldConfirmation?) -> Unit,
+    val fieldTicket: Any?,
+    val onTogglePhoneField: () -> Unit,
     val onNextFieldRun: () -> Unit,
     val speedKmh: Float?,
     val onClearLog: () -> Unit,
@@ -77,7 +80,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
     val state = tab.state
     val selected = tab.profiles.firstOrNull { it.id == tab.selectedProfileId }
     val app = LocalContext.current.applicationContext as? BasicApplication
-    val launch = app?.menuLaunch ?: MenuLaunch.NORMAL
+    val launch = app?.launchState?.collectAsStateWithLifecycle()?.value ?: MenuLaunch.NORMAL
     val field = launch == MenuLaunch.F20
     val experiment = launch != MenuLaunch.NORMAL
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -102,8 +105,25 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.onRefreshProfiles,
             registerLocked = state.phase != MenuPhase.IDLE && (experiment || state.phase != MenuPhase.FAILED),
         )
-        if (!experiment) RhmiInstallCard(state)
+        if (app?.phoneField == true &&
+            (tab.selectedProfileId == BasicRhmiCatalog.PROFILE_REFERENCE ||
+                tab.selectedProfileId == BasicRhmiCatalog.PROFILE_VEHICLE)
+        ) {
+            FieldPackagePicker(tab.selectedProfileId, state.phase == MenuPhase.IDLE, tab.onRefreshProfiles)
+        }
         MenuRegistration(tab, selected, accent, live, launch)
+        if (BuildConfig.DEBUG && app != null && app.processLaunch == MenuLaunch.NORMAL) {
+            val idle = state.phase == MenuPhase.IDLE
+            OutlinedButton(
+                onClick = tab.onTogglePhoneField,
+                enabled = canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle, tab.speedKmh),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Text(stringResource(if (field) R.string.field_phone_stop else R.string.field_phone_start))
+            }
+            MenuHint(stringResource(R.string.field_phone_switch_hint))
+        }
+        RhmiInstallCard(state)
         if (BuildConfig.DEBUG && app != null) FieldAssistant(app.fieldJournal, launch)
         ErrorsCard(state.errors)
         LogCard(tab, launch)
@@ -120,10 +140,11 @@ private fun MenuRegistration(
 ) {
     val field = launch == MenuLaunch.F20
     val moving = field && tab.speedKmh != null && tab.speedKmh != 0f
-    val enabled = live && selected?.canRegister() == true && !moving &&
+    val enabled = live && selected?.canRegister() == true && !moving && (!field || tab.fieldTicket != null) &&
         (launch == MenuLaunch.NORMAL || tab.state.phase == MenuPhase.IDLE)
-    var confirming by remember(selected?.id, enabled) { mutableStateOf(false) }
+    var confirming by remember(selected, enabled, tab.fieldTicket, launch) { mutableStateOf(false) }
     if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
+    if (field && tab.speedKmh == null) MenuHint(stringResource(R.string.field_speed_unknown))
     RegisterCard(tab.state, accent, enabled) {
         if (field) confirming = true else tab.onRegister(null)
     }
@@ -133,10 +154,11 @@ private fun MenuRegistration(
         }
         MenuHint(stringResource(R.string.menu_field_save))
     }
-    if (confirming && selected != null) {
-        FieldRunConfirmation(selected.title, onDismiss = { confirming = false }) {
+    val ticket = tab.fieldTicket
+    if (confirming && selected != null && ticket != null) {
+        FieldRunConfirmation(selected.title, tab.speedKmh == null, onDismiss = { confirming = false }) {
             confirming = false
-            tab.onRegister(selected.id)
+            tab.onRegister(FieldConfirmation(selected.id, ticket))
         }
     }
 }
@@ -179,7 +201,9 @@ private fun MenuHero(state: HuMenuState, accent: Color) {
                 style = MaterialTheme.typography.bodyMedium,
                 color = if (state.pressCount > 0) BasicLiveGreen else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (state.pressCount > 0 && state.rhmiPhase != RhmiExperimentPhase.READY) {
+            if (state.earlyPress && !state.sessionLost && state.rhmiPhase != RhmiExperimentPhase.FAILED) {
+                MenuLine(stringResource(R.string.field_early_press), MaterialTheme.colorScheme.primary)
+            } else if (state.pressCount > 0 && state.rhmiPhase != RhmiExperimentPhase.READY) {
                 MenuHint(stringResource(R.string.menu_press_hint))
             }
         }
@@ -286,7 +310,7 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
             RhmiExperimentPhase.BOOTSTRAPPING -> MenuLine(stringResource(R.string.menu_rhmi_bootstrap))
             RhmiExperimentPhase.READY -> MenuLine(
                 stringResource(if (focusOnly) R.string.menu_reference_ready else R.string.menu_rhmi_ready),
-                BasicLiveGreen,
+                MaterialTheme.colorScheme.primary,
             )
             RhmiExperimentPhase.FAILED -> MenuLine(
                 stringResource(R.string.menu_rhmi_failed, state.rhmiFailure.orEmpty()),
@@ -338,19 +362,31 @@ private fun RhmiInstallCard(state: HuMenuState) {
     val steps = state.rhmiInstallSteps()
     if (steps.isEmpty()) return
     MenuCard(stringResource(R.string.menu_rhmi_install_title)) {
+        val measured = state.measurements.filterNot { it.isSendOnly }
+        val blocked = measured.firstOrNull { it.outcome !in setOf("OK", "CACHED", "MISS") }
+        if (blocked != null) {
+            val cause = listOfNotNull(blocked.resource?.name, blocked.operation, blocked.outcome).joinToString(" · ")
+            MenuLine(stringResource(R.string.field_first_stop, cause), MaterialTheme.colorScheme.error)
+        }
+        for (measurement in measured) {
+            val step = listOfNotNull(measurement.resource?.name, measurement.operation, measurement.outcome)
+            MenuHint("${step.joinToString(" · ")} · ${measurement.elapsedMs} ms")
+        }
         for (step in steps) {
+            if (measured.any { it.operation == step.label } && step.status != RhmiInstallStepStatus.ACTIVE) continue
             val color = when (step.status) {
-                RhmiInstallStepStatus.DONE, RhmiInstallStepStatus.SKIPPED -> BasicLiveGreen
+                RhmiInstallStepStatus.DONE, RhmiInstallStepStatus.SKIPPED -> MaterialTheme.colorScheme.onSurface
                 RhmiInstallStepStatus.ACTIVE -> MaterialTheme.colorScheme.primary
                 RhmiInstallStepStatus.FAILED -> MaterialTheme.colorScheme.error
                 RhmiInstallStepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant
             }
             val suffix = when (step.status) {
-                RhmiInstallStepStatus.SKIPPED -> " · übersprungen"
-                RhmiInstallStepStatus.FAILED -> " · fehlgeschlagen"
+                RhmiInstallStepStatus.SKIPPED -> " · " + stringResource(R.string.field_skipped)
+                RhmiInstallStepStatus.FAILED -> " · " + stringResource(R.string.field_failed)
                 else -> ""
             }
-            val detail = step.detail.takeIf { it.isNotBlank() }?.let { " ($it)" }.orEmpty()
+            val detail = step.detail.takeIf { it.isNotBlank() && step.status != RhmiInstallStepStatus.SKIPPED }
+                ?.let { " ($it)" }.orEmpty()
             MenuLine("${step.label}$suffix$detail", color)
         }
     }
@@ -395,7 +431,7 @@ private fun StepChip(step: MenuStep, status: StepStatus, accent: Color, modifier
     val color = when (status) {
         StepStatus.PENDING -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
         StepStatus.ACTIVE -> accent
-        StepStatus.DONE -> BasicLiveGreen
+        StepStatus.DONE -> MaterialTheme.colorScheme.onSurfaceVariant
         StepStatus.FAILED -> MaterialTheme.colorScheme.error
     }
     Column(
@@ -418,7 +454,7 @@ private fun StepChip(step: MenuStep, status: StepStatus, accent: Color, modifier
 private fun ErrorsCard(errors: List<HuError>) {
     MenuCard(stringResource(R.string.menu_errors_title, errors.size)) {
         if (errors.isEmpty()) {
-            MenuLine(stringResource(R.string.menu_errors_none), BasicLiveGreen)
+            MenuLine(stringResource(R.string.menu_errors_none))
         }
         for (error in errors.asReversed()) {
             Column {
@@ -520,9 +556,10 @@ internal fun menuLogText(
 ): String = buildString {
     appendLine("iDrive Basic ${BuildConfig.VERSION_NAME} — AM ${AmAppSpec.BASIC.appId}")
     appendLine("launch=$launch")
-    appendLine("profile=${state.menuProfileId ?: "-"} ${state.menuProfileTitle.orEmpty()}".trimEnd())
+    val profile = state.menuProfileId?.takeIf { it in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS }
+    appendLine("profile=${profile ?: "-"}")
     appendLine("phase=${state.phase} am=${state.amHandle ?: "-"} rhmi=${state.rhmiHandle ?: "-"} presses=${state.pressCount}")
-    appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure.orEmpty()} check=${state.lastRhmiResourceCheck.orEmpty()}".trimEnd())
+    appendLine("rhmi=${state.rhmiPhase} ${state.rhmiFailure?.fieldReason().orEmpty()}".trimEnd())
     state.measurements.forEach {
         appendLine("${it.operation} ${it.resource ?: "-"} outcome=${it.outcome} elapsedMs=${it.elapsedMs}")
     }
@@ -532,15 +569,15 @@ internal fun menuLogText(
     val steps = state.rhmiInstallSteps()
     if (steps.isNotEmpty()) {
         appendLine("rhmi-steps:")
-        steps.forEach { appendLine("  ${it.label} ${it.status} ${it.detail}".trimEnd()) }
+        steps.forEach { appendLine("  ${it.label} ${it.status}") }
     }
     if (state.errors.isNotEmpty()) {
         appendLine("HU errors:")
-        state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text}") }
+        state.errors.forEach { appendLine("  ${clock(it.atMs)} ${it.name}: ${it.text.fieldReason()}") }
     }
     appendLine("Log:")
     state.log.forEach { line ->
         val arrow = if (line.outgoing) "->" else "<-"
-        appendLine("  ${clock(line.atMs)} $arrow ${line.name} ${line.detail}".trimEnd())
+        appendLine("  ${clock(line.atMs)} $arrow ${line.name}")
     }
 }
