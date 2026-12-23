@@ -318,6 +318,11 @@ Die Zeilen liegen lokal in `files/field-runs/*.jsonl`; die volle `timeline` stec
 JSON-Export. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt ausschließlich den
 ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
 **Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
+Ab **0.2.6.5** startet der [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)
+direkt im Debug-Tab. Der Telefonmodus erlaubt drei AM-Kontrollen und zwei privat geprüfte
+Paketprofile. Die Referenz dient nur dem Sichttest; `basic-vehicle` bindet „Aktualisieren“
+an Aktion 101. `analysis.interaction` trennt Aktion, lokalen Versand und HU-Rückmeldung.
+Ein lokaler Versand ist keine bestätigte Fahrzeugbedienung.
 
 #### DESCRIPTION ohne neue APK? (Hintergrund + geplanter Debug-Weg)
 

@@ -76,7 +76,55 @@ das mitgelieferte Inventar. Die normale Profilauswahl wird nicht überschrieben.
 
 ### F20-Feldtest
 
-Basic **0.2.6.4 (52)** bietet dieselben acht Profile bei beiden expliziten Debug-Starts
+**0.2.6.5 (53) · OnePlus 12 ohne Rechner.** Ziel ist eine sichtbare Basic-Ansicht und
+genau eine bestätigte Bedienaktion, keine Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)
+waren Eintrag, eigenes Icon und Tipp belegt. Alle sechs Versuche mit eigenen Layouts
+endeten vor `initialize` bei `DESCRIPTION → MISS → setResource failed.`. Die
+[AAIdrive-Messung vom 23.12.](../lab-results/lab-results-20261223-f20-aaidrive-music-deep-analysis.md)
+belegt drei Ressourcen und Aktion 336 für AAIdrive, keine Berechtigung für Basic.
+
+1. Fahrzeug parken, nur Basic als Testclient aktiv lassen, myBMW beibehalten.
+   Debug-App normal starten. **Menü → F20-Feldtest starten** wechselt die Verbindung,
+   meldet aber nichts an. Auf das F20-Banner und `AUTHENTICATED` warten. Kein Wechsel
+   aus einem Simulator- oder Skriptstart oder während eines aktiven Versuchs.
+2. **Kontrolle `am-custom-icon`:** einmal **Menüeintrag anmelden** und den Stand für
+   dieses Profil bestätigen. Bewegung sperrt die Anmeldung; bei fehlender Geschwindigkeit
+   muss der Stillstand selbst sichergestellt sein. Unter Media/Radio Eintrag, Icon und
+   einen Tipp prüfen. Ein Ladekreis ohne RHMI ist hier kein Bediennachweis.
+3. Beobachtungen im Assistenten einzeln markieren, Ungeprüftes leer lassen. **Nächster
+   Versuch – neu verbinden** beendet den Lauf. Erst nach neuer Authentifizierung manuell
+   anmelden. Die Bestätigung gilt weder nach einem Reconnect noch für ein anderes Profil.
+4. **Optionaler Sichttest `multimedia-reference`:** nur mit ausdrücklicher Erlaubnis.
+   Nach `READY` einmal öffnen und den sichtbaren State festhalten. Keine Basic-Aktion,
+   kein Modell 444, keine Wiedergabe. Eine sichtbare Referenz ist kein Bediennachweis.
+5. **Bedienversuch `basic-vehicle`:** nur mit für Basic freigegebenem interaktivem
+   Paket und geklärter Änderung gegenüber der bisherigen Ablehnung. Nach `READY` öffnen,
+   sichtbare Ansicht bewerten, genau einmal **Aktualisieren** drücken. Nur eine reale
+   Aktion 101 mit passender positiver Bestätigung zählt. `SENT` allein bleibt offen:
+   korrelierte erfolgreiche HU-Antwort oder unabhängig geprüfter Empfang an der HU nötig.
+   Die beobachtete Reaktion separat festhalten; gleiche Werte können unverändert bleiben.
+6. **Stopp** bei Ablehnung, unklarer Antwort, Timeout, Abbruch, unerwarteter HU-Reaktion
+   oder Bewegung. Ersten Fehler mit Ressource und Schritt notieren. Keine Initialisierung
+   erzwingen, keinen unveränderten Fehlversuch wiederholen. Ohne geeignetes Paket nach
+   der AM-Kontrolle aufhören. Nach Abschluss im Stand **F20-Feldtest beenden**, dann
+   den beendeten Lauf lokal exportieren. Keine persönlichen Angaben in Kommentaren.
+
+**Privates Paket vorbereiten:** im Telefonmodus vor der jeweiligen Anmeldung das Profil
+wählen und **ZIP auswählen und privat importieren**. Flaches ZIP bis 512 KiB, keine
+Ordner, Zusatzdateien oder Manifestdateien. Für `basic-vehicle` nur `DESCRIPTION`,
+bytegleich mit [dem Fahrzeuglayout](../../app-basic/src/main/assets/rhmi/rhmi_basic_vehicle_description.xml)
+(Einstieg 100, Button 16 → 101, Modelle 41–45). Für die Referenz `DESCRIPTION`,
+`TEXTDB`, `IMAGEDB` exakt nach [ID5-Inventar](../../app-basic/src/debug/assets/multimedia-reference.json);
+Fokus und State werden aus der geprüften XML abgeleitet. Basic speichert privat ohne
+Backup. Fehlend, ungültig und Nutzung ungeklärt bleiben gesperrt. Die separate
+Nutzungsbestätigung gilt nur im aktuellen Prozess. Die Dateiprüfung erteilt **keine**
+Freigabe. Neben den zwei Paketprofilen gibt es nur die drei AM-Kontrollen, keinen
+SFTP-Katalog. `launch=F20`, `launchSource=PHONE` beschreibt die Auswahl, nicht den
+Nachweis einer Fahrzeugverbindung. [Feldvorlage](../lab-results/lab-results-TEMPLATE-basic-f20-hu-menu.md).
+
+#### Bisheriger Rechnerstart und Katalogvergleich
+
+Seit **0.2.6.4 (52)** bietet Basic dieselben acht Profile bei beiden expliziten Debug-Skriptstarts
 an, ohne SFTP-Einträge. Der normale Start behält den bisherigen Katalog. Kein automatischer
 Versand beim Start oder Profilwechsel.
 
@@ -118,6 +166,8 @@ diesen Prozess. Wenn Android ihn beendet, ist für die Referenz ein neuer Skript
 5. Optional **Alle Versuche als JSON speichern** und den Zielordner wählen. Nach dem letzten Lauf
    Basic vollständig beenden (auch den Hintergrunddienst).
    Beim normalen Prozessstart ist die Referenz wieder gesperrt. AAIdrive nur separat starten.
+
+Historische Vergleichsmatrix für Skriptstarts, **keine** Aufforderung zur Wiederholung im F20:
 
 | Lauf | Profil | Beobachtung |
 |------|--------|-------------|
@@ -175,8 +225,8 @@ die Auswertung kann unvollständig sein.
 | `LOCAL` | App-seitiges Ergebnis oder Lebenszyklus (`SESSION_START`/`SESSION_END`, `CONNECTION`, Schritt-`outcome`) |
 
 Sichere `fields` (Auszug): `handle`, `modelId`, `state`, `actionId`, `eventId`, `componentId`,
-`amEventCode`, `resultKind`, skalares `result`, kurzes `exceptionText` (max. 160 Zeichen),
-`typeHash` / `bodyLength` nur bei `UNKNOWN`/`DECODER_FAULT`. **Nicht** enthalten:
+`amEventCode`, `resultKind`, numerisches oder boolesches `result`, ab 0.2.6.5
+`exceptionText` als `HU_EXCEPTION`, ggf. `typeHash` / `bodyLength`. **Nicht** enthalten:
 Rohbytes, `logDetail()`, CDS, Zertifikate, VIN, freie Strings aus Ressourcen.
 
 Bei `_result_*` auf RX-Zeilen zusätzlich:
@@ -194,6 +244,18 @@ Nur gesendete Runtime-Schritte (ohne HU-Bestätigung): `rhmi_triggerEvent`, `rhm
 `rhmi_ackActionEvent` — in `analysis.unconfirmedWrites` gezählt, sobald lokales `outcome`
 `SENT` ist. Das ist **kein** Nachweis, dass die HU den Fokus oder die Daten übernommen hat.
 
+Ab 0.2.6.5 enthält `analysis.interaction` den letzten Fokus (`focusRequestId`, `focusSent`,
+`focusReply`) und die letzte akzeptierte Aktualisierung (`actionSequence`, `handle`,
+`actionId`, `ackRequestId`, `ackSent`, `ackReply`). `LOCAL ACTION_ACCEPTED` bindet die
+positive TX-Bestätigung über `fields.actionSequence`, Handle und Aktions-ID an diesen
+Versuch. Nur ein passendes `BY_ID` liefert eine Rückmeldung, auch wenn sie vor dem
+lokalen Schreibabschluss ankommt. Neue Aktion, neuer Fokus oder neue Sitzung übernehmen
+keine alte Bestätigung. Fehlende Felder in v1-Altberichten bedeuten **unbekannt**.
+`LOCAL EARLY_PRESS` kennzeichnet einen zu frühen Tipp; er wird nicht nachgeholt.
+Nur explizit zugeordnete Antworten treiben die Installation voran: gültige leere
+Antworten sind bei Upload, Initialisierung und Handlern erlaubt, nicht als Handle oder
+Cache-Aussage. `CACHED` überspringt den Upload dieser Ressource, `MISS` führt zum Upload.
+
 #### `steps` vs. `timeline`
 
 - `timeline`: vollständige Ereigniskette (Export).
@@ -206,8 +268,8 @@ Nur gesendete Runtime-Schritte (ohne HU-Bestätigung): `rhmi_triggerEvent`, `rhm
 
 | Wert | Typische Ursache |
 |------|------------------|
-| `MENU_ENDED` | Registrierungs-Flow endete, Verbindung noch offen |
-| `MANUAL_RECONNECT` | **Nächster Versuch – neu verbinden** während eines Laufs |
+| `MENU_ENDED` | Ab 0.2.6.5 auch bewusster Abschluss per **Nächster Versuch – neu verbinden** nach dem Bootstrap |
+| `MANUAL_RECONNECT` | Verbindungswechsel während des Laufs, auch ältere manuelle Wechsel |
 | `EOF` / `READ_ERROR` / `DECODER_ERROR` | Transport-Leseende oder Decoder-Abbruch |
 | `LOCAL_CLOSE` | Socket lokal geschlossen |
 | `CANCELLED` | Coroutine/Job abgebrochen |
@@ -222,7 +284,7 @@ Nur gesendete Runtime-Schritte (ohne HU-Bestätigung): `rhmi_triggerEvent`, `rhm
 |------|-----------|
 | `lastStep` | Letzte gestartete Wire-Operation vor Ende |
 | `missingReplies` | Offene Anfragen nach Ende oder nach `TIMEOUT`/`CLOSED` |
-| `pendingReplies` | Noch offen, obwohl der Versuch formal beendet ist |
+| `pendingReplies` | Offene Anfragen im laufenden Versuch |
 | `unconfirmedWrites` | Anzahl `SENT` ohne passende `_result_*` je Operation |
 | `unknownMessages` / `decoderFaults` | Zähler aus `RX` |
 
@@ -297,6 +359,7 @@ erst beim **Senden** oder **JSON speichern** materialisiert, nicht bei jedem Kom
 # Eine gemeinsame Datei oder getrennte Exporte von zwei Geräten
 python3 scripts/compare-basic-field-runs.py basic-field-runs-16.json
 python3 scripts/compare-basic-field-runs.py f20.json sim.json
+python3 scripts/compare-basic-field-runs.py --include-normal alt.json f20.json sim.json
 python3 scripts/compare-basic-field-runs.py ~/idrive-lab/inbox/basic-menu/run-*.json
 ```
 
@@ -304,6 +367,11 @@ Das Tool vergleicht den jeweils jüngsten Lauf je Profil und Modus und fasst unt
 alle Wiederholungen mit identischen Eingaben zusammen (Latenz-Min/Median/Max, variable
 Outcomes, `endReason`, Interaktionsmuster aus `timeline`). Bei erneutem Versand desselben
 Versuchs zählt die letzte Fassung (`exportedAtMs`). Reihenfolge in Paaren: F20, Simulator.
+`--include-normal` ergänzt nur den separaten Abschnitt `normal`. Ein `NORMAL`-Lauf ist
+nie ein F20- oder Simulatorpartner. Parallel zu `numbers` stehen `launchSource`,
+`runStatus` (`COMPLETE`, `FAILED`, `ABORTED`, `INCOMPLETE`) und `refreshStatus`.
+`NO_ACTION`, `ACK_OPEN` und `SENT_ONLY` sind kein Nachweis, `REPLY_ERROR` ist keine
+positive Antwort. Auch `REPLY_OK` belegt allein keine sichtbare Ansicht.
 `MISSING_PEER`, `DIFFERENT_INPUTS` und `INCOMPLETE` markieren fehlende Vergleichbarkeit.
 `interactions` vergleicht die RX/TX-Sequenz ohne Handles und Uhren. `SAME_PROTOCOL`/
 `DIFFERENT_PROTOCOL` beziehen sich auf Phasen, Fehler und Bootstrap inklusive AM-Schritte.
@@ -323,8 +391,8 @@ Bei Minimal, Static und Fahrzeugdaten sendet `AmMenuClient` nach **ready** beim 
 als eigene Log-Schritte gemäß `RhmiOpenBehavior` (für `basic-minimal`: IDs aus
 `BasicRhmiMinimal` / Asset-XML). Bei `rhmi_onActionEvent` muss der Handle oder der registrierte
 Ident passen; widersprüchliche oder fehlende Zuordnungen werden ignoriert. Bei den Basic-Layouts bestätigt Basic
-den Einstieg (100) und bei laufender Live-Anzeige die Aktualisierung (101) mit `success=true`,
-andere zugeordnete Aktionen mit `false`. Ein Fehler danach beendet die AM-Anmeldung nicht.
+den Einstieg (100) und bei laufender Live-Anzeige die Aktualisierung (101) mit `success=true`.
+Fremde oder nicht unterstützte Aktionen werden ignoriert. Ein Fehler danach beendet die AM-Anmeldung nicht.
 
 ### Basic · Fahrzeugdaten (0.2.6)
 
@@ -340,7 +408,7 @@ Versand und sendet den gesamten aktuellen Stand erneut. Das liest keine Properti
 Der Versand endet bei Linkverlust oder lokalem Sendefehler. Ein Wechsel des HU-Bildschirms
 stoppt ihn noch nicht; dafür fehlt der Nachweis des Fokusverlust-Events.
 
-### Abnahme 0.2.6 — zwei getrennte Läufe
+### Abnahme 0.2.6.5 — Simulator und Fahrzeug getrennt
 
 **7T + iDriveSim, keine Fahrzeugverbindung.** Voraussetzungen wie bei der
 [0.2.5-Abnahme](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md),
@@ -351,6 +419,8 @@ deutsche Android-Oberfläche, Debug-APK aus diesem Stand. Mit `ADB_SERIAL` das L
 export BASIC_APK="$PWD/app-basic/build/outputs/apk/debug/app-basic-debug.apk"
 ./scripts/lab-basic-idrivesim-accept-025.sh  # Regression basic-minimal
 BASIC_RHMI_PROFILE=basic-vehicle ./scripts/lab-basic-idrivesim-rhmi-menu.sh
+python3 scripts/lab-basic-idrivesim-accept-vehicle.py --help
+python3 scripts/lab-basic-idrivesim-accept-vehicle.py sim-101.json
 ```
 
 1. `rhmi/bootstrap` mit `profile=basic-vehicle` und `rhmi/ready` prüfen. Unter Media/Radio
@@ -365,7 +435,15 @@ BASIC_RHMI_PROFILE=basic-vehicle ./scripts/lab-basic-idrivesim-rhmi-menu.sh
 4. Verbindung trennen und ohne Geschwindigkeitswert neu anmelden: Modell 41 zeigt `—`,
    nicht 37. Separat `am-only` prüfen: kein RHMI-Bootstrap. Nur redigierte Belege ins Git.
 
-**F20 im Stand, nur AAIdrive.** Basic getrennt lassen, bekannte AAIdrive-Musikkonfiguration
+Für E13 **vor** dem Anmelden die Erhebung aus `--help` einrichten. Der Fahrzeugprofil-Start
+nutzt den isolierten Simulatorport und prüft das Banner. Der Offline-Prüfer liest eine
+manuell redigierte Beobachtung, keinen Telefonexport: in einer Lab-Sitzung und auf einem
+Handle die Modelle 41–45, dann Simulator-TX Aktion 101, RX positive Bestätigung und erneut
+alle fünf Modelle ohne zwischenzeitliche Wertänderung. `OPEN` (2) bei fehlendem oder
+widersprüchlichem Beleg; `PASS` (0) bestätigt nur die Konsistenz. E13 und E14 erst nach
+manueller Prüfung aktualisieren. Den [F20-Test mit Basic](#f20-feldtest) getrennt durchführen.
+
+**Historischer Sichtvergleich, nur AAIdrive.** Basic getrennt lassen, bekannte AAIdrive-Musikkonfiguration
 verbinden und die Musikquelle im iDrive öffnen. Foto und Zeitstempel mit dem AAIdrive-Protokoll
 korrelieren. Referenz aus Audit A-2026-190: `ui_description_multimedia_v3.xml`, 92 085 B,
 MD5 `e9e31c31110680e13b7a112a7d77eb55`. `checkResource` je Ressource, eventuellen Upload,
@@ -454,7 +532,9 @@ Freigegebene XML/Assets gehören in `rhmi-authorized/` (siehe AAIdrive-Doku), ni
 ## Tests
 
 ```bash
-./gradlew :protocol:test :feature-rhmi:testDebugUnitTest
+./scripts/check-basic-release.sh
+./gradlew :protocol:test :feature-rhmi:testDebugUnitTest :app-basic:testDebugUnitTest
+./gradlew -PbasicFieldProfiles=true :app-basic:testDebugUnitTest
 ```
 
 Relevante Unit-Tests: `RhmiInstallationTest` (Cache vs. setResource, unklares checkResource),

@@ -3,6 +3,17 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.5
+
+`versionCode` 53. [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)
+direkt im Debug-Tab **Menü**: neue Verbindung und einmalige Standbestätigung je Versuch,
+privater ZIP-Import für `multimedia-reference` (Sichttest) oder `basic-vehicle`
+(Aktualisieren, Aktion 101). Keine neue Fahrzeugfreigabe.
+
+- Erster Installationsabbruch, früher Tipp, Fokus, Aktion und Bestätigung getrennt sichtbar.
+- v1-Export ergänzt `launchSource` und `analysis.interaction`; `--include-normal`
+  wertet normale Starts separat aus. Separater Simulatorprüfer für Aktion 101.
+
 ## 0.2.6.4
 
 `versionCode` 52. **Deep Logging** für den [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest):
