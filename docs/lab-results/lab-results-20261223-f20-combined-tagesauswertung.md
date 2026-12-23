@@ -6,7 +6,8 @@
 
 Vorberichte: [AAIdrive Tiefenanalyse](lab-results-20261223-f20-aaidrive-music-deep-analysis.md), [Basic 0.2.6.5 Release](lab-results-20261223-basic-0265-release.md).  
 **Ausführliche Gesamtauswertung + Repo-Daten:** [Felddaten-Paket 22.–23.12.](lab-results-20261223-f20-inbox-datapackage-auswertung.md) → [`docs/examples/f20-field-20261222-23/`](../examples/f20-field-20261222-23/README.md).  
-**AAIdrive 23.12. (9× Upload, checkResource-Tabelle):** [Sessions-Auswertung](lab-results-20261223-f20-aaidrive-sessions-auswertung.md).
+**AAIdrive 23.12. (9× Upload, checkResource-Tabelle):** [Sessions-Auswertung](lab-results-20261223-f20-aaidrive-sessions-auswertung.md).  
+**0.2.6.7 im Auto / nachgerechnete Paketdaten:** [Tiefenanalyse](lab-results-20261223-f20-tiefenanalyse-0267.md).
 
 ---
 
