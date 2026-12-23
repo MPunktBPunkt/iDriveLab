@@ -53,15 +53,14 @@ class BasicRhmiCatalogTest {
     )
 
     @Test
-    fun onlyOptInLaunchesShowAllEightProfilesInOrder() {
-        val standard = if (BuildConfig.EXPOSE_FIELD_TEST_PROFILES) {
-            fieldIds.dropLast(1)
-        } else {
-            listOf("am-only", "basic-minimal", "basic-vehicle")
-        }
+    fun debugLaunchesShowAllEightProfilesInOrder() {
+        val standard = if (BuildConfig.DEBUG) fieldIds.dropLast(1) else listOf("am-only", "basic-minimal", "basic-vehicle")
         assertEquals(standard, profiles(MenuLaunch.NORMAL, reference = null).map { it.id })
         val normal = profiles(MenuLaunch.NORMAL) { listOf(BasicRhmiCatalog.profileAmOnly().copy(id = "synced")) }
-        assertEquals(standard + listOf("multimedia-reference", "synced"), normal.map { it.id })
+        assertEquals(
+            if (BuildConfig.DEBUG) fieldIds + listOf("synced") else standard + listOf("multimedia-reference", "synced"),
+            normal.map { it.id },
+        )
         for (launch in listOf(MenuLaunch.F20, MenuLaunch.SIMULATOR)) {
             val builtins = profiles(launch) { error("Experiment must not read synced profiles") }
             assertEquals(fieldIds, builtins.map { it.id })

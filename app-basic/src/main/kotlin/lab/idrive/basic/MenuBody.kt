@@ -82,7 +82,6 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
     val app = LocalContext.current.applicationContext as? BasicApplication
     val launch = app?.launchState?.collectAsStateWithLifecycle()?.value ?: MenuLaunch.NORMAL
     val field = launch == MenuLaunch.F20
-    val experiment = launch != MenuLaunch.NORMAL
     Column(modifier, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         if (launch == MenuLaunch.SIMULATOR) {
             MenuLine(stringResource(R.string.menu_simulator_only), accent)
@@ -103,9 +102,9 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.selectedProfileId,
             tab.onSelectProfile,
             tab.onRefreshProfiles,
-            registerLocked = state.phase != MenuPhase.IDLE && (experiment || state.phase != MenuPhase.FAILED),
+            registerLocked = state.phase != MenuPhase.IDLE && state.phase != MenuPhase.FAILED,
         )
-        if (app?.phoneField == true &&
+        if (BuildConfig.DEBUG &&
             (tab.selectedProfileId == BasicRhmiCatalog.PROFILE_REFERENCE ||
                 tab.selectedProfileId == BasicRhmiCatalog.PROFILE_VEHICLE)
         ) {
@@ -138,28 +137,18 @@ private fun MenuRegistration(
     live: Boolean,
     launch: MenuLaunch,
 ) {
-    val field = launch == MenuLaunch.F20
-    val moving = field && tab.speedKmh != null && tab.speedKmh != 0f
-    val enabled = live && selected?.canRegister() == true && !moving && (!field || tab.fieldTicket != null) &&
-        (launch == MenuLaunch.NORMAL || tab.state.phase == MenuPhase.IDLE)
-    var confirming by remember(selected, enabled, tab.fieldTicket, launch) { mutableStateOf(false) }
+    val moving = tab.speedKmh != null && tab.speedKmh != 0f
+    val enabled = live && selected?.canRegister() == true && !moving &&
+        (tab.state.phase == MenuPhase.IDLE || tab.state.phase == MenuPhase.FAILED)
     if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
-    if (field && tab.speedKmh == null) MenuHint(stringResource(R.string.field_speed_unknown))
     RegisterCard(tab.state, accent, enabled) {
-        if (field) confirming = true else tab.onRegister(null)
+        tab.onRegister(null)
     }
     if (BuildConfig.DEBUG && tab.state.canEndFieldRun()) {
         OutlinedButton(onClick = tab.onNextFieldRun, enabled = live && !moving, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.menu_field_next))
         }
         MenuHint(stringResource(R.string.menu_field_save))
-    }
-    val ticket = tab.fieldTicket
-    if (confirming && selected != null && ticket != null) {
-        FieldRunConfirmation(selected.title, tab.speedKmh == null, onDismiss = { confirming = false }) {
-            confirming = false
-            tab.onRegister(FieldConfirmation(selected.id, ticket))
-        }
     }
 }
 

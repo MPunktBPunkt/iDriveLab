@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.8
+
+`versionCode` 56. Debug-Menü ohne Testmodus-Sperre: alle acht Profile beim normalen Start,
+Anmeldung ohne F20-Umschalter und ohne Nutzungsdialog. Geprüftes ZIP gilt sofort.
+`multimedia-reference` braucht weiter die drei Dateien (Cache oder ZIP). Die HU kann
+`setResource` weiter ablehnen. Bewegung (`Geschwindigkeit ≠ 0`) sperrt die Anmeldung weiter.
+
 ## 0.2.6.7
 
 `versionCode` 55. **Multimedia-Referenz-Shell (Debug):** bei geladenem

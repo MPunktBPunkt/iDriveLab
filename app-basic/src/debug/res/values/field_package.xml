@@ -3,9 +3,9 @@
     <string name="field_package_vehicle">Fahrzeug · ZIP bis 512 KiB, ohne Ordner: nur DESCRIPTION, bytegleich mit rhmi_basic_vehicle_description.xml.</string>
     <string name="field_package_checking">Paket wird geprüft…</string>
     <string name="field_package_missing">Das private Paket fehlt.</string>
-    <string name="field_package_invalid">Paket ungültig oder nicht lesbar. Keine Nutzung möglich.</string>
-    <string name="field_package_unconfirmed">Dateien geprüft. Nutzungsberechtigung ungeklärt.</string>
-    <string name="field_package_confirmed">Dateien geprüft. Nutzung für diesen App-Prozess bestätigt.</string>
+    <string name="field_package_invalid">Paket ungültig oder nicht lesbar.</string>
+    <string name="field_package_unconfirmed">Dateien geprüft.</string>
+    <string name="field_package_confirmed">Dateien geprüft. Bereit zum Anmelden.</string>
     <string name="field_package_warning">Die Dateiprüfung ist keine Freigabe durch das Fahrzeug und belegt keine Nutzungsrechte.</string>
     <string name="field_package_pick">ZIP auswählen und privat importieren</string>
     <string name="field_package_no_picker">Keine Android-Dateiauswahl verfügbar.</string>

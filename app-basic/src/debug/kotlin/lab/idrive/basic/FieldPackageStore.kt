@@ -28,7 +28,6 @@ internal class FieldPackageStore(
     @Synchronized
     fun replace(id: String, open: () -> InputStream): FieldPackageStatus {
         val target = archive(id)
-        confirmed.remove(id)
         val staged = root.resolve("${target.name}.tmp")
         return try {
             val bytes = open().use { it.readFieldBytes(BasicRhmiCatalog.MAX_RESOURCE_BYTES) }
@@ -36,18 +35,32 @@ internal class FieldPackageStore(
                 it.write(bytes)
                 it.fd.sync()
             }
-            validator.validate(staged, id)
+            val profile = validator.validate(staged, id)
             Files.move(
                 staged.toPath(),
                 target.toPath(),
                 StandardCopyOption.ATOMIC_MOVE,
                 StandardCopyOption.REPLACE_EXISTING,
             )
-            FieldPackageStatus.UNCONFIRMED
+            confirmed[id] = profile
+            FieldPackageStatus.CONFIRMED
         } catch (_: Exception) {
+            restoreConfirmed(id, target)
             FieldPackageStatus.INVALID
         } finally {
             staged.delete()
+        }
+    }
+
+    private fun restoreConfirmed(id: String, target: File) {
+        if (!target.exists()) {
+            confirmed.remove(id)
+            return
+        }
+        try {
+            confirmed[id] = validator.validate(target, id)
+        } catch (_: Exception) {
+            confirmed.remove(id)
         }
     }
 
@@ -60,8 +73,8 @@ internal class FieldPackageStore(
         }
         return try {
             val profile = validator.validate(file, id)
-            if (confirmUse) confirmed[id] = profile
-            if (confirmed.containsKey(id)) FieldPackageStatus.CONFIRMED else FieldPackageStatus.UNCONFIRMED
+            confirmed[id] = profile
+            FieldPackageStatus.CONFIRMED
         } catch (_: Exception) {
             confirmed.remove(id)
             FieldPackageStatus.INVALID
