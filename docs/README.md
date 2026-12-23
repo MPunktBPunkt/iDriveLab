@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.13** (iDriveLab), **0.2.6.5** (iDrive Basic Debug-Dist), Dezember 2026.
+Stand App: **0.4.13** (iDriveLab), **0.2.6.6** (iDrive Basic Debug-Dist), Dezember 2026.
 
 ## Produkt & Feld
 
@@ -59,7 +59,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.6.5 (53)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` ([Release-Entscheidung 23.12.](lab-results/lab-results-20261223-basic-0265-release.md), [F20-Feldtest](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest)).
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.6.5 (53)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` ([Release 0.2.6.5](lab-results/lab-results-20261223-basic-0265-release.md), [**23.12. kombinierte F20-Auswertung**](lab-results/lab-results-20261223-f20-combined-tagesauswertung.md)).
 HU-Menü (21.12. F20): [Tagesauswertung](lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md).  
 7T+iDriveSim: [0.2.4 Regression 21.12.](lab-results/lab-results-20261221-basic-7t-idrivesim-0.2.4.md), [22.12. Sim-Lauf](lab-results/lab-results-20261222-basic-7t-idrivesim-tunnel.md), [22.12. RHMI ready](lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md), [**0.2.5 Abnahme E10–E12**](lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md).  
 Basic Menü F20: [22.12. checkResource + AM-Regression](lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md), [**22.12. Tagesauswertung 0.2.6.4 + AAIdrive**](lab-results/lab-results-20261222-f20-basic-tagesauswertung.md), [**23.12. AAIdrive Musik Tiefenanalyse (4× Lab-Diagnose)**](lab-results/lab-results-20261223-f20-aaidrive-music-deep-analysis.md).

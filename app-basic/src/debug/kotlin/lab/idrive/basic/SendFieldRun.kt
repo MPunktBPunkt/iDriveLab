@@ -30,6 +30,7 @@ internal suspend fun FieldJournal.sendRun(
     number: Long,
     upload: suspend (path: String, json: String) -> Unit,
 ): BasicFieldRun {
+    sealForExport(number)
     val run = report(number).runs.single()
     val now = System.currentTimeMillis()
     val payload = BasicFieldReport(listOf(run), exportedAtMs = now)

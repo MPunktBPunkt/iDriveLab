@@ -73,6 +73,26 @@ class FieldJournalTest {
     }
 
     @Test
+    fun exportSealsOpenRunWithSnapshotReason(
+        @TempDir dir: File,
+    ) = runBlocking {
+        val worker = CoroutineScope(Job())
+        try {
+            withTimeout(5_000) {
+                val journal = FieldJournal(dir, worker)
+                journal.begin(MenuLaunch.F20, BasicRhmiCatalog.profileAmOnly(), AmAppSpec.BASIC, phone = true)
+                journal.sendRun(1) { _, json ->
+                    val sent = DomainJson.json.decodeFromString<BasicFieldReport>(json).runs.single()
+                    assertEquals("EXPORT_SNAPSHOT", sent.endReason)
+                    assertNotNull(sent.endedAtMs)
+                }
+            }
+        } finally {
+            worker.cancel()
+        }
+    }
+
+    @Test
     fun historySurvivesReconnectAndRestartWithoutPayloads(
         @TempDir dir: File,
     ) = runBlocking {

@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.6.6
+
+`versionCode` 54. **Senden** schließt offene Feld-Läufe mit `endReason=EXPORT_SNAPSHOT`, wenn vor
+**Feldtest beenden** exportiert wurde — Auswertung (`runStatus`) wird eindeutiger. Host:
+`scripts/analyze-inbox-f20-day.py`.
+
 ## 0.2.6.5
 
 `versionCode` 53. [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)

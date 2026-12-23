@@ -99,6 +99,29 @@ internal class FieldJournal(
         check(tmp.renameTo(directory.resolve("${run.number}.json")))
     }
 
+    /**
+     * Close a run that was exported before **Feldtest beenden** so analysis gets a terminal reason.
+     * Does not rewrite an already sealed run.
+     */
+    suspend fun sealForExport(
+        number: Long,
+        reason: String = "EXPORT_SNAPSHOT",
+    ) {
+        val done = CompletableDeferred<Unit>()
+        changes.send {
+            val run = history.value.runs.find { it.number == number }
+            val sealed =
+                if (run != null && run.endedAtMs == null) {
+                    run.copy(endedAtMs = System.currentTimeMillis(), endReason = reason)
+                } else {
+                    run
+                }
+            done.complete(Unit)
+            sealed
+        }
+        done.await()
+    }
+
     /** Wait behind any pending measurements or edits before taking the export snapshot. */
     suspend fun report(number: Long? = null): BasicFieldReport {
         val result = CompletableDeferred<BasicFieldReport>()
