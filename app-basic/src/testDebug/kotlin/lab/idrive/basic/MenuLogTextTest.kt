@@ -9,22 +9,23 @@ import org.junit.jupiter.api.Test
 
 class MenuLogTextTest {
     @Test
-    fun copiesPhaseErrorsAndLogInOrder() {
+    fun copiesPhaseAndOrderedOperationsWithoutFreeFormHuText() {
         val text = menuLogText(
             HuMenuState(
                 phase = MenuPhase.FAILED,
                 amHandle = 1,
                 log = listOf(
                     HuLogLine(0, outgoing = true, name = "am_registerApp"),
-                    HuLogLine(1, outgoing = false, name = "_result_am_registerApp", detail = "exceptionText=x"),
+                    HuLogLine(1, outgoing = false, name = "_result_am_registerApp", detail = "exceptionText=private"),
                 ),
-                errors = listOf(HuError(1, "_result_am_registerApp", "x")),
+                errors = listOf(HuError(1, "_result_am_registerApp", "private")),
             ),
         )
         assertTrue("lab.idrive.basic" in text)
         assertTrue("phase=FAILED am=1" in text && "presses=0" in text)
-        assertTrue(": x" in text)
-        assertTrue(text.indexOf("-> am_registerApp") < text.indexOf("<- _result_am_registerApp exceptionText=x"))
+        assertTrue(": HU_EXCEPTION" in text && "private" !in text)
+        val start = text.indexOf("-> am_registerApp")
+        assertTrue(start >= 0 && start < text.indexOf("<- _result_am_registerApp"))
     }
 
     @Test

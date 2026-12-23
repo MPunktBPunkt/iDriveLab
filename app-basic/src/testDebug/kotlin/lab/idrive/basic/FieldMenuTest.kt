@@ -14,6 +14,26 @@ import java.io.File
 
 class FieldMenuTest {
     @Test
+    fun confirmationIsInvalidAfterConsumptionOrReconnect() {
+        val ticket = Any()
+        val confirmation = FieldConfirmation("basic-vehicle", ticket)
+        assertTrue(confirmation.matches(ticket))
+        assertFalse(confirmation.matches(null))
+        assertFalse(confirmation.matches(Any()))
+    }
+
+    @Test
+    fun phoneSwitchIsOnlyForIdleDebugSessionsOutsideAdbLaunches() {
+        for (launch in MenuLaunch.entries) {
+            assertEquals(launch == MenuLaunch.NORMAL, canSwitchPhoneMode(launch, true, true, 0f))
+            assertFalse(canSwitchPhoneMode(launch, false, true, 0f))
+            assertFalse(canSwitchPhoneMode(launch, true, false, 0f))
+            assertFalse(canSwitchPhoneMode(launch, true, true, 5f))
+        }
+        assertTrue(canSwitchPhoneMode(MenuLaunch.NORMAL, true, true, null))
+    }
+
+    @Test
     fun onlyOneDebugProcessConsumesTheFieldMarker(
         @TempDir dir: File,
     ) {

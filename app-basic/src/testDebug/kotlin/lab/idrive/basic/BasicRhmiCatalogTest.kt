@@ -46,7 +46,7 @@ class BasicRhmiCatalogTest {
         text = { it.toString() },
         description = { filename ->
             val main = File("src/main/assets/rhmi", filename)
-            val file = if (launch == MenuLaunch.NORMAL || main.exists()) main else File("src/debug/assets/rhmi", filename)
+            val file = if (main.exists()) main else File("src/debug/assets/rhmi", filename)
             file.readBytes()
         },
         synced = synced,
@@ -54,7 +54,11 @@ class BasicRhmiCatalogTest {
 
     @Test
     fun onlyOptInLaunchesShowAllEightProfilesInOrder() {
-        val standard = listOf("am-only", "basic-minimal", "basic-vehicle")
+        val standard = if (BuildConfig.EXPOSE_FIELD_TEST_PROFILES) {
+            fieldIds.dropLast(1)
+        } else {
+            listOf("am-only", "basic-minimal", "basic-vehicle")
+        }
         assertEquals(standard, profiles(MenuLaunch.NORMAL, reference = null).map { it.id })
         val normal = profiles(MenuLaunch.NORMAL) { listOf(BasicRhmiCatalog.profileAmOnly().copy(id = "synced")) }
         assertEquals(standard + listOf("multimedia-reference", "synced"), normal.map { it.id })
@@ -66,6 +70,18 @@ class BasicRhmiCatalogTest {
             assertFalse(builtins.last().canRegister())
             assertTrue(builtins.dropLast(1).all { it.canRegister() })
         }
+    }
+
+    @Test
+    fun phoneCatalogDoesNotFallBackToBuiltInRhmiOrSyncedProfiles() {
+        val source = profiles(MenuLaunch.F20) + BasicRhmiCatalog.profileAmOnly().copy(id = "remote")
+        val locked = BasicRhmiCatalog.phoneCatalog(source) { null }
+        assertEquals(fieldIds.take(3) + fieldIds.takeLast(2), locked.map { it.id })
+        assertTrue(locked.take(3).all { it.canRegister() })
+        assertTrue(locked.takeLast(2).none { it.canRegister() })
+        val allowed = BasicRhmiCatalog.phoneCatalog(source) { it.takeIf { p -> p.id == "basic-vehicle" } }
+        assertTrue(allowed.single { it.id == "basic-vehicle" }.canRegister())
+        assertFalse(allowed.last().canRegister())
     }
 
     @Test

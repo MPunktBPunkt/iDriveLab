@@ -48,8 +48,10 @@ internal fun FieldAssistant(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.field_title), style = MaterialTheme.typography.titleMedium)
             if (launch != MenuLaunch.NORMAL) {
-                val count = runs.filter { it.launch == launch.name }.distinctBy { it.profile }.size
-                Text(stringResource(R.string.field_progress, count, BasicRhmiCatalog.PROTECTED_BUILTIN_IDS.size))
+                val phone = (LocalContext.current.applicationContext as BasicApplication).phoneField
+                val count = runs.filter { it.launch == launch.name && (it.launchSource == "PHONE") == phone }
+                    .distinctBy { it.profile }.size
+                Text(stringResource(R.string.field_progress, count, if (phone) 5 else BasicRhmiCatalog.PROTECTED_BUILTIN_IDS.size))
             }
             if (runs.isNotEmpty()) {
                 FieldRunPicker(runs, journal)
@@ -85,6 +87,10 @@ private fun FieldRunPicker(
         }
     }
     Text("AM: ${run.amPhase} · RHMI: ${run.rhmiPhase} · ${run.category}", style = MaterialTheme.typography.bodySmall)
+    run.launchSource?.let { source ->
+        val title = if (source == "PHONE") stringResource(R.string.field_phone) else source
+        Text(stringResource(R.string.field_run_origin, title), style = MaterialTheme.typography.bodySmall)
+    }
     val bootstrap = run.steps.filterNot { it.sendOnly }
     val writes = run.steps.filter { it.sendOnly }.takeLast(3)
     for (step in bootstrap + writes) {
@@ -94,7 +100,13 @@ private fun FieldRunPicker(
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    run.failure?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+    val blocked = bootstrap.firstOrNull { it.outcome !in setOf("OK", "CACHED", "MISS") }
+    val reason = listOfNotNull(blocked?.resource, blocked?.operation, blocked?.outcome, run.failure?.fieldReason())
+        .distinct().joinToString(" · ")
+    if (reason.isNotBlank()) {
+        Text(stringResource(R.string.field_first_stop, reason), color = MaterialTheme.colorScheme.error)
+    }
+    InteractionEvidence(run)
     run.endReason?.let { Text(stringResource(R.string.field_end_reason, it), style = MaterialTheme.typography.bodySmall) }
     run.analysis?.let { analysis ->
       if (analysis.pendingReplies.isNotEmpty()) {
@@ -108,7 +120,7 @@ private fun FieldRunPicker(
         Text(stringResource(R.string.field_missing_replies, analysis.missingReplies.joinToString()))
       }
       if (analysis.unconfirmedWrites.isNotEmpty()) {
-        Text(stringResource(R.string.field_unconfirmed_writes, analysis.unconfirmedWrites.size))
+        Text(stringResource(R.string.field_unconfirmed_writes, analysis.unconfirmedWrites.values.sum()))
       }
       if (run.droppedEvents > 0) {
         Text(stringResource(R.string.field_dropped_events, run.droppedEvents), color = MaterialTheme.colorScheme.error)
@@ -145,6 +157,35 @@ private fun FieldRunPicker(
         modifier = Modifier.fillMaxWidth(),
     )
     SendFieldRun(journal, run)
+}
+
+@Composable
+private fun InteractionEvidence(run: BasicFieldRun) {
+    if (run.rhmiPhase == "OFF") return
+    val interaction = run.analysis?.interaction
+    val open = stringResource(R.string.field_not_proven)
+    val yes = stringResource(R.string.field_yes)
+    val error = stringResource(R.string.field_response_error)
+    fun reply(value: String?): String = when (value) {
+        null -> open
+        "OK" -> yes
+        else -> "$error · $value"
+    }
+    val entries = buildList {
+        add(R.string.field_focus_sent to if (interaction?.focusSent == true) yes else open)
+        add(R.string.field_focus_reply to reply(interaction?.focusReply))
+        if (run.profile == BasicRhmiCatalog.PROFILE_VEHICLE) {
+            add(R.string.field_action_received to if (interaction?.actionId == VEHICLE_REFRESH_ACTION) yes else open)
+            add(R.string.field_ack_sent to if (interaction?.ackSent == true) yes else open)
+            add(R.string.field_ack_reply to reply(interaction?.ackReply))
+        }
+    }
+    for ((label, value) in entries) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(label), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+            Text(value, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+        }
+    }
 }
 
 @Composable
