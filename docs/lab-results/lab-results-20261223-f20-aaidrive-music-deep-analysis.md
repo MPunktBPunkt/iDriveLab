@@ -24,10 +24,21 @@
 | `am_registerApp` Musik | nur Google / Alexa | **+ Audible, VLC** (Spotify weiter **aus AM gefiltert**, ID5) |
 | `av_create` / `av_requestConnection` | nicht im Journal | **ja** — Audible, `av_connectionGranted` |
 | HU-Tipp **Aktion 336** | leerer Kontext (`GFXIDENTIFIER_INVALID`) | **336** → `rhmi_ackActionEvent` **success** (Spotify-Shell-Pfad aktiv) |
-| `rhmi_setData` am Fahrtag | — | **0** Zeilen mit `ts` 2026-12-23 (siehe § RHMI-Lücke) |
-| Spotify App Remote | — | **46×** `spotify_connect_failed` (`UserNotAuthorizedException` — OAuth fehlt) |
+| `rhmi_setData` am Fahrtag (Journal) | — | **0** Zeilen mit `ts` 2026-12-23 (siehe § Journal vs. HU) |
+| Spotify App Remote / Web API | — | **46×** `spotify_connect_failed` (`UserNotAuthorizedException` — vollständiges OAuth fehlt) |
+| **Operator (HU)** | Spotify-Menü leer / kein Icon | **Cover sichtbar**, bei Titelwechsel **doppelt**; **Suche** in Musikdatenbank **nein**; **YouTube** am Telefon ohne Eintrag in App-Liste |
 
-**Fazit:** Der **Telefon→HU-Dienstpfad für dynamische Medien-Apps** (AM + AV) ist am 23.12. **nachweislich offen** — großer Fortschritt gegenüber 22.12. Offen bleiben **Spotify-OAuth**, **laufende Cover/Metadaten auf der RHMI-Schale** (kein `setData` am Fahrtag protokolliert) und **Journal-Hygiene** (Kumulation + Upload-Rotation).
+**Fazit:** Der **Telefon→HU-Dienstpfad für dynamische Medien-Apps** (AM + AV) ist am 23.12. **nachweislich offen** — großer Fortschritt gegenüber 22.12. **Playback/Cover auf der HU** funktionierten für Spotify **subjektiv am Fahrzeug** (Operatorbefund), während das **hochgeladene Journal** dafür **keine** `rhmi_setData`-Spur hat. Offen: **Musikdatenbank-Suche** (OAuth/Web-API), **YouTube-Sichtbarkeit** (Hide-Liste + Session-Erkennung), **Journal-Hygiene** (Rotation / Zeitfenster).
+
+---
+
+## Operatorbefund (Martin, F20 23.12. — ergänzt nach Host-Auswertung)
+
+| Beobachtung | Einordnung |
+|-------------|------------|
+| **Spotify-Cover auf der HU sichtbar**, bei **Titelwechsel zeitweise doppelt** | **FACT (Feld).** Passt zu AAIdrive **ID5-`PlaybackView`**: großes + kleines Albumart-Modell werden pro Track **beide** per JPEG (`albumArtBigModel` / `albumArtSmallModel`) aktualisiert — auf der HU kann das wie zwei Cover wirken. Cover kommen aus **Spotify-Metadaten** (App Remote / Session-Bitmap oder URI), nicht aus **IMAGEDB**. |
+| **Suche in der Musikdatenbank** auf der HU **funktionierte nicht**; Freigabe in der **Telefon-App** nicht möglich | **FACT (Feld).** Konsistent mit Journal: **`UserNotAuthorizedException`** (Spotify **Web API** / OAuth). `BrowseView`/`SearchInputView` brauchen `MusicAppInfo.searchable` bzw. `MusicAction.PLAY_FROM_SEARCH` — Spotify setzt Search oft erst nach **Web-API-Auth** (`SpotifyWebApi`). Ohne OAuth bleibt Suche **gesperrt** (nicht nur HU-Bug). |
+| **YouTube** lief auf dem **Telefon**, erschien **nicht** in der **App-Liste** (HU-Musik / App-Switcher) | **FACT (Feld).** Code: `com.google.android.youtube` steht in **Default `HIDDEN_MUSIC_APPS`**. `AppSwitcherView` listet nur `validApps` — versteckte Apps nur wenn sie **die** von `MusicSessions.getPlayingApp()` erkannte Quelle sind. Läuft YouTube parallel zu Spotify/VLC/Audible oder liefert die Session kein steuerbares `MediaSession`-Signal für AAIdrive, fehlt YouTube in der Liste (**erwartetes Verhalten**, bis Wisch-Geste zum Einblenden oder eindeutige Playing-Session). |
 
 ---
 
@@ -93,20 +104,26 @@ Spätere Upload-Segmente: viele `rhmi_onActionEvent` / `rhmi_ackActionEvent` (u.
 |------------|------------------------|---------------------|
 | **Menü-Layout, Listen, Buttons, Spotify-Kachel (statisch)** | `assets/carapplications/spotify` oder `multimedia` → `ui_description.xml` + **IMAGEDB** | **Ja** — `resource-music-*.bin`, `rhmi_setResourceCached` mit bytes+sha256 |
 | **AM-Listen-Icons** (Audible, VLC, …) | `AMAppList` — **48×48** aus Android-`PackageManager` / App-Icon | **Teilweise** — `am_registerApp` loggt Name/`appId`, **nicht** die Icon-Bytes |
-| **Cover groß/klein (Playback)** | `PlaybackView` — `MusicMetadata.coverArt` oder `coverArtUri` → `graphicsHelpers.compress` → **JPEG** auf `RaImageModel` (`rhmi_setData`, Typ **ByteArray**) | **Nur wenn** `rhmi_setData` läuft — Journal: `value: "bytes:<n>"` (kein JPEG-Inhalt). **Am 23.12.: keine** `rhmi_setData`-Zeilen |
+| **Cover groß/klein (Playback)** | `PlaybackView` — `MusicMetadata.coverArt` oder `coverArtUri` → `graphicsHelpers.compress` → **JPEG** auf **zwei** `RaImageModel` (groß/klein) | Journal: `value: "bytes:<n>"` ohne JPEG. **23.12. Upload:** keine `setData`-Zeilen mit diesem `ts` — **Operator: Cover trotzdem auf HU** (§ Operatorbefund) |
 | **Browse-/Warteschlangen-Cover** | `BrowsePageView` / `EnqueuedView` — 90×90 bzw. 180×180 JPEG | wie oben |
 | **Titelfeld / IC / Sidebar-Text** | `GlobalMetadata` — Textmodelle + `rhmi_triggerEvent` | **Events ja** (`rhmi_triggerEvent` 130× am 23.12.), **Textwerte** nicht als Klartext im Journal (nur indirekt über `setData` int-String — fehlte am 23.12.) |
 | **Shuffle/Repeat/App-Logo** | **IMAGEDB**-`imageId` über `MusicImageIDs` | Historisch im Journal als `rhmi_setData` `resourceId:*` (14.12.-Anteil im kumulativen Log), nicht am Fahrtag 23.12. |
-| **Spotify-Cover** | Spotify Web API / App Remote `imagesApi` → Bitmap | Nur bei **OAuth**; Journal: `UserNotAuthorizedException` |
+| **Spotify-Cover** | Primär App Remote / laufende Session; optional Web API `imagesApi` | OAuth-Fehler betrifft vor allem **Browse/Search/Web API**; **Cover-Playback** kann am HU trotzdem laufen (Operator 23.12.) |
+| **Musikdatenbank-Suche (HU)** | `SearchInputView` + `SpotifyWebApi.search` / `PLAY_FROM_SEARCH` | **Nein** am 23.12. (Operator + `spotify_connect_failed`) |
 
-### 4.2 Was **nicht** vollständig erfasst ist (Evidenzlücken)
+### 4.2 Journal vs. HU — warum `rhmi_setData` fehlt, Cover aber sichtbar waren
 
-1. **`rhmi_setData` am Fahrtag 23.12. = 0** — entweder kein Metadata/Cover-Redraw (Controller lieferte nichts), HU blieb auf OEM-Platzhalter, oder Playback-View nicht sichtbar/fokussiert. Das Journal **beweist nicht**, dass Cover **auf der HU** fehlten — nur dass die **Telefon-App keine Model-Updates** loggte.
-2. **Kein JPEG-Artefakt** — labdbg speichert **keine** Cover-Binärdateien, nur `bytes:N` in `remoting-journal.jsonl`.
-3. **IMAGEDB-Inhalt nicht aufgeschlüsselt** — 162 KiB Binär liegt vor, aber kein automatisches „Icon-ID → PNG“ im Inbox-Workflow (manuell / RHMI-Tooling).
-4. **`rhmi_onHmiEvent` / `graphicalContext`** — Callbacks sind als **rohe `args`** im Journal; keine Auswertung wie bei iDriveLab `events.jsonl` → `menuTitle` / `GFXIDENTIFIER` muss per Script nachgezogen werden (23.12.: **kein** `INVALID`-Treffer in Stichprobe live-Journals).
-5. **`screen-mirror-journal.jsonl`** — **nomap**-Build: weiter **nicht** vorhanden (Karten-VirtualDisplay).
-6. **Etch-Rohbytes** (`packets.bin`) — nur iDriveLab, nicht AAIdrive (bewusst).
+1. **Operator-FACT widerspricht nicht dem Code-Pfad** — Cover **müssen** über `rhmi_setData` (ByteArray) zur HU; dass sie sichtbar waren, heißt: Updates liefen **auf dem Telefon**, sind im **SFTP-Journal-Schnitt** aber nicht enthalten oder nicht geloggt.
+2. **Wahrscheinliche Ursachen für die Lücke im Upload:**
+   - **Zeitfenster:** Letztes Segment endet ~**07:50Z**; längere Spotify-Wiedergabe / Titelwechsel **danach** landen nur auf dem Gerät, bis erneut **Lab-Diagnose senden**.
+   - **Rotation:** Mehrfach-Senden rotiert `remoting-journal.jsonl` → Archive unter `upload-archive/`; Cover-`setData` können in einem Archiv liegen, das nicht mit dem `--since 2026-12-23`-Filter der Tagesauswertung verknüpft wurde (Stichprobe: **0** `rhmi_setData` mit `ts` 2026-12-23 in `074407`).
+   - **APK-Stand:** Upload-Manifest noch **`f929252-labdbg`** — älterer labdbg-Stand kann abweichende `LabRemotingLog`-Hooks haben vs. Dist **`18a19de`**.
+3. **„Doppelt“ beim Titelwechsel:** kein Fehler — **zwei** sichtbare Albumart-Slots in der Spotify-ID5-Oberfläche werden pro Metadaten-Update befüllt (`PlaybackView`).
+4. **Kein JPEG-Artefakt** — labdbg speichert **keine** Cover-Binärdateien, nur `bytes:N` in `remoting-journal.jsonl`.
+5. **IMAGEDB-Inhalt nicht aufgeschlüsselt** — 162 KiB Binär liegt vor, aber kein automatisches „Icon-ID → PNG“ im Inbox-Workflow (manuell / RHMI-Tooling).
+6. **`rhmi_onHmiEvent` / `graphicalContext`** — Callbacks sind als **rohe `args`** im Journal; keine Auswertung wie bei iDriveLab `events.jsonl` → `menuTitle` / `GFXIDENTIFIER` muss per Script nachgezogen werden (23.12.: **kein** `INVALID`-Treffer in Stichprobe live-Journals).
+7. **`screen-mirror-journal.jsonl`** — **nomap**-Build: weiter **nicht** vorhanden (Karten-VirtualDisplay).
+8. **Etch-Rohbytes** (`packets.bin`) — nur iDriveLab, nicht AAIdrive (bewusst).
 
 ### 4.3 Haben wir „alles“ zum Thema RHMI & Menü?
 
@@ -115,30 +132,32 @@ Spätere Upload-Segmente: viele `rhmi_onActionEvent` / `rhmi_ackActionEvent` (u.
 | **Autorisierung / SAS / Ressourcen-Digests** | **Ja** (sas-wire + RHMI-Blobs + Caps) |
 | **Menü-Schale & statische Icons** | **Ja** (DESCRIPTION/IMAGEDB; Wire-Cache-Hit) |
 | **Dynamische Medienliste (AM)** | **Ja** am 23.12. (Audible/VLC); Spotify bewusst AM-ausgeblendet |
-| **AV-Kontext / Player-Anbindung** | **Ja** (Audible) |
-| **Laufende Cover + Titel auf der Shell** | **Nicht** am 23.12. im Journal belegt (`setData`-Lücke) |
-| **Spotify-Inhalt** | **Nein** bis OAuth (Fehler klassifiziert) |
+| **AV-Kontext / Player-Anbindung** | **Ja** (Audible; Spotify-Playback/Cover laut Operator) |
+| **Laufende Cover + Titel** | **Ja (Feld)** für Spotify-Cover; **Nein (Journal)** — `setData`-Bytes fehlen im Upload |
+| **Musikdatenbank-Suche** | **Nein** — OAuth/Web API (Operator + Journal) |
+| **YouTube in App-Liste** | **Nein** — versteckt + Session-Regeln (Operator) |
 
-Für eine **vollständige** Grafik-/Menü-Forensik bräuchte es entweder einen Fahrt-Schnitt **mit** `rhmi_setData` (`bytes:…` für Cover) oder gezieltes Logging (z. B. Model-IDs für Albumart in `LabRemotingLog`) — optionaler labdbg-Ausbau, kein Muss für den AM/AV-Durchbruch.
+Optional labdbg: nach Fahrtende ein Senden **oder** gezieltes Loggen von Albumart-`modelId` + `bytes`-Größe pro Titelwechsel, damit Journal und Operator-FACT künftig **ohne Lücke** korrelieren.
 
 ---
 
-## 5. Spotify & YouTube
+## 5. Spotify, Suche & YouTube
 
-| App | Befund 23.12. |
-|-----|----------------|
-| **Spotify** | In Media-Sessions sichtbar; **46×** Connect-Fail: *Explicit user authorization is required* → **Musik → Berechtigungen** / OAuth abschließen (Dist hat API-Key, Nutzer-Token fehlt). |
-| **YouTube** | Default `HIDDEN_MUSIC_APPS` (`com.google.android.youtube`) — erscheint grau/versteckt; Steuerung nur über Session wenn eingeblendet/gespielt ([22.12. Musik-Diagnose](lab-results-20261222-aaidrive-labdbg-music-diagnostics.md)). |
+| App / Funktion | Journal 23.12. | Operator 23.12. | Code / Maßnahme |
+|----------------|----------------|-----------------|-----------------|
+| **Spotify Playback / Cover** | Session in `media_sessions`; viele `spotify_connect_failed` | **Cover + Titelwechsel auf HU** | ID5-Shell + `PlaybackView`; OAuth nicht zwingend für **laufendes** Cover aus Session |
+| **Spotify Suche / „Musikdatenbank“** | Kein erfolgreiches Web-API-Auth | **Suche kaputt**, Freigabe in App nicht möglich | **Musik → Berechtigungen** → Spotify OAuth; Dashboard: Paket `…labdbg` + Debug-SHA1 ([22.12. Dist-Doku](lab-results-20261222-aaidrive-labdbg-music-diagnostics.md)) |
+| **YouTube** | Nicht in `am_registerApp` / typ. nicht in `validApps` | **Läuft am Telefon**, **nicht** in App-Liste | **Musik-App-Liste:** auf YouTube **wischen** → aus `HIDDEN_MUSIC_APPS` nehmen; Notification-Listener; nur als **Playing**-App in `validApps`, wenn AAIdrive diese Session als aktiv sieht ([22.12. Musik-Diagnose](lab-results-20261222-aaidrive-labdbg-music-diagnostics.md)) |
 
 ---
 
 ## 6. Empfehlungen nächster Lauf
 
-1. **Ein** vollständiges Senden **nach** Fahrtende **oder** Auswertung **`074407`** (+ Archive) — nicht nur letztes Rotations-Segment.
-2. **Spotify:** OAuth am Telefon, dann erneut F20 — erwarte `av_requestConnection` / weniger `spotify_connect_failed`, ggf. **kein** manuelles AM-Icon für Spotify (ID5).
-3. Während Wiedergabe (Audible/Spotify): prüfen ob **`rhmi_setData`** mit `bytes:>` 5 000 auftaucht (Cover) — sonst MusicController-Metadaten debuggen.
-4. Feld-APK auf **`18a19de`-labdbg** angleichen wenn Music-Fixes aus dem Dist-Build genutzt werden sollen.
-5. Optional Host: `compare-aaidrive-idrivelab-inbox.sh` nur wenn parallel iDriveLab-Session **gleicher Tag** existiert (23.12. keine `session-*` in Inbox).
+1. **Lab-Diagnose senden erst nach Fahrtende** (oder einmalig), damit Spotify-`rhmi_setData`/`bytes:*` mit im Journal sind — Cover-Forensik.
+2. **Spotify OAuth** auf dem **Feldtelefon** abschließen → HU-**Suche** erneut testen; Journal sollte weniger `spotify_connect_failed` und ggf. `searchable: true` in `probe_finished` zeigen.
+3. **YouTube testen:** in der Telefon-Musikliste **einblenden** (Swipe), YouTube **allein** abspielen, dann App-Switcher auf der HU öffnen.
+4. Feld-APK auf **`18a19de`-labdbg** angleichen (**AAIdrive Lab holen**) — bessere `music_discovery`/Journal-Parität.
+5. Optional: Archiv-Gesamtscan `upload-archive/*/remoting-journal.jsonl` nach `rhmi_setData` + `bytes:` für den Rest des 23.12.
 
 ---
 
