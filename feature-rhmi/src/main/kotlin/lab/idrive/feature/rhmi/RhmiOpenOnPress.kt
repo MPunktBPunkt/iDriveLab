@@ -21,6 +21,21 @@ internal fun EtchSession.dataFrame(handle: Int, modelId: Int, text: String, enco
     )
 }
 
+internal fun EtchSession.imageFrame(
+    handle: Int,
+    modelId: Int,
+    imageBytes: ByteArray,
+    encoding: LinkEncoding,
+): RhmiNamedFrame {
+    val requestId = nextId()
+    return RhmiNamedFrame(
+        "rhmi_setData",
+        RhmiCalls.rhmiSetDataImage(requestId, handle, modelId, imageBytes, encoding),
+        requestId,
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "bytes" to imageBytes.size.toString()),
+    )
+}
+
 internal fun rhmiOpenOnPressFrames(
     session: EtchSession,
     rhmiHandle: Int,

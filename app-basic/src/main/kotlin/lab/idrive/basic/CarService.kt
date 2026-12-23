@@ -29,6 +29,7 @@ import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiLiveModels
+import lab.idrive.feature.rhmi.RhmiMultimediaShell
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
@@ -249,6 +250,12 @@ class CarService : Service() {
             } else {
                 null
             }
+            val shellBindings = profile.shellBindings
+            val shell = if (profile.id == BasicRhmiCatalog.PROFILE_REFERENCE && shellBindings != null) {
+                RhmiMultimediaShell(shellBindings, MultimediaDemoPlaylist.load(applicationContext))
+            } else {
+                null
+            }
             val recorder = if (BuildConfig.DEBUG) {
                 app.fieldJournal.begin(menuLaunch, profile, spec, phone = app.phoneField)
             } else {
@@ -261,6 +268,7 @@ class CarService : Service() {
                 spec,
                 menuProfile = profile,
                 liveModels = models,
+                multimediaShell = shell,
                 f20ReferenceConfirmed = menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
                 onTrace = recorder?.let { it::trace },
             )

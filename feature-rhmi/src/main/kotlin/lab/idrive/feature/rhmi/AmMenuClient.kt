@@ -43,6 +43,7 @@ class AmMenuClient(
     private val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     private val openRhmiOnPress: Boolean = true,
     private val liveModels: RhmiLiveModels? = null,
+    private val multimediaShell: RhmiMultimediaShell? = null,
     private val f20ReferenceConfirmed: Boolean = false,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
     onTrace: ((BasicFieldEvent) -> Unit)? = null,
@@ -50,6 +51,7 @@ class AmMenuClient(
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
+    private val shellPublisher = multimediaShell?.let { RhmiMultimediaPublisher(it) }
 
     // The first write, incoming results, watchdog and close can all run in different coroutines.
     private val bootstrapLock = Mutex()
@@ -128,7 +130,10 @@ class AmMenuClient(
         }
         if (item.name.startsWith("rhmi_")) {
             logIncoming(item)
-            if (item.name == "rhmi_onActionEvent") ackAction(item)
+            when (item.name) {
+                "rhmi_onActionEvent" -> ackAction(item)
+                "rhmi_onHmiEvent" -> handleHmiEvent(item)
+            }
             return
         }
         if (!item.isHuMenuTraffic()) return
@@ -234,6 +239,7 @@ class AmMenuClient(
             send(HuMenuEvent.RhmiStep(clock(), frame.operation))
         }
         startLiveModels(handle)
+        startMultimediaShell(handle)
     }
 
     private fun ProducerScope<HuMenuEvent>.startLiveModels(handle: Int) {
@@ -245,10 +251,32 @@ class AmMenuClient(
         }
     }
 
+    private fun ProducerScope<HuMenuEvent>.startMultimediaShell(handle: Int) {
+        val publisher = shellPublisher ?: return
+        val shell = multimediaShell ?: return
+        shell.publish()
+        liveJob = launch {
+            publisher.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
+                send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
+            }
+        }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.handleHmiEvent(item: StreamItem) {
+        val shell = multimediaShell ?: return
+        if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
+        val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
+        if (eventId !in shell.bindings.searchEventIds) return
+        val text = item.semantic["text"]?.takeIf { it.isNotBlank() }
+            ?: item.semantic["hmiEventDetail"]?.takeIf { it.isNotBlank() }
+            ?: return
+        shell.onSearchText(text)
+        ConnectionDiagLog.event("rhmi", "shell_search", mapOf("eventId" to eventId.toString()))
+    }
+
     private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {
         if (item.unknown || !item.semantic["exceptionText"].isNullOrBlank()) return
         if (spec != AmAppSpec.BASIC || rhmiMeta != RhmiMeta.BASIC) return
-        if (menuProfile != null && menuProfile.mode != RhmiMenuMode.RHMI_MINIMAL) return
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
         val target = item.semantic["handle"]
@@ -257,8 +285,29 @@ class AmMenuClient(
         if (target != null && target.toIntOrNull() != handle) return
         if (ident != null && ident != rhmiMeta.eventIdent) return
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
-        val refresh = actionId == 101 && actionId == liveModels?.refreshActionId && liveJob?.isActive == true
-        if (actionId != BasicRhmiMinimal.ENTRY_ACTION_ID && !refresh) return
+        when (menuProfile?.mode) {
+            null, RhmiMenuMode.RHMI_MINIMAL -> {
+                val refresh = actionId == 101 && actionId == liveModels?.refreshActionId && liveJob?.isActive == true
+                if (actionId != BasicRhmiMinimal.ENTRY_ACTION_ID && !refresh) return
+                if (!sendActionAck(handle, actionId)) return
+                if (refresh) {
+                    liveJob?.cancelAndJoin()
+                    startLiveModels(handle)
+                }
+            }
+            RhmiMenuMode.RHMI_REFERENCE -> {
+                val shell = multimediaShell ?: return
+                if (actionId !in shell.bindings.trackedActionIds()) return
+                shell.onAction(actionId)
+                if (!sendActionAck(handle, actionId)) return
+                liveJob?.cancelAndJoin()
+                startMultimediaShell(handle)
+            }
+            else -> return
+        }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendActionAck(handle: Int, actionId: Int): Boolean {
         trace?.actionAccepted(handle, actionId)
         ConnectionDiagLog.event("rhmi", "action", mapOf("handle" to "$handle", "actionId" to "$actionId"))
         val id = session.nextId()
@@ -270,18 +319,11 @@ class AmMenuClient(
         )
         if (!sendRuntime(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
-            return
+            return false
         }
-        ConnectionDiagLog.event(
-            "rhmi",
-            "ack_sent",
-            frame.fields,
-        )
+        ConnectionDiagLog.event("rhmi", "ack_sent", frame.fields)
         send(HuMenuEvent.RhmiStep(clock(), "rhmi_ackActionEvent"))
-        if (refresh) {
-            liveJob?.cancelAndJoin()
-            startLiveModels(handle)
-        }
+        return true
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.registerSteps(): Boolean {
