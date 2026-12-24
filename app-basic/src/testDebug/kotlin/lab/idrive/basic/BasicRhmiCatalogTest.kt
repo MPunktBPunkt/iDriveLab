@@ -24,7 +24,8 @@ import javax.imageio.ImageIO
 import javax.xml.parsers.DocumentBuilderFactory
 
 class BasicRhmiCatalogTest {
-    private val fieldIds = listOf(
+    private val phoneRhmiIds = listOf("am-only", "basic-minimal", "basic-vehicle")
+    private val simRhmiIds = listOf(
         "am-only",
         "am-custom-icon",
         "am-alternative-category",
@@ -55,29 +56,34 @@ class BasicRhmiCatalogTest {
 
     @Test
     fun debugLaunchesShowAllEightProfilesInOrder() {
-        val standard = if (BuildConfig.DEBUG) fieldIds.dropLast(1) else listOf("am-only", "basic-minimal", "basic-vehicle")
+        val release = listOf("am-only", "basic-minimal", "basic-vehicle")
+        val standard = if (BuildConfig.DEBUG) phoneRhmiIds else release
         assertEquals(standard, profiles(MenuLaunch.NORMAL, reference = null).map { it.id })
         val normal = profiles(MenuLaunch.NORMAL) { listOf(BasicRhmiCatalog.profileAmOnly().copy(id = "synced")) }
-        assertEquals(
-            if (BuildConfig.DEBUG) fieldIds + listOf("synced") else standard + listOf("multimedia-reference", "synced"),
-            normal.map { it.id },
-        )
-        for (launch in listOf(MenuLaunch.F20, MenuLaunch.SIMULATOR)) {
-            val builtins = profiles(launch) { error("Experiment must not read synced profiles") }
-            assertEquals(fieldIds, builtins.map { it.id })
-            assertEquals(fieldIds.size, builtins.map { it.title }.distinct().size)
-            assertSame(placeholder, builtins.last())
-            assertFalse(builtins.last().canRegister())
-            assertTrue(builtins.dropLast(1).all { it.canRegister() })
-        }
+        assertEquals(standard + listOf("synced"), normal.map { it.id })
+        val f20 = profiles(MenuLaunch.F20) { error("Experiment must not read synced profiles") }
+        assertEquals(phoneRhmiIds, f20.map { it.id })
+        assertTrue(f20.all { it.canRegister() })
+        val sim = profiles(MenuLaunch.SIMULATOR) { error("Experiment must not read synced profiles") }
+        assertEquals(simRhmiIds, sim.map { it.id })
+        assertEquals(simRhmiIds.size, sim.map { it.title }.distinct().size)
+        assertEquals(placeholder.id, sim.last().id)
+        assertFalse(sim.last().canRegister())
+        assertTrue(sim.dropLast(1).all { it.canRegister() })
     }
 
     @Test
     fun phoneCatalogDoesNotFallBackToBuiltInRhmiOrSyncedProfiles() {
-        val source = profiles(MenuLaunch.F20) + BasicRhmiCatalog.profileAmOnly().copy(id = "remote")
+        val source = profiles(MenuLaunch.SIMULATOR) + BasicRhmiCatalog.profileAmOnly().copy(id = "remote")
         val locked = BasicRhmiCatalog.phoneCatalog(source) { null }
         assertEquals(
-            listOf("am-only", "am-custom-icon", "am-alternative-category", "basic-vehicle", "multimedia-reference"),
+            listOf(
+                "am-only",
+                "am-custom-icon",
+                "am-alternative-category",
+                "basic-vehicle",
+                "multimedia-reference",
+            ),
             locked.map { it.id },
         )
         assertTrue(locked.take(3).all { it.canRegister() })
@@ -130,7 +136,7 @@ class BasicRhmiCatalogTest {
 
     @Test
     fun staticBannerTargetsItsOwnLabelWithNoRefreshAction() {
-        val profiles = profiles(MenuLaunch.F20).associateBy { it.id }
+        val profiles = profiles(MenuLaunch.SIMULATOR, reference = null).associateBy { it.id }
         val banner = profiles.getValue("basic-static")
         assertNotEquals(profiles.getValue("basic-minimal").sha256Hex, banner.sha256Hex)
         assertEquals(setOf(RhmiResourceType.DESCRIPTION), banner.resources.keys)
@@ -154,7 +160,7 @@ class BasicRhmiCatalogTest {
     fun syncedProfilesCannotReplaceBuiltins(@TempDir tmp: java.nio.file.Path) {
         val manifest = tmp.resolve("menu.json").toFile()
         assertEquals(
-            (fieldIds + listOf(
+            (simRhmiIds + listOf(
                 "id5-spotify-basic-rhmi",
                 "id5-spotify-music-am",
                 "id5-spotify",
@@ -162,7 +168,7 @@ class BasicRhmiCatalogTest {
             )).toSet(),
             BasicRhmiCatalog.PROTECTED_BUILTIN_IDS,
         )
-        for (id in fieldIds) {
+        for (id in simRhmiIds + phoneRhmiIds) {
             manifest.writeText("""{"id":"$id","title":"Remote","mode":"am_only"}""")
             assertTrue(BasicRhmiCatalog.validateProfileDir(tmp.toFile()).isFailure)
         }

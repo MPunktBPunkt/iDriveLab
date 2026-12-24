@@ -41,7 +41,7 @@ internal fun multimediaReferenceProfile(
         version = "ID5 v3",
         mode = RhmiMenuMode.RHMI_REFERENCE,
         source = if (launch == MenuLaunch.F20) RhmiMenuProfileSource.F20_EXPERIMENT else RhmiMenuProfileSource.SIMULATOR,
-        vehicleFieldRun = true,
+        vehicleFieldRun = false,
     )
     loadId5MenuBundle(
         context = context,
@@ -50,7 +50,7 @@ internal fun multimediaReferenceProfile(
         title = context.getString(R.string.menu_reference_title),
         sasAppAsset = RhmiMenuProfile.DEFAULT_SAS_APP_ASSET,
         rhmiMeta = RhmiMeta.BASIC,
-        vehicleFieldRun = true,
+        vehicleFieldRun = false,
         shellBindings = true,
     )?.let { return it }
     return runCatching {

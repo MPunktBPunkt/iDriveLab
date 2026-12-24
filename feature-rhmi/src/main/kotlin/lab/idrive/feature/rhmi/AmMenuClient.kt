@@ -528,6 +528,32 @@ class AmMenuClient(
                     op.provenance,
                 )
             }
+            is RhmiDebugOp.SetDataImage -> {
+                val frame = session.imageFrame(op.handle, op.modelId, op.imageJpeg, encoding)
+                sendDebugRuntime(
+                    frame.copy(
+                        fields = frame.fields + mapOf(
+                            "source" to op.provenance,
+                            "bytes" to "${op.imageJpeg.size}",
+                        ),
+                    ),
+                    op.provenance,
+                )
+            }
+            is RhmiDebugOp.ShellApply -> {
+                val shell = multimediaShell
+                    ?: return RhmiDebugOpResult(false, "shell_inactive")
+                when {
+                    op.trackIndex != null -> shell.selectTrackIndex(op.trackIndex)
+                    !op.title.isNullOrBlank() && !op.artist.isNullOrBlank() -> {
+                        val cover = op.imageJpeg ?: shell.currentTrack().coverJpeg
+                        shell.setMetadata(op.title, op.artist, cover)
+                    }
+                    else -> return RhmiDebugOpResult(false, "shell_apply_needs_track_or_metadata")
+                }
+                return publishShellSnapshot(op.provenance, handle)
+            }
+            is RhmiDebugOp.ShellPublish -> publishShellSnapshot(op.provenance, handle)
             is RhmiDebugOp.ReregisterHandlers -> {
                 if (handle == null || handle != op.handle) {
                     return RhmiDebugOpResult(false, "handle_unavailable")
@@ -571,6 +597,13 @@ class AmMenuClient(
                     put("amAppId", spec.appId)
                     put("profile", menuProfile?.id ?: "legacy")
                     put("rawEtch", rawEtchEnabled().toString())
+                    multimediaShell?.bindings?.let { bindings ->
+                        bindings.titleModelId?.let { put("titleModelId", it.toString()) }
+                        bindings.artistModelId?.let { put("artistModelId", it.toString()) }
+                        bindings.albumArtBigModelId?.let { put("albumArtBigModelId", it.toString()) }
+                        bindings.albumArtSmallModelId?.let { put("albumArtSmallModelId", it.toString()) }
+                        put("shellTrack", multimediaShell.currentTrack().title)
+                    }
                 },
             )
             is RhmiDebugOp.RawEtchSend -> {
@@ -585,6 +618,51 @@ class AmMenuClient(
                 RhmiDebugOpResult(ok = sent, error = if (sent) null else "not_sent")
             }
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.publishShellSnapshot(
+        provenance: String,
+        handleOverride: Int? = null,
+    ): RhmiDebugOpResult {
+        val installation = rhmi?.takeIf { it.ready }
+            ?: return RhmiDebugOpResult(false, "rhmi_not_ready")
+        val handle = handleOverride?.takeIf { it > 0 } ?: installation.handle
+            ?: return RhmiDebugOpResult(false, "handle_unavailable")
+        val shell = multimediaShell
+            ?: return RhmiDebugOpResult(false, "shell_inactive")
+        val snapshot = shell.currentSnapshot()
+        val written = mutableListOf<String>()
+        for ((modelId, text) in snapshot.strings) {
+            val frame = session.dataFrame(handle, modelId, text, encoding)
+            val result = sendDebugRuntime(
+                frame.copy(fields = frame.fields + ("source" to provenance)),
+                provenance,
+            )
+            if (!result.ok) return result
+            written += "s$modelId"
+        }
+        for ((modelId, bytes) in snapshot.images) {
+            val frame = session.imageFrame(handle, modelId, bytes, encoding)
+            val result = sendDebugRuntime(
+                frame.copy(
+                    fields = frame.fields + mapOf("source" to provenance, "bytes" to "${bytes.size}"),
+                ),
+                provenance,
+            )
+            if (!result.ok) return result
+            written += "i$modelId:${bytes.size}"
+        }
+        if (written.isEmpty()) {
+            return RhmiDebugOpResult(false, "shell_bindings_empty")
+        }
+        return RhmiDebugOpResult(
+            ok = true,
+            detail = mapOf(
+                "published" to written.joinToString(","),
+                "title" to shell.currentTrack().title,
+                "artist" to shell.currentTrack().artist,
+            ),
+        )
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.sendDebugRuntime(

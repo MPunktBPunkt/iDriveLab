@@ -3,6 +3,18 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.14
+
+`versionCode` 65. RHMI-Debug-RPC: `rhmi_set_data_image`, `rhmi_shell_apply`, `rhmi_shell_publish`.
+E22-Profil mit ID5-**Shell** (Titel/Künstler/Cover). Host: `rhmi-debug-cmd.sh`, Token kopieren in der App.
+
+## 0.2.13
+
+`versionCode` 64. **E22-Phase:** Menü-Tab fokussiert auf `id5-spotify-basic-rhmi` (#34 Referenz).
+`id5-spotify-music-am` und Fahrzeug-`multimedia-reference` aus dem Telefon-Dropdown;
+volle Matrix nur **iDriveSim**. F20-Feldmodus: ein Profil. UI: E22-Karte (#35 Trace, #36 ACK).
+Doku: [E22-ACTION-RESEARCH](E22-ACTION-RESEARCH.md).
+
 ## 0.2.11.1
 
 `versionCode` 62. Export-`analysis.handlerReplyMarkers` (z. B. `VOID_ACCEPT_28B` vs.

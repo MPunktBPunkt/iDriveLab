@@ -14,7 +14,7 @@ Normative Übersicht zum Tab **Menü** in iDrive Basic. Ergänzt
 
 Code: `:feature-rhmi` (`AmMenuClient`, `RhmiMenuProfile`), UI `MenuBody.kt`, Session `CarService.registerHuMenu()`.
 
-**Lab (Debug-APK):** RHMI-Debugkanal Cursor → Basic → HU — [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) (0.2.12, Bezug #33 READY). Profil-Matrix #33/#34: [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md).
+**Lab (Debug-APK):** E22-Phase ab **0.2.13** — Menü-Tab fokussiert auf **`id5-spotify-basic-rhmi`** (#34 Referenz, Runs #35+). [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) · [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md) · [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
 ## Menü-Profile (ab 0.2.3)
 
@@ -79,9 +79,7 @@ Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`; Handler-TX: `ident`,
 
 ### ID5 Spotify-Profile (Historie) {#id5-spotify-profile-0268}
 
-Ab **0.2.10** nur noch **`id5-spotify-basic-rhmi`** und **`id5-spotify-music-am`** im Menü.
-Entfernt: `id5-spotify` (Handler-Outcome wie #27, nur Cache in #28), `id5-smartthings-control`
-(Upload-Kontrolle durch Cache nach #27 wertlos).
+Ab **0.2.13** am Fahrzeug nur noch **`id5-spotify-basic-rhmi`** als ID5-Feldprofil; **`id5-spotify-music-am`** archiviert (#33). **`multimedia-reference`** nur noch auf **iDriveSim**. Älter entfernt: `id5-spotify`, `id5-smartthings-control`.
 
 **Schnelltest am 7T (Simulator):** weiterhin optional `python3 scripts/lab-basic-multimedia.py`
 mit AAIdrive-Tree; APK enthält dieselben Bytes unter `rhmi/id5/`.

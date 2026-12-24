@@ -22,7 +22,10 @@ object BasicRhmiCatalog {
     const val PROFILE_VEHICLE = "basic-vehicle"
     const val PROFILE_REFERENCE = "multimedia-reference"
     const val PROFILE_ID5_SPOTIFY_BASIC = "id5-spotify-basic-rhmi"
+    /** Retired from menu (E21 #33 FIELD); id stays protected for exports and SFTP. */
     const val PROFILE_ID5_SPOTIFY_MUSIC_AM = "id5-spotify-music-am"
+    /** E22+ F20 reference profile (#34 frozen; #35+ trace/ACK). */
+    const val E22_FIELD_PROFILE_ID = PROFILE_ID5_SPOTIFY_BASIC
     /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
     private const val PROFILE_ID5_SPOTIFY_LEGACY = "id5-spotify"
     private const val PROFILE_ID5_SMARTTHINGS_LEGACY = "id5-smartthings-control"
@@ -43,16 +46,33 @@ object BasicRhmiCatalog {
         PROFILE_ID5_SMARTTHINGS_LEGACY,
     )
 
-    /**
-     * F20 confirmation gate. ID5: only E16 baseline (#27) and E21 identity variant — no cache-misleading pairs.
-     */
-    val FIELD_RUN_PROFILE_IDS = setOf(
+    /** Parked F20: confirmation gate — E22 runs use [E22_FIELD_PROFILE_ID] only. */
+    val FIELD_RUN_PROFILE_IDS = setOf(E22_FIELD_PROFILE_ID)
+
+    /** Shown in the Menü tab (phone + tunnel). Simulator keeps the full builtin set. */
+    private val MENU_TAB_PRIMARY_IDS = setOf(
+        PROFILE_AM_ONLY,
+        PROFILE_MINIMAL,
         PROFILE_VEHICLE,
-        PROFILE_REFERENCE,
-        PROFILE_ID5_SPOTIFY_BASIC,
-        PROFILE_ID5_SPOTIFY_MUSIC_AM,
+        E22_FIELD_PROFILE_ID,
     )
+
     const val MAX_RESOURCE_BYTES = 512 * 1024
+
+    /** Profiles for the Menü-tab dropdown (E22-focused on vehicle; full matrix on iDriveSim). */
+    fun menuTabProfiles(context: Context): List<RhmiMenuProfile> {
+        val app = context.applicationContext as BasicApplication
+        val launch = app.menuLaunch
+        val all = allProfiles(context)
+        if (!BuildConfig.DEBUG) return all
+        return when (launch) {
+            MenuLaunch.SIMULATOR -> all
+            MenuLaunch.F20 -> all.filter { it.id == E22_FIELD_PROFILE_ID }
+            else -> all.filter { profile ->
+                profile.id in MENU_TAB_PRIMARY_IDS || profile.source == RhmiMenuProfileSource.SFTP
+            }
+        }
+    }
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val app = context.applicationContext as BasicApplication
@@ -80,9 +100,7 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY_BASIC,
-            PROFILE_ID5_SPOTIFY_MUSIC_AM,
-            -> resolvePackage(profile) ?: profile
+            PROFILE_ID5_SPOTIFY_BASIC -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
                 sha256Hex = emptyMap(),
@@ -131,7 +149,8 @@ object BasicRhmiCatalog {
         val experiments = BuildConfig.DEBUG
         val am = profileAmOnly()
         add(am)
-        if (experiments) {
+        val simLab = experiments && launch == MenuLaunch.SIMULATOR
+        if (simLab) {
             add(am.copy(id = PROFILE_AM_CUSTOM_ICON, title = text(R.string.menu_custom_icon_title)))
             add(am.copy(id = PROFILE_AM_ALTERNATIVE_CATEGORY, title = text(R.string.menu_alternative_category_title)))
         }
@@ -142,7 +161,7 @@ object BasicRhmiCatalog {
             BasicRhmiMinimal.OPEN_BEHAVIOR,
         )
         add(minimal)
-        if (experiments) {
+        if (simLab) {
             add(
                 assetProfile(
                     PROFILE_STATIC,
@@ -156,7 +175,6 @@ object BasicRhmiCatalog {
                     ),
                 ),
             )
-            // Hold the DESCRIPTION (including its cache digest) constant; omit only setData.
             add(
                 minimal.copy(
                     id = PROFILE_FOCUS_ONLY,
@@ -171,19 +189,12 @@ object BasicRhmiCatalog {
                 text(R.string.menu_vehicle_title),
                 description("rhmi_basic_vehicle_description.xml"),
                 BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_vehicle_refresh)),
-            ),
+            ).copy(vehicleFieldRun = false),
         )
-        reference?.let { add(it) }
-        if (experiments && context != null) {
-            id5ExperimentProfiles(context, launch, text).forEach { add(it) }
+        if (launch == MenuLaunch.SIMULATOR) {
+            reference?.let { add(it.copy(vehicleFieldRun = false)) }
         }
-    }
-
-    private fun id5ExperimentProfiles(
-        context: Context,
-        launch: MenuLaunch,
-        text: (Int) -> String,
-    ): List<RhmiMenuProfile> = listOf(
+        if (experiments && context != null) {
             loadId5MenuBundle(
                 context,
                 launch,
@@ -192,19 +203,10 @@ object BasicRhmiCatalog {
                 sasAppAsset = "secrets/sas-app-spotify.p7b",
                 rhmiMeta = RhmiMeta.BASIC,
                 vehicleFieldRun = true,
-                shellBindings = false,
-            ),
-            loadId5MenuBundle(
-                context,
-                launch,
-                PROFILE_ID5_SPOTIFY_MUSIC_AM,
-                text(R.string.menu_id5_spotify_music_am_title),
-                sasAppAsset = "secrets/sas-app-spotify.p7b",
-                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
-                vehicleFieldRun = true,
-                shellBindings = false,
-            )?.copy(aaidriveMusicAm = true),
-        ).mapNotNull { it }
+                shellBindings = true,
+            )?.let { add(it) }
+        }
+    }
 
     private fun assetProfile(
         id: String,

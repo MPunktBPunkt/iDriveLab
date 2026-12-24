@@ -58,6 +58,25 @@ sealed class RhmiDebugOp {
         override val provenance: String = "DEBUG_RPC",
     ) : RhmiDebugOp()
 
+    data class SetDataImage(
+        val handle: Int,
+        val modelId: Int,
+        val imageJpeg: ByteArray,
+        override val provenance: String = "DEBUG_RPC",
+    ) : RhmiDebugOp()
+
+    /** Push demo playlist entry or custom title/artist/cover to bound ID5 shell models. */
+    data class ShellApply(
+        val trackIndex: Int? = null,
+        val title: String? = null,
+        val artist: String? = null,
+        val imageJpeg: ByteArray? = null,
+        override val provenance: String = "DEBUG_RPC",
+    ) : RhmiDebugOp()
+
+    /** Send current [RhmiMultimediaShell] snapshot once (does not require HU menu tap). */
+    data class ShellPublish(override val provenance: String = "DEBUG_RPC") : RhmiDebugOp()
+
     data class ReregisterHandlers(
         val handle: Int,
         val actionId: Int = lab.idrive.protocol.etch.RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD,

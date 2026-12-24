@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** 0.2.12 (Build 63) · Bezug **E21 / #33 READY** ([Run 33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md))
+**Stand:** 0.2.14 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
 
 ## Architektur
 
@@ -67,6 +67,9 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 | `rhmi_trigger_event` | `rhmi_triggerEvent` |
 | `rhmi_set_state` | `rhmi_setState` |
 | `rhmi_set_data` | `rhmi_setData` (String) |
+| `rhmi_set_data_image` | `rhmi_setData` (JPEG, `imageBase64`) |
+| `rhmi_shell_apply` | Demo-Playlist (`trackIndex`) oder `title`+`artist` (+ optional `imageBase64`) → ID5-String/Image-Modelle |
+| `rhmi_shell_publish` | aktuellen Shell-Snapshot erneut an die HU senden |
 | `rhmi_reregister_handlers` | `rhmi_addHmiEventHandler` + `rhmi_addActionEventHandler` |
 | `rhmi_diagnose` | Session-Metadaten (kein Wire) |
 | `raw_etch_send` | nur `RAW_ETCH` |
@@ -101,8 +104,25 @@ Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 - ACK-Latenz: HU darf nicht auf Cursor warten (RPC optional; kein Auto-ACK in 0.2.12)
 - `confirmId` nur über Debug-/expliziten Wire-Pfad; Produkt-ACK in `AmMenuClient` unverändert
 
+## ID5-Inhalt (Cover + Metadaten)
+
+Profil **`id5-spotify-basic-rhmi`** (0.2.14+): `shellBindings` aktiv — Model-IDs aus `multimedia-shell-bindings.json` + DESCRIPTION-Namen (`title`, `artist`, `albumArtBig`, …).
+
+1. Menü **READY**, Kanal **RPC+TRACE**, HU-Ansicht geöffnet.
+2. `rhmi_diagnose` → `titleModelId`, `artistModelId`, `albumArtBigModelId` in `data`.
+3. `rhmi_shell_apply trackIndex=1` oder `title=… artist=…` → HU zeigt Titel/Künstler/Cover (JPEG aus Demo-Playlist oder Base64).
+4. Einzelnes Modell: `rhmi_set_data` / `rhmi_set_data_image` mit `handle` aus Diagnose.
+
+**Listen/Einträge** (`raListModel` in ID5): noch nicht per RPC — nächste Stufe nach E22 Action-Mapping.
+
 ## Host-Helfer
 
-[`scripts/rhmi-debug-client.sh`](../../scripts/rhmi-debug-client.sh) — interaktives `nc` + Auth + Live-Anzeige.
+| Skript | Zweck |
+|--------|--------|
+| [`rhmi-debug-client.sh`](../../scripts/rhmi-debug-client.sh) | Live-Trace (stdin offen lassen) |
+| [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC von Debian/Cursor (`rhmi_shell_apply`, …) |
+| [`rhmi-debug-shell-demo.sh`](../../scripts/rhmi-debug-shell-demo.sh) | Diagnose + Demo-Track 1 pushen |
+
+Token: **Einstellungen → RHMI Debug → Token kopieren** (0.2.14).
 
 **7T + Sim (automatisierter Smoke):** [`scripts/lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) nach `lab-basic-idrivesim-rhmi-menu.sh`; nutzt `adb reverse tcp:18765` und Token aus logcat (`RhmiDebugChannel`, nur Debug-APK).

@@ -18,8 +18,8 @@ internal object BasicPrefs {
 
     fun menuProfileId(context: Context): String =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
-            .getString("menu_profile_id", BasicRhmiCatalog.PROFILE_AM_ONLY)
-            ?: BasicRhmiCatalog.PROFILE_AM_ONLY
+            .getString("menu_profile_id", BasicRhmiCatalog.E22_FIELD_PROFILE_ID)
+            ?: BasicRhmiCatalog.E22_FIELD_PROFILE_ID
 
     fun setMenuProfileId(context: Context, id: String) {
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)

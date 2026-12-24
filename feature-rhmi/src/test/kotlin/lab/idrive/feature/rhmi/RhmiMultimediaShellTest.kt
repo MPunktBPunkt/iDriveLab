@@ -41,6 +41,16 @@ class RhmiMultimediaShellTest {
   }
 
   @Test
+  fun customMetadataOverridesPlaylist() {
+    val shell = RhmiMultimediaShell(bindings, tracks)
+    shell.setMetadata("Custom", "Artist", MinimalJpeg.ONE_BY_ONE)
+    assertEquals("Custom", shell.currentTrack().title)
+    val snap = shell.currentSnapshot()
+    assertEquals("Custom", snap.strings[bindings.titleModelId])
+    assertEquals("Artist", snap.strings[bindings.artistModelId])
+  }
+
+  @Test
   fun bindingsParseFromJson() {
     val description = """
       <root>

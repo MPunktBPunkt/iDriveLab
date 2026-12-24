@@ -1,38 +1,47 @@
 # Menü-Profile · Feldsteuerung (iDrive Basic Debug)
 
-**Stand:** 0.2.12 · #33 READY · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
+**Stand:** 0.2.13 · E22-Phase · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
 
-## Debug-APK: vollständige Liste (Tab Menü → Profil)
+## Aktive Fahrzeug-Forschung (Tab Menü)
 
-Reihenfolge wie im Code (`BasicRhmiCatalog.builtinProfiles`), wenn ID5-Bundle lädt:
+| Profil-ID | UI-Titel (Kern) | SAS | Identität | Feld (`vehicleFieldRun`) |
+|-----------|-----------------|-----|-----------|---------------------------|
+| **`id5-spotify-basic-rhmi`** | **E22 Referenz · Spotify-SAS** | Spotify P7B | `lab.idrive.basic` + **`lab.idrive.basic.rhmi`** | **ja** — einziges F20-Gate (#35+) |
 
-| # | Profil-ID | UI-Titel (Kern) | SAS (`sas-app.p7b`) | AM / RHMI-Identität | F20-Feld (`vehicleFieldRun`) |
-|---|-----------|-----------------|---------------------|---------------------|------------------------------|
-| 1 | `am-only` | AM nur (Stufe 1) | Smartthings (Default) | `lab.idrive.basic` | nein |
-| 2 | `am-custom-icon` | AM · Basic-Symbol | Smartthings | Basic AM, anderes Icon | nein |
-| 3 | `am-alternative-category` | AM · Fahrzeuginfo | Smartthings | Basic AM, Kategorie | nein |
-| 4 | `basic-minimal` | Basic minimal (DESCRIPTION) | Smartthings | Basic | nein |
-| 5 | `basic-static` | Basic · Statische Anzeige | Smartthings | Basic | nein |
-| 6 | `basic-focus-only` | Basic · Nur Fokus | Smartthings | Basic | nein |
-| 7 | `basic-vehicle` | Fahrzeugdaten | Smartthings | Basic | nein |
-| 8 | `multimedia-reference` | **ID5 · Smartthings-SAS** + lab.idrive.basic.rhmi **(Kontrolle)** | **Smartthings** | Basic AM + ID5-Layout | **ja** |
-| 9 | `id5-spotify-basic-rhmi` | **E16/E21 Basis · Spotify-SAS** + lab.idrive.basic | **Spotify P7B** | Basic AM + **`lab.idrive.basic.rhmi`** | **ja** → **#34** |
-| 10 | `id5-spotify-music-am` | **E21 Variante · Spotify-SAS** + AAIdrive Musik-Id | **Spotify P7B** | **`me.hufman.androidautoidrive.music`** AM+RHMI | **ja** → **#33** |
+**Standardwahl** nach Installation: dieses Profil.
 
-Entfernt (geschützt, kein Menüeintrag): `id5-spotify`, `id5-smartthings-control`.
+Weitere Einträge am **echten Fahrzeug** (ohne Simulator):
 
-**Nicht verwechseln:** Zeile 8 ist die einzige ID5-Zeile mit „Smartthings“ im Titel. #33/#34 sind Zeilen 9–10 (**Spotify** im Titel).
+| Profil | Zweck |
+|--------|--------|
+| `am-only` | Nur AM, kein RHMI |
+| `basic-minimal` | Kleines DESCRIPTION-Lab |
+| `basic-vehicle` | Fahrzeugzeilen + ACK 101 (nicht ID5) |
 
-## Pflicht im Auto (Feldprofile 8–10)
+## Nur iDriveSim (nicht am F20-Telefon)
+
+AM-Experimente (`am-custom-icon`, `am-alternative-category`), `basic-static`, `basic-focus-only`, **`multimedia-reference`** (Smartthings-SAS + ID5-Kontrolle).
+
+## Archiv (geschützte IDs, kein Menüeintrag)
+
+| ID | Status |
+|----|--------|
+| `id5-spotify-music-am` | E21 #33 FIELD — Identitätshypothese erledigt |
+| `id5-spotify`, `id5-smartthings-control` | ältere Retirements |
+| `multimedia-reference` am Telefon | Desk/Sim W0; nicht mehr Feld-Matrix |
+
+Historische Läufe und SFTP: IDs bleiben in `PROTECTED_BUILTIN_IDS`.
+
+## Pflicht im Auto (E22-Profil)
 
 - Fahrzeug **steht**, Session **AUTHENTICATED**
-- Bestätigung **„Fahrzeug steht – einmal anmelden“** (nur bei `vehicleFieldRun`)
-- Optional: **F20-Feldtest starten** (Journal/Export `launch=F20`)
+- **„Fahrzeug steht – einmal anmelden“** ( `vehicleFieldRun` )
+- Run-Plan: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md)
 
 ## Debugkanal
 
-Profilwahl **nur am Telefon**. Kanal: Trace/RPC/Raw — **kein** `set_profile` RPC.
+Profil nur am Telefon. Kanal: zuerst **TRACE** (#35), dann **RPC** (#36) — kein `set_profile` RPC.
 
 ## Assets
 
-ID5-Ressourcen: `app-basic/src/main/assets/rhmi/id5/` (inventory + SHA). JVM: `Id5BundleAssetsTest`.
+ID5: `app-basic/src/main/assets/rhmi/id5/` · JVM: `Id5BundleAssetsTest`.

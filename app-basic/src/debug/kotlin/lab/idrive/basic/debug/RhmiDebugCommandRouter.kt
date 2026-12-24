@@ -12,6 +12,9 @@ internal object RhmiDebugCommandRouter {
         "rhmi_trigger_event",
         "rhmi_set_state",
         "rhmi_set_data",
+        "rhmi_set_data_image",
+        "rhmi_shell_apply",
+        "rhmi_shell_publish",
         "rhmi_reregister_handlers",
         "rhmi_diagnose",
     )
@@ -69,6 +72,29 @@ internal object RhmiDebugCommandRouter {
                 val text = message.args["text"] ?: return missing("text")
                 sink.execute(RhmiDebugOp.SetDataString(handle, modelId, text, message.source))
             }
+            "rhmi_set_data_image" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val modelId = message.args.int("modelId") ?: return missing("modelId")
+                val raw = message.args["imageBase64"] ?: return missing("imageBase64")
+                val bytes = decodeBase64(raw) ?: return RhmiDebugOpResult(false, "invalid_image_base64")
+                sink.execute(RhmiDebugOp.SetDataImage(handle, modelId, bytes, message.source))
+            }
+            "rhmi_shell_apply" -> {
+                val trackIndex = message.args.int("trackIndex")
+                val title = message.args["title"]
+                val artist = message.args["artist"]
+                val image = message.args["imageBase64"]?.let { decodeBase64(it) }
+                sink.execute(
+                    RhmiDebugOp.ShellApply(
+                        trackIndex = trackIndex,
+                        title = title,
+                        artist = artist,
+                        imageJpeg = image,
+                        provenance = message.source,
+                    ),
+                )
+            }
+            "rhmi_shell_publish" -> sink.execute(RhmiDebugOp.ShellPublish(message.source))
             "rhmi_reregister_handlers" -> {
                 val handle = message.args.int("handle") ?: return missing("handle")
                 val ident = message.args["eventIdent"] ?: message.args["ident"] ?: return missing("eventIdent")
@@ -89,4 +115,7 @@ internal object RhmiDebugCommandRouter {
     private fun Map<String, String>.int(key: String): Int? = this[key]?.toIntOrNull()
 
     private fun Map<String, String>.boolean(key: String): Boolean? = this[key]?.toBooleanStrictOrNull()
+
+    private fun decodeBase64(raw: String): ByteArray? =
+        runCatching { java.util.Base64.getDecoder().decode(raw.trim()) }.getOrNull()
 }

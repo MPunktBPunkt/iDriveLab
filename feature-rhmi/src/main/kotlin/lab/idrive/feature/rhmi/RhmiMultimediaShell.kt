@@ -19,6 +19,7 @@ class RhmiMultimediaShell(
     private val searchQuery = MutableStateFlow("")
     private val index = MutableStateFlow(0)
     private val playing = MutableStateFlow(true)
+    private var metadataOverride: RhmiMultimediaTrack? = null
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -59,10 +60,25 @@ class RhmiMultimediaShell(
         else -> false
     }
 
-    fun currentTrack(): RhmiMultimediaTrack {
-        val visible = filteredTracks()
-        val safeIndex = index.value.coerceIn(0, visible.lastIndex.coerceAtLeast(0))
-        return visible[safeIndex]
+    fun currentTrack(): RhmiMultimediaTrack =
+        metadataOverride ?: run {
+            val visible = filteredTracks()
+            val safeIndex = index.value.coerceIn(0, visible.lastIndex.coerceAtLeast(0))
+            visible[safeIndex]
+        }
+
+    /** Latest metadata/cover the HU should receive (for debug RPC and publisher). */
+    fun currentSnapshot(): RhmiMultimediaSnapshot = buildSnapshot()
+
+    fun selectTrackIndex(trackIndex: Int) {
+        metadataOverride = null
+        index.value = trackIndex.coerceIn(0, allTracks.lastIndex)
+        publish()
+    }
+
+    fun setMetadata(title: String, artist: String, coverJpeg: ByteArray) {
+        metadataOverride = RhmiMultimediaTrack(title.trim(), artist.trim(), coverJpeg)
+        publish()
     }
 
     fun publish() {

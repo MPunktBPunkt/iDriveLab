@@ -138,7 +138,7 @@
     <string name="pdc_raw">%1$d (roh)</string>
     <string name="pdc_hint">Rohwerte, Einheit unbelegt</string>
     <string name="menu_tab">Menü</string>
-    <string name="menu_scope_hint">Wähle vor der Anmeldung das Profil für den Eintrag „iDrive Basic“.</string>
+    <string name="menu_scope_hint">Forschung E22: Standard ist das ID5-Basic-Profil (#34). Andere Profile nur für AM- oder Simulator-Tests.</string>
     <string name="menu_offline_hint">Anmelden geht erst, wenn die Verbindung zum Fahrzeug steht.</string>
     <string name="menu_hero_title">HU-Medienliste</string>
     <string name="menu_phase_idle">nicht angemeldet</string>
@@ -159,13 +159,21 @@
     <string name="menu_log_empty">Noch keine Nachrichten</string>
     <string name="menu_log_clear">Leeren</string>
     <string name="menu_copy">Kopieren</string>
-    <string name="menu_rhmi_card">Stufe 2 — RHMI (Experiment)</string>
+    <string name="menu_rhmi_card">ID5 · lab.idrive.basic.rhmi (E22)</string>
+    <string name="menu_e22_card_title">Nächste Runs (#35 / #36)</string>
+    <string name="menu_e22_frozen_run">#34 bleibt unverändert als Referenz (READY + VIEW, launch=NORMAL).</string>
+    <string name="menu_e22_run_field">Feldmodus: nur dieses Profil · Versuch in den Assistent exportieren.</string>
+    <string name="menu_e22_run_normal">#35: Menü öffnen, einen Eintrag tippen, rhmi_onActionEvent per Debug-TRACE mappen — noch kein ACK.</string>
+    <string name="menu_e22_trace_first">Zuerst Action-IDs aus #34 (198, 207, 238–242) mit sichtbarer Bedienung korrelieren.</string>
+    <string name="menu_e22_debug_channel">Rhmi-Debug-Tab: TRACE vor RPC. scripts/rhmi-debug-client.sh</string>
+    <string name="menu_e22_profile_hint">Spotify-SAS · ID5-Cache · actionId=-1 · Referenzlauf #34.</string>
+    <string name="menu_e22_ready_hint">RHMI bereit — Menü auf der HU öffnen, dann Trace oder gezielten Eintrag für #35 dokumentieren.</string>
     <string name="menu_rhmi_aaidrive_hint">Die Musikansicht von AAIdrive ist keine Freigabe für Basic. Teste sie separat in AAIdrive.</string>
     <string name="menu_vehicle_title">Basic · Fahrzeugdaten</string>
     <string name="menu_reference_title">ID5 · Smartthings-SAS + lab.idrive.basic.rhmi (Kontrolle)</string>
-    <string name="menu_exposed_field_profiles">Feldkatalog (8 Testprofile) · myBMW-Tunnel bleibt aktiv · Referenzprofil nur mit ID5-Dateien</string>
+    <string name="menu_exposed_field_profiles">E22-Feldprofil aktiv · Historische E21-Profile aus dem Menü entfernt (Exports #33/#34 bleiben gültig)</string>
     <string name="menu_simulator_only">Nur iDriveSim · Fahrzeugverbindung für diesen Start deaktiviert</string>
-    <string name="menu_field_title">F20-Feldtest · Nur im Stand · Keine bestätigte RHMI-Freigabe</string>
+    <string name="menu_field_title">F20-Feldtest · E22 · Nur ID5-Basic · Fahrzeug steht</string>
     <string name="field_phone_start">F20-Feldtest starten</string>
     <string name="field_phone_stop">F20-Feldtest beenden</string>
     <string name="field_phone_switch_hint">Nur geparkt. Ein Wechsel verbindet neu, ohne einen Menüeintrag anzumelden. Laufenden Versuch zuerst über „Nächster Versuch“ abschließen.</string>
@@ -242,6 +250,8 @@
     <string name="rhmi_debug_token_hint">Token (Anfang): %1$s — vollständig nur auf dem Gerät.</string>
     <string name="rhmi_debug_start">Debug-Kanal öffnen</string>
     <string name="rhmi_debug_stop">Debug-Kanal schließen</string>
+    <string name="rhmi_debug_copy_token">Debug-Token kopieren</string>
+    <string name="rhmi_debug_token_copied">Token kopiert (für rhmi-debug-cmd.sh auf dem Lab-Host).</string>
     <string name="rhmi_debug_status_heading">Live</string>
     <string name="rhmi_debug_status_host">Host erreichbar</string>
     <string name="rhmi_debug_status_channel">Debugkanal verbunden</string>

@@ -96,6 +96,9 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         MenuHero(state, accent)
+        if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
+            E22ResearchCard(launch)
+        }
         MenuProfileCard(
             state,
             tab.profiles,
@@ -104,10 +107,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             tab.onRefreshProfiles,
             registerLocked = state.phase != MenuPhase.IDLE && state.phase != MenuPhase.FAILED,
         )
-        if (BuildConfig.DEBUG &&
-            (tab.selectedProfileId == BasicRhmiCatalog.PROFILE_REFERENCE ||
-                tab.selectedProfileId == BasicRhmiCatalog.PROFILE_VEHICLE)
-        ) {
+        if (BuildConfig.DEBUG && tab.selectedProfileId == BasicRhmiCatalog.PROFILE_REFERENCE) {
             FieldPackagePicker(tab.selectedProfileId, state.phase == MenuPhase.IDLE, tab.onRefreshProfiles)
         }
         MenuRegistration(tab, selected, accent, live, launch)
@@ -156,6 +156,19 @@ private fun MenuRegistration(
             Text(stringResource(R.string.menu_field_next))
         }
         MenuHint(stringResource(R.string.menu_field_save))
+    }
+}
+
+@Composable
+private fun E22ResearchCard(launch: MenuLaunch) {
+    MenuCard(stringResource(R.string.menu_e22_card_title)) {
+        MenuLine(stringResource(R.string.menu_e22_frozen_run))
+        when (launch) {
+            MenuLaunch.F20 -> MenuHint(stringResource(R.string.menu_e22_run_field))
+            else -> MenuHint(stringResource(R.string.menu_e22_run_normal))
+        }
+        MenuHint(stringResource(R.string.menu_e22_trace_first))
+        MenuHint(stringResource(R.string.menu_e22_debug_channel))
     }
 }
 
@@ -246,7 +259,11 @@ private fun MenuProfileCard(
     val selected = profiles.firstOrNull { it.id == selectedId }
     var expanded by remember { mutableStateOf(false) }
     MenuCard(stringResource(R.string.menu_rhmi_card)) {
-        MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
+        if (selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
+            MenuHint(stringResource(R.string.menu_e22_profile_hint))
+        } else {
+            MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
+        }
         MenuLine(stringResource(R.string.menu_vehicle_release))
         Text(
             stringResource(R.string.menu_profile_label),
@@ -315,7 +332,11 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
         }
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
-        if (!focusOnly) MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+        when {
+            selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID ->
+                MenuHint(stringResource(R.string.menu_e22_ready_hint))
+            !focusOnly -> MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+        }
     }
 }
 

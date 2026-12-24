@@ -12,8 +12,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import android.widget.Toast
 import lab.idrive.basic.R
 
 @Composable
@@ -47,10 +50,19 @@ internal fun RhmiDebugPanel(channel: RhmiDebugChannel) {
             style = MaterialTheme.typography.bodySmall,
         )
     }
+    val clipboard = LocalClipboardManager.current
+    val fullToken = channel.readTokenForUi()
     Text(
-        stringResource(R.string.rhmi_debug_token_hint, channel.readTokenForUi().take(8) + "…"),
+        stringResource(R.string.rhmi_debug_token_hint, fullToken.take(8) + "…"),
         style = MaterialTheme.typography.bodySmall,
     )
+    OutlinedButton(
+        modifier = Modifier.fillMaxWidth(),
+        onClick = {
+            clipboard.setText(AnnotatedString(fullToken))
+            Toast.makeText(context, R.string.rhmi_debug_token_copied, Toast.LENGTH_SHORT).show()
+        },
+    ) { Text(stringResource(R.string.rhmi_debug_copy_token)) }
     if (running) {
         OutlinedButton(
             modifier = Modifier.fillMaxWidth(),

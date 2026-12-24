@@ -4,6 +4,6 @@
     <string name="menu_static_title">Basic · Statische Anzeige</string>
     <string name="menu_static_label">iDrive Basic · Keine Live-Daten</string>
     <string name="menu_focus_only_title">Basic · Nur Fokus (ohne setData)</string>
-    <string name="menu_id5_spotify_basic_title">E16/E21 Basis · Spotify-SAS + lab.idrive.basic (AM+RHMI)</string>
+    <string name="menu_id5_spotify_basic_title">E22 Referenz · Spotify-SAS + lab.idrive.basic.rhmi (#34)</string>
     <string name="menu_id5_spotify_music_am_title">E21 Variante · Spotify-SAS + AAIdrive Musik-Id (AM+RHMI)</string>
 </resources>

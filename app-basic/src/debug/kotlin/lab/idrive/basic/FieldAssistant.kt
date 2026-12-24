@@ -51,7 +51,13 @@ internal fun FieldAssistant(
                 val phone = (LocalContext.current.applicationContext as BasicApplication).phoneField
                 val count = runs.filter { it.launch == launch.name && (it.launchSource == "PHONE") == phone }
                     .distinctBy { it.profile }.size
-                Text(stringResource(R.string.field_progress, count, if (phone) 5 else BasicRhmiCatalog.PROTECTED_BUILTIN_IDS.size))
+                Text(
+                    stringResource(
+                        R.string.field_progress,
+                        count,
+                        BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS.size,
+                    ),
+                )
             }
             if (runs.isNotEmpty()) {
                 FieldRunPicker(runs, journal)
@@ -176,6 +182,10 @@ private fun InteractionEvidence(run: BasicFieldRun) {
         add(R.string.field_focus_reply to reply(interaction?.focusReply))
         if (run.profile == BasicRhmiCatalog.PROFILE_VEHICLE) {
             add(R.string.field_action_received to if (interaction?.actionId == VEHICLE_REFRESH_ACTION) yes else open)
+        }
+        if (run.profile == BasicRhmiCatalog.PROFILE_VEHICLE ||
+            run.profile == BasicRhmiCatalog.E22_FIELD_PROFILE_ID
+        ) {
             add(R.string.field_ack_sent to if (interaction?.ackSent == true) yes else open)
             add(R.string.field_ack_reply to reply(interaction?.ackReply))
         }

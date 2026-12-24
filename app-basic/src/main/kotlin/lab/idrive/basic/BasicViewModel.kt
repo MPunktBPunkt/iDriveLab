@@ -51,7 +51,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private val expertMode = MutableStateFlow(false)
     private val menuProfiles = MutableStateFlow<List<RhmiMenuProfile>>(emptyList())
     val menuProfilesState = menuProfiles.asStateFlow()
-    private val menuProfileId = MutableStateFlow(BasicRhmiCatalog.PROFILE_AM_ONLY)
+    private val menuProfileId = MutableStateFlow(BasicRhmiCatalog.E22_FIELD_PROFILE_ID)
     val menuProfileIdState = menuProfileId.asStateFlow()
     val expertModeState = expertMode.asStateFlow()
     private val menu = MutableStateFlow(HuMenuState())
@@ -203,15 +203,23 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     }
 
     fun refreshMenuProfiles(context: Context) {
-        menuProfiles.value = BasicRhmiCatalog.allProfiles(context.applicationContext)
+        val app = context.applicationContext
+        val visible = BasicRhmiCatalog.menuTabProfiles(app)
+        menuProfiles.value = visible
+        val current = menuProfileId.value
+        if (visible.none { it.id == current }) {
+            val fallbackProfile = visible.firstOrNull { it.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID }
+                ?: visible.firstOrNull()
+                ?: BasicRhmiCatalog.profileAmOnly()
+            menuProfileId.value = fallbackProfile.id
+            BasicPrefs.setMenuProfileId(app, fallbackProfile.id)
+        }
     }
 
     fun setMenuProfileId(context: Context, id: String) {
         menuProfileId.value = id
         val app = context.applicationContext as BasicApplication
-        if (id != BasicRhmiCatalog.PROFILE_REFERENCE && app.menuLaunch == MenuLaunch.NORMAL) {
-            BasicPrefs.setMenuProfileId(app, id)
-        }
+        BasicPrefs.setMenuProfileId(app, id)
         val profile = BasicRhmiCatalog.resolve(app, id) ?: return
         if (SasProfileSync.applyAsset(app, profile.sasAppAsset)) {
             service?.retry()
@@ -222,7 +230,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         val app = boundContext as? BasicApplication ?: return
         if (service?.togglePhoneField() != true) return
         menuProfileId.value = if (app.phoneField) {
-            BasicRhmiCatalog.PROFILE_AM_CUSTOM_ICON
+            BasicRhmiCatalog.E22_FIELD_PROFILE_ID
         } else {
             BasicPrefs.menuProfileId(app)
         }
