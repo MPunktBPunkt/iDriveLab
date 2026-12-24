@@ -4,7 +4,7 @@
 **Repo-Stand:** `main` nach **0.2.6.8 (56)** inkl. gebündelter SAS-/ID5-Assets (`a7a4b29`, `a8aa472`).  
 **Desk-Nachrechnung:** `tools/rhmi-digest-matrix.py` gegen die APK-Assets, 24.12.2026.  
 **Feldstand:** Basic-Senden-Läufe #1–#14 (22.–23.12.), AAIdrive 22.–23.12., B3 Gate B 21.11.2026.  
-**Kein** Basic-Feldlauf mit **0.2.6.8** und **kein** Senden-Export von `multimedia-reference` / `id5-spotify` liegt im Repo.
+**Nachreichung:** [Basic 0.2.8 ID5-Feld #25–#29](lab-results-20261224-f20-basic-028-id5.md) (Senden-Exports in `~/idrive-lab/inbox/basic-menu/`).
 
 Verwandt: [RHMI-EVIDENCE](../basic/RHMI-EVIDENCE.md), [BUNDLED-LAB-ASSETS](../basic/BUNDLED-LAB-ASSETS.md), [DEVELOPER-MENU-RHMI](../basic/DEVELOPER-MENU-RHMI.md), [Tiefenanalyse 0.2.6.7](lab-results-20261223-f20-tiefenanalyse-0267.md), [kombinierte Tagesauswertung 23.12.](lab-results-20261223-f20-combined-tagesauswertung.md), [AAIdrive Sessions](lab-results-20261223-f20-aaidrive-sessions-auswertung.md).
 

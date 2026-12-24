@@ -5,6 +5,7 @@
     <string name="menu_static_label">iDrive Basic · Keine Live-Daten</string>
     <string name="menu_focus_only_title">Basic · Nur Fokus (ohne setData)</string>
     <string name="menu_id5_spotify_basic_title">ID5 Spotify · Spotify-SAS + lab.idrive.basic.rhmi (Primärversuch)</string>
-    <string name="menu_id5_spotify_title">ID5 Spotify · Spotify-SAS + Musik-Metadaten</string>
+    <string name="menu_id5_spotify_title">ID5 Spotify · Spotify-SAS + Musik-Metadaten (AM: Basic)</string>
+    <string name="menu_id5_spotify_music_am_title">ID5 Spotify · AAIdrive-Parität (AM+RHMI Musik-Id)</string>
     <string name="menu_id5_smartthings_control_title">ID5 Spotify · Smartthings-SAS + Musik-Metadaten (Kontrolle)</string>
 </resources>

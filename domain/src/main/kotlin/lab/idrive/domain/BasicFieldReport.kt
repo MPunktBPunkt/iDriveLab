@@ -18,6 +18,7 @@ data class BasicFieldRun(
     val launch: String,
     val profile: String,
     val category: String,
+    val amAppId: String? = null,
     val iconSha256: String,
     val resourceSha256: Map<String, String>,
     /** Byte length per wire type actually registered (upload evidence, not cache). */

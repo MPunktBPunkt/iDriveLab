@@ -182,6 +182,7 @@ internal class FieldJournal(
                 },
                 profile = profile.id,
                 category = spec.category,
+                amAppId = spec.appId,
                 iconSha256 = MessageDigest.getInstance("SHA-256").digest(spec.iconPng).joinToString("") { "%02x".format(it) },
                 resourceSha256 = profile.sha256Hex.mapKeys { it.key.name },
                 resourceBytes = profile.resources.mapKeys { it.key.name }.mapValues { it.value.size },

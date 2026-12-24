@@ -23,6 +23,7 @@ object BasicRhmiCatalog {
     const val PROFILE_REFERENCE = "multimedia-reference"
     const val PROFILE_ID5_SPOTIFY_BASIC = "id5-spotify-basic-rhmi"
     const val PROFILE_ID5_SPOTIFY = "id5-spotify"
+    const val PROFILE_ID5_SPOTIFY_MUSIC_AM = "id5-spotify-music-am"
     const val PROFILE_ID5_SMARTTHINGS_CONTROL = "id5-smartthings-control"
     private const val RHMI_DIR = "basic-rhmi"
     /** Built-in ids must not be overwritten by SFTP sync. */
@@ -37,6 +38,7 @@ object BasicRhmiCatalog {
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_SPOTIFY,
+        PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
 
@@ -46,6 +48,7 @@ object BasicRhmiCatalog {
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_SPOTIFY,
+        PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
     const val MAX_RESOURCE_BYTES = 512 * 1024
@@ -78,6 +81,7 @@ object BasicRhmiCatalog {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
             PROFILE_ID5_SPOTIFY_BASIC,
             PROFILE_ID5_SPOTIFY,
+            PROFILE_ID5_SPOTIFY_MUSIC_AM,
             PROFILE_ID5_SMARTTHINGS_CONTROL,
             -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
@@ -201,6 +205,16 @@ object BasicRhmiCatalog {
                 vehicleFieldRun = true,
                 shellBindings = true,
             ),
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_SPOTIFY_MUSIC_AM,
+                text(R.string.menu_id5_spotify_music_am_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
+                vehicleFieldRun = true,
+                shellBindings = true,
+            )?.copy(aaidriveMusicAm = true),
             loadId5MenuBundle(
                 context,
                 launch,

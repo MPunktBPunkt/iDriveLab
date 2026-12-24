@@ -44,6 +44,8 @@ data class RhmiMenuProfile(
     val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     /** Parked F20 (nicht Simulator): Feld-Bestätigung im Menü-Tab. */
     val vehicleFieldRun: Boolean = false,
+    /** `am_registerApp` + Handler wie AAIdrive Musik (`me.hufman.androidautoidrive.music`), nicht nur `rhmi_create`. */
+    val aaidriveMusicAm: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_SAS_APP_ASSET = "secrets/sas-app.p7b"

@@ -3,6 +3,7 @@ package lab.idrive.basic
 import android.content.Context
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.protocol.etch.AmAppSpec
+import lab.idrive.protocol.etch.RhmiMeta
 
 // AAIdrive cc81d8e: AMAppList.kt defines this value; CarInfoApp.kt sends it at key 3.
 // This is not evidence of acceptance by a particular head unit.
@@ -24,6 +25,10 @@ internal fun RhmiMenuProfile.basicAmSpec(readAsset: (String) -> ByteArray): AmAp
         BasicRhmiCatalog.PROFILE_ID5_SMARTTHINGS_CONTROL,
         ->
             AmAppSpec(basic.appId, basic.name, basic.eventIdent, basic.category, readAsset("am_id5_spotify_icon.png"))
+        BasicRhmiCatalog.PROFILE_ID5_SPOTIFY_MUSIC_AM -> {
+            val music = RhmiMeta.AAIDRIVE_MUSIC
+            AmAppSpec(music.appId, music.name, music.eventIdent, basic.category, readAsset("am_id5_spotify_icon.png"))
+        }
         // The field reference guard requires the original singleton, not an equivalent copy.
         else -> basic
     }

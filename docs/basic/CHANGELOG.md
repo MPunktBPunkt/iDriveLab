@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.9
+
+`versionCode` 59. **AAIdrive-Paritätsprofil** `id5-spotify-music-am`: `am_registerApp` +
+RHMI mit **`me.hufman.androidautoidrive.music`** (nur Spotify-SAS + ID5, nicht OEM
+`com.spotify.music`). Feldexport: `amAppId`. Doku: [Feld #25–#29](../lab-results/lab-results-20261224-f20-basic-028-id5.md).
+
 ## 0.2.8
 
 `versionCode` 58. **Fix:** ID5-Feldprofile (`id5-spotify-basic-rhmi`, `id5-spotify`, …)

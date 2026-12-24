@@ -154,7 +154,12 @@ class BasicRhmiCatalogTest {
     fun syncedProfilesCannotReplaceBuiltins(@TempDir tmp: java.nio.file.Path) {
         val manifest = tmp.resolve("menu.json").toFile()
         assertEquals(
-            (fieldIds + listOf("id5-spotify-basic-rhmi", "id5-spotify", "id5-smartthings-control")).toSet(),
+            (fieldIds + listOf(
+                "id5-spotify-basic-rhmi",
+                "id5-spotify",
+                "id5-spotify-music-am",
+                "id5-smartthings-control",
+            )).toSet(),
             BasicRhmiCatalog.PROTECTED_BUILTIN_IDS,
         )
         for (id in fieldIds) {

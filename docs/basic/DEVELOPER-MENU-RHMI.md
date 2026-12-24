@@ -29,7 +29,8 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-vehicle` | `rhmi/rhmi_basic_vehicle_description.xml` | Smartthings | Live-CDS, Aktion 101 |
 | `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5 + **`lab.idrive.basic.rhmi`** (Kontrolle E18); [Shell](#multimedia-shell-0267) |
 | `id5-spotify-basic-rhmi` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | **Primärversuch 0.2.7:** ID5 + Basic-RHMI, keine AAIdrive-Metadaten; [Feldplan](#id5-feldplan-027) |
-| `id5-spotify` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | ID5 + **Musik-Metadaten** AAIdrive; [F20-Ablauf](#id5-spotify-profile-0268) |
+| `id5-spotify` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | ID5 + Musik-`rhmi_create`; **AM bleibt `lab.idrive.basic`** (nur Icon) |
+| `id5-spotify-music-am` | wie oben | **`sas-app-spotify.p7b`** | **AAIdrive-Parität:** AM + RHMI **`me.hufman.androidautoidrive.music`** (0.2.9) |
 | `id5-smartthings-control` | dieselben ID5-Bytes | Smartthings | W0-Kontrolle mit Musik-Metadaten (Digest-Mismatch erwartbar) |
 | weitere | SFTP `basic-rhmi/` | Smartthings | laut `menu.json` |
 

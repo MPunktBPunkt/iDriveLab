@@ -25,7 +25,8 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E7d | APP-Leaf (B3/Spotify 0x5865) trägt `RHMI=true` und gefüllte `SAS.Digests.*` | **DESK FACT** | W0 B3 `SAS_CERTIFICATE.p7b` | — |
 | E16 | Identische ID5-Bytes: F20 **READY** / `initialize` unter **AAIdrive** (Spotify-SAS + Musik-Metadaten) | **FIELD** | 23.12., [Tagesauswertung](../lab-results/lab-results-20261223-f20-combined-tagesauswertung.md), [Gesamtbericht 24.12.](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md) | — |
 | E16a | Basic + Smartthings-SAS: eigene/minimale RHMI → `checkResource` **MISS** → `setResource failed` | **FIELD** | Läufe #1–#14, Felddaten-Paket, [Tiefenanalyse 0.2.6.7](../lab-results/lab-results-20261223-f20-tiefenanalyse-0267.md) | — |
-| E16b | Basic hat **dieselben** ID5-Bytes am F20 per `setResource` hochgeladen (`resourceBytes` > 0, kein reiner Cache-Hit) | **OPEN** | — | **0.2.7** Primär `id5-spotify-basic-rhmi`; Kontrolle `multimedia-reference` |
+| E16b | Basic hat **dieselben** ID5-Bytes am F20 per `setResource` hochgeladen (`resourceBytes` > 0, kein reiner Cache-Hit) | **FIELD** | [0.2.8 ID5-Feld #27](../lab-results/lab-results-20261224-f20-basic-028-id5.md) | Repro / #26-Gegenlauf |
+| E21 | ID5-Referenz: `rhmi_addActionEventHandler` nach erfolgreichem `initialize` (Basic- oder Musik-`eventIdent`) | **OPEN** | #27–#29 `HU_EXCEPTION` | **0.2.9** `id5-spotify-music-am` |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |

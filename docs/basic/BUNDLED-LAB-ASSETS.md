@@ -41,7 +41,7 @@ Quelle der Bytes: AAIdrive `carapplications/spotify/rhmi/` (ID5 v3). **Kein** Sp
 
 | Asset | Profil |
 |-------|--------|
-| `am_id5_spotify_icon.png` | `id5-spotify-basic-rhmi`, `id5-spotify`, `id5-smartthings-control` |
+| `am_id5_spotify_icon.png` | `id5-spotify-basic-rhmi`, `id5-spotify`, `id5-spotify-music-am`, `id5-smartthings-control` |
 | `am_basic_icon.png` (debug) | `am-custom-icon` |
 
 ## Console-App (`lab.idrive.console`)

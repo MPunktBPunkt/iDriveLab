@@ -86,13 +86,23 @@ class AmMenuClient(
             spec.category == basic.category
     }
 
+    private fun preservesAmIdentity(profile: RhmiMenuProfile): Boolean {
+        if (profile.aaidriveMusicAm) {
+            val music = RhmiMeta.AAIDRIVE_MUSIC
+            return spec.appId == music.appId &&
+                spec.name == music.name &&
+                spec.eventIdent == music.eventIdent
+        }
+        return preservesBasicAmIdentity()
+    }
+
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
         if (!profile.canRegister() || liveModels != null) return false
         if (session.simulatorOnly) {
             return profile.mode == RhmiMenuMode.RHMI_REFERENCE &&
                 (profile.source == RhmiMenuProfileSource.SIMULATOR || profile.vehicleFieldRun)
         }
-        if (!f20ReferenceConfirmed || !preservesBasicAmIdentity()) return false
+        if (!f20ReferenceConfirmed || !preservesAmIdentity(profile)) return false
         if (profile.vehicleFieldRun) return profile.rhmiMeta == rhmiMeta
         return rhmiMeta == RhmiMeta.BASIC
     }
