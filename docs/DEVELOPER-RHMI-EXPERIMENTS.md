@@ -28,7 +28,7 @@ Kurz: **„Zertifiziert“** heißt SHA-256 der Ressourcen steht im **APP-PKCS#7
 | `checkResource(true)` → kein `setResource` für diesen Typ | **Desk + Feld** (B3 / AAIdrive Music) |
 | Ressourcen über `SAS.Digests.*` (SHA-256) autorisiert | **Desk STRONG** (Doku + Code) |
 | iDriveLab DESCRIPTION `setResource failed` (0.4.4–0.4.5) | **FIELD FACT** (C-POST-RHMI-005) |
-| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **DESK FACT** für ID5 unter Basic+smartthings (W0 24.12.); allgemein **FIELD SUPPORTED** (E16) |
+| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **DESK FACT** für ID5 unter Basic+smartthings (W0 24.12.); eigene Basic-Bytes **FIELD SUPPORTED** (E6); identischer ID5-Upload unter Basic **OPEN** (E16) |
 | `smartthings.p7b` deckt ID5-Spotify-Bytes nicht ab | **DESK FACT** (W0 `NO_MATCH` auf allen drei Typen) — SAS-Slot und RHMI-Slot weiter trennen |
 | Runtime-UI ohne eigene XML (OEM-Hülle + `setData`) | **STRONG** (AAIdrive-Code + Feldmuster), eigener F20-iDriveLab-Lauf **OPEN** |
 

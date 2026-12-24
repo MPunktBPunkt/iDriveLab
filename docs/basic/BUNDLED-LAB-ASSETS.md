@@ -11,7 +11,7 @@ bei Bedarf **Reconnect** aus.
 
 | Asset-Datei | APP-Leaf (CN, Serial) | Desk W0 (24.12.) | Feld |
 |-------------|------------------------|------------------|------|
-| `sas-app.p7b` | `…smartthings_android…` 0x36A7 | ID5-Spotify-Hashes **NO_MATCH** (E18) | Basic **AUTHENTICATED**, RHMI-ID5 **Reject** 22.–23.12. |
+| `sas-app.p7b` | `…smartthings_android…` 0x36A7 | ID5-Spotify-Hashes **NO_MATCH** (E18) | Basic **AUTHENTICATED**; eigene Layouts **Reject** 22.–23.12.; ID5-Upload unter Basic **OPEN** (kein Senden-Lauf) |
 | `sas-app-spotify.p7b` | `…spotify_music…` 0x5865 | ID5 **MATCH** (E17, ≡ B3-Session-APP) | AAIdrive Musik **READY** 23.12. (Referenz) |
 | `sas-app-multimedia-bmw.p7b` | `…bmwconnected…` 0x3654 | Multimedia-Assets **MATCH**, ID5-Spotify **NO_MATCH** | Desk only |
 | `sas-b3-session-reference.p7b` | Spotify-APP + APP_AUTH 0xAA9 | B3-Wire-Bundle (Forensik) | B3 Gate B 11/2026 |
