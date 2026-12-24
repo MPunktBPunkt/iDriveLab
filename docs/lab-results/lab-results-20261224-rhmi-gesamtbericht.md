@@ -236,7 +236,9 @@ Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und D
 | E1–E6 | Basic AUTH, AM, Handle, MISS → `setResource failed.` | FIELD, unverändert |
 | E6d | Ablehnung durch fehlende/unpassende Autorisierung | FIELD SUPPORTED inkl. Smartthings-ID5; Spotify-ID5-Upload #27 |
 | E16b | Basic-ID5-Upload | **FIELD** (#27) |
-| E21 | HMI-Handler ok, Action-Handler `HU_EXCEPTION` | **FIELD** (#27); Ursache **E21a OPEN** |
+| E21 | HMI-Handler ok, Action-Handler `HU_EXCEPTION` | **FIELD** (#27, #30–#32) |
+| E21b | Musik-Identität allein behebt Action-Handler | **REJECTED** (#31) |
+| E21c | Basic ohne `actionId` auf Action-Handler-Wire | **DESK** → 0.2.11 |
 | E7 | eigene DESCRIPTION-SHA in Smartthings-APP | DESK `NO_MATCH` (W0 24.12., nachgerechnet) |
 | E7a–E7d | APP_AUTH ohne Digests; APP-Leaf trägt Digests | DESK FACT |
 | E16 | identische ID5-Bytes: AAIdrive READY | AAIdrive FIELD; Basic **Upload** FIELD (E16b), **READY** unter Basic-ID5 noch nein (E21) |
