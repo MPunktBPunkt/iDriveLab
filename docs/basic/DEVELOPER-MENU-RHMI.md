@@ -64,7 +64,7 @@ Identität als einzige Variable. **P2:** `confirmId` auf ACK (E22), dann View �
 
 | Priorität | Profil | Zweck |
 |-----------|--------|--------|
-| P0 **#34** | `id5-spotify-basic-rhmi` | E21e: READY auch unter Basic-RHMI? |
+| erledigt **#34** | `id5-spotify-basic-rhmi` | E21e FIELD — [Run 34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) |
 | erledigt #33 | `id5-spotify-music-am` | E21d A/B, READY |
 
 **Auswertung (Pflicht):** nach `initialize` nur noch

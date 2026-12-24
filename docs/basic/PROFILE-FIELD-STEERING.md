@@ -1,6 +1,6 @@
 # Menü-Profile · Feldsteuerung (iDrive Basic Debug)
 
-**Stand:** 0.2.12 · Bezug #33 / #34 / E21
+**Stand:** 0.2.12 · #33 READY · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
 
 ## Debug-APK: vollständige Liste (Tab Menü → Profil)
 

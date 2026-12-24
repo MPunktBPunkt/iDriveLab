@@ -32,9 +32,10 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E21b | AAIdrive-Musik-Identität (AM+RHMI) behebt Action-Handler unter Basic am F20 | **REJECTED** | [#31](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | — |
 | E21c | `actionId=-1` auf dem Wire (AAIdrive-Parität) | **DESK FIXED 0.2.11** | `RhmiActionHandlerWireTest` | F20 #33 |
 | E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | #34 Basic-Identität |
-| E21e | `actionId=-1` genügt auch unter `lab.idrive.basic.rhmi` (ohne Musik-AM) | **OPEN** | E21d | **#34** |
-| E22 | `rhmi_ackActionEvent` ohne `confirmId` (AAIdrive: `1`) blockiert Action-/View-Pfad | **OPEN** | #33: `onActionEvent` 336, kein ACK | P2 nach #34 |
-| E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | #33 | #34 Repro Basic-Id |
+| E21e | `actionId=-1` genügt auch unter `lab.idrive.basic.rhmi` (ohne Musik-AM) | **FIELD** | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | Repro n>1 |
+| E22 | `rhmi_ackActionEvent` ohne `confirmId` (AAIdrive: `1`) blockiert Action-/View-Pfad | **OPEN** | #33/#34: kein ACK (`ackSent=false`) | P2 E22-Experiment |
+| E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md), [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | — |
+| E24 | Unter Basic-ID5 (#34): Operator `VIEW_OPENED` + `CONTROLS_WORK` nach READY | **FIELD** (n=1) | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | #33-Vergleich / Repro |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |

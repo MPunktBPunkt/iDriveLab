@@ -40,11 +40,11 @@ Sim-`READY` allein belegt **keine** HU-Validierung von `actionId` — F20 bleibt
 **`id5-spotify-music-am`**, 0.2.11: A/B gegen #31 → **READY**. Bericht:
 [run33-ready](lab-results-20261224-f20-basic-0211-run33-ready.md).
 
-## 4. Feldprofil P0 — **#34**
+## 4. Feldprofil P0 — **#34** (erledigt)
 
-Nur **`id5-spotify-basic-rhmi`**. `actionId=-1` wie #33; Cache reicht.
+**Ergebnis:** [Run #34 READY + View](lab-results-20261224-f20-basic-0212-run34-ready.md) — Profil **`id5-spotify-basic-rhmi`**, 0.2.12, `actionId=-1`, Operator **VIEW_OPENED** / **CONTROLS_WORK**.
 
-Auswertung **nur:**
+Ursprüngliche Auswertungs-Pflicht (Registrierung):
 
 ```text
 rhmi_addHmiEventHandler      → outcome

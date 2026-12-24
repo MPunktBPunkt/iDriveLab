@@ -19,7 +19,7 @@ Gleich in beiden relevanten Läufen: `me.hufman.androidautoidrive.music` (AM + R
 
 **E21d (unter Musik-Identität):** Die F20-HU erwartet für `rhmi_addActionEventHandler` die explizite **`actionId=-1`**. Weglassen → `HU_EXCEPTION`; mit `-1` → erfolgreiche Registrierung und **READY**.
 
-Generalisierung auf `lab.idrive.basic.rhmi`: **offen** → P0 **#34**.
+Generalisierung auf `lab.idrive.basic.rhmi`: **belegt** → [#34 READY + View](lab-results-20261224-f20-basic-0212-run34-ready.md).
 
 ---
 
@@ -69,6 +69,6 @@ AAIdrive: `rhmi_ackActionEvent(handle, actionId, confirmId=1, success)`. Basic s
 |----|-----------------|
 | **E21** | FIELD — Handler-Kante geschlossen (für Musik-AM + actionId) |
 | **E21d** | **FIELD** (stark, Musik-Identität) — A/B #31 vs #33 |
-| **E21e** | `actionId=-1` unter Basic-RHMI-Identität | **OPEN** (#34) |
+| **E21e** | `actionId=-1` unter Basic-RHMI-Identität | **FIELD** ([#34](lab-results-20261224-f20-basic-0212-run34-ready.md)) |
 | **E22** | `confirmId` auf ACK-Wire | **OPEN** (Desk, P2) |
 | **E23** | READY unter Basic am F20 (ID5-Pfad) | **FIELD** (#33) |
