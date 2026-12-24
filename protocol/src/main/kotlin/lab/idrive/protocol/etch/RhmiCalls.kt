@@ -35,6 +35,9 @@ data class RhmiMeta(
 }
 
 object RhmiCalls {
+    /** AAIdrive registers all layout actions (`MusicApp`, ID5 shell). */
+    const val RHMI_ACTION_HANDLER_WILDCARD = -1
+
     const val LAB_APP_ID = "lab.idrive.console.rhmi"
     const val LAB_VENDOR = "lab.idrive"
     const val LAB_NAME = "iDriveLab"
@@ -221,6 +224,7 @@ object RhmiCalls {
         rhmiHandle: Int,
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
         ident: String = LAB_EVENT_IDENT,
+        actionId: Int = RHMI_ACTION_HANDLER_WILDCARD,
     ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("rhmi_addActionEventHandler"),
@@ -228,6 +232,7 @@ object RhmiCalls {
                 EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                 EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
                 EtchFields.ident to EtchStrings.encode(ident),
+                EtchFields.actionId to EtchInts.encode(actionId.toLong()),
             ),
         ),
         encoding,

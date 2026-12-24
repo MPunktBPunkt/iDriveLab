@@ -400,7 +400,7 @@ class AmMenuClient(
             trip.operation,
             trip.id,
             buildMap {
-                installation.handle?.let { put("handle", it.toString()) }
+                putAll(installation.transmitTraceFields())
                 trip.resource?.let { put("resource", it.name) }
             },
         )

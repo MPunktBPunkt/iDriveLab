@@ -56,14 +56,14 @@ Upload-Kontrolle Smartthings: **`multimedia-reference`** (#25, MISS → reject).
 
 ### E21 Handler-Feldplan (0.2.10) {#e21-handler-feldplan}
 
-**Fragestellung (nach #31):** Nicht mehr nur Identität — **#31** scheitert wie #27 am Action-Handler.
-Nächster Messpunkt: **Wire-Parität** `actionId=-1` bei `rhmi_addActionEventHandler` (siehe
-[E21-Bericht #30–#32](../lab-results/lab-results-20261224-f20-basic-0210-e21.md)).
+**Stand 0.2.11:** Identität ist ausgeschlossen (#31, E21b). P0-Feldlauf: **`id5-spotify-basic-rhmi`**
+mit `actionId=-1` auf dem Wire — [Feldplan #33](../lab-results/lab-results-20261224-f20-basic-0211-plan.md).
+Bei weiterem Reject: **0.2.12** nur Handler-Reihenfolge (Action vor HMI), dann Desk-Auswertung RX.
 
-| Schritt | Profil | Zweck |
-|---------|--------|--------|
-| Repro Handler-Kette | `id5-spotify-basic-rhmi` oder `id5-spotify-music-am` | Cache reicht nach #27 |
-| Upload-Kontrolle Smartthings | `multimedia-reference` | nur HU **ohne** ID5-Cache, MISS erwartbar |
+| Priorität | Profil | Zweck |
+|-----------|--------|--------|
+| P0 (#33) | `id5-spotify-basic-rhmi` | Action-Handler mit `actionId=-1` |
+| P3 | `multimedia-reference` | E18 nur auf HU **ohne** ID5-Cache |
 
 **Auswertung (Pflicht):** nach `initialize` nur noch
 
@@ -72,7 +72,7 @@ rhmi_addHmiEventHandler  → outcome
 rhmi_addActionEventHandler → outcome
 ```
 
-Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`.  
+Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`; Handler-TX: `ident`, `actionId` (ab 0.2.11).  
 `resultKind=MALFORMED` am Handler ≠ „syntaktisch kaputt“ — Feldbefund ist **`HU_EXCEPTION`** auf diesem Schritt (E21).
 
 ### ID5 Spotify-Profile (Historie) {#id5-spotify-profile-0268}

@@ -265,8 +265,8 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **Code 0.2.11:** `rhmi_addActionEventHandler` mit `actionId=-1` (AAIdrive-Parität).
-2. **F20:** ein ID5-Lauf nach Fix; Handler-Outcomes vergleichen mit #30/#31.
+1. **Dist 0.2.11:** `actionId=-1` shipped — [P0-Feldplan #33](lab-results-20261224-f20-basic-0211-plan.md).
+2. **F20:** `id5-spotify-basic-rhmi`; Export prüfen `actionId=-1` auf TX.
 3. E18-Retest Smartthings-Upload nur auf HU **ohne** Spotify-ID5-Cache — nicht #32 als Upload-Beleg lesen.
 4. **`basic-vehicle` + Aktion 101** bleibt Bedienabnahme für **eigene** Layouts (Smartthings-SAS).
 5. **Sim:** E13/E14; ID5-Shell erst nach READY.

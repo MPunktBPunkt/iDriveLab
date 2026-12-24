@@ -58,8 +58,8 @@ Entfernt **0.2.10:** `id5-spotify`, `id5-smartthings-control` (Ergebnis bekannt 
 | # | Profil | Ergebnis |
 |---|--------|----------|
 | 25 | `multimedia-reference` | MISS → setResource failed |
-| 26 | `id5-spotify-basic-rhmi` | MISS → setResource failed (Gegenlauf) |
-| **27** | `id5-spotify-basic-rhmi` | **MISS×3 → upload OK → initialize OK → Action-Handler FAIL** |
+| 26 | `id5-spotify-basic-rhmi` | MISS → setResource failed (Gegenlauf zu #27, gleicher Export-Kontext) |
+| **27** | `id5-spotify-basic-rhmi` | **MISS×3 → upload OK → initialize OK → Action-Handler FAIL** (E16b n=1) |
 | 28 | `id5-spotify` | Cache×3 → initialize → Action-Handler FAIL |
 | 29 | `id5-smartthings-control` | Cache×3 → initialize → Action-Handler FAIL |
 

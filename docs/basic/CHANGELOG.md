@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.11
+
+`versionCode` 61. **Wire-Parität:** `rhmi_addActionEventHandler` inkl. **`actionId=-1`**
+(`RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD`, AAIdrive-Parität). Feldexport-TX: `ident`,
+`actionId` auf dem Handler-Schritt. Desk: `RhmiActionHandlerWireTest` (Etch -1, Feldreihenfolge).
+Feldplan P0: [0.2.11 #33](lab-results/lab-results-20261224-f20-basic-0211-plan.md).
+
 ## 0.2.10
 
 `versionCode` 60. **E21-Feldplan:** Menü nur noch die interpretierbaren ID5-Paare

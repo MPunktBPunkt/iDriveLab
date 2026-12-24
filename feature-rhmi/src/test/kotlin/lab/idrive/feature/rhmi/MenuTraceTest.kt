@@ -36,6 +36,11 @@ class MenuTraceTest {
             "exceptionText" to "private-error", "resultKind" to "STRING", "result" to "123456",
         )
         trace.transmit("rhmi_setResource", 6, fields)
+        trace.transmit(
+            "rhmi_addActionEventHandler",
+            9,
+            mapOf("handle" to "22", "ident" to "lab.idrive.basic.rhmi.events", "actionId" to "-1", "payload" to "x"),
+        )
         trace.receive(
             StreamItem(
                 "_result_rhmi_setResource", byteArrayOf(1, 2, 3),
@@ -45,6 +50,13 @@ class MenuTraceTest {
         assertEquals(
             listOf(
                 BasicFieldEvent(0, "TX", "rhmi_setResource", mapOf("handle" to "21", "resource" to "DESCRIPTION"), requestId = 6),
+                BasicFieldEvent(
+                    0,
+                    "TX",
+                    "rhmi_addActionEventHandler",
+                    mapOf("handle" to "22", "ident" to "lab.idrive.basic.rhmi.events", "actionId" to "-1"),
+                    requestId = 9,
+                ),
                 BasicFieldEvent(
                     0, "RX", "_result_rhmi_setResource",
                     mapOf("handle" to "21", "resultKind" to "STRING", "exceptionText" to "HU_EXCEPTION"),

@@ -15,6 +15,9 @@ internal class MenuTrace(
     fun transmit(operation: String, id: Long, fields: Map<String, String> = emptyMap()) {
         val safeFields = buildMap {
             putIdentifiers(fields)
+            if (operation.endsWith("EventHandler")) {
+                fields["ident"]?.takeIf { it.isNotBlank() }?.let { put("ident", it) }
+            }
             fields["success"]?.toBooleanStrictOrNull()?.let { put("success", it.toString()) }
             RhmiResourceType.entries.firstOrNull { it.name == fields["resource"] }?.let { put("resource", it.name) }
         }

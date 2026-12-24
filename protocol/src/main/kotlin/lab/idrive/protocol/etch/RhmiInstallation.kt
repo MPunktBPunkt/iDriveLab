@@ -56,6 +56,25 @@ class RhmiInstallation(
     val pendingCheckResourceType: RhmiResourceType?
         get() = currentType
 
+    val eventIdent: String
+        get() = meta.eventIdent
+
+    /** Safe timeline fields for the outbound [operation] (F20 export, no payload). */
+    fun transmitTraceFields(): Map<String, String> = buildMap {
+        handle?.let { put("handle", it.toString()) }
+        when (operation) {
+            "rhmi_addActionEventHandler" -> {
+                put("ident", meta.eventIdent)
+                put("actionId", RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD.toString())
+            }
+            "rhmi_addHmiEventHandler" -> {
+                put("ident", meta.eventIdent)
+                put("componentId", RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD.toString())
+                put("eventId", RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD.toString())
+            }
+        }
+    }
+
     private enum class Phase {
         CREATE,
         CHECK_RESOURCE,
@@ -106,6 +125,7 @@ class RhmiInstallation(
                         checkNotNull(handle),
                         encoding = encoding,
                         ident = meta.eventIdent,
+                        actionId = RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD,
                     )
                 }
             }
