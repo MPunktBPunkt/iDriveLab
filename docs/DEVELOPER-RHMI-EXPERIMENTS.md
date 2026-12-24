@@ -28,15 +28,27 @@ Kurz: **„Zertifiziert“** heißt SHA-256 der Ressourcen steht im **APP-PKCS#7
 | `checkResource(true)` → kein `setResource` für diesen Typ | **Desk + Feld** (B3 / AAIdrive Music) |
 | Ressourcen über `SAS.Digests.*` (SHA-256) autorisiert | **Desk STRONG** (Doku + Code) |
 | iDriveLab DESCRIPTION `setResource failed` (0.4.4–0.4.5) | **FIELD FACT** (C-POST-RHMI-005) |
-| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **HYPOTHESIS** — erst nach W0+W1 schließen |
-| `smartthings.p7b` erklärt allein die Lab-Ablehnung | **HYPOTHESIS** — SAS-Slot und RHMI-Slot sind zu trennen |
+| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **DESK FACT** für ID5 unter Basic+smartthings (W0 24.12.); allgemein **FIELD SUPPORTED** (E16) |
+| `smartthings.p7b` deckt ID5-Spotify-Bytes nicht ab | **DESK FACT** (W0 `NO_MATCH` auf allen drei Typen) — SAS-Slot und RHMI-Slot weiter trennen |
 | Runtime-UI ohne eigene XML (OEM-Hülle + `setData`) | **STRONG** (AAIdrive-Code + Feldmuster), eigener F20-iDriveLab-Lauf **OPEN** |
 
 ## W0 — Desk (vor F20)
 
-Tool im Repo:
+Tool im Repo (seit 24.12.2026: **jedes X.509 im PKCS#7** einzeln; Digest-Listen aus **`SAS.CertificateType=APP`**, nicht aus **APP_AUTH**):
 
 ```bash
+python3 tools/rhmi-digest-matrix.py \
+  --cert ~/projects/bt-analyzer/docs/evidence/FIELD_B3_GATEB_20261121T112446Z/forensic/SAS_CERTIFICATE.p7b \
+  --description ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/ui_description.xml \
+  --imagedb ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/bmw/images.zip \
+  --textdb ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/bmw/texts.zip
+
+python3 tools/rhmi-digest-matrix.py \
+  --cert ~/idrive-lab/dist/sas-app-smartthings.p7b \
+  --description ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/ui_description.xml \
+  --imagedb ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/bmw/images.zip \
+  --textdb ~/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi/bmw/texts.zip
+
 python3 tools/rhmi-digest-matrix.py \
   --cert ~/idrive-lab/dist/sas-app-multimedia-bmw.p7b \
   --description ~/projects/AAIdrive/app/src/main/assets/carapplications/multimedia/rhmi/ui_description.xml \

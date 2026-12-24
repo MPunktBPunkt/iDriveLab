@@ -137,12 +137,22 @@ private fun MenuRegistration(
     live: Boolean,
     launch: MenuLaunch,
 ) {
+    val vehicleField = selected?.vehicleFieldRun == true
     val moving = tab.speedKmh != null && tab.speedKmh != 0f
-    val enabled = live && selected?.canRegister() == true && !moving &&
+    val enabled = live && selected?.canRegister() == true && !moving && (!vehicleField || tab.fieldTicket != null) &&
         (tab.state.phase == MenuPhase.IDLE || tab.state.phase == MenuPhase.FAILED)
+    var confirming by remember(selected, enabled, tab.fieldTicket) { mutableStateOf(false) }
     if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
+    if (vehicleField && tab.speedKmh == null) MenuHint(stringResource(R.string.field_speed_unknown))
     RegisterCard(tab.state, accent, enabled) {
-        tab.onRegister(null)
+        if (vehicleField) confirming = true else tab.onRegister(null)
+    }
+    val ticket = tab.fieldTicket
+    if (confirming && selected != null && ticket != null) {
+        FieldRunConfirmation(selected.title, tab.speedKmh == null, onDismiss = { confirming = false }) {
+            confirming = false
+            tab.onRegister(FieldConfirmation(selected.id, ticket))
+        }
     }
     if (BuildConfig.DEBUG && tab.state.canEndFieldRun()) {
         OutlinedButton(onClick = tab.onNextFieldRun, enabled = live && !moving, modifier = Modifier.fillMaxWidth()) {

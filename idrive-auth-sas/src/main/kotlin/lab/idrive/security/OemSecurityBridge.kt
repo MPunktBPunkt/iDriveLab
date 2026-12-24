@@ -73,6 +73,19 @@ class OemSecurityBridge(private val context: Context) {
         appSideBundleFile.length()
     }
 
+    /** Replace the merge-side APP-P7B from a named APK asset (profile-specific SAS). */
+    fun installBundledSasAppAsset(assetPath: String): Result<Long> = runCatching {
+        val bytes = context.assets.open(assetPath).use { it.readBytes() }
+        check(bytes.isNotEmpty()) { "Asset leer: $assetPath" }
+        appSideBundleFile.parentFile?.mkdirs()
+        appSideBundleFile.writeBytes(bytes)
+        if (!wireOneShotFlag.isFile) {
+            wireOneShotFlag.parentFile?.mkdirs()
+            wireOneShotFlag.createNewFile()
+        }
+        appSideBundleFile.length()
+    }
+
     /** Debug APK ships smartthings APP-P7B from the lab build host (`~/idrive-lab/dist`). */
     fun ensureBundledSasAppIfMissing(): Result<String> = runCatching {
         if (hasExternalAppBundle()) {

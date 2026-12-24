@@ -17,10 +17,8 @@ captures/
 *.p12
 *.pfx
 secrets.properties
-app/src/main/assets/secrets/
 *.btsnoop
 # Ad-hoc captures at repo root only; checked-in examples live under docs/examples/reference-sessions/
 /session-*/
 __pycache__/
-app-basic/src/main/assets/secrets/
 app-demo/src/main/assets/secrets/

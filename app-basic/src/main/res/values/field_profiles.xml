@@ -4,4 +4,6 @@
     <string name="menu_static_title">Basic · Statische Anzeige</string>
     <string name="menu_static_label">iDrive Basic · Keine Live-Daten</string>
     <string name="menu_focus_only_title">Basic · Nur Fokus (ohne setData)</string>
+    <string name="menu_id5_spotify_title">ID5 Spotify · Spotify-SAS + Musik-Metadaten</string>
+    <string name="menu_id5_smartthings_control_title">ID5 Spotify · Smartthings-SAS (Kontrolllauf)</string>
 </resources>

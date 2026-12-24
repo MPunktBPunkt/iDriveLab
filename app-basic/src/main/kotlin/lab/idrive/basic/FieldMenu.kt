@@ -27,7 +27,7 @@ internal fun HuMenuState.canStartFieldRun(
     confirmedId: String?,
     speedKmh: Float?,
 ): Boolean =
-    phase == MenuPhase.IDLE && profileId == confirmedId && profileId in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS &&
+    phase == MenuPhase.IDLE && profileId == confirmedId && profileId in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS &&
         (speedKmh == null || speedKmh == 0f)
 
 internal fun HuMenuState.canEndFieldRun(): Boolean =

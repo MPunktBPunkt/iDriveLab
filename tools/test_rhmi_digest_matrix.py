@@ -13,6 +13,9 @@ ROOT = Path(__file__).resolve().parent
 SPEC = importlib.util.spec_from_file_location("rhmi_digest_matrix", ROOT / "rhmi-digest-matrix.py")
 mod = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader is not None
+import sys
+
+sys.modules["rhmi_digest_matrix"] = mod
 SPEC.loader.exec_module(mod)
 
 

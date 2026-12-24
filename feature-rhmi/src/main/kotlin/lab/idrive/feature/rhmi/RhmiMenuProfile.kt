@@ -1,5 +1,6 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 
 /** How the HU menu reacts after AM registration. */
@@ -38,7 +39,16 @@ data class RhmiMenuProfile(
     val shellBindings: RhmiShellBindings? = null,
     /** Local folder name under `filesDir/basic-rhmi/` for [RhmiMenuProfileSource.SFTP] profiles. */
     val storageDirName: String? = null,
+    /** PKCS#7 asset merged to `files/secrets/sas-app.p7b` before SAS login. */
+    val sasAppAsset: String = DEFAULT_SAS_APP_ASSET,
+    val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
+    /** Parked F20 (nicht Simulator): Feld-Bestätigung im Menü-Tab. */
+    val vehicleFieldRun: Boolean = false,
 ) {
+    companion object {
+        const val DEFAULT_SAS_APP_ASSET = "secrets/sas-app.p7b"
+    }
+
     fun rhmiEnabled(): Boolean = mode != RhmiMenuMode.AM_ONLY && resources.isNotEmpty()
 
     fun canRegister(): Boolean = when (mode) {

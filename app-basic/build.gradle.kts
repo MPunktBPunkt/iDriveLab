@@ -16,7 +16,7 @@ android {
         targetSdk = libs.versions.targetSdk.get().toInt()
         versionCode = 56
         versionName = "0.2.6.8"
-        val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) == "true"
+        val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) != "false"
         buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }
     buildFeatures {
@@ -71,8 +71,9 @@ dependencies {
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
 
 val copyBundledSasAppAsset = tasks.register<Copy>("copyBundledSasAppAsset") {
+    val bundled = layout.projectDirectory.file("src/main/assets/secrets/sas-app.p7b")
     val src = file("${System.getProperty("user.home")}/idrive-lab/dist/sas-app.p7b")
-    onlyIf { src.isFile }
+    onlyIf { !bundled.asFile.isFile && src.isFile }
     from(src.parentFile) {
         include(src.name)
     }

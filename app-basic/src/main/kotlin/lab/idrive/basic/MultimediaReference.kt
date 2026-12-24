@@ -6,6 +6,7 @@ import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
 import lab.idrive.feature.rhmi.RhmiOpenBehavior
 import lab.idrive.feature.rhmi.RhmiShellBindings
+import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.runtime.ConnectionDiagLog
 import org.json.JSONObject
@@ -40,7 +41,18 @@ internal fun multimediaReferenceProfile(
         version = "ID5 v3",
         mode = RhmiMenuMode.RHMI_REFERENCE,
         source = if (launch == MenuLaunch.F20) RhmiMenuProfileSource.F20_EXPERIMENT else RhmiMenuProfileSource.SIMULATOR,
+        vehicleFieldRun = true,
     )
+    loadId5MenuBundle(
+        context = context,
+        launch = launch,
+        id = BasicRhmiCatalog.PROFILE_REFERENCE,
+        title = context.getString(R.string.menu_reference_title),
+        sasAppAsset = RhmiMenuProfile.DEFAULT_SAS_APP_ASSET,
+        rhmiMeta = RhmiMeta.BASIC,
+        vehicleFieldRun = true,
+        shellBindings = true,
+    )?.let { return it }
     return runCatching {
         val inventory = context.assets.open("multimedia-reference.json").bufferedReader().use { JSONObject(it.readText()) }
         loadReferenceBundle(context.cacheDir.resolve("rhmi-reference"), inventory, placeholder, context)

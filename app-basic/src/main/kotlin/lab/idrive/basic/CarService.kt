@@ -84,6 +84,9 @@ class CarService : Service() {
 
     override fun onCreate() {
         super.onCreate()
+        if (BuildConfig.DEBUG) {
+            SasProfileSync.ensureStartupProfile(applicationContext, BasicPrefs.menuProfileId(this))
+        }
         try {
             continuing.value = true
             updateForegroundNotification(state.value)
@@ -220,7 +223,12 @@ class CarService : Service() {
     ): Boolean {
         if (!profile.canRegister()) return false
         val menu = menuDisplay.value
-        return confirmation == null && (menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED)
+        val confirmOk = if (profile.vehicleFieldRun) {
+            confirmation?.profileId == profile.id
+        } else {
+            confirmation == null
+        }
+        return confirmOk && (menu.phase == MenuPhase.IDLE || menu.phase == MenuPhase.FAILED)
     }
 
     /** A field confirmation applies only to the selected profile, once per open session. */
@@ -245,10 +253,8 @@ class CarService : Service() {
                 null
             }
             val shellBindings = profile.shellBindings
-            val shell = if (profile.id == BasicRhmiCatalog.PROFILE_REFERENCE && shellBindings != null) {
-                RhmiMultimediaShell(shellBindings, MultimediaDemoPlaylist.load(applicationContext))
-            } else {
-                null
+            val shell = shellBindings?.let { bindings ->
+                RhmiMultimediaShell(bindings, MultimediaDemoPlaylist.load(applicationContext))
             }
             val recorder = if (BuildConfig.DEBUG) {
                 app.fieldJournal.begin(menuLaunch, profile, spec, phone = app.phoneField)
@@ -257,13 +263,19 @@ class CarService : Service() {
             }
             fieldRecorder = recorder
             recorder?.connection(state.value)
+            val referenceConfirmed = when {
+                profile.vehicleFieldRun -> confirmation?.profileId == profile.id
+                menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE -> true
+                else -> false
+            }
             val client = AmMenuClient(
                 session,
                 spec,
                 menuProfile = profile,
+                rhmiMeta = profile.rhmiMeta,
                 liveModels = models,
                 multimediaShell = shell,
-                f20ReferenceConfirmed = profile.id == BasicRhmiCatalog.PROFILE_REFERENCE,
+                f20ReferenceConfirmed = referenceConfirmed,
                 onTrace = recorder?.let { it::trace },
             )
             try {

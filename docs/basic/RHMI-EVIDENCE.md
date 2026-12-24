@@ -17,8 +17,17 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E6a | Antwort auf `rhmi_setResource` nach 56 ms | **MEASURED** | 08:20:40.488 → 08:20:40.544 | Weitere Läufe mit `elapsedMs` |
 | E6b | Kurze Latenz spricht für eine frühe Policy-Entscheidung | **INFERENCE** | E6a | Nicht als Beweis werten |
 | E6c | Ob CMS/ASN.1/Digest vollständig geprüft wurden | **UNKNOWN** | HU-Implementierung unbekannt | W0 + autorisiertes Referenzpaket |
-| E6d | Ursache der Ablehnung ist eine fehlende oder unpassende Autorisierung | **HYPOTHESIS** | E6, W0 noch unlesbar | Digest ist nur eine Unterhypothese |
-| E7 | Eigene DESCRIPTION-SHA in `SAS.Digests.*` | **UNREADABLE** | W0 fand im Roh-`sas-app.p7b` keine auswertbare Digest-Liste; das alte `NO` war kein `NO_MATCH` | Repariertes Tool, lokales Session-P7B |
+| E6d | Ursache der Ablehnung ist eine fehlende oder unpassende Autorisierung | **FIELD SUPPORTED** | E16, E17, E18 (22.–23.12., W0 24.12.) | Ein-Byte-Upload (E19) nur falls nötig |
+| E7 | Basic-eigene DESCRIPTION-SHA in `sas-app.p7b` / smartthings-APP-Leaf | **DESK** `NO_MATCH` | W0 24.12., `tools/rhmi-digest-matrix.py` | — |
+| E7a | B3 APP_AUTH-Leaf (0xAA9): `RHMI=false`, alle drei `SAS.Digests.*=0` | **DESK FACT** | B3 `SAS_LEAF_X509.txt` / PKCS#7-Leaf | — |
+| E7b | APP_AUTH-Leaf mit NotAfter 2015 in erfolgreicher B3-Session (11/2026) | **FIELD SUPPORTED** | B3-Session + X509 | Kein einfacher NotAfter-Ausschluss als Erklärung |
+| E7c | APP_AUTH-Leaf ist nicht die Quelle der RHMI-Digest-Freigaben | **DESK FACT** | E7a | — |
+| E7d | APP-Leaf (B3/Spotify 0x5865) trägt `RHMI=true` und gefüllte `SAS.Digests.*` | **DESK FACT** | W0 B3 `SAS_CERTIFICATE.p7b` | — |
+| E16 | Identische ID5-Bytes: F20 **READY** unter AAIdrive, **setResource failed** unter Basic (22.–23.12.) | **FIELD** | [Tagesauswertung 23.12.](../lab-results/lab-results-20261223-f20-combined-tagesauswertung.md) | — |
+| E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
+| E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
+| E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |
+| E20 | `checkResource=true` = Ressource im HU-Cache, nicht „autorisiert“ | **MEASURED** | B3-Forensic | B0 Cache-Fingerprint getrennt führen |
 | E8 | `basic-minimal` → `rhmi/ready` auf iDriveSim Lab-Profil | **SIM** | [7T 22.12.](../lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md) | — |
 | E9 | Handle 21 ist eine Sequenz, keine fachliche Calendar-ID | **DESK** | Review | — |
 | E10 | Menütipp nach `ready` löst `rhmi_triggerEvent` aus | **SIM** | [Abnahme 0.2.5 7T](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) | — |

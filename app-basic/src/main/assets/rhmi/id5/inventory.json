@@ -1,0 +1,17 @@
+{
+  "DESCRIPTION": {
+    "path": "ui_description.xml",
+    "size": 92085,
+    "sha256": "8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76"
+  },
+  "TEXTDB": {
+    "path": "bmw/texts.zip",
+    "size": 393,
+    "sha256": "075b21ee7693ccf289679a24ff9b5e3dbe380b132e9d5eab4d8866769fdfdbea"
+  },
+  "IMAGEDB": {
+    "path": "bmw/images.zip",
+    "size": 162483,
+    "sha256": "bb927bab7d37519c0ee39f48e91c466e31165ff8ab5a5ec675c4cc7647733d40"
+  }
+}

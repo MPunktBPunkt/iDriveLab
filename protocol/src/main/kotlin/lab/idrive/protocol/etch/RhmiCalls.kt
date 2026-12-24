@@ -23,6 +23,14 @@ data class RhmiMeta(
             "lab.idrive",
             "lab.idrive.basic.rhmi.events",
         )
+
+        /** AAIdrive Musik-Car-App (ID5-Spotify-Shell; gleiche `rhmi_create`-Id wie am Wire). */
+        val AAIDRIVE_MUSIC = RhmiMeta(
+            "me.hufman.androidautoidrive.music",
+            "me.hufman.androidautoidrive.music",
+            "me.hufman",
+            "me.hufman.androidautoidrive.music",
+        )
     }
 }
 

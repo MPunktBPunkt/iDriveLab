@@ -41,6 +41,7 @@ class BasicRhmiCatalogTest {
         reference: RhmiMenuProfile? = placeholder,
         synced: () -> List<RhmiMenuProfile> = { emptyList() },
     ) = BasicRhmiCatalog.profilesForLaunch(
+        context = null,
         launch,
         reference,
         text = { it.toString() },

@@ -52,7 +52,7 @@ class FieldMenuTest {
     @Test
     fun requiresMatchingConfirmationAndFreshSessionForEveryProfile() {
         val idle = HuMenuState()
-        for (id in BasicRhmiCatalog.PROTECTED_BUILTIN_IDS) {
+        for (id in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS) {
             assertFalse(idle.canStartFieldRun(id, null, 0f))
             assertFalse(idle.canStartFieldRun(id, "other", 0f))
             assertFalse(idle.canStartFieldRun(id, id, 1f))

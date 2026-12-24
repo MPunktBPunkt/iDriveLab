@@ -2,6 +2,7 @@ package lab.idrive.basic
 
 import android.content.Context
 import lab.idrive.feature.rhmi.BasicRhmiMinimal
+import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.feature.rhmi.RhmiMenuMode
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
@@ -20,6 +21,8 @@ object BasicRhmiCatalog {
     const val PROFILE_FOCUS_ONLY = "basic-focus-only"
     const val PROFILE_VEHICLE = "basic-vehicle"
     const val PROFILE_REFERENCE = "multimedia-reference"
+    const val PROFILE_ID5_SPOTIFY = "id5-spotify"
+    const val PROFILE_ID5_SMARTTHINGS_CONTROL = "id5-smartthings-control"
     private const val RHMI_DIR = "basic-rhmi"
     /** Built-in ids must not be overwritten by SFTP sync. */
     val PROTECTED_BUILTIN_IDS = setOf(
@@ -31,12 +34,23 @@ object BasicRhmiCatalog {
         PROFILE_FOCUS_ONLY,
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
+        PROFILE_ID5_SPOTIFY,
+        PROFILE_ID5_SMARTTHINGS_CONTROL,
+    )
+
+    /** Profile requires operator confirmation before RHMI on a real HU (not iDriveSim). */
+    val FIELD_RUN_PROFILE_IDS = setOf(
+        PROFILE_VEHICLE,
+        PROFILE_REFERENCE,
+        PROFILE_ID5_SPOTIFY,
+        PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
     const val MAX_RESOURCE_BYTES = 512 * 1024
 
     fun allProfiles(context: Context): List<RhmiMenuProfile> {
         val app = context.applicationContext as BasicApplication
         val profiles = profilesForLaunch(
+            context = context,
             launch = app.menuLaunch,
             reference = app.multimediaReference,
             text = context::getString,
@@ -59,6 +73,7 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
+            PROFILE_ID5_SPOTIFY, PROFILE_ID5_SMARTTHINGS_CONTROL -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
                 sha256Hex = emptyMap(),
@@ -70,13 +85,14 @@ object BasicRhmiCatalog {
     }
 
     internal fun profilesForLaunch(
+        context: Context?,
         launch: MenuLaunch,
         reference: RhmiMenuProfile?,
         text: (Int) -> String,
         description: (String) -> ByteArray,
         synced: () -> List<RhmiMenuProfile>,
     ): List<RhmiMenuProfile> {
-        val builtins = builtinProfiles(launch, reference, text, description)
+        val builtins = builtinProfiles(context, launch, reference, text, description)
         if (launch != MenuLaunch.NORMAL) return builtins
         val byId = linkedMapOf<String, RhmiMenuProfile>()
         for (profile in builtins + synced()) {
@@ -97,6 +113,7 @@ object BasicRhmiCatalog {
     )
 
     private fun builtinProfiles(
+        context: Context?,
         launch: MenuLaunch,
         reference: RhmiMenuProfile?,
         text: (Int) -> String,
@@ -148,7 +165,37 @@ object BasicRhmiCatalog {
             ),
         )
         reference?.let { add(it) }
+        if (experiments && context != null) {
+            id5ExperimentProfiles(context, launch, text).forEach { add(it) }
+        }
     }
+
+    private fun id5ExperimentProfiles(
+        context: Context,
+        launch: MenuLaunch,
+        text: (Int) -> String,
+    ): List<RhmiMenuProfile> = listOf(
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_SPOTIFY,
+                text(R.string.menu_id5_spotify_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
+                vehicleFieldRun = true,
+                shellBindings = true,
+            ),
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_SMARTTHINGS_CONTROL,
+                text(R.string.menu_id5_smartthings_control_title),
+                sasAppAsset = RhmiMenuProfile.DEFAULT_SAS_APP_ASSET,
+                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
+                vehicleFieldRun = true,
+                shellBindings = false,
+            ),
+        ).mapNotNull { it }
 
     private fun assetProfile(
         id: String,

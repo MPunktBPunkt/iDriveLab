@@ -212,6 +212,10 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         if (id != BasicRhmiCatalog.PROFILE_REFERENCE && app.menuLaunch == MenuLaunch.NORMAL) {
             BasicPrefs.setMenuProfileId(app, id)
         }
+        val profile = BasicRhmiCatalog.resolve(app, id) ?: return
+        if (SasProfileSync.applyAsset(app, profile.sasAppAsset)) {
+            service?.retry()
+        }
     }
 
     fun togglePhoneField() {
