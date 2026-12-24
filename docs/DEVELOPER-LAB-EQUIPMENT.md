@@ -58,7 +58,8 @@ flowchart LR
 | Pfad | Inhalt |
 |------|--------|
 | `dist/iDriveLab-debug.apk` | Lab-App nach `publishLabDist` |
-| `dist/iDriveBasic-debug.apk` | Basic nach `publishBasicDist` |
+| `dist/iDriveBasic-debug.apk` | Basic nach `publishBasicDist` (**0.2.6.8+**: SAS+ID5 im APK, ~20 MiB) |
+| `dist/iDriveBasic-debug.version.txt` | `versionName (versionCode)` für Button-Check |
 | `dist/AAIdrive-labdbg-debug.apk` | AAIdrive-Lab-Build (`AAIdrive/scripts/build-lab-apk.sh` → `publish-lab-apk.sh`) |
 | `secrets/aaidrive-gradle.properties` | Spotify/Maps-Keys für labdbg-Build (nicht Git); Vorlage in AAIdrive `docs/lab-music-build.example.properties` |
 | `dist/sas-app.p7b` | Kit-Merge-Material (Pre-Build in Apps, nicht committen) |

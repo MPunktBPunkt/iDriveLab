@@ -10,8 +10,11 @@ Tunnel. Eine grüne Anzeige verlangt eine bestätigte Anmeldung. Für die neue A
 liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem dieselbe
 **TCP-Etch-SAS-Kette** wie iDriveLab (`MyBmwTunnelSas`: `sas_certificate` → Challenge →
 `signChallenge` über myBMW → `sas_login` auf dem bereits geöffneten Tunnel-Socket).
-Dafür braucht Basic dieselbe **sas-app.p7b**-Materialien (Build kopiert aus
-`~/idrive-lab/dist/sas-app.p7b` in Assets). **F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
+Ab **0.2.6.8** liegen mehrere **APP-P7B**-Varianten in
+`app-basic/src/main/assets/secrets/` (im privaten Repo); Gradle kopiert von
+`~/idrive-lab/dist/` nur noch, wenn dort **kein** gebündeltes `sas-app.p7b` existiert.
+Details und W0-geprüfte Digests: [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
+**F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
 keine direkte Bluetooth-Verbindung und keine eigene RHMI-Oberfläche; der Tab **Menü** meldet
 auf Knopfdruck nur einen Application-Manager-Eintrag an ([Tab „Menü“](#tab-menü-am-eintrag)). Nach **AUTHENTICATED**
 liest Basic nur die CDS-Gruppen, die ein Tab anzeigt (kein Vollkatalog, siehe
@@ -46,12 +49,9 @@ und Fahrzeuggrafiken: Quellen in [`docs/basic/assets/`](assets/README.md), nach 
 `./gradlew :app-basic:publishBasicDist` → `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 Am Handy **iDriveLab → Host → iDrive Basic holen** (wie AAIdrive Lab).
 
-**F20-Profil-Matrix bei normalem Start (Labor):** Gradle-Property
-`-PbasicFieldProfiles=true` setzt `BuildConfig.EXPOSE_FIELD_TEST_PROFILES` und blendet die
-acht Testprofile auch bei `MenuLaunch.NORMAL` ein (Menü-Hinweis
-`menu_exposed_field_profiles`). Dist optional als
-`~/idrive-lab/dist/iDriveBasic-debug-8profiles.apk` — siehe
-[Lab-Ergebnis 22.12. Musik/Dist](../lab-results/lab-results-20261222-aaidrive-labdbg-music-diagnostics.md).
+**Debug-Menü-Profile:** Ab 0.2.6.8 sind alle Experiment-Profile im normalen App-Start sichtbar
+(`EXPOSE_FIELD_TEST_PROFILES` standardmäßig an; abschalten: `-PbasicFieldProfiles=false`).
+Dist-Name bleibt `iDriveBasic-debug.apk`. ID5-Experimente: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268).
 
 ## Zuständigkeiten
 

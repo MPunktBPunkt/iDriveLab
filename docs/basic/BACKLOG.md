@@ -14,7 +14,7 @@ Status: **erledigt** | **teilweise** | **offen**.
 | 1 | Tab „Menü“ Stufe 1: AM-Eintrag `lab.idrive.basic` am F20 messen (sichtbar? `am_onAppEvent`?) | erledigt | 0.2.1 + **Regression 0.2.3** — [Tagesauswertung](../lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md) |
 | 2 | Tab „Menü“ Stufe 2: RHMI nur mit freigegebenem Paket (`rhmi-authorized/`, SHA-256-Liste im Zertifikat) | teilweise | F20 **MISS→failed** in 56 ms [22.12.](../lab-results/lab-results-20261222-f20-basic-0.2.4-checkresource.md); Ursache bleibt Hypothese, W0 war `UNREADABLE` |
 | 1 | 0.2.5: Menütipp → `triggerEvent`/`setData` → sichtbare HU-Änderung im Simulator | erledigt (E10–E12 SIM) | [accept-025](../lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md) |
-| 1 | W0-Digest-Matrix: `MATCH` / `NO_MATCH` / `UNREADABLE` / `NOT_AVAILABLE` | **Desk FACT** ID5 vs B3/Spotify; Basic smartthings `NO_MATCH` (24.12.) | `tools/rhmi-digest-matrix.py` |
+| 1 | W0-Digest-Matrix: `MATCH` / `NO_MATCH` / `UNREADABLE` / `NOT_AVAILABLE` | **Desk FACT** E17/E18; Assets im APK → [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md) | `tools/rhmi-digest-matrix.py` |
 | 1 | 0.2.6: Fahrzeugdaten und „Aktualisieren“ auf der Sim-HU | teilweise | [7T-Abnahme E13/E14](DEVELOPER-MENU-RHMI.md#abnahme-026--zwei-getrennte-läufe) ausstehend |
 | 2 | CDS Capability Corpus für die 22 Basic-Properties | F20-Quellen belegt | [CDS-CORPUS](CDS-CORPUS.md); Update-Intervalle in Basic noch offen |
 | 3 | Eigenes AM-Icon statt 1×1-PNG (Format am F20 offen, z. B. 48×48) | offen | `AmAppSpec.iconPng` |

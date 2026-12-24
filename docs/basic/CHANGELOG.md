@@ -5,10 +5,23 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## 0.2.6.8
 
-`versionCode` 56. Debug-Menü ohne Testmodus-Sperre: alle acht Profile beim normalen Start,
-Anmeldung ohne F20-Umschalter und ohne Nutzungsdialog. Geprüftes ZIP gilt sofort.
-`multimedia-reference` braucht weiter die drei Dateien (Cache oder ZIP). Die HU kann
-`setResource` weiter ablehnen. Bewegung (`Geschwindigkeit ≠ 0`) sperrt die Anmeldung weiter.
+`versionCode` 56. **Lab = Auto:** SAS-P7B und ID5-Spotify-RHMI **im Repo/APK**
+([BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md)) — kein Pflicht-Kopieren aus `~/idrive-lab/dist/`
+vor dem Build. **Profil → SAS:** `SasProfileSync` setzt `sas-app.p7b` aus dem gewählten Asset
+und reconnectet.
+
+**Neue Menü-Profile (Debug, alle Experiment-Profile immer im Dropdown):**
+
+| ID | Kurz |
+|----|------|
+| `id5-spotify` | ID5-Layout + **Spotify-SAS** + `me.hufman.androidautoidrive.music` + eigenes AM-Icon → Spotify-Shell (Fokus, keine eigene XML) |
+| `id5-smartthings-control` | **Dieselben** ID5-Bytes + **Smartthings-SAS** (W0-Kontrolllauf, erwartbar `setResource failed`) |
+| `multimedia-reference` | ID5 aus APK-Assets, Basic-`rhmi_create`, Smartthings-SAS; optional [Shell](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) |
+
+ID5-/Referenz-Profile: **Feld-Bestätigung** im Tab Menü (stehend, Session-Ticket) vor
+**Menüeintrag anmelden**. W0 Desk: E17/E18 (`tools/rhmi-digest-matrix.py`, 24.12.).
+
+Dist **2026-12-24:** `~/idrive-lab/dist/iDriveBasic-debug.apk` (~20,3 MiB) für **iDrive Basic holen**.
 
 ## 0.2.6.7
 

@@ -18,37 +18,46 @@ Code: `:feature-rhmi` (`AmMenuClient`, `RhmiMenuProfile`), UI `MenuBody.kt`, Ses
 
 Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 
-| Profil-ID | Quelle | RHMI |
-|-----------|--------|------|
-| `am-only` | eingebaut | nein |
-| `am-custom-icon` | Debug-Teststart, eigenes 48×48-PNG | nein |
-| `am-alternative-category` | Debug-Teststart, `VehicleInformation` | nein |
-| `basic-minimal` | Asset `rhmi/rhmi_basic_minimal_description.xml` | ja (nur DESCRIPTION) |
-| `basic-static` | Debug-Teststart, `rhmi_basic_static_description.xml` | fester Text, kein Live-Versand |
-| `basic-focus-only` | Debug-Teststart, identische DESCRIPTION wie `basic-minimal` | Fokus ohne Modellschreibzugriff |
-| `basic-vehicle` | Asset `rhmi/rhmi_basic_vehicle_description.xml` | eigene DESCRIPTION mit fünf Live-Werten, Ziel iDriveSim |
-| `multimedia-reference` | Debug, lokale ID5-Dateien | ID5-Layout; ab **0.2.6.8** im normalen Debug-Start; ab **0.2.6.7** optional [Demo-Shell](#multimedia-shell-0267) nach `READY` |
-| weitere | SFTP-Sync (Debug) | laut `menu.json` |
+| Profil-ID | Quelle | SAS-Asset (→ `sas-app.p7b`) | RHMI |
+|-----------|--------|-----------------------------|------|
+| `am-only` | eingebaut | `secrets/sas-app.p7b` (Smartthings) | nein |
+| `am-custom-icon` | Debug, 48×48-PNG | Smartthings | nein |
+| `am-alternative-category` | Debug, `VehicleInformation` | Smartthings | nein |
+| `basic-minimal` | `rhmi/rhmi_basic_minimal_description.xml` | Smartthings | eigene DESCRIPTION |
+| `basic-static` | Debug, statische Labels | Smartthings | ohne Live-`setData` |
+| `basic-focus-only` | wie `basic-minimal` | Smartthings | nur Fokus |
+| `basic-vehicle` | `rhmi/rhmi_basic_vehicle_description.xml` | Smartthings | Live-CDS, Aktion 101 |
+| `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5-Shell, Basic-`rhmi_create`; [Shell](#multimedia-shell-0267) |
+| `id5-spotify` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | ID5 + **Musik-Metadaten** AAIdrive; [F20-Ablauf](#id5-spotify-profile-0268) |
+| `id5-smartthings-control` | dieselben ID5-Bytes | Smartthings | Kontrolllauf (Digest-Mismatch erwartbar) |
+| weitere | SFTP `basic-rhmi/` | Smartthings | laut `menu.json` |
+
+Gebündelte Keys/Bytes und W0-Tabelle: [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
 
 Persistenz: `BasicPrefs.menu_profile_id`. Nach Verbindungsabbruch erneut anmelden; bei
 `RHMI application was already connected` Verbindung trennen und neu starten.
 
 ### Multimedia-Referenz (Experiment)
 
-Das Profil in Basic **0.2.6.1 (49)** testet die ID5-Beschreibung aus
-[A-2026-190](https://github.com/MPunktBPunkt/technology-audit/blob/79e0f88/audits/bmw-rhmi-resource-package-differential-2026-12/RESOURCE-INVENTORY.md)
-mit der eigenen Basic-Identität (`lab.idrive.basic.rhmi`). Es ist **keine** Musik-App:
-keine MediaSession, kein Spotify-/AV-Pfad. Ab **0.2.6.8** ist der Eintrag im normalen
-Debug-Start sichtbar und anmeldbar, sobald die drei Dateien im Cache oder als geprüftes ZIP
-vorliegen. Im Release fehlt der Eintrag. Ab **0.2.6.7** kann im Debug nach `READY` eine
-[lokale Demo-Shell](#multimedia-shell-0267) Metadaten tauschen — weiterhin ohne echte
-Wiedergabe. AAIdrive bleibt ein separater Sichtvergleich.
+Das Profil testet das ID5-Spotify-**Layout** (A-2026-190 / [Inventar](BUNDLED-LAB-ASSETS.md))
+unter **`lab.idrive.basic`** AM-Eintrag und **`lab.idrive.basic.rhmi`** (bzw. bei `id5-spotify`
+**`me.hufman.androidautoidrive.music`**). Keine MediaSession, kein Spotify-OAuth.
+Ab **0.2.6.8** kommen die drei Ressourcen **aus der APK** (`assets/rhmi/id5/`); Cache/ZIP
+und `lab-basic-multimedia.py` bleiben für iDriveSim-Isolation. Smartthings-SAS → HU lehnt Upload
+ab (E18); Spotify-SAS → Paarung wie AAIdrive Musik (E17, Feld 23.12.).
 
-**Schnelltest am 7T:** Ohne Fahrzeugverbindung, mit dem bekannten iDriveSim-Labprofil
-(`IDRIVESIM_TCP_ETCH_TUNNEL=1`, HTTP 38304, TCP 4004) und dem für diesen Test freigegebenen
-lokalen `rhmi/`-Ordner. Der Ordner enthält `ui_description.xml` (92 085 B), `bmw/texts.zip`
-(393 B) und `bmw/images.zip` (162 483 B). Keine Zertifikate oder Originaldateien ins Repo,
-in den SFTP-Katalog oder in die APK kopieren.
+### ID5 Spotify-Profile (0.2.6.8) {#id5-spotify-profile-0268}
+
+**Ziel:** HU-Menüeintrag mit **eigenem Icon**, Tipp öffnet die **bekannte Spotify-ID5-Ansicht**
+(Fokus), vorerst **keine** eigene Basic-XML und keine Wiedergabe.
+
+1. Profil **`id5-spotify`** wählen → App reconnectet mit **Spotify-APP-P7B** (grün **Authentifiziert** abwarten).
+2. **Menüeintrag anmelden** → Dialog **Fahrzeug steht** bestätigen (nur bei `vehicleFieldRun`-Profilen).
+3. Media/Radio: **iDrive Basic** (Spotify-Icon) → nach `READY` Fokus in Playback-State.
+4. Kontrolllauf: **`id5-smartthings-control`** — gleiche Bytes, falsche SAS-Liste → `setResource failed.` (W0-Diskriminator).
+
+**Schnelltest am 7T (Simulator):** weiterhin optional `python3 scripts/lab-basic-multimedia.py`
+mit AAIdrive-Tree; APK enthält dieselben Bytes unter `rhmi/id5/`.
 
 ```bash
 REF="$HOME/projects/AAIdrive/app/src/main/assets/carapplications/spotify/rhmi"
@@ -84,7 +93,7 @@ Medienquellen, **ohne** AAIdrive-Bytes oder SAS-Freigabe zu ersetzen.
 
 | Datei | Rolle |
 |-------|--------|
-| [`multimedia-shell-bindings.json`](../../app-basic/src/debug/assets/multimedia-shell-bindings.json) | Aktion-IDs (272/334/315/298/336, optional `entry` 100), `searchEventIds`, Modell-IDs per `models` oder `modelPatterns` gegen die DESCRIPTION-XML |
+| [`multimedia-shell-bindings.json`](../../app-basic/src/main/assets/multimedia-shell-bindings.json) | Aktion-IDs (272/334/315/298/336, optional `entry` 100), `searchEventIds`, Modell-IDs per `models` oder `modelPatterns` gegen die DESCRIPTION-XML |
 | [`multimedia-demo-playlist.json`](../../app-basic/src/main/assets/multimedia-demo-playlist.json) | Drei Demo-Titel mit generierten Cover-JPEGs |
 | Cache `rhmi-reference/` | `DESCRIPTION`, `TEXTDB`, `IMAGEDB`, `focus.json` — wie beim Sichttest |
 
