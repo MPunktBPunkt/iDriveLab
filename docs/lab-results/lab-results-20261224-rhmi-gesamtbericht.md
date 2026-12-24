@@ -1,7 +1,7 @@
 # RHMI-Gesamtbericht — Stand 24.12.2026
 
 **Gegenstand:** iDrive Basic HU-Menü / RHMI, AAIdrive-Musikreferenz, B3-Mitschnitt, W0-Digest-Matrix.  
-**Repo-Stand:** `main` nach **0.2.6.8 (56)** inkl. gebündelter SAS-/ID5-Assets (`a7a4b29`, `a8aa472`).  
+**Repo-Stand:** `main` nach **0.2.10 (60)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8.  
 **Desk-Nachrechnung:** `tools/rhmi-digest-matrix.py` gegen die APK-Assets, 24.12.2026.  
 **Feldstand:** Basic-Senden-Läufe #1–#14 (22.–23.12.), AAIdrive 22.–23.12., B3 Gate B 21.11.2026.  
 **Nachreichung:** [Basic 0.2.8 ID5-Feld #25–#29](lab-results-20261224-f20-basic-028-id5.md) (Senden-Exports in `~/idrive-lab/inbox/basic-menu/`).
@@ -17,7 +17,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 | Frage | Stand 24.12. |
 |-------|----------------|
 | **RHMI-Funktion** (sichtbar, bedienbar) | **SIM belegt** für eigene Minimal-Layouts (E8, E10–E12). ID5-Shell in Basic erst nach `READY`. |
-| **Fahrzeugfreigabe** | **Getrennt von SAS.** Basic authentifiziert sich und registriert AM. Eigene DESCRIPTION und ID5-Bytes unter Smartthings-SAS sind am F20 **nicht** installiert. |
+| **Fahrzeugfreigabe** | **Zwei Ebenen.** SAS + AM = Feld belegt. **Ressourcen:** ID5 unter Spotify-APP-Leaf + Basic-RHMI **installiert** (#27, E16b). **Laufzeit:** `rhmi_addActionEventHandler` **FAIL** (E21); READY unter Basic-ID5 noch nicht. Smartthings-SAS + ID5 = weiter **reject** (E18/#25). |
 | **Simulationsparität** | iDriveSim akzeptiert LAB_MINIMAL; die reale HU hat dieselben Bytes abgelehnt (`known-divergent`). |
 
 **Kernbefund:** Die akzeptierte Menübeschreibung liegt als Bytes vor (ID5: 92 085 / 393 / 162 483 B). Die HU koppelt **Identität + APP-Leaf-Digests + unveränderte Bytes**. AAIdrive Musik hat diese Paarung am F20. Basic mit Smartthings-APP-Leaf hat sie nicht.
@@ -32,9 +32,9 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 | `sas-app-multimedia-bmw.p7b` | `…bmwconnected…` 0x3654 | **NO_MATCH** (andere Multimedia-Hashes) |
 | Smartthings vs. `basic-minimal` 933 B | 0x36A7 | **NO_MATCH** (`7a68e6b5…` ∉ `ab8f2a86…`) |
 
-**Feldlücke:** Es gibt **keinen** Basic-Senden-Lauf, der die drei ID5-Dateien unter `lab.idrive.basic.rhmi` hochgeladen hat. E16 in der Evidenztabelle ist deshalb **nicht FIELD**. Die Ablehnung eigener Layouts ist FIELD; die ID5-Paarung unter Basic ist **W0 + erwarteter Kontrolllauf**.
+**Feldlücke (geschlossen 24.12.):** Lauf **#27** (`id5-spotify-basic-rhmi`): MISS×3 → `setResource` OK×3 → `initialize` OK → **E16b FIELD**. E16 bleibt AAIdrive-READY mit **Musik-**Identität; Basic-Upload ≠ AAIdrive-READY.
 
-**Nächster Informationsgewinn:** ein F20-Paar `id5-spotify` (Spotify-SAS + AAIdrive-Musik-`rhmi_create`) gegen `id5-smartthings-control` (dieselben Bytes, Smartthings-SAS). Keine weiteren eigenen DESCRIPTION-Varianten.
+**Nächster Informationsgewinn (E21):** `id5-spotify-basic-rhmi` (Baseline) gegen `id5-spotify-music-am` (nur AM/RHMI-Identität) — Auswertung **nach** `initialize`: `addHmiEventHandler` / `addActionEventHandler`. Läufe #28/#29 sind Cache-Hits und **keine** Upload-Autorisierungsbelege. Siehe [0.2.8 ID5-Feld](../lab-results/lab-results-20261224-f20-basic-028-id5.md) und [E21-Plan](../basic/DEVELOPER-MENU-RHMI.md#e21-handler-feldplan).
 
 ---
 
@@ -198,36 +198,30 @@ Das bewährte Spotify-Menü **läuft am F20 unter AAIdrive**. Basic hat diese An
 
 ---
 
-## 8. Softwarestand Basic 0.2.6.8
+## 8. Softwarestand Basic 0.2.10
 
-`versionName` 0.2.6.8, `versionCode` 56. Dist-Hinweis 24.12.: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+`versionName` 0.2.10, `versionCode` 60. Dist: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 
-### 8.1 Profile (Debug)
+### 8.1 Profile (Debug, ID5-Fokus)
 
-| ID | Bytes | SAS-Asset | `rhmi_create` | Feld-Bestätigung |
-|----|-------|-----------|---------------|------------------|
-| `am-*` | keine | Smartthings | — | nein |
-| `basic-minimal/static/focus-only` | eigene XML | Smartthings | Basic | nein |
-| `basic-vehicle` | eigene XML | Smartthings | Basic | ja (`vehicleFieldRun`) |
-| `multimedia-reference` | ID5 aus APK | Smartthings | Basic | ja |
-| `id5-spotify` | ID5 aus APK | **Spotify** | **AAIdrive Musik** | ja |
-| `id5-smartthings-control` | ID5 aus APK | Smartthings | **AAIdrive Musik** | ja |
+| ID | Bytes | SAS | `rhmi_create` / AM | Rolle |
+|----|-------|-----|-------------------|--------|
+| `multimedia-reference` | ID5 APK | Smartthings | Basic / Basic | Upload-Kontrolle E18 (#25) |
+| `id5-spotify-basic-rhmi` | ID5 APK | **Spotify** | Basic / Basic | E16b + E21-Baseline (#27) |
+| `id5-spotify-music-am` | ID5 APK | **Spotify** | **AAIdrive Musik** / **Musik** | E21-Identitätsvariante |
 
-`SasProfileSync` schreibt beim Profilwechsel das gewählte P7B nach `files/secrets/sas-app.p7b` und reconnectet. ID5-Profile laden DESCRIPTION/TEXTDB/IMAGEDB aus der APK, prüfen Größe und SHA gegen `inventory.json`.
+Entfernt aus dem Menü **0.2.10** (IDs geschützt): `id5-spotify`, `id5-smartthings-control` — Ergebnis bekannt bzw. nach #27 nicht mehr interpretierbar (Cache).
 
-`id5-spotify` ist ein **Lab-Experiment**: fremde RHMI-Meta `me.hufman.androidautoidrive.music`, Spotify-APP-P7B, Spotify-Icon, Shell-Bindings. Kein Spotify-OAuth, keine MediaSession, keine Wiedergabe. Das widerspricht der Produktregel „keine fremden App-Identitäten im Basic-Produktcode“, solange das Profil nur Debug-Feldtest bleibt.
+`SasProfileSync` schreibt beim Profilwechsel das gewählte P7B nach `files/secrets/sas-app.p7b` und reconnectet.
 
-`id5-smartthings-control` hält Bytes und RHMI-Meta konstant und wechselt nur das SAS-APP-Leaf. Das ist der W0-Diskriminator.
+### 8.2 Meilensteine seit 0.2.6.8
 
-### 8.2 Was 0.2.6.8 gegenüber 0.2.6.7 ändert
+- **0.2.7:** W0-Feldprofil `id5-spotify-basic-rhmi`, Export `resourceBytes`.
+- **0.2.8:** Custom AM-Icon-Fix; #27 Upload + Handler-Kante.
+- **0.2.9:** `id5-spotify-music-am` für AAIdrive-Parität.
+- **0.2.10:** Menü auf E21-Vergleich reduziert; Export `amEventIdent` / `rhmiEventIdent`.
 
-- ID5 und mehrere SAS-P7B liegen im Repo/APK.
-- W0 parst PKCS#7 leafweise.
-- Zwei neue Profile für den Paarungstest.
-- Referenz/Fahrzeug/ID5 verlangen wieder eine Session-Bestätigung (`vehicleFieldRun`).
-- Normaler Debug-Start zeigt die Experiment-Profile; ZIP-Import bleibt optional, weil ID5 in der APK liegt.
-
-Doku-Drift: der Abschnitt [F20-Feldtest](../basic/DEVELOPER-MENU-RHMI.md#f20-feldtest) beschreibt noch den Unlock-Stand („acht Profile“, „keine Standbestätigung“, ID5 nur aus Cache/ZIP). Maßgeblich für 0.2.6.8 sind Changelog, BUNDLED-LAB-ASSETS und der Abschnitt [ID5 Spotify-Profile](../basic/DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268).
+Normativ: [DEVELOPER-MENU-RHMI](../basic/DEVELOPER-MENU-RHMI.md), [CHANGELOG](../basic/CHANGELOG.md).
 
 ### 8.3 Shell
 
@@ -240,10 +234,12 @@ Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und D
 | ID | Aussage | Bewertung in diesem Bericht |
 |----|---------|-----------------------------|
 | E1–E6 | Basic AUTH, AM, Handle, MISS → `setResource failed.` | FIELD, unverändert |
-| E6d | Ablehnung durch fehlende/unpassende Autorisierung | FIELD SUPPORTED für **eigene** Bytes; für ID5 unter Basic noch Desk |
+| E6d | Ablehnung durch fehlende/unpassende Autorisierung | FIELD SUPPORTED inkl. Smartthings-ID5; Spotify-ID5-Upload #27 |
+| E16b | Basic-ID5-Upload | **FIELD** (#27) |
+| E21 | HMI-Handler ok, Action-Handler `HU_EXCEPTION` | **FIELD** (#27); Ursache **E21a OPEN** |
 | E7 | eigene DESCRIPTION-SHA in Smartthings-APP | DESK `NO_MATCH` (W0 24.12., nachgerechnet) |
 | E7a–E7d | APP_AUTH ohne Digests; APP-Leaf trägt Digests | DESK FACT |
-| E16 | identische ID5-Bytes: AAIdrive READY, Basic failed | **nicht FIELD.** AAIdrive-Seite FIELD; Basic-ID5-Upload fehlt in den Senden-Läufen |
+| E16 | identische ID5-Bytes: AAIdrive READY | AAIdrive FIELD; Basic **Upload** FIELD (E16b), **READY** unter Basic-ID5 noch nein (E21) |
 | E17 | ID5-SHA ∈ Spotify-/B3-APP-Digests | DESK FACT, nachgerechnet MATCH |
 | E18 | ID5-SHA ∉ Smartthings-APP-Digests | DESK FACT, nachgerechnet NO_MATCH |
 | E19 | HU akzeptiert unbekannten Upload unter autorisierter Session | UNKNOWN |
@@ -251,7 +247,7 @@ Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und D
 | E8–E12 | Sim-Funktion | SIM |
 | E13–E15 | Aktion 101, Live-CDS, Cache-Hit | OPEN |
 
-W0 beweist die **Listenmitgliedschaft**, nicht dass die HU genau diese Liste prüft (E6c bleibt UNKNOWN). Die Übereinstimmung von MATCH mit AAIdrive-READY und NO_MATCH mit Basic-Reject eigener Bytes macht die Digest-Hypothese zur stärksten Erklärung. Der fehlende Basic-ID5-Feldlauf bleibt die Lücke.
+W0 beweist die **Listenmitgliedschaft**, nicht dass die HU genau diese Liste prüft (E6c bleibt UNKNOWN). #27 bestätigt die Paarung für Upload; die verbleibende Lücke ist **Handler/READY nach `initialize`** (E21a), nicht mehr „kann Basic ID5 installieren?“
 
 ---
 
@@ -259,7 +255,7 @@ W0 beweist die **Listenmitgliedschaft**, nicht dass die HU genau diese Liste pr�
 
 Die AAIdrive-Sourcen und das Repo liefern die **Bytes** und jetzt auch die **APP-P7B**. Sie liefern kein Recht, beliebige Bytes unter `lab.idrive.basic.rhmi` + Smartthings-SAS zu installieren.
 
-Kopieren der ID5-XML in Basic ohne SAS-/RHMI-Wechsel ändert die Paarung nicht. `id5-spotify` ändert die Paarung absichtlich auf die AAIdrive-Musik-Identität — das ist ein Diagnoselauf, keine Basic-Produktfreigabe.
+Kopieren der ID5-XML ohne passendes APP-Leaf ändert nichts am Upload (#26 vs #27). `id5-spotify-music-am` testet nur, ob **Musik-Identität** nach erfolgreichem Upload die Handler-Kette freigibt — Diagnose, keine Produktfreigabe.
 
 Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BMW-signiert im APP-Leaf.
 
@@ -267,13 +263,13 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **F20, geparkt, 0.2.6.8:** `am-custom-icon` als AM-Kontrolle. Dann `id5-spotify`: Profil wählen, Reconnect/`AUTHENTICATED`, Stand bestätigen, anmelden. Erwartung laut W0+AAIdrive: `checkResource`/`setResource` der drei ID5-Typen, `initialize`, Fokus 6→24. Export senden.
-2. **Kontrolllauf:** `id5-smartthings-control` — gleiche Bytes, Smartthings-SAS. Erwartung: `setResource failed.` Damit wird E16 erstmals als Basic-Messung führbar.
-3. **Nur bei READY:** HU öffnen, sichtbaren State dokumentieren. Shell-Acks und Demo-`setData` getrennt von Aktion 101 werten.
-4. **`basic-vehicle` + Aktion 101** bleibt die Basic-Bedienabnahme, sobald ein eigenes oder freigegebenes Layout `READY` erreicht. Mit Smartthings-SAS ist das nach W0 für die 933-B-XML nicht zu erwarten.
-5. **Sim:** E13/E14 (`basic-vehicle`, Modell 41) und ID5-Shell nach `READY`.
-6. **Nicht tun:** weitere eigene DESCRIPTION-Varianten am F20; Ein-Byte-Upload (E19) bevor das Paar `id5-spotify` / Kontrolle gemessen ist; AAIdrive und Basic gleichzeitig als Etch-Client.
-7. **AAIdrive-Nebenpfad:** eine Fahrt mit `ba8be35`, damit Cover-`setData` im Journal stehen; Spotify-OAuth nur für HU-Suche.
+1. **F20, 0.2.10:** `id5-spotify-basic-rhmi` — Repro Baseline (#27) oder frische HU-Session wenn nur Cache.
+2. **`id5-spotify-music-am`** — dieselben ID5-Bytes und Spotify-SAS; nur AM/RHMI-Identität wechselt. Pflichtauswertung: Outcomes von `rhmi_addHmiEventHandler` und `rhmi_addActionEventHandler` (READY sekundär).
+3. Optional **`multimedia-reference`** nur bei sichtbarem **MISS** (neue Session), nicht als Autorisierungsbeleg nach #27.
+4. **`basic-vehicle` + Aktion 101** bleibt Bedienabnahme für **eigene** Layouts (Smartthings-SAS).
+5. **Sim:** E13/E14; ID5-Shell erst nach READY.
+6. **Nicht tun:** #28/#29 als Upload-Beweise werten; mehrere Variablen gleichzeitig im E21-Vergleich ändern.
+7. Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Timeline `RHMI_RESOURCES`.
 
 Abbruch: `setResource failed.`, Fehler 204, unklare HU-Reaktion, Bewegung.
 

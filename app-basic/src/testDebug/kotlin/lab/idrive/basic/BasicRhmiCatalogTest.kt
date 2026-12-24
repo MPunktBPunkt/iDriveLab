@@ -156,8 +156,8 @@ class BasicRhmiCatalogTest {
         assertEquals(
             (fieldIds + listOf(
                 "id5-spotify-basic-rhmi",
-                "id5-spotify",
                 "id5-spotify-music-am",
+                "id5-spotify",
                 "id5-smartthings-control",
             )).toSet(),
             BasicRhmiCatalog.PROTECTED_BUILTIN_IDS,

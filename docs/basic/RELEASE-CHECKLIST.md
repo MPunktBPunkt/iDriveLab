@@ -27,7 +27,7 @@ dist-APK aus demselben Commit.
 Erwartung: **Authentifiziert**, logcat `ConnectionDiag` mit SAS `accepted`, `cds/subscribed`,
 `cds/first_event`.
 
-RHMI Stufe 2 auf dem **Simulator** (nicht F20 — dort weiterhin Digest-Blocker):
+RHMI Stufe 2 auf dem **Simulator** (F20: ID5-Upload unter Spotify-SAS belegt; Handler E21 offen):
 
 ```bash
 ./scripts/lab-basic-idrivesim-rhmi-menu.sh   # DISPLAY an, PROMPT_SEC=75
@@ -61,10 +61,10 @@ export JAVA_HOME=… ANDROID_HOME=…
 # ./gradlew :app-basic:publishBasicDist -PbasicFieldProfiles=true
 ```
 
-Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.7 (57)`**
+Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.10 (60)`**
 und APK-Größe ~20 MiB (enthält `assets/secrets/*.p7b` und `assets/rhmi/id5/`).
 Am 7T: **iDriveLab → Host → iDrive Basic holen** — Tab Menü:
-[Feldplan 0.2.7](DEVELOPER-MENU-RHMI.md#id5-feldplan-027). Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
+[E21 Handler-Feldplan](DEVELOPER-MENU-RHMI.md#e21-handler-feldplan) (nach E16b #27). Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
 
-`basicFieldProfiles=false` blendet nur den Hinweis `EXPOSE_FIELD_TEST_PROFILES` aus; Experiment-Profile
-bleiben in 0.2.7 standardmäßig aktiv.
+`basicFieldProfiles=false` blendet nur den Hinweis `EXPOSE_FIELD_TEST_PROFILES` aus; ID5-Experiment-Profile
+bleiben im Debug-Menü sichtbar.

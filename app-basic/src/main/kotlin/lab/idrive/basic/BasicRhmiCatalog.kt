@@ -22,9 +22,10 @@ object BasicRhmiCatalog {
     const val PROFILE_VEHICLE = "basic-vehicle"
     const val PROFILE_REFERENCE = "multimedia-reference"
     const val PROFILE_ID5_SPOTIFY_BASIC = "id5-spotify-basic-rhmi"
-    const val PROFILE_ID5_SPOTIFY = "id5-spotify"
     const val PROFILE_ID5_SPOTIFY_MUSIC_AM = "id5-spotify-music-am"
-    const val PROFILE_ID5_SMARTTHINGS_CONTROL = "id5-smartthings-control"
+    /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
+    private const val PROFILE_ID5_SPOTIFY_LEGACY = "id5-spotify"
+    private const val PROFILE_ID5_SMARTTHINGS_LEGACY = "id5-smartthings-control"
     private const val RHMI_DIR = "basic-rhmi"
     /** Built-in ids must not be overwritten by SFTP sync. */
     val PROTECTED_BUILTIN_IDS = setOf(
@@ -37,19 +38,19 @@ object BasicRhmiCatalog {
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
-        PROFILE_ID5_SPOTIFY,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
-        PROFILE_ID5_SMARTTHINGS_CONTROL,
+        PROFILE_ID5_SPOTIFY_LEGACY,
+        PROFILE_ID5_SMARTTHINGS_LEGACY,
     )
 
-    /** Profile requires operator confirmation before RHMI on a real HU (not iDriveSim). */
+    /**
+     * F20 confirmation gate. ID5: only E16 baseline (#27) and E21 identity variant — no cache-misleading pairs.
+     */
     val FIELD_RUN_PROFILE_IDS = setOf(
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
-        PROFILE_ID5_SPOTIFY,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
-        PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
     const val MAX_RESOURCE_BYTES = 512 * 1024
 
@@ -80,9 +81,7 @@ object BasicRhmiCatalog {
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
             PROFILE_ID5_SPOTIFY_BASIC,
-            PROFILE_ID5_SPOTIFY,
             PROFILE_ID5_SPOTIFY_MUSIC_AM,
-            PROFILE_ID5_SMARTTHINGS_CONTROL,
             -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
@@ -198,33 +197,13 @@ object BasicRhmiCatalog {
             loadId5MenuBundle(
                 context,
                 launch,
-                PROFILE_ID5_SPOTIFY,
-                text(R.string.menu_id5_spotify_title),
-                sasAppAsset = "secrets/sas-app-spotify.p7b",
-                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
-                vehicleFieldRun = true,
-                shellBindings = true,
-            ),
-            loadId5MenuBundle(
-                context,
-                launch,
                 PROFILE_ID5_SPOTIFY_MUSIC_AM,
                 text(R.string.menu_id5_spotify_music_am_title),
                 sasAppAsset = "secrets/sas-app-spotify.p7b",
                 rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
                 vehicleFieldRun = true,
-                shellBindings = true,
-            )?.copy(aaidriveMusicAm = true),
-            loadId5MenuBundle(
-                context,
-                launch,
-                PROFILE_ID5_SMARTTHINGS_CONTROL,
-                text(R.string.menu_id5_smartthings_control_title),
-                sasAppAsset = RhmiMenuProfile.DEFAULT_SAS_APP_ASSET,
-                rhmiMeta = RhmiMeta.AAIDRIVE_MUSIC,
-                vehicleFieldRun = true,
                 shellBindings = false,
-            ),
+            )?.copy(aaidriveMusicAm = true),
         ).mapNotNull { it }
 
     private fun assetProfile(

@@ -1,6 +1,6 @@
 # Gebündelte SAS- und RHMI-Assets (privates Repo)
 
-Stand **0.2.7** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
+Stand **0.2.10** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
 Lab und Auto nutzen denselben Debug-Build (**iDrive Basic holen** / SFTP).
 
 ## SAS (PKCS#7) in der APK
@@ -11,8 +11,8 @@ bei Bedarf **Reconnect** aus.
 
 | Asset-Datei | APP-Leaf (CN, Serial) | Desk W0 (24.12.) | Feld |
 |-------------|------------------------|------------------|------|
-| `sas-app.p7b` | `…smartthings_android…` 0x36A7 | ID5-Spotify-Hashes **NO_MATCH** (E18) | Basic **AUTHENTICATED**; eigene Layouts **Reject** 22.–23.12.; ID5-Upload unter Basic **OPEN** (kein Senden-Lauf) |
-| `sas-app-spotify.p7b` | `…spotify_music…` 0x5865 | ID5 **MATCH** (E17, ≡ B3-Session-APP) | AAIdrive Musik **READY** 23.12. (Referenz) |
+| `sas-app.p7b` | `…smartthings_android…` 0x36A7 | ID5-Spotify-Hashes **NO_MATCH** (E18) | Basic **AUTHENTICATED**; ID5-Upload **reject** (`multimedia-reference` #25); eigene Layouts **reject** |
+| `sas-app-spotify.p7b` | `…spotify_music…` 0x5865 | ID5 **MATCH** (E17, ≡ B3-Session-APP) | AAIdrive Musik **READY** 23.12.; Basic **`id5-spotify-basic-rhmi` upload OK** #27 (E16b) |
 | `sas-app-multimedia-bmw.p7b` | `…bmwconnected…` 0x3654 | Multimedia-Assets **MATCH**, ID5-Spotify **NO_MATCH** | Desk only |
 | `sas-b3-session-reference.p7b` | Spotify-APP + APP_AUTH 0xAA9 | B3-Wire-Bundle (Forensik) | B3 Gate B 11/2026 |
 
@@ -41,7 +41,7 @@ Quelle der Bytes: AAIdrive `carapplications/spotify/rhmi/` (ID5 v3). **Kein** Sp
 
 | Asset | Profil |
 |-------|--------|
-| `am_id5_spotify_icon.png` | `id5-spotify-basic-rhmi`, `id5-spotify`, `id5-spotify-music-am`, `id5-smartthings-control` |
+| `am_id5_spotify_icon.png` | `id5-spotify-basic-rhmi`, `id5-spotify-music-am` |
 | `am_basic_icon.png` (debug) | `am-custom-icon` |
 
 ## Console-App (`lab.idrive.console`)
@@ -57,7 +57,7 @@ export JAVA_HOME=…   # JDK 17+ mit Compiler
 ```
 
 → `~/idrive-lab/dist/iDriveBasic-debug.apk` und `iDriveBasic-debug.version.txt`
-(aktuell **0.2.6.8 (56)**, ~19,3 MiB mit gebündelten Assets).
+(aktuell **0.2.10 (60)**, ~20 MiB mit gebündelten Assets).
 
 Am Telefon: **iDriveLab → Host → iDrive Basic holen** (SFTP, wie AAIdrive Lab). Optional HTTP:
 [DEVELOPER-LAB-EQUIPMENT.md](../DEVELOPER-LAB-EQUIPMENT.md) Port **8765**.

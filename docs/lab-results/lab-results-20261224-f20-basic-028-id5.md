@@ -1,78 +1,80 @@
-# F20 · iDrive Basic 0.2.8 — ID5-Digest-Feldplan (#25–#29)
+# F20 · iDrive Basic 0.2.8 — ID5-Digest + E21-Handler (#25–#29)
 
-**Datum:** 24.12.2026 (Vormittag)  
-**APK:** 0.2.8 (58), danach Fix `reference_unavailable`  
-**Exports:** `~/idrive-lab/inbox/basic-menu/run-179810*` (#15–#29)  
-**launch:** `NORMAL` (Telefon-Feldmodus)  
-**Referenz:** [Feldplan 0.2.7](../basic/DEVELOPER-MENU-RHMI.md#id5-feldplan-027), [RHMI-EVIDENCE](../basic/RHMI-EVIDENCE.md)
-
-Vorgänger **#18–#23 (0.2.7):** nur `reference_unavailable` (AM-Icon ≠ `AmAppSpec.BASIC`-Singleton) — **nicht** HU-Policy.
+**Datum:** 24.12.2026  
+**Exports:** `~/idrive-lab/inbox/basic-menu/run-179810*`  
+**Normativ:** [RHMI-EVIDENCE](../basic/RHMI-EVIDENCE.md) · [E21-Feldplan](../basic/DEVELOPER-MENU-RHMI.md#e21-handler-feldplan)
 
 ---
 
-## 1. Kurzfassung
+## 1. Evidenzstand (nach #27)
 
-| Lauf | Profil | Kernergebnis |
-|------|--------|--------------|
-| **#25** | `multimedia-reference` | Smartthings-SAS · **MISS → setResource failed** (Kontrolle E18) |
-| **#26** | `id5-spotify-basic-rhmi` | Spotify-SAS · Primär **fehlgeschlagen** (wie #25 auf DESCRIPTION) |
-| **#27** | `id5-spotify-basic-rhmi` | Spotify-SAS + **`lab.idrive.basic.rhmi`** · **MISS×3 → setResource OK → initialize OK** → Abbruch `rhmi_addActionEventHandler` |
-| **#28** | `id5-spotify` | Musik-Metadaten · **Cache true×3** (nach #27) · **initialize OK** → gleicher Handler-Abbruch |
-| **#29** | `id5-smartthings-control` | Smartthings-SAS · **Cache true×3** · **initialize OK** → Handler-Abbruch (**kein** Upload-Nachweis) |
+| Aussage | Status |
+|---------|--------|
+| Basic authentifiziert sich mit Spotify-SAS | **FIELD FACT** |
+| Basic verwendet `lab.idrive.basic.rhmi` (#27) | **FIELD FACT** |
+| ID5 DESCRIPTION 92 085 B unter Basic hochgeladen | **FIELD FACT** (E16b) |
+| ID5 TEXTDB 393 B unter Basic hochgeladen | **FIELD FACT** (E16b) |
+| ID5 IMAGEDB 162 483 B unter Basic hochgeladen | **FIELD FACT** (E16b) |
+| Alle drei `setResource` akzeptiert (#27) | **FIELD FACT** |
+| `rhmi_initialize` danach akzeptiert (#27) | **FIELD FACT** |
+| Digest-Paarung (Spotify-APP-Leaf) für Upload kompatibel | **FIELD FACT** / starke Kausalindikation |
+| Spotify-SAS allein = fertige RHMI-App (READY) | **REJECTED** |
+| „RHMI-Ressourcen“ blockieren noch den Gesamtpfad | **REJECTED** (Upload geklärt) |
+| `rhmi_addActionEventHandler` scheitert (#27–#29) | **FIELD FACT** (E21) |
+| Ursache des Handler-Rejects | **UNKNOWN** (E21a) |
 
-**E16b:** Lauf **#27** belegt Basic-Upload der drei ID5-Bytes unter Spotify-SAS (Feldbefund, ein erfolgreicher Pfad).
+**Goldlauf #27:**
 
----
+```text
+Spotify-SAS → checkResource MISS×3 → setResource OK×3 → initialize OK
+→ addHmiEventHandler OK → addActionEventHandler HU_EXCEPTION → kein READY
+```
 
-## 2. AM vs. Spotify-Eintrag (AAIdrive vs. Basic)
-
-| | AAIdrive (ID5-Spotify-Slot) | Basic `id5-spotify*` (bis 0.2.8) |
-|---|------------------------------|-----------------------------------|
-| **`am_registerApp` App-Id** | `me.hufman.androidautoidrive.music` | **`lab.idrive.basic`** (nur Icon wie Spotify) |
-| **`rhmi_create` App-Id** | `…music` | Profilabhängig (`lab.idrive.basic.rhmi` oder `…music`) |
-| **OEM `com.spotify.music` in AM** | gefiltert; HU zeigt Spotify-Hülle | **nicht** von Basic registriert |
-| **Tipp auf HU-Eintrag** | `am_onAppEvent` an Musik-Ident | nur wenn HU **unseren** Eintrag mit `lab.idrive.basic` sendet |
-
-Basic **startet nicht** den OEM-Spotify-AM-Eintrag und **lauscht nicht** auf `com.spotify.music`.  
-Die gemeldeten **zusätzlichen Spotify-Icons/Einträge** (#27–#29) sind Folge der Kombination aus **Spotify-Icon + paralleler RHMI-Session** — nicht ein Nachbau des AAIdrive-„über Spotify starten“-Pfads.
-
-**Versuch ab 0.2.9:** Profil **`id5-spotify-music-am`** — `am_registerApp` und RHMI-Handler wie AAIdrive (`me.hufman.androidautoidrive.music`), weiter Spotify-SAS + ID5 + Musik-Metadaten; Export enthält `amAppId`.
+**Nicht als Autorisierungsbelege nutzen:** #28 / #29 (Cache **true** nach #27). #29 beantwortet **keinen** Smartthings-Upload.
 
 ---
 
-## 3. Messdetails (Auszug)
+## 2. AM vs. Spotify-OEM
 
-### #27 — Primärversuch (entscheidend)
+AAIdrive: `am_registerApp` + RHMI = `me.hufman.androidautoidrive.music`; kein `com.spotify.music`-RHMI.
 
-- `sasAppAsset`: `secrets/sas-app-spotify.p7b`
-- `rhmiMetaAppId`: `lab.idrive.basic.rhmi`
-- `resourceBytes`: 92085 / 393 / 162483
-- `steps`: checkResource **MISS** (D/T/I) → setResource **OK** (≈1,4 s / 80 ms / 2,6 s) → **initialize OK** (231 ms)
-- `failure`: `HU_EXCEPTION` bei **`rhmi_addActionEventHandler`** (`resultKind=MALFORMED`)
-- Operator: neuer Spotify-Eintrag, **nicht antippbar**; `presses=2`
+Basic **bis 0.2.8** bei ID5-Profilen: AM = **`lab.idrive.basic`**, nur Icon Spotify — **kein** OEM-Spotify-Start.
 
-### #28 / #29 — Cache nach #27
+**0.2.10 Feldmenü:** nur zwei ID5-Läufe (eine Variable: Identität):
 
-- Alle `checkResource` → **CACHED** (`result=true`), **kein** `setResource` in `steps`
-- `initialize` OK — zeigt **Cache-Pfad**, nicht erneute Digest-Freigabe (#29 unter Smartthings-SAS daher für Upload-Kontrolle **nicht** verwertbar)
+| Profil | AM | RHMI |
+|--------|----|------|
+| `id5-spotify-basic-rhmi` | `lab.idrive.basic` | `lab.idrive.basic.rhmi` |
+| `id5-spotify-music-am` | `…music` | `…music` |
 
-### Gemeinsamer Abbruch #27–#29
+Upload-Kontrolle Smartthings: **`multimedia-reference`** (MISS erwartbar, kein Cache von #27 nötig).
 
-Nach `rhmi_addHmiEventHandler` **OK** scheitert **`rhmi_addActionEventHandler`** — kein `READY`, keine Ansicht (`VIEW_OPENED=false`, Spinner beobachtet).
+Entfernt **0.2.10:** `id5-spotify`, `id5-smartthings-control` (Ergebnis bekannt bzw. durch Cache konfundiert).
 
 ---
 
-## 4. Evidenz-Update (Vorschlag)
+## 3. Läufe #25–#29 (Kurz)
 
-| ID | Änderung |
-|----|----------|
-| **E16b** | **FIELD** (Lauf #27) |
-| **Neu** | Handler-Ident / READY unter ID5-Shell mit Basic-`eventIdent` — **OPEN** (#27–#29) |
+| # | Profil | Ergebnis |
+|---|--------|----------|
+| 25 | `multimedia-reference` | MISS → setResource failed |
+| 26 | `id5-spotify-basic-rhmi` | MISS → setResource failed (Gegenlauf) |
+| **27** | `id5-spotify-basic-rhmi` | **MISS×3 → upload OK → initialize OK → Action-Handler FAIL** |
+| 28 | `id5-spotify` | Cache×3 → initialize → Action-Handler FAIL |
+| 29 | `id5-smartthings-control` | Cache×3 → initialize → Action-Handler FAIL |
 
 ---
 
-## 5. Nächste Schritte
+## 4. Decoder-Hinweis (Ledger)
 
-1. **0.2.9:** `id5-spotify-music-am` — prüfen ob AAIdrive-AM-Ident + Handler-Kette **READY** und Tipp auf Musik-Eintrag ermöglicht.
-2. Optional Repro #27 nach klarem Spotify-Reconnect (#26 als Gegenlauf).
-3. Smartthings-**Upload** nur mit frischem MISS-Pfad (Cache leeren / neue Session), nicht #29.
+Bei **`rhmi_addActionEventHandler`**: `resultKind=MALFORMED` = Etch-Dekodierung des `result`-Felds, **nicht** die fachliche HU-Aussage. Feldbefund: **`HU_EXCEPTION`** auf diesem Schritt (E21). `exceptionText` oft nicht als lesbarer String im Export.
+
+---
+
+## 5. Forschungsfrage ab 24.12.
+
+Nicht mehr: „Kann Basic ID5 installieren?“ — **ja** (#27).
+
+Sondern: **Welche AM/RHMI-Identität erlaubt `rhmi_addActionEventHandler` nach erfolgreichem `initialize`?**
+
+Vergleichspunkte im Export: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Outcomes **nur** der beiden Handler-Schritte (READY sekundär).

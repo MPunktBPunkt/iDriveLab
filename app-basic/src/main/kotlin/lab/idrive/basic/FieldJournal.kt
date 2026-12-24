@@ -183,6 +183,8 @@ internal class FieldJournal(
                 profile = profile.id,
                 category = spec.category,
                 amAppId = spec.appId,
+                amEventIdent = spec.eventIdent,
+                rhmiEventIdent = profile.rhmiMeta.eventIdent,
                 iconSha256 = MessageDigest.getInstance("SHA-256").digest(spec.iconPng).joinToString("") { "%02x".format(it) },
                 resourceSha256 = profile.sha256Hex.mapKeys { it.key.name },
                 resourceBytes = profile.resources.mapKeys { it.key.name }.mapValues { it.value.size },
@@ -201,7 +203,13 @@ internal class FieldJournal(
                     started,
                     "LOCAL",
                     "RHMI_RESOURCES",
-                    sizes + mapOf("sasAppAsset" to profile.sasAppAsset, "rhmiMetaAppId" to profile.rhmiMeta.appId),
+                    sizes + mapOf(
+                        "sasAppAsset" to profile.sasAppAsset,
+                        "rhmiMetaAppId" to profile.rhmiMeta.appId,
+                        "amAppId" to spec.appId,
+                        "amEventIdent" to spec.eventIdent,
+                        "rhmiEventIdent" to profile.rhmiMeta.eventIdent,
+                    ),
                 ),
             )
         }

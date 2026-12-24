@@ -3,6 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.10
+
+`versionCode` 60. **E21-Feldplan:** Menü nur noch die interpretierbaren ID5-Paare
+`id5-spotify-basic-rhmi` (Baseline #27) und `id5-spotify-music-am` (eine Variable:
+AM/RHMI-Identität); `id5-spotify` / `id5-smartthings-control` aus dem Katalog
+(IDs geschützt). `FIELD_RUN`-Gate: `basic-vehicle`, `multimedia-reference`, beide ID5-Profile.
+Feldexport: `amEventIdent`, `rhmiEventIdent`. Musik-AM: `shellBindings=false` (Parität zur Baseline).
+Doku: [E21 Handler-Feldplan](DEVELOPER-MENU-RHMI.md#e21-handler-feldplan), [#25–#29](../lab-results/lab-results-20261224-f20-basic-028-id5.md).
+
 ## 0.2.9
 
 `versionCode` 59. **AAIdrive-Paritätsprofil** `id5-spotify-music-am`: `am_registerApp` +
