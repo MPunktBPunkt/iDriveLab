@@ -104,3 +104,5 @@ Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 ## Host-Helfer
 
 [`scripts/rhmi-debug-client.sh`](../../scripts/rhmi-debug-client.sh) — interaktives `nc` + Auth + Live-Anzeige.
+
+**7T + Sim (automatisierter Smoke):** [`scripts/lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) nach `lab-basic-idrivesim-rhmi-menu.sh`; nutzt `adb reverse tcp:18765` und Token aus logcat (`RhmiDebugChannel`, nur Debug-APK).

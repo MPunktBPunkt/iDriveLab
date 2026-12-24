@@ -118,6 +118,7 @@ internal class RhmiDebugChannel(private val context: Context) {
             localServer = server
             _live.value = _live.value.copy(hostReachable = true)
             Log.i(TAG, "RHMI debug listening on $bindHost:$port mode=$mode transport=$transport")
+            Log.i(TAG, "RHMI debug lab token (logcat only, do not forward): $token")
             while (isActive) {
                 val socket = try {
                     server.accept()
