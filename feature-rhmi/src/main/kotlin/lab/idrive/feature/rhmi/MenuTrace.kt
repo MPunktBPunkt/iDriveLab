@@ -37,6 +37,16 @@ internal class MenuTrace(
         emit(BasicFieldEvent(clock(), "LOCAL", "EARLY_PRESS", emptyMap()))
     }
 
+    fun debugProvenance(source: String, operation: String, handle: Int, actionId: Int?, confirmId: Int?) {
+        val fields = buildMap {
+            put("source", source)
+            put("handle", handle.toString())
+            actionId?.let { put("actionId", it.toString()) }
+            confirmId?.let { put("confirmId", it.toString()) }
+        }
+        emit(BasicFieldEvent(clock(), "LOCAL", "DEBUG_WIRE", fields + ("cmd" to operation)))
+    }
+
     fun receive(item: StreamItem) {
         val operation = when {
             item.name == "DECODER_FAULT" -> "DECODER_FAULT"

@@ -31,6 +31,7 @@ import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiLiveModels
 import lab.idrive.feature.rhmi.RhmiMultimediaShell
 import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
 import lab.idrive.runtime.CdsEvent
@@ -69,6 +70,7 @@ class CarService : Service() {
     private val menuDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
     private var fieldRecorder: FieldJournal.Recorder? = null
+    private var menuDebugPort: RhmiDebugPort? = null
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
     val state get() = connection.state
@@ -86,6 +88,7 @@ class CarService : Service() {
         super.onCreate()
         if (BuildConfig.DEBUG) {
             SasProfileSync.ensureStartupProfile(applicationContext, BasicPrefs.menuProfileId(this))
+            app.rhmiDebug.bindRhmiPhase { menuDisplay.value.phase.name }
         }
         try {
             continuing.value = true
@@ -267,6 +270,9 @@ class CarService : Service() {
                 menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE -> true
                 else -> false
             }
+            val debugPort = app.rhmiDebug.createMenuDebugPort()
+            menuDebugPort = debugPort
+            app.rhmiDebug.attachMenuPort(debugPort)
             val client = AmMenuClient(
                 session,
                 spec,
@@ -275,7 +281,12 @@ class CarService : Service() {
                 liveModels = models,
                 multimediaShell = shell,
                 f20ReferenceConfirmed = referenceConfirmed,
-                onTrace = recorder?.let { it::trace },
+                onTrace = { event ->
+                    recorder?.trace(event)
+                    app.rhmiDebug.onFieldEvent(event)
+                },
+                debugPort = debugPort,
+                rawEtchEnabled = { app.rhmiDebug.rawEtchEnabled() },
             )
             try {
                 client.register().collect { event ->
@@ -293,6 +304,10 @@ class CarService : Service() {
                 }
                 recorder?.finish(close, reason)
                 if (fieldRecorder === recorder) fieldRecorder = null
+                if (menuDebugPort === debugPort) {
+                    menuDebugPort = null
+                    app.rhmiDebug.attachMenuPort(null)
+                }
             }
         }
     }

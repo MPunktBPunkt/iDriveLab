@@ -243,16 +243,18 @@ object RhmiCalls {
         rhmiHandle: Int,
         actionId: Int,
         success: Boolean = true,
+        confirmId: Int? = null,
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
     ): ByteArray = etchData(
         EtchStruct.encodeTop(
             EtchSdbm.bmwRemoting("rhmi_ackActionEvent"),
-            listOf(
-                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
-                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
-                EtchFields.actionId to EtchInts.encode(actionId.toLong()),
-                EtchFields.success to EtchNested.encodeBool(success),
-            ),
+            buildList {
+                add(EtchFields.messageId to EtchInts.encodeMessageId(messageId))
+                add(EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()))
+                add(EtchFields.actionId to EtchInts.encode(actionId.toLong()))
+                confirmId?.let { add(EtchFields.confirmId to EtchInts.encode(it.toLong())) }
+                add(EtchFields.success to EtchNested.encodeBool(success))
+            },
         ),
         encoding,
     )

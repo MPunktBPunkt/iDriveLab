@@ -14,6 +14,8 @@ Normative Übersicht zum Tab **Menü** in iDrive Basic. Ergänzt
 
 Code: `:feature-rhmi` (`AmMenuClient`, `RhmiMenuProfile`), UI `MenuBody.kt`, Session `CarService.registerHuMenu()`.
 
+**Lab (Debug-APK):** RHMI-Debugkanal Cursor → Basic → HU — [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) (0.2.12, Bezug #33 READY).
+
 ## Menü-Profile (ab 0.2.3)
 
 Vor **Menüeintrag anmelden** wählt die App ein **Profil**:

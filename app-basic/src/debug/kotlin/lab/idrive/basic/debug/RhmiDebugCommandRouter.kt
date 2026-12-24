@@ -1,0 +1,92 @@
+package lab.idrive.basic.debug
+
+import lab.idrive.domain.RhmiDebugCommand
+import lab.idrive.feature.rhmi.RhmiDebugOp
+import lab.idrive.feature.rhmi.RhmiDebugOpResult
+import lab.idrive.feature.rhmi.RhmiDebugPort
+
+/** Allowlisted RPC mapping — no generic Etch proxy (use raw mode for that). */
+internal object RhmiDebugCommandRouter {
+    val allowedRpc = setOf(
+        "rhmi_ack_action",
+        "rhmi_trigger_event",
+        "rhmi_set_state",
+        "rhmi_set_data",
+        "rhmi_reregister_handlers",
+        "rhmi_diagnose",
+    )
+
+    val rawOnly = setOf("raw_etch_send")
+
+    suspend fun dispatch(
+        mode: RhmiDebugChannelMode,
+        port: RhmiDebugPort?,
+        message: RhmiDebugCommand,
+    ): RhmiDebugOpResult {
+        val cmd = message.command
+        if (cmd in rawOnly) {
+            if (mode != RhmiDebugChannelMode.RAW_ETCH) {
+                return RhmiDebugOpResult(false, "raw_command_requires_raw_mode")
+            }
+        } else if (mode != RhmiDebugChannelMode.RPC && mode != RhmiDebugChannelMode.RAW_ETCH) {
+            return RhmiDebugOpResult(false, "rpc_disabled")
+        } else if (cmd !in allowedRpc && cmd !in rawOnly) {
+            return RhmiDebugOpResult(false, "command_not_allowed")
+        }
+        val sink = port ?: return RhmiDebugOpResult(false, "rhmi_session_inactive")
+        return when (cmd) {
+            "rhmi_ack_action" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val actionId = message.args.int("actionId") ?: return missing("actionId")
+                val success = message.args.boolean("success") ?: true
+                val confirmId = message.args.int("confirmId")
+                sink.execute(
+                    RhmiDebugOp.AckActionEvent(
+                        handle,
+                        actionId,
+                        success,
+                        confirmId,
+                        message.source,
+                    ),
+                )
+            }
+            "rhmi_trigger_event" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val eventId = message.args.int("eventId") ?: return missing("eventId")
+                val stateId = message.args.int("targetStateId") ?: message.args.int("stateId") ?: return missing("stateId")
+                sink.execute(
+                    RhmiDebugOp.TriggerEvent(handle, eventId, stateId, message.source),
+                )
+            }
+            "rhmi_set_state" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val stateId = message.args.int("stateId") ?: return missing("stateId")
+                sink.execute(RhmiDebugOp.SetState(handle, stateId, message.source))
+            }
+            "rhmi_set_data" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val modelId = message.args.int("modelId") ?: return missing("modelId")
+                val text = message.args["text"] ?: return missing("text")
+                sink.execute(RhmiDebugOp.SetDataString(handle, modelId, text, message.source))
+            }
+            "rhmi_reregister_handlers" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val ident = message.args["eventIdent"] ?: message.args["ident"] ?: return missing("eventIdent")
+                val actionId = message.args.int("actionId") ?: lab.idrive.protocol.etch.RhmiCalls.RHMI_ACTION_HANDLER_WILDCARD
+                sink.execute(RhmiDebugOp.ReregisterHandlers(handle, actionId, ident, message.source))
+            }
+            "rhmi_diagnose" -> sink.execute(RhmiDebugOp.Diagnose(message.source))
+            "raw_etch_send" -> {
+                val payload = message.args["frameBase64"] ?: return missing("frameBase64")
+                sink.execute(RhmiDebugOp.RawEtchSend(payload, message.source))
+            }
+            else -> RhmiDebugOpResult(false, "command_not_allowed")
+        }
+    }
+
+    private fun missing(field: String) = RhmiDebugOpResult(false, "missing_$field")
+
+    private fun Map<String, String>.int(key: String): Int? = this[key]?.toIntOrNull()
+
+    private fun Map<String, String>.boolean(key: String): Boolean? = this[key]?.toBooleanStrictOrNull()
+}

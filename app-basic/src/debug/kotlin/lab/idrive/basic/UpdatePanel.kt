@@ -26,6 +26,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import lab.idrive.basic.debug.RhmiDebugPanel
 
 private fun formatSftpFailure(failure: Throwable): String {
     val parts = mutableListOf<String>()
@@ -188,6 +189,8 @@ internal fun UpdatePanel(
             }
         },
     ) { Text(stringResource(R.string.menu_rhmi_sync_button)) }
+    val app = context.applicationContext as BasicApplication
+    RhmiDebugPanel(app.rhmiDebugChannel)
     DiagnosticLogSection(dashboard)
     Button(
         enabled = !busy && credentialsReady,

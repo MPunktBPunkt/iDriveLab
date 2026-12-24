@@ -47,6 +47,8 @@ class AmMenuClient(
     private val f20ReferenceConfirmed: Boolean = false,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
     onTrace: ((BasicFieldEvent) -> Unit)? = null,
+    private val debugPort: RhmiDebugPort? = null,
+    private val rawEtchEnabled: () -> Boolean = { false },
 ) {
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
@@ -124,6 +126,11 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.registerAndMonitor(traceOnCollector: Boolean) {
+        debugPort?.let { port ->
+            launch {
+                port.run { op -> executeDebug(op) }
+            }
+        }
         val monitor = launch(start = CoroutineStart.UNDISPATCHED) {
             session.incoming.collect { item ->
                 if (traceOnCollector) trace?.receive(item)
@@ -329,15 +336,30 @@ class AmMenuClient(
         }
     }
 
-    private suspend fun ProducerScope<HuMenuEvent>.sendActionAck(handle: Int, actionId: Int): Boolean {
+    private suspend fun ProducerScope<HuMenuEvent>.sendActionAck(
+        handle: Int,
+        actionId: Int,
+        confirmId: Int? = null,
+        provenance: String = "BASIC",
+    ): Boolean {
         trace?.actionAccepted(handle, actionId)
+        if (provenance != "BASIC") {
+            trace?.debugProvenance(provenance, "rhmi_ackActionEvent", handle, actionId, confirmId)
+        }
         ConnectionDiagLog.event("rhmi", "action", mapOf("handle" to "$handle", "actionId" to "$actionId"))
         val id = session.nextId()
+        val fields = buildMap {
+            put("handle", "$handle")
+            put("actionId", "$actionId")
+            put("success", "true")
+            confirmId?.let { put("confirmId", it.toString()) }
+            if (provenance != "BASIC") put("source", provenance)
+        }
         val frame = RhmiNamedFrame(
             "rhmi_ackActionEvent",
-            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, true, encoding),
+            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, true, confirmId, encoding),
             id,
-            mapOf("handle" to "$handle", "actionId" to "$actionId", "success" to "true"),
+            fields,
         )
         if (!sendRuntime(frame)) {
             ConnectionDiagLog.event("rhmi", "ack_failed", mapOf("actionId" to actionId.toString()))
@@ -458,6 +480,124 @@ class AmMenuClient(
     private suspend fun ProducerScope<HuMenuEvent>.fail(step: MenuStep, reason: String): StreamItem? {
         send(HuMenuEvent.Failed(clock(), step, reason))
         return null
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.executeDebug(op: RhmiDebugOp): RhmiDebugOpResult {
+        val installation = rhmi
+        val handle = installation?.handle
+        return when (op) {
+            is RhmiDebugOp.AckActionEvent -> {
+                if (installation?.ready != true) return RhmiDebugOpResult(false, "rhmi_not_ready")
+                if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
+                val sent = sendActionAck(op.handle, op.actionId, op.confirmId, op.provenance)
+                RhmiDebugOpResult(ok = sent, wireRequestId = null, error = if (sent) null else "not_sent")
+            }
+            is RhmiDebugOp.TriggerEvent -> {
+                val id = session.nextId()
+                sendDebugRuntime(
+                    RhmiNamedFrame(
+                        "rhmi_triggerEvent",
+                        RhmiCalls.rhmiTriggerEvent(id, op.handle, op.eventId, op.targetStateId, encoding),
+                        id,
+                        mapOf(
+                            "handle" to "${op.handle}",
+                            "eventId" to "${op.eventId}",
+                            "state" to "${op.targetStateId}",
+                            "source" to op.provenance,
+                        ),
+                    ),
+                    op.provenance,
+                )
+            }
+            is RhmiDebugOp.SetState -> {
+                val id = session.nextId()
+                sendDebugRuntime(
+                    RhmiNamedFrame(
+                        "rhmi_setState",
+                        RhmiCalls.rhmiSetState(id, op.handle, op.stateId, encoding),
+                        id,
+                        mapOf("handle" to "${op.handle}", "state" to "${op.stateId}", "source" to op.provenance),
+                    ),
+                    op.provenance,
+                )
+            }
+            is RhmiDebugOp.SetDataString -> {
+                val frame = session.dataFrame(op.handle, op.modelId, op.text, encoding)
+                sendDebugRuntime(
+                    frame.copy(fields = frame.fields + ("source" to op.provenance)),
+                    op.provenance,
+                )
+            }
+            is RhmiDebugOp.ReregisterHandlers -> {
+                if (handle == null || handle != op.handle) {
+                    return RhmiDebugOpResult(false, "handle_unavailable")
+                }
+                val hmiId = session.nextId()
+                val hmi = RhmiNamedFrame(
+                    "rhmi_addHmiEventHandler",
+                    RhmiCalls.rhmiAddHmiEventHandler(hmiId, op.handle, encoding, op.eventIdent),
+                    hmiId,
+                    mapOf("handle" to "${op.handle}", "ident" to op.eventIdent, "source" to op.provenance),
+                )
+                val actId = session.nextId()
+                val action = RhmiNamedFrame(
+                    "rhmi_addActionEventHandler",
+                    RhmiCalls.rhmiAddActionEventHandler(
+                        actId,
+                        op.handle,
+                        encoding,
+                        op.eventIdent,
+                        op.actionId,
+                    ),
+                    actId,
+                    mapOf(
+                        "handle" to "${op.handle}",
+                        "ident" to op.eventIdent,
+                        "actionId" to "${op.actionId}",
+                        "source" to op.provenance,
+                    ),
+                )
+                val first = sendDebugRuntime(hmi, op.provenance)
+                if (!first.ok) return first
+                sendDebugRuntime(action, op.provenance)
+            }
+            is RhmiDebugOp.Diagnose -> RhmiDebugOpResult(
+                ok = true,
+                detail = buildMap {
+                    put("rhmiReady", installation?.ready?.toString() ?: "false")
+                    put("rhmiHandle", handle?.toString() ?: "-")
+                    put("rhmiFailure", installation?.failure ?: "-")
+                    put("rhmiMeta", rhmiMeta.appId)
+                    put("amAppId", spec.appId)
+                    put("profile", menuProfile?.id ?: "legacy")
+                    put("rawEtch", rawEtchEnabled().toString())
+                },
+            )
+            is RhmiDebugOp.RawEtchSend -> {
+                if (!rawEtchEnabled()) {
+                    return RhmiDebugOpResult(false, "raw_mode_disabled")
+                }
+                val bytes = runCatching {
+                    java.util.Base64.getDecoder().decode(op.frameBase64)
+                }.getOrElse { return RhmiDebugOpResult(false, "invalid_base64") }
+                trace?.debugProvenance(op.provenance, "RAW_ETCH", handle ?: -1, null, null)
+                val sent = session.send(bytes)
+                RhmiDebugOpResult(ok = sent, error = if (sent) null else "not_sent")
+            }
+        }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendDebugRuntime(
+        frame: RhmiNamedFrame,
+        provenance: String,
+    ): RhmiDebugOpResult {
+        trace?.debugProvenance(provenance, frame.operation, frame.fields["handle"]?.toIntOrNull() ?: -1, null, null)
+        val sent = sendRuntime(frame)
+        return RhmiDebugOpResult(
+            ok = sent,
+            wireRequestId = frame.requestId,
+            error = if (sent) null else "not_sent",
+        )
     }
 }
 

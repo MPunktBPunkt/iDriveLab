@@ -402,7 +402,7 @@ class AmMenuClientTest {
             session.emit("rhmi_onActionEvent", refresh + ("actionId" to "999"))
             session.emit("rhmi_onActionEvent", refresh)
             session.awaitFrames(16)
-            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(14, 21, 101, true, encoding), session.frames[13])
+            assertArrayEquals(RhmiCalls.rhmiAckActionEvent(14, 21, 101, true, encoding = encoding), session.frames[13])
             assertArrayEquals(RhmiCalls.rhmiSetDataString(15, 21, 41, "latest", encoding), session.frames[14])
             assertArrayEquals(RhmiCalls.rhmiSetDataString(16, 21, 42, "zero", encoding), session.frames[15])
             session.emit("_result_rhmi_ackActionEvent", emptyMap(), inReplyTo = 14L, messageId = 88L)

@@ -41,6 +41,7 @@ object EtchFields {
     val bluetoothAddress: UInt = EtchSdbm.hash("bluetoothAddress")
     val values: UInt = EtchSdbm.hash("values")
     val actionId: UInt = EtchSdbm.hash("actionId")
+    val confirmId: UInt = EtchSdbm.hash("confirmId")
     val success: UInt = EtchSdbm.hash("success")
     val state: UInt = EtchSdbm.hash("state")
     val eventId: UInt = EtchSdbm.hash("eventId")

@@ -26,6 +26,8 @@ class BasicApplication : Application(), MyBmwLogin, SasAuthEventsProvider {
 
     internal val fieldJournal by lazy { FieldJournal(filesDir.resolve("field-runs")) }
 
+    internal val rhmiDebug: RhmiDebugBridge by lazy { rhmiDebugBridge(this) }
+
     internal val multimediaReference by lazy {
         if (BuildConfig.DEBUG) multimediaReferenceProfile(this, processLaunch) else null
     }
