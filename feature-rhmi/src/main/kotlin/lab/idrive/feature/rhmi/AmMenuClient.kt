@@ -78,16 +78,23 @@ class AmMenuClient(
     private val openBehavior: RhmiOpenBehavior? =
         menuProfile?.openBehavior ?: if (rhmiDescription != null) BasicRhmiMinimal.OPEN_BEHAVIOR else null
 
+    private fun preservesBasicAmIdentity(): Boolean {
+        val basic = AmAppSpec.BASIC
+        return spec.appId == basic.appId &&
+            spec.name == basic.name &&
+            spec.eventIdent == basic.eventIdent &&
+            spec.category == basic.category
+    }
+
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
         if (!profile.canRegister() || liveModels != null) return false
         if (session.simulatorOnly) {
             return profile.mode == RhmiMenuMode.RHMI_REFERENCE &&
                 (profile.source == RhmiMenuProfileSource.SIMULATOR || profile.vehicleFieldRun)
         }
-        if (profile.vehicleFieldRun) {
-            return f20ReferenceConfirmed && spec == AmAppSpec.BASIC && profile.rhmiMeta == rhmiMeta
-        }
-        return f20ReferenceConfirmed && spec == AmAppSpec.BASIC && rhmiMeta == RhmiMeta.BASIC
+        if (!f20ReferenceConfirmed || !preservesBasicAmIdentity()) return false
+        if (profile.vehicleFieldRun) return profile.rhmiMeta == rhmiMeta
+        return rhmiMeta == RhmiMeta.BASIC
     }
 
     /** Runs the registration and keeps reporting until the link closes. */

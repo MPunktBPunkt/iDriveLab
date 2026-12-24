@@ -24,6 +24,7 @@ import lab.idrive.runtime.CallResult
 import lab.idrive.runtime.EtchSession
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.util.Collections
@@ -441,6 +442,31 @@ class AmMenuClientTest {
         )
 
     @Test
+    fun `field reference allows custom am icon with basic identity`() = runBlocking {
+        val field = reference(RhmiMenuProfileSource.F20_EXPERIMENT)
+        val icon = byteArrayOf(1, 2, 3)
+        val spec = AmAppSpec(
+            AmAppSpec.BASIC.appId,
+            AmAppSpec.BASIC.name,
+            AmAppSpec.BASIC.eventIdent,
+            AmAppSpec.BASIC.category,
+            icon,
+        )
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        withTimeout(5_000) {
+            coroutineScope {
+                val events = async {
+                    AmMenuClient(car, spec, menuProfile = field, f20ReferenceConfirmed = true).register().toList()
+                }
+                car.awaitFrames(4)
+                assertTrue(String(car.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))
+                car.close()
+                assertFalse(events.await().any { it is HuMenuEvent.Failed })
+            }
+        }
+    }
+
+    @Test
     fun `field reference stops on incomplete resources or HU rejection`() = runBlocking {
         val field = reference(RhmiMenuProfileSource.F20_EXPERIMENT)
         val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
@@ -452,7 +478,7 @@ class AmMenuClientTest {
                 assertTrue(client.register().toList().single() is HuMenuEvent.Failed)
                 assertTrue(car.frames.isEmpty())
             }
-            val client = AmMenuClient(car, menuProfile = field)
+            val client = AmMenuClient(car, menuProfile = field, f20ReferenceConfirmed = true)
             val events = async { client.register().toList() }
             car.awaitFrames(4)
             assertTrue(String(car.frames[3], Charsets.ISO_8859_1).contains(RhmiMeta.BASIC.appId))

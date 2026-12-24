@@ -25,12 +25,10 @@ class FieldMenuTest {
     @Test
     fun phoneSwitchIsOnlyForIdleDebugSessionsOutsideAdbLaunches() {
         for (launch in MenuLaunch.entries) {
-            assertEquals(launch == MenuLaunch.NORMAL, canSwitchPhoneMode(launch, true, true, 0f))
-            assertFalse(canSwitchPhoneMode(launch, false, true, 0f))
-            assertFalse(canSwitchPhoneMode(launch, true, false, 0f))
-            assertFalse(canSwitchPhoneMode(launch, true, true, 5f))
+            assertEquals(launch == MenuLaunch.NORMAL, canSwitchPhoneMode(launch, true, true))
+            assertFalse(canSwitchPhoneMode(launch, false, true))
+            assertFalse(canSwitchPhoneMode(launch, true, false))
         }
-        assertTrue(canSwitchPhoneMode(MenuLaunch.NORMAL, true, true, null))
     }
 
     @Test
@@ -53,20 +51,18 @@ class FieldMenuTest {
     fun requiresMatchingConfirmationAndFreshSessionForEveryProfile() {
         val idle = HuMenuState()
         for (id in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS) {
-            assertFalse(idle.canStartFieldRun(id, null, 0f))
-            assertFalse(idle.canStartFieldRun(id, "other", 0f))
-            assertFalse(idle.canStartFieldRun(id, id, 1f))
-            assertTrue(idle.canStartFieldRun(id, id, 0f))
-            assertTrue(idle.canStartFieldRun(id, id, null))
+            assertFalse(idle.canStartFieldRun(id, null))
+            assertFalse(idle.canStartFieldRun(id, "other"))
+            assertTrue(idle.canStartFieldRun(id, id))
             for (phase in listOf(MenuPhase.REGISTERING, MenuPhase.REGISTERED, MenuPhase.FAILED)) {
                 val used = HuMenuState(phase = phase, menuProfileId = id)
-                assertFalse(used.canStartFieldRun(id, id, 0f))
+                assertFalse(used.canStartFieldRun(id, id))
                 assertEquals(phase != MenuPhase.REGISTERING, used.canEndFieldRun())
-                assertTrue(used.withEvent(HuMenuEvent.Closed(1)).canStartFieldRun(id, id, 0f))
+                assertTrue(used.withEvent(HuMenuEvent.Closed(1)).canStartFieldRun(id, id))
                 assertTrue("launch=F20\nprofile=$id" in menuLogText(used, MenuLaunch.F20))
             }
         }
-        assertFalse(idle.canStartFieldRun("remote", "remote", 0f))
+        assertFalse(idle.canStartFieldRun("remote", "remote"))
         assertFalse(HuMenuState(phase = MenuPhase.REGISTERED, rhmiPhase = RhmiExperimentPhase.BOOTSTRAPPING).canEndFieldRun())
     }
 }

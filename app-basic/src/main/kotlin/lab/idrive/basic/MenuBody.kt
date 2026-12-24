@@ -115,7 +115,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             val idle = state.phase == MenuPhase.IDLE
             OutlinedButton(
                 onClick = tab.onTogglePhoneField,
-                enabled = canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle, tab.speedKmh),
+                enabled = canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle),
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Text(stringResource(if (field) R.string.field_phone_stop else R.string.field_phone_start))
@@ -138,24 +138,21 @@ private fun MenuRegistration(
     launch: MenuLaunch,
 ) {
     val vehicleField = selected?.vehicleFieldRun == true
-    val moving = tab.speedKmh != null && tab.speedKmh != 0f
-    val enabled = live && selected?.canRegister() == true && !moving && (!vehicleField || tab.fieldTicket != null) &&
+    val enabled = live && selected?.canRegister() == true && (!vehicleField || tab.fieldTicket != null) &&
         (tab.state.phase == MenuPhase.IDLE || tab.state.phase == MenuPhase.FAILED)
     var confirming by remember(selected, enabled, tab.fieldTicket) { mutableStateOf(false) }
-    if (moving) MenuLine(stringResource(R.string.menu_field_moving), MaterialTheme.colorScheme.error)
-    if (vehicleField && tab.speedKmh == null) MenuHint(stringResource(R.string.field_speed_unknown))
     RegisterCard(tab.state, accent, enabled) {
         if (vehicleField) confirming = true else tab.onRegister(null)
     }
     val ticket = tab.fieldTicket
     if (confirming && selected != null && ticket != null) {
-        FieldRunConfirmation(selected.title, tab.speedKmh == null, onDismiss = { confirming = false }) {
+        FieldRunConfirmation(selected.title, onDismiss = { confirming = false }) {
             confirming = false
             tab.onRegister(FieldConfirmation(selected.id, ticket))
         }
     }
     if (BuildConfig.DEBUG && tab.state.canEndFieldRun()) {
-        OutlinedButton(onClick = tab.onNextFieldRun, enabled = live && !moving, modifier = Modifier.fillMaxWidth()) {
+        OutlinedButton(onClick = tab.onNextFieldRun, enabled = live, modifier = Modifier.fillMaxWidth()) {
             Text(stringResource(R.string.menu_field_next))
         }
         MenuHint(stringResource(R.string.menu_field_save))

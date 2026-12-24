@@ -13,8 +13,7 @@ internal fun canSwitchPhoneMode(
     processLaunch: MenuLaunch,
     debug: Boolean,
     idle: Boolean,
-    speedKmh: Float?,
-): Boolean = debug && processLaunch == MenuLaunch.NORMAL && idle && (speedKmh == null || speedKmh == 0f)
+): Boolean = debug && processLaunch == MenuLaunch.NORMAL && idle
 
 /** The dialog belongs to one connection. A reconnect invalidates even an open dialog. */
 class FieldConfirmation internal constructor(internal val profileId: String, private val ticket: Any) {
@@ -25,10 +24,8 @@ class FieldConfirmation internal constructor(internal val profileId: String, pri
 internal fun HuMenuState.canStartFieldRun(
     profileId: String,
     confirmedId: String?,
-    speedKmh: Float?,
 ): Boolean =
-    phase == MenuPhase.IDLE && profileId == confirmedId && profileId in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS &&
-        (speedKmh == null || speedKmh == 0f)
+    phase == MenuPhase.IDLE && profileId == confirmedId && profileId in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS
 
 internal fun HuMenuState.canEndFieldRun(): Boolean =
     phase == MenuPhase.FAILED || (phase == MenuPhase.REGISTERED && rhmiPhase != RhmiExperimentPhase.BOOTSTRAPPING)
@@ -36,17 +33,13 @@ internal fun HuMenuState.canEndFieldRun(): Boolean =
 @Composable
 internal fun FieldRunConfirmation(
     title: String,
-    speedUnknown: Boolean,
     onDismiss: () -> Unit,
     onConfirm: () -> Unit,
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
-        text = {
-            val warning = stringResource(R.string.menu_field_warning)
-            Text(if (speedUnknown) "$warning\n\n${stringResource(R.string.field_speed_unknown)}" else warning)
-        },
+        text = { Text(stringResource(R.string.menu_field_warning)) },
         confirmButton = {
             TextButton(onClick = onConfirm) { Text(stringResource(R.string.menu_field_confirm)) }
         },

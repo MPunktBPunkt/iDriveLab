@@ -197,7 +197,6 @@ class CarService : Service() {
         if (!BuildConfig.DEBUG || activeAttempt != attempts.value || !menuDisplay.value.canEndFieldRun()) return
         val session = connection.session.value ?: return
         if (session !== connectedSession || session.closeInfo != null) return
-        if (menuLaunch == MenuLaunch.F20 && telemetry.value.speedKmh?.let { it != 0f } == true) return
         finishedAttempt = activeAttempt
         reconnect()
     }
@@ -210,7 +209,7 @@ class CarService : Service() {
     internal fun togglePhoneField(): Boolean {
         val idle = menuJob?.isActive != true && menuDisplay.value.phase == MenuPhase.IDLE &&
             activeAttempt == attempts.value
-        if (!canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle, telemetry.value.speedKmh)) return false
+        if (!canSwitchPhoneMode(app.processLaunch, BuildConfig.DEBUG, idle)) return false
         app.togglePhoneField()
         menuDisplay.value = HuMenuState()
         reconnect()

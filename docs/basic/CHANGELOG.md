@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.8
+
+`versionCode` 58. **Fix:** ID5-Feldprofile (`id5-spotify-basic-rhmi`, `id5-spotify`, …)
+scheiterten mit `reference_unavailable`, weil nur das Standard-AM-Icon als
+`AmAppSpec.BASIC`-Identität galt — Custom-Icon bleibt erlaubt. **Feldtest:**
+keine Sperre mehr bei `Geschwindigkeit ≠ 0` (Beifahrer); Fahrzeugfreigabe-Dialog
+unverändert.
+
 ## 0.2.7
 
 `versionCode` 57. **W0-Feldplan (Digest-Paarung):** neues Primärprofil
