@@ -116,11 +116,14 @@ dem TX-Event, nicht als Payload.
 
 ### F20-Feldtest
 
-**0.2.6.8 (56) · Debug-Menü ohne Testmodus-Sperre.** Der normale Debug-Start zeigt alle
-acht Profile. **Menüeintrag anmelden** braucht keinen F20-Umschalter, keinen
-Nutzungsdialog und keine einmalige Standbestätigung. Ein geprüftes ZIP gilt sofort.
-`multimedia-reference` braucht weiter die drei Dateien aus Cache oder ZIP. Die HU kann
-`setResource` weiter ablehnen. Bewegung (`Geschwindigkeit ≠ 0`) sperrt die Anmeldung.
+**0.2.6.8 (56).** Der normale Debug-Start zeigt die eingebauten Profile inklusive
+`id5-spotify` und `id5-smartthings-control`. ID5-Bytes liegen in der APK
+(`rhmi/id5/`); ZIP bleibt optional. `basic-vehicle`, `multimedia-reference` und die
+ID5-Profile verlangen vor **Menüeintrag anmelden** die Session-Bestätigung
+(`vehicleFieldRun`). Die HU kann `setResource` weiter ablehnen. Bewegung
+(`Geschwindigkeit ≠ 0`) sperrt die Anmeldung. Nächster Informationsgewinn:
+[ID5 Spotify-Profile](#id5-spotify-profile-0268) und
+[RHMI-Gesamtbericht 24.12.](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md).
 
 Ziel bleibt eine sichtbare Basic-Ansicht und eine bestätigte Bedienaktion, keine
 Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)
@@ -162,9 +165,9 @@ bisherigen Telefonmodus; der normale Debug-Start braucht ihn nicht.
 
 #### Bisheriger Rechnerstart und Katalogvergleich
 
-Seit **0.2.6.4 (52)** bieten die Debug-Skriptstarts dieselben acht Profile ohne SFTP-Einträge.
-Ab **0.2.6.8** zeigt auch der normale Debug-Start diese acht Profile. Kein automatischer
-Versand beim Start oder Profilwechsel.
+Seit **0.2.6.4 (52)** bieten die Debug-Skriptstarts die eingebauten Profile ohne SFTP-Einträge.
+Ab **0.2.6.8** zeigt auch der normale Debug-Start diese Profile, inklusive `id5-spotify` und
+`id5-smartthings-control`. Kein automatischer Versand beim Start oder Profilwechsel.
 
 **Nur geparkt.** AAIdrive und andere Lab-Clients trennen, myBMW aktiv lassen. Den
 Debug-Build mit der gewohnten lokalen Basic-Konfiguration installieren (siehe oben).

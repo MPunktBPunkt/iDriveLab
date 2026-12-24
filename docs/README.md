@@ -62,6 +62,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 `:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.6.8 (56)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` (~20 MiB, SAS+ID5 im APK;
 **iDrive Basic holen**). [Changelog](basic/CHANGELOG.md) · [gebündelte Assets](basic/BUNDLED-LAB-ASSETS.md) ·
 [ID5-Menü-Profile](basic/DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268) ·
+[**RHMI-Gesamtbericht 24.12.**](lab-results/lab-results-20261224-rhmi-gesamtbericht.md) ·
 [**23.12. F20-Auswertung**](lab-results/lab-results-20261223-f20-combined-tagesauswertung.md).
 HU-Menü (21.12. F20): [Tagesauswertung](lab-results/lab-results-20261221-f20-basic-menu-tagesauswertung.md).  
 7T+iDriveSim: [0.2.4 Regression 21.12.](lab-results/lab-results-20261221-basic-7t-idrivesim-0.2.4.md), [22.12. Sim-Lauf](lab-results/lab-results-20261222-basic-7t-idrivesim-tunnel.md), [22.12. RHMI ready](lab-results/lab-results-20261222-basic-7t-idrivesim-rhmi-menu.md), [**0.2.5 Abnahme E10–E12**](lab-results/lab-results-20261222-basic-7t-idrivesim-accept-025.md).  
