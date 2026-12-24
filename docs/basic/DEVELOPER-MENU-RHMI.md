@@ -56,14 +56,14 @@ Upload-Kontrolle Smartthings: **`multimedia-reference`** (#25, MISS → reject).
 
 ### E21 Handler-Feldplan (0.2.10) {#e21-handler-feldplan}
 
-**Fragestellung:** Welche **AM/RHMI-Identität** erlaubt nach erfolgreichem Upload
-`rhmi_addActionEventHandler` (und damit ggf. READY)?
+**Fragestellung (nach #31):** Nicht mehr nur Identität — **#31** scheitert wie #27 am Action-Handler.
+Nächster Messpunkt: **Wire-Parität** `actionId=-1` bei `rhmi_addActionEventHandler` (siehe
+[E21-Bericht #30–#32](../lab-results/lab-results-20261224-f20-basic-0210-e21.md)).
 
-| Schritt | Profil | Konstant halten |
-|---------|--------|-----------------|
-| 1 (Baseline) | `id5-spotify-basic-rhmi` | Spotify-SAS, ID5-Bytes, Shell aus |
-| 2 (nur Identität) | `id5-spotify-music-am` | dasselbe SAS, dieselben Bytes |
-| optional Upload-Kontrolle | `multimedia-reference` | nur wenn **MISS** sichtbar (neue HU-Session) |
+| Schritt | Profil | Zweck |
+|---------|--------|--------|
+| Repro Handler-Kette | `id5-spotify-basic-rhmi` oder `id5-spotify-music-am` | Cache reicht nach #27 |
+| Upload-Kontrolle Smartthings | `multimedia-reference` | nur HU **ohne** ID5-Cache, MISS erwartbar |
 
 **Auswertung (Pflicht):** nach `initialize` nur noch
 

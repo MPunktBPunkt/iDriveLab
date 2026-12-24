@@ -71,10 +71,22 @@ Bei **`rhmi_addActionEventHandler`**: `resultKind=MALFORMED` = Etch-Dekodierung 
 
 ---
 
-## 5. Forschungsfrage ab 24.12.
+## 5. Forschungsfrage (aktualisiert nach #31)
 
-Nicht mehr: „Kann Basic ID5 installieren?“ — **ja** (#27).
+Upload (E16b): **geschlossen** (#27).
 
-Sondern: **Welche AM/RHMI-Identität erlaubt `rhmi_addActionEventHandler` nach erfolgreichem `initialize`?**
+**E21 Identitätsvergleich 0.2.10:** [#30–#32 Auswertung](lab-results-20261224-f20-basic-0210-e21.md) — **`id5-spotify-music-am` ändert den Action-Handler nicht** (E21b REJECTED). Offen: Wire-Parität **`actionId=-1`** (E21c).
 
-Vergleichspunkte im Export: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Outcomes **nur** der beiden Handler-Schritte (READY sekundär).
+Vergleichspunkte im Export: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Outcomes der beiden Handler-Schritte.
+
+---
+
+## 6. Läufe #30–#32 (0.2.10, Kurz)
+
+| # | Profil | SAS | Upload-Pfad | Action-Handler |
+|---|--------|-----|-------------|----------------|
+| 30 | `id5-spotify-basic-rhmi` | Spotify | Cache | FAIL |
+| 31 | `id5-spotify-music-am` | Spotify | Cache | FAIL |
+| 32 | `multimedia-reference` | Smartthings | Cache | FAIL |
+
+Details: [E21-Bericht 24.12.](lab-results-20261224-f20-basic-0210-e21.md).

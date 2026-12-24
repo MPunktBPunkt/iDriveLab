@@ -34,7 +34,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 
 **Feldlücke (geschlossen 24.12.):** Lauf **#27** (`id5-spotify-basic-rhmi`): MISS×3 → `setResource` OK×3 → `initialize` OK → **E16b FIELD**. E16 bleibt AAIdrive-READY mit **Musik-**Identität; Basic-Upload ≠ AAIdrive-READY.
 
-**Nächster Informationsgewinn (E21):** `id5-spotify-basic-rhmi` (Baseline) gegen `id5-spotify-music-am` (nur AM/RHMI-Identität) — Auswertung **nach** `initialize`: `addHmiEventHandler` / `addActionEventHandler`. Läufe #28/#29 sind Cache-Hits und **keine** Upload-Autorisierungsbelege. Siehe [0.2.8 ID5-Feld](../lab-results/lab-results-20261224-f20-basic-028-id5.md) und [E21-Plan](../basic/DEVELOPER-MENU-RHMI.md#e21-handler-feldplan).
+**E21 Stand (#30–#32, 0.2.10):** Musik-AM-Identität **ändert** Action-Handler-Outcome **nicht** — [E21-Bericht](lab-results-20261224-f20-basic-0210-e21.md). Nächster Schritt: **`actionId=-1`** auf dem Wire (0.2.11), nicht weitere Profil-Matrix.
 
 ---
 
@@ -263,9 +263,9 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **F20, 0.2.10:** `id5-spotify-basic-rhmi` — Repro Baseline (#27) oder frische HU-Session wenn nur Cache.
-2. **`id5-spotify-music-am`** — dieselben ID5-Bytes und Spotify-SAS; nur AM/RHMI-Identität wechselt. Pflichtauswertung: Outcomes von `rhmi_addHmiEventHandler` und `rhmi_addActionEventHandler` (READY sekundär).
-3. Optional **`multimedia-reference`** nur bei sichtbarem **MISS** (neue Session), nicht als Autorisierungsbeleg nach #27.
+1. **Code 0.2.11:** `rhmi_addActionEventHandler` mit `actionId=-1` (AAIdrive-Parität).
+2. **F20:** ein ID5-Lauf nach Fix; Handler-Outcomes vergleichen mit #30/#31.
+3. E18-Retest Smartthings-Upload nur auf HU **ohne** Spotify-ID5-Cache — nicht #32 als Upload-Beleg lesen.
 4. **`basic-vehicle` + Aktion 101** bleibt Bedienabnahme für **eigene** Layouts (Smartthings-SAS).
 5. **Sim:** E13/E14; ID5-Shell erst nach READY.
 6. **Nicht tun:** #28/#29 als Upload-Beweise werten; mehrere Variablen gleichzeitig im E21-Vergleich ändern.

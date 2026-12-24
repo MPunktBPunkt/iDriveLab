@@ -26,8 +26,10 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E16 | Identische ID5-Bytes: F20 **READY** / `initialize` unter **AAIdrive** (Spotify-SAS + Musik-Metadaten) | **FIELD** | 23.12., [Tagesauswertung](../lab-results/lab-results-20261223-f20-combined-tagesauswertung.md), [Gesamtbericht 24.12.](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md) | — |
 | E16a | Basic + Smartthings-SAS: eigene/minimale RHMI → `checkResource` **MISS** → `setResource failed` | **FIELD** | Läufe #1–#14, Felddaten-Paket, [Tiefenanalyse 0.2.6.7](../lab-results/lab-results-20261223-f20-tiefenanalyse-0267.md) | — |
 | E16b | Basic hat **dieselben** ID5-Bytes am F20 per `setResource` hochgeladen (`resourceBytes` > 0, kein reiner Cache-Hit) | **FIELD** | [0.2.8 ID5-Feld #27](../lab-results/lab-results-20261224-f20-basic-028-id5.md) | Repro / #26-Gegenlauf |
-| E21 | ID5-Pfad nach `rhmi_initialize`: `rhmi_addHmiEventHandler` ok, `rhmi_addActionEventHandler` → `HU_EXCEPTION` (kein READY) | **FIELD** | [#27](../lab-results/lab-results-20261224-f20-basic-028-id5.md) (`id5-spotify-basic-rhmi`); #28/#29 nur Cache | Repro |
-| E21a | Ursache des Action-Handler-Rejects (Identität vs. Registrierparameter vs. HU-Semantik) | **UNKNOWN** | E21 | **0.2.10** `id5-spotify-music-am` |
+| E21 | ID5-Pfad nach `rhmi_initialize`: `rhmi_addHmiEventHandler` ok, `rhmi_addActionEventHandler` → `HU_EXCEPTION` (kein READY) | **FIELD** | [#27](../lab-results/lab-results-20261224-f20-basic-028-id5.md), [#30–#32](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | Repro |
+| E21a | Ursache des Action-Handler-Rejects | **UNKNOWN** | E21; Identitätswechsel #31 reicht nicht | Wire-Fix `actionId` (E21c) |
+| E21b | AAIdrive-Musik-Identität (AM+RHMI) behebt Action-Handler unter Basic am F20 | **REJECTED** | [#31](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | — |
+| E21c | Basic sendet kein `actionId` in `rhmi_addActionEventHandler`; AAIdrive nutzt `-1` | **DESK FACT** | `RhmiCalls` vs. AAIdrive `MusicApp` | **0.2.11** Feld |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |
