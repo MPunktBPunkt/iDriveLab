@@ -84,9 +84,11 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 ## Start
 
 1. **Einstellungen** → Bereich **RHMI Debug**
-2. Modus **Trace** oder **RPC** wählen, Transport **VPN** oder **SSH**
-3. **Debug-Kanal öffnen**
-4. Auf Debian: `scripts/rhmi-debug-client.sh <phone-ip> <token-aus-app>`
+2. Modus **Trace** oder **RPC** wählen, Transport **SSH** (7T-Desk ohne VPN) oder **VPN** (Feldtelefon im Heimnetz)
+3. **Debug-Kanal öffnen** — bei **SSH** gespeichertes Lab-Passwort in den SSH-Einstellungen nötig (Host **192.168.178.187**); das Telefon setzt **Reverse-Forward** auf dem Research-Host (`127.0.0.1:18765`)
+4. Auf Debian: `RHMI_DEBUG_PORT=18765 scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagnose` (SSH) oder `scripts/rhmi-debug-client.sh <phone-ip> <token>` (VPN/LAN)
+
+**Port-Konflikt 7T:** **`lab.mobile.agent`** nutzt ebenfalls **`127.0.0.1:18765`** (HTTP). Vor dem Debug-Kanal `adb shell am force-stop lab.mobile.agent` oder Agent deinstallieren/beenden — sonst startet Basic den Kanal nicht.
 
 Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 
@@ -125,4 +127,4 @@ Profil **`id5-spotify-basic-rhmi`** (0.2.14+): `shellBindings` aktiv — Model-I
 
 Token: **Einstellungen → RHMI Debug → Token kopieren** (0.2.14).
 
-**7T + Sim (automatisierter Smoke):** [`scripts/lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) nach `lab-basic-idrivesim-rhmi-menu.sh`; nutzt `adb reverse tcp:18765` und Token aus logcat (`RhmiDebugChannel`, nur Debug-APK).
+**7T + Sim (automatisierter Smoke):** Zuerst [`scripts/lab-basic-idrivesim-rhmi-menu.sh`](../../scripts/lab-basic-idrivesim-rhmi-menu.sh) (Default-Profil **E22** / `id5-spotify-basic-rhmi`; Sim-Minimal: `BASIC_RHMI_PROFILE=basic-minimal`), optional danach [`scripts/lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) — Standard **RPC+SSH**, Token aus logcat; Host **`127.0.0.1:18765`** via SSH-Forward (optional `ADB_REVERSE_PORT=28765` nur für USB-Loopback ohne WLAN). Ergebnisbericht: [lab-results-20261224-basic-7t-0214-sim-ssh-debug.md](../lab-results/lab-results-20261224-basic-7t-0214-sim-ssh-debug.md).

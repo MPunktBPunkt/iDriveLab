@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# 7T + iDriveSim (lab profile): Basic Menü → selected profile → rhmi/ready (not F20 approval).
+# 7T + iDriveSim: Basic Menü → profile → rhmi/ready (Sim tolerance, not F20 whitelist proof).
+# Default profile id5-spotify-basic-rhmi (E22, 0.2.13+ phone menu). Override: BASIC_RHMI_PROFILE=basic-minimal|basic-vehicle
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -14,10 +15,11 @@ OUT="${BASIC_VERIFY_OUT:-$HOME/idrive-lab/inbox/basic-verify}"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
 UI_DIR="$OUT/ui-rhmi-$TS"
 LOG="$OUT/basic-7t-rhmi-menu-$TS.log"
-PROFILE="${BASIC_RHMI_PROFILE:-basic-minimal}"
+PROFILE="${BASIC_RHMI_PROFILE:-id5-spotify-basic-rhmi}"
 case "$PROFILE" in
   basic-minimal) LABEL="Basic minimal (DESCRIPTION)" ;;
   basic-vehicle) LABEL="Basic · Fahrzeugdaten" ;;
+  id5-spotify-basic-rhmi) LABEL="E22 Referenz · Spotify-SAS + lab.idrive.basic.rhmi (#34)" ;;
   *) echo "Unknown lab profile: $PROFILE" >&2; exit 2 ;;
 esac
 
@@ -183,10 +185,13 @@ if [[ "$PROFILE" == basic-vehicle ]] && ! grep -q 'Nur iDriveSim' "$UI_DIR/menu.
   echo "OPEN: simulator-only launch not confirmed" >&2
   exit 2
 fi
-tap_contains "$UI_DIR/menu.xml" "AM nur" ||
+tap_contains "$UI_DIR/menu.xml" "E22 Referenz" ||
+  tap_contains "$UI_DIR/menu.xml" "ID5 · lab.idrive.basic.rhmi" ||
+  tap_contains "$UI_DIR/menu.xml" "Menü-Profil" ||
+  tap_contains "$UI_DIR/menu.xml" "AM nur" ||
   tap_contains "$UI_DIR/menu.xml" "Basic minimal" ||
   tap_contains "$UI_DIR/menu.xml" "Basic · Fahrzeugdaten" ||
-  { echo "FAIL: select a built-in profile first" >&2; exit 1; }
+  { echo "FAIL: open Menü profile picker (see $UI_DIR/menu.xml)" >&2; exit 1; }
 sleep 0.8
 ui_dump dropdown
 tap_contains "$UI_DIR/dropdown.xml" "$LABEL" || { echo "FAIL: missing dropdown item $LABEL" >&2; exit 1; }

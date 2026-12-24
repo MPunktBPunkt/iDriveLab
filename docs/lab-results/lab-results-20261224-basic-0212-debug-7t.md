@@ -1,6 +1,9 @@
-# Lab: iDrive Basic 0.2.12 RHMI debug channel · 7T + iDriveSim
+# Lab: iDrive Basic 0.2.12 RHMI debug channel · 7T + iDriveSim (Morgen — abgebrochen)
 
-**Datum:** 2026-12-24  
+> **Fortsetzung / tatsächliche Erfolge am Abend (0.2.14, SSH, Sim):**  
+> [lab-results-20261224-basic-7t-0214-sim-ssh-debug.md](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md)
+
+**Datum:** 2026-12-24 (Vormittag)  
 **Build:** 0.2.12 (63)  
 **Gerät:** OnePlus 7T `e095fdd8`  
 **Sim:** `idrivesim-web` aktiv, `127.0.0.1:4004–4008` (TCP-Etch-Tunnel)
@@ -30,8 +33,11 @@ Erwartung Debug-Smoke: `debug_hello` → `debug_auth_result` ok → mindestens e
 
 ## Host-Helfer
 
-- `scripts/rhmi-debug-client.sh` — manuell mit Token aus Einstellungen
-- `scripts/lab-basic-rhmi-debug-channel.sh` — UI TRACE + `adb reverse tcp:18765` + Auth (Token aus logcat `RhmiDebugChannel`, nur Debug-APK)
+Normative Optionen (WLAN, SSH vs VPN, Agent-Konflikt **18765**): [DEVELOPER-LAB-EQUIPMENT.md](../DEVELOPER-LAB-EQUIPMENT.md#rhmi-debugkanal-idrive-basic-7t-schreibtisch).
+
+- `scripts/rhmi-debug-cmd.sh` — ein RPC (7T-Desk: **`RHMI_DEBUG_PORT=18765`**, Host **`127.0.0.1`**, Transport **SSH**)
+- `scripts/rhmi-debug-client.sh` — interaktiv (oft VPN/LAN-IP)
+- `scripts/lab-basic-rhmi-debug-channel.sh` — UI **RPC+SSH** (Default), Token aus logcat `RhmiDebugChannel`
 
 ## Nächster Schritt
 

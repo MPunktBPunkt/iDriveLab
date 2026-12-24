@@ -579,10 +579,11 @@ Host-Sync (auch automatisch mit `publishBasicDist`):
 
 Ziel: `~/idrive-lab/dist/basic-rhmi/`. Nicht ins APK packen, bis SHA in SAS freigegeben ist.
 
-Sim-Regression (lab-Profil, erwartet `rhmi/ready`):
+Sim-Regression (erwartet `rhmi/ready`):
 
 ```bash
-./scripts/lab-basic-idrivesim-rhmi-menu.sh
+./scripts/lab-basic-idrivesim-rhmi-menu.sh   # Default: id5-spotify-basic-rhmi (E22)
+BASIC_RHMI_PROFILE=basic-minimal ./scripts/lab-basic-idrivesim-rhmi-menu.sh
 ```
 
 ## Autorisierte Bundles

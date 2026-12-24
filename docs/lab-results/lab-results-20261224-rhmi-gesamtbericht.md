@@ -1,7 +1,7 @@
 # RHMI-Gesamtbericht — Stand 24.12.2026
 
 **Gegenstand:** iDrive Basic HU-Menü / RHMI, AAIdrive-Musikreferenz, B3-Mitschnitt, W0-Digest-Matrix.  
-**Repo-Stand:** `main` nach **0.2.10 (60)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8.  
+**Repo-Stand:** `main` nach **0.2.14 (65)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8. Nachreichung **7T/SSH-Debug:** [basic-7t-0214-sim-ssh-debug](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md).  
 **Desk-Nachrechnung:** `tools/rhmi-digest-matrix.py` gegen die APK-Assets, 24.12.2026.  
 **Feldstand:** Basic-Senden-Läufe #1–#14 (22.–23.12.), AAIdrive 22.–23.12., B3 Gate B 21.11.2026.  
 **Nachreichung:** [Basic 0.2.8 ID5-Feld #25–#29](lab-results-20261224-f20-basic-028-id5.md) (Senden-Exports in `~/idrive-lab/inbox/basic-menu/`).
@@ -16,8 +16,8 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 
 | Frage | Stand 24.12. |
 |-------|----------------|
-| **RHMI-Funktion** (sichtbar, bedienbar) | **SIM belegt** für eigene Minimal-Layouts (E8, E10–E12). ID5-Shell in Basic erst nach `READY`. |
-| **Fahrzeugfreigabe** | **Drei Ebenen.** Upload E16b (#27). **Handler:** E21d FIELD (#31 vs #33). **READY** #33 (Musik-AM) + **#34** (Basic-RHMI, E21e). **View** #34: E24 FIELD (n=1). **ACK/confirmId** (E22) offen. |
+| **RHMI-Funktion** (sichtbar, bedienbar) | **SIM belegt** für Minimal (E8) und **ID5 E22** (`rhmi/ready` 7T 24.12.). ID5-**Shell** + Debug-RPC ab **0.2.14**. E10–E12 weiter Sim-Abnahme **0.2.5**. |
+| **Fahrzeugfreigabe** | Upload E16b (#27). **READY** #33 (Musik-AM) + **#34** (Basic-RHMI, E21e). **View** #34: E24 FIELD (n=1). **E22** Trace/ACK (#35/#36) + **Debug-RPC** (Desk, SSH) offen für `confirmId`. |
 | **Simulationsparität** | iDriveSim akzeptiert LAB_MINIMAL; die reale HU hat dieselben Bytes abgelehnt (`known-divergent`). |
 
 **Kernbefund:** Die akzeptierte Menübeschreibung liegt als Bytes vor (ID5: 92 085 / 393 / 162 483 B). Die HU koppelt **Identität + APP-Leaf-Digests + unveränderte Bytes**. AAIdrive Musik hat diese Paarung am F20. Basic mit Smartthings-APP-Leaf hat sie nicht.
@@ -180,52 +180,55 @@ Spätere Texte (BUNDLED-LAB-ASSETS, E16) schreiben „RHMI-ID5 Reject 22.–23.1
 | Spotify-Suche | `spotify_connect_failed` / `UserNotAuthorizedException` — OAuth fehlt |
 | AM | Audible/VLC registriert; Spotify aus AM gefiltert, Steuerung über ID5-RHMI |
 
-Das bewährte Spotify-Menü **läuft am F20 unter AAIdrive**. Basic hat diese Ansicht unter eigener RHMI-Id bisher nicht erreicht.
+AAIdrive Musik und **Basic #34** (`id5-spotify-basic-rhmi`) erreichen am F20 dieselbe ID5-**READY**-Kette; **View** ist für Basic mit #34 belegt ([E21e](lab-results-20261224-f20-basic-0212-run34-ready.md)). AAIdrive bleibt Referenz für Bedienung/Cover im Tagesbetrieb.
 
 ---
 
 ## 7. Simulator / 7T
 
-| ID | Aussage | Status |
-|----|---------|--------|
-| E8 | `basic-minimal` → `rhmi/ready` | SIM |
-| E10–E12 | Tipp, `triggerEvent`/`setData`, sichtbares Layout | SIM (0.2.5, 7T) |
-| E13 | Aktion 101 + Ack | OPEN (Sim-Abnahme) |
-| E14 | Live-CDS im RHMI | OPEN |
-| E15 | Cache-Hit reproduzierbar | OPEN |
+| ID | Aussage | Status | Beleg |
+|----|---------|--------|--------|
+| E8 | `basic-minimal` → `rhmi/ready` | **SIM** | 7T 22.12. + 24.12. USB (`lab-basic-idrivesim-rhmi-menu.sh`) |
+| E8b | `id5-spotify-basic-rhmi` → `rhmi/ready` | **SIM** (Desk) | Menü **E22** / Standardprofil; Skript-Default ab 0.2.14-Doku |
+| E10–E12 | Tipp, `triggerEvent`/`setData`, sichtbares Layout | SIM | 0.2.5 Abnahme 22.12. |
+| E13 | Aktion 101 + Ack | OPEN | `basic-vehicle` |
+| E14 | Live-CDS im RHMI | OPEN | |
+| E15 | Cache-Hit reproduzierbar | OPEN | |
+| **E22-Desk** | RHMI-Debug **RPC+SSH**, Host `127.0.0.1:18765` | **DESK PASS** (Auth/Forward) | 7T 24.12. Abend; kein VPN am 7T |
+| **E22-Desk** | `rhmi_diagnose` nach `ready` | **teilweise** | ohne Session: `rhmi_session_inactive` |
+
+**24.12. Abend (0.2.14, 7T):** WLAN-ADB (`192.168.178.43:<port>`, z. B. **40203**), USB `e095fdd8`, `adb reverse` 4004–4008 über WLAN serial. Details: [lab-results-20261224-basic-7t-0214-sim-ssh-debug.md](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md). Betrieb: [DEVELOPER-LAB-EQUIPMENT.md](../DEVELOPER-LAB-EQUIPMENT.md).
 
 `lab-basic-multimedia.py` bleibt der isolierte Sim-Pfad (Cache, `adb reverse` 43804). Die APK enthält dieselben ID5-Bytes unter `rhmi/id5/`. Ein grüner Sim-Lauf ist keine Fahrzeugfreigabe.
 
 ---
 
-## 8. Softwarestand Basic 0.2.10
+## 8. Softwarestand Basic 0.2.14
 
-`versionName` 0.2.10, `versionCode` 60. Dist: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+`versionName` **0.2.14**, `versionCode` **65**. Dist: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 
-### 8.1 Profile (Debug, ID5-Fokus)
+### 8.1 Profile (Debug)
 
-| ID | Bytes | SAS | `rhmi_create` / AM | Rolle |
-|----|-------|-----|-------------------|--------|
-| `multimedia-reference` | ID5 APK | Smartthings | Basic / Basic | Upload-Kontrolle E18 (#25) |
-| `id5-spotify-basic-rhmi` | ID5 APK | **Spotify** | Basic / Basic | E16b + E21-Baseline (#27) |
-| `id5-spotify-music-am` | ID5 APK | **Spotify** | **AAIdrive Musik** / **Musik** | E21-Identitätsvariante |
-
-Entfernt aus dem Menü **0.2.10** (IDs geschützt): `id5-spotify`, `id5-smartthings-control` — Ergebnis bekannt bzw. nach #27 nicht mehr interpretierbar (Cache).
+| ID | Menü am Telefon (0.2.13+) | Rolle |
+|----|---------------------------|--------|
+| `id5-spotify-basic-rhmi` | **E22 Referenz** (einziges F20-Gate) | #34 frozen; #35+ Trace/ACK; **Shell** + Debug-RPC |
+| `basic-minimal`, `basic-vehicle`, `am-only`, … | Vollmatrix nur **`MenuLaunch.SIMULATOR`** / Tunnel-Experiment | Sim-Regression E8, E13 |
+| `id5-spotify-music-am`, `multimedia-reference` | aus Telefon-Dropdown (IDs geschützt) | Sim / Historie |
 
 `SasProfileSync` schreibt beim Profilwechsel das gewählte P7B nach `files/secrets/sas-app.p7b` und reconnectet.
 
 ### 8.2 Meilensteine seit 0.2.6.8
 
-- **0.2.7:** W0-Feldprofil `id5-spotify-basic-rhmi`, Export `resourceBytes`.
-- **0.2.8:** Custom AM-Icon-Fix; #27 Upload + Handler-Kante.
-- **0.2.9:** `id5-spotify-music-am` für AAIdrive-Parität.
-- **0.2.10:** Menü auf E21-Vergleich reduziert; Export `amEventIdent` / `rhmiEventIdent`.
+- **0.2.7–0.2.10:** siehe vorherige Abschnitte (W0, #27, E21-Menüreduktion).
+- **0.2.11:** `actionId=-1` Wire; **#33 READY** ([E21d](lab-results-20261224-f20-basic-0211-run33-ready.md)).
+- **0.2.13:** Menü-Tab **E22-only** am Fahrzeug; Sim behält volle Builtin-Liste.
+- **0.2.14:** Debug-RPC `rhmi_shell_apply` / `rhmi_set_data_image`; **SSH**-Debugkanal für Desk ohne VPN; `shellBindings` am E22-Profil.
 
-Normativ: [DEVELOPER-MENU-RHMI](../basic/DEVELOPER-MENU-RHMI.md), [CHANGELOG](../basic/CHANGELOG.md).
+Normativ: [DEVELOPER-MENU-RHMI](../basic/DEVELOPER-MENU-RHMI.md), [DEVELOPER-RHMI-DEBUG-CHANNEL](../basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md), [CHANGELOG](../basic/CHANGELOG.md).
 
-### 8.3 Shell
+### 8.3 Shell und Debug-Host
 
-Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und Demo-Titel/Cover per `rhmi_setData` senden. Cover im Trace nur als `bytes=<n>`. Ohne `READY` startet die Shell nicht. Ein Ack ist kein Abnahme-Nachweis wie Aktion 101.
+Nach `READY`: In-App-Shell und per **RPC** (`rhmi_shell_apply`, `rhmi_shell_publish`) Demo-Titel/Cover — Provenance `DEBUG_RPC`. Host: `scripts/rhmi-debug-cmd.sh` nach Token (SSH-Forward). **`lab.mobile.agent`** blockiert Port **18765** auf dem Telefon, falls aktiv.
 
 ---
 
@@ -241,7 +244,7 @@ Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und D
 | E21c | Basic ohne `actionId` auf Action-Handler-Wire | **DESK** → 0.2.11 |
 | E7 | eigene DESCRIPTION-SHA in Smartthings-APP | DESK `NO_MATCH` (W0 24.12., nachgerechnet) |
 | E7a–E7d | APP_AUTH ohne Digests; APP-Leaf trägt Digests | DESK FACT |
-| E16 | identische ID5-Bytes: AAIdrive READY | AAIdrive FIELD; Basic **Upload** FIELD (E16b), **READY** unter Basic-ID5 noch nein (E21) |
+| E16 | identische ID5-Bytes: AAIdrive READY | AAIdrive FIELD; Basic **Upload** E16b; **READY+View** Basic-ID5 **#33/#34** FIELD |
 | E17 | ID5-SHA ∈ Spotify-/B3-APP-Digests | DESK FACT, nachgerechnet MATCH |
 | E18 | ID5-SHA ∉ Smartthings-APP-Digests | DESK FACT, nachgerechnet NO_MATCH |
 | E19 | HU akzeptiert unbekannten Upload unter autorisierter Session | UNKNOWN |
@@ -249,7 +252,7 @@ Nach `READY` kann die Debug-Shell Aktionen 272/334/315/298/336 bestätigen und D
 | E8–E12 | Sim-Funktion | SIM |
 | E13–E15 | Aktion 101, Live-CDS, Cache-Hit | OPEN |
 
-W0 beweist die **Listenmitgliedschaft**, nicht dass die HU genau diese Liste prüft (E6c bleibt UNKNOWN). #27 bestätigt die Paarung für Upload; die verbleibende Lücke ist **Handler/READY nach `initialize`** (E21a), nicht mehr „kann Basic ID5 installieren?“
+W0 beweist die **Listenmitgliedschaft**, nicht dass die HU genau diese Liste prüft (E6c bleibt UNKNOWN). #27/#34 schließen Upload und **READY/View** unter Basic-ID5; offen bleibt **E22 ACK/`confirmId`** und reproduzierbare Sim-RPC in einem Lauf.
 
 ---
 
@@ -265,13 +268,12 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **Dist 0.2.11:** `actionId=-1` shipped — [P0-Feldplan #33](lab-results-20261224-f20-basic-0211-plan.md).
-2. **F20:** `id5-spotify-basic-rhmi`; Export prüfen `actionId=-1` auf TX.
-3. E18-Retest Smartthings-Upload nur auf HU **ohne** Spotify-ID5-Cache — nicht #32 als Upload-Beleg lesen.
-4. **`basic-vehicle` + Aktion 101** bleibt Bedienabnahme für **eigene** Layouts (Smartthings-SAS).
-5. **Sim:** E13/E14; ID5-Shell erst nach READY.
-6. **Nicht tun:** #28/#29 als Upload-Beweise werten; mehrere Variablen gleichzeitig im E21-Vergleich ändern.
-7. Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Timeline `RHMI_RESOURCES`.
+1. **F20 E22:** #35 Trace, #36 gezieltes ACK (`confirmId`) — [E22-ACTION-RESEARCH](../basic/E22-ACTION-RESEARCH.md); nicht mit #34-RPC mischen.
+2. **Desk:** Ein grüner Kettenlauf **E22 `rhmi/ready` → SSH-Kanal → `rhmi_diagnose` ok → optional `rhmi_shell_apply`** (7T + Sim).
+3. **`basic-vehicle` + Aktion 101** — Bedienabnahme eigene Layouts (Smartthings-SAS); E13 OPEN.
+4. **Sim:** E14 Live-CDS; Paritätstests bei Profilwechsel E8 vs E8b.
+5. Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Timeline `RHMI_RESOURCES`, RPC-`source=DEBUG_RPC`.
+6. **Nicht tun:** #28/#29 als Upload-Beweise; mehrere E21-Variablen in einem Feldlauf ändern.
 
 Abbruch: `setResource failed.`, Fehler 204, unklare HU-Reaktion, Bewegung.
 

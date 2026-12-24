@@ -122,6 +122,56 @@ export ONEPLUS_ADB_PORT=<port>    # vom Handy „Wireless debugging“
 
 Canonical ADB-Doku (Mobile-Repo): [android-lab/CAPABILITIES.md](https://github.com/MPunktBPunkt/mobile/blob/main/android-lab/CAPABILITIES.md) (Pfad lokal: `~/projects/mobile/android-lab/CAPABILITIES.md`).
 
+### WLAN-ADB — Optionen am 7T
+
+| Weg | Wann | Befehl / Hinweis |
+|-----|------|-------------------|
+| **USB** | Kurze Installs, erste Paarung | `export ADB_SERIAL=e095fdd8` |
+| **WLAN** | Lange Läufe, `adb reverse`, Logcat, Debug-RPC | Port vom Handy (**Drahtloses Debugging**), nicht fest **40777** |
+| **Port finden** | `adb-wlan-connect.sh` ohne `ONEPLUS_ADB_PORT` scannt idealerweise **35000–45000** (`nmap`); sonst manuell TCP-Scan oder Anzeige auf dem Gerät | Beispiel **2026-12-24:** `40203` |
+| **Connect** | `adb connect 192.168.178.43:<port>` | `export ADB_SERIAL=192.168.178.43:<port>` |
+| **Parallel USB+WLAN** | Beide `adb devices` möglich | Kaltstart Basic bis **`AUTHENTICATED`** kann bei **`sas/start`** hängen — App neu starten oder für diesen Schritt **einen** Transport nutzen |
+| **APK ohne Reinstall** | WLAN-Install hängt oft | `BASIC_APK=/tmp/skip` (nicht existierender Pfad) bei `lab-basic-idrivesim-rhmi-menu.sh` |
+| **SAS-Wartezeit** | WLAN langsamer | `AUTH_WAIT_SEC=90` |
+
+`adb reverse tcp:4004–4008` funktioniert mit **WLAN-Serial** genauso wie über USB (iDriveSim auf dem Research-Host).
+
+Erstes Pairing von neuem Host: ggf. `adb pair <ip>:<pair-port>` (6-stelliger Code auf dem Handy, nicht die Display-PIN).
+
+---
+
+## RHMI-Debugkanal (iDrive Basic, 7T-Schreibtisch)
+
+Der **7T** hat **kein VPN** — am Desk **Transport SSH**, nicht VPN. Feldtelefon im Heimnetz kann **VPN** nutzen (Bind `0.0.0.0:18765`).
+
+| Transport | Handy bindet | Research-Host verbindet zu |
+|-----------|--------------|----------------------------|
+| **SSH** | `127.0.0.1:18765` + JSch **Reverse-Forward** auf **192.168.178.187** | **`127.0.0.1:18765`** |
+| **VPN** | `0.0.0.0:18765` | **LAN-IP des Handys** `:18765` |
+| **adb reverse** (optional) | Loopback auf dem Phone | `ADB_REVERSE_PORT=28765` → Gerät `18765` (nur wenn kein SSH-Forward nötig) |
+
+**Voraussetzungen SSH:** In Basic **Einstellungen** Lab-SSH gespeichert (Host **192.168.178.187**, User **martin**, Passwort wie für SFTP/Diagnose). UI: **RPC** (oder TRACE) → **SSH** → **Debug-Kanal öffnen**. Volltoken nur in Logcat: Tag **`RhmiDebugChannel:I`**, Zeile `lab token (logcat only, do not forward): …`.
+
+**Port-Konflikt:** **`lab.mobile.agent`** (Lab Agent HTTP) lauscht ebenfalls auf **`127.0.0.1:18765`**. Vor dem Basic-Debugkanal:
+
+```bash
+adb -s "$ADB_SERIAL" shell am force-stop lab.mobile.agent
+```
+
+**Smoke vom Host:**
+
+```bash
+TOKEN=$(adb -s "$ADB_SERIAL" logcat -d -s RhmiDebugChannel:I \
+  | sed -n 's/.*lab token (logcat only, do not forward): //p' | tail -1)
+RHMI_DEBUG_PORT=18765 ./scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagnose
+```
+
+`rhmi_diagnose` liefert **`rhmi_session_inactive`**, bis ein Menüprofil angemeldet ist (`rhmi/ready` in `ConnectionDiag`). Protokoll und RPC-Allowlist: [basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md](basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md).
+
+**UI-Automation:** Drawer **Einstellungen** zuverlässig vom Tab **Fahrt** (**Menü öffnen** ~119×186 → **Einstellungen**). Vom Tab **Menü** (Feldtest-Assistent) fehlen Hamburger/Einstellungen oft im UIAutomator-Dump — manuell navigieren oder zuerst **Fahrt** wählen.
+
+**Empfohlene Reihenfolge (Desk):** Agent stoppen → `adb reverse` 4004–4008 → Basic **AUTHENTICATED** → Menü **Menüeintrag anmelden** → `rhmi/ready` → Debugkanal **RPC+SSH** → Host-RPC.
+
 ---
 
 ## ADB — was wir damit machen
@@ -176,14 +226,21 @@ iDrive Basic Baukasten: [basic/DEVELOPER-BASIC.md](basic/DEVELOPER-BASIC.md) · 
 Voraussetzungen: `idrivesim-web` aktiv, `adb reverse`, myBMW auf dem 7T für `signChallenge`.
 
 ```bash
-export ADB_SERIAL=e095fdd8 ANDROID_HOME=$HOME/Android/Sdk
+export ADB_SERIAL=e095fdd8 ANDROID_HOME=$HOME/Android/Sdk   # oder 192.168.178.43:<wlan-port>
 cd /home/martin/projects/idrivelab
 ./scripts/lab-basic-idrivesim-verify.sh          # SAS + CDS
-./scripts/lab-basic-idrivesim-rhmi-menu.sh       # Menü RHMI basic-minimal → rhmi/ready
+./scripts/lab-basic-idrivesim-rhmi-menu.sh       # Menü → rhmi/ready (Sim-Lab-Profil)
+./scripts/lab-basic-rhmi-debug-channel.sh        # optional: RPC+SSH, Token, Auth-Smoke
 ```
 
 Erwartung: `ConnectionDiag` → `state/AUTHENTICATED`, `cds/subscribed`, ggf. `rhmi/ready`.  
 Berichte: [lab-results/](lab-results/) (`*7t-idrivesim*`).
+
+**Basic 0.2.14+ (E22):** `lab-basic-idrivesim-rhmi-menu.sh` default **`id5-spotify-basic-rhmi`**; Sim-Regression weiter mit `BASIC_RHMI_PROFILE=basic-minimal` (volle Matrix nur bei `MenuLaunch.SIMULATOR`).
+
+### A′ — RHMI-Debug über SSH (ohne F20)
+
+Wie Pfad **A**, danach Debugkanal (siehe Abschnitt **RHMI-Debugkanal**). Für E22-RPC (`rhmi_shell_apply`, …) Kanal **RPC** + transport **SSH**; Host **`rhmi-debug-cmd.sh`** / `rhmi-debug-client.sh`.
 
 ### B — F20 + myBMW (Feld)
 
@@ -203,7 +260,10 @@ Phone: iDriveLab **RFCOMM direkt**, Kanal **6**, gekoppelt mit **BMW 38304** auf
 | Skript | Zweck |
 |--------|--------|
 | `scripts/lab-basic-idrivesim-verify.sh` | Basic AUTHENTICATED + CDS auf Sim |
-| `scripts/lab-basic-idrivesim-rhmi-menu.sh` | Basic Menü RHMI UI + `rhmi/ready` |
+| `scripts/lab-basic-idrivesim-rhmi-menu.sh` | Basic Menü RHMI UI + `rhmi/ready` (Sim-Lab-Profile; E22-UI: siehe Pfad A) |
+| `scripts/lab-basic-rhmi-debug-channel.sh` | Einstellungen: RPC+**SSH** (Default), Agent-Stop, Auth-Smoke Host `:18765` |
+| `scripts/rhmi-debug-cmd.sh` | Ein RPC-Befehl (Token aus App/Logcat) |
+| `scripts/rhmi-debug-client.sh` | Interaktiver Trace-Client (VPN/LAN-IP) |
 | `scripts/sync-basic-rhmi-dist.sh` | `docs/basic/assets/basic-rhmi` → `~/idrive-lab/dist/basic-rhmi/` |
 | `scripts/sync-basic-drawable-sources.sh` | Basic-PNG-Assets |
 | `scripts/check-basic-release.sh` | Pre-Release Checks |
@@ -232,6 +292,7 @@ Mobile-Repo: `android-lab/scripts/adb-wlan-connect.sh`, `adb-bt-bmw-pair.sh`, �
 | [LAB-ADB.md](LAB-ADB.md) | Intents, Auto-Anmelden |
 | [LAB-AGENT.md](LAB-AGENT.md) | Lab Agent APK |
 | [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md) | Tunnel vs RFCOMM |
+| [basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md](basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md) | Debug-RPC, SSH vs VPN, Allowlist |
 | [archive/LAB-STACK-CAPABILITIES.md](archive/LAB-STACK-CAPABILITIES.md) | Historische Stack-Übersicht (2026-12-14) |
 | [basic/RELEASE-CHECKLIST.md](basic/RELEASE-CHECKLIST.md) | Dist + 7T-Checks vor Basic-Release |
 | **mobile** `android-lab/LAB-MOEGLICHKEITEN.md` | Alle Wege am 7T |
