@@ -7,6 +7,7 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 `versionCode` 65. RHMI-Debug-RPC: `rhmi_set_data_image`, `rhmi_shell_apply`, `rhmi_shell_publish`.
 E22-Profil mit ID5-**Shell** (Titel/Künstler/Cover). Host: `rhmi-debug-cmd.sh`, Token kopieren in der App.
+Doku: **Forschungsphase 2** nach #34 — E22 Run-Plan #35–#37, FIELD vs DEBUG — [ROADMAP](ROADMAP.md), [E22-ACTION-RESEARCH](E22-ACTION-RESEARCH.md).
 
 ## 0.2.13
 

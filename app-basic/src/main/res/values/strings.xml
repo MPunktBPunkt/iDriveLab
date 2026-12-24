@@ -160,10 +160,10 @@
     <string name="menu_log_clear">Leeren</string>
     <string name="menu_copy">Kopieren</string>
     <string name="menu_rhmi_card">ID5 · lab.idrive.basic.rhmi (E22)</string>
-    <string name="menu_e22_card_title">Nächste Runs (#35 / #36)</string>
+    <string name="menu_e22_card_title">Nächste Runs (#35 / #36 / #37)</string>
     <string name="menu_e22_frozen_run">#34 bleibt unverändert als Referenz (READY + VIEW, launch=NORMAL).</string>
     <string name="menu_e22_run_field">Feldmodus: nur dieses Profil · Versuch in den Assistent exportieren.</string>
-    <string name="menu_e22_run_normal">#35: Menü öffnen, einen Eintrag tippen, rhmi_onActionEvent per Debug-TRACE mappen — noch kein ACK.</string>
+    <string name="menu_e22_run_normal">#35: Trace ohne RPC-ACK — einen Eintrag tippen, rhmi_onActionEvent mappen. #36: ein ACK (confirmId=1). #37: gleiches ACK reproduzieren.</string>
     <string name="menu_e22_trace_first">Zuerst Action-IDs aus #34 (198, 207, 238–242) mit sichtbarer Bedienung korrelieren.</string>
     <string name="menu_e22_debug_channel">Rhmi-Debug-Tab: TRACE vor RPC. scripts/rhmi-debug-client.sh</string>
     <string name="menu_e22_profile_hint">Spotify-SAS · ID5-Cache · actionId=-1 · Referenzlauf #34.</string>

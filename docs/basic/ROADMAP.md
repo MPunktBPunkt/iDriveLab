@@ -17,6 +17,27 @@ Die verbindliche Schrittfolge steht in [RHMI-PLAN-032.md](RHMI-PLAN-032.md). Kur
 
 W0 und der CDS-Corpus laufen parallel.
 
+## RHMI Forschungsphase 2 (nach F20 #34, Stand 2026-12-25)
+
+**Erreicht (FIELD):** Spotify-SAS + ID5-Bytes unter **`lab.idrive.basic` / `lab.idrive.basic.rhmi`** → `rhmiPhase=READY` → ID5-View geöffnet und bedienbar ([#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)); Musik-AM ist **nicht** Voraussetzung (#33 vs #34).
+
+| Bereich | Status (Kurz) |
+|---------|----------------|
+| SAS, APP-Leaf/Digest, ID5-Upload, Resource-Cache, initialize, Handler, `actionId=-1` | ✅ FIELD |
+| View / Bedienung | ✅ FIELD (n=1) |
+| ACK / `confirmId`, Action-Semantik | 🔶 E22 (#35–#37) |
+| Dynamische Menüinhalte, vollständige Listeneinträge | 🔶 nach E22 |
+| Live-RHMI-Remote-Debug (SSH/RPC) | 🟡 0.2.14; Desk-Kettenlauf noch härten |
+| Eigene RHMI-Layouts, Live-CDS im Layout | ⬜ später (0.2.6+) |
+
+**Drei Ebenen (Reihenfolge):**
+
+1. **Phase A — E22:** [#35 Trace → #36 ein ACK → #37 Reproduktion](E22-ACTION-RESEARCH.md); Feldbeweis `launch=NORMAL` von Debug-RPC trennen.
+2. **Phase B — Debugkanal:** bidirektional Trace/RPC am laufenden Session-Handle; keine Roh-Etch-Standardoperation.
+3. **Phase C — leere Einträge:** statische Referenz vs `setData` vs States vs Event-Fokus vs AAIdrive-Laufzeit — experimentell über Debugkanal, nicht durch gleichzeitiges Ändern von SAS/ID5/Identität.
+
+Normativ: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md), [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md), [lab-results-20261224-rhmi-gesamtbericht.md](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md).
+
 ## Phase 0 — Planung (jetzt)
 
 - [x] Ist-Analyse Wiederverwendbarkeit ([CONNECTION-REUSE.md](CONNECTION-REUSE.md))

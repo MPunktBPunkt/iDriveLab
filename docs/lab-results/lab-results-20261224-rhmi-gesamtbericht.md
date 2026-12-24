@@ -17,7 +17,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 | Frage | Stand 24.12. |
 |-------|----------------|
 | **RHMI-Funktion** (sichtbar, bedienbar) | **SIM belegt** für Minimal (E8) und **ID5 E22** (`rhmi/ready` 7T 24.12.). ID5-**Shell** + Debug-RPC ab **0.2.14**. E10–E12 weiter Sim-Abnahme **0.2.5**. |
-| **Fahrzeugfreigabe** | Upload E16b (#27). **READY** #33 (Musik-AM) + **#34** (Basic-RHMI, E21e). **View** #34: E24 FIELD (n=1). **E22** Trace/ACK (#35/#36) + **Debug-RPC** (Desk, SSH) offen für `confirmId`. |
+| **Fahrzeugfreigabe** | Upload E16b (#27). **READY** #33 (Musik-AM) + **#34** (Basic-RHMI, E21e). **View** #34: E24 FIELD (n=1). **E22** (#35 Trace, #36 ACK, **#37** Repro) + **Debug-RPC** (Desk, SSH) offen für `confirmId`/Kettenlauf. |
 | **Simulationsparität** | iDriveSim akzeptiert LAB_MINIMAL; die reale HU hat dieselben Bytes abgelehnt (`known-divergent`). |
 
 **Kernbefund:** Die akzeptierte Menübeschreibung liegt als Bytes vor (ID5: 92 085 / 393 / 162 483 B). Die HU koppelt **Identität + APP-Leaf-Digests + unveränderte Bytes**. AAIdrive Musik hat diese Paarung am F20. Basic mit Smartthings-APP-Leaf hat sie nicht.
@@ -34,7 +34,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 
 **Feldlücke (geschlossen 24.12.):** Lauf **#27** (`id5-spotify-basic-rhmi`): MISS×3 → `setResource` OK×3 → `initialize` OK → **E16b FIELD**. E16 bleibt AAIdrive-READY mit **Musik-**Identität; Basic-Upload ≠ AAIdrive-READY.
 
-**E21:** #33 **READY** (Musik-AM) — [E21d](lab-results-20261224-f20-basic-0211-run33-ready.md). **#34 READY + View** (Basic-RHMI) — [E21e](lab-results-20261224-f20-basic-0212-run34-ready.md). Nächster Schritt: **P2 E22** `confirmId`/ACK.
+**E21:** #33 **READY** (Musik-AM) — [E21d](lab-results-20261224-f20-basic-0211-run33-ready.md). **#34 READY + View** (Basic-RHMI) — [E21e](lab-results-20261224-f20-basic-0212-run34-ready.md). Nächster Schritt: **E22** #35–#37 (Action/ACK); Forschungsphase 2: [ROADMAP](../basic/ROADMAP.md#rhmi-forschungsphase-2-nach-f20-34-stand-2026-12-25).
 
 ---
 
@@ -211,7 +211,7 @@ AAIdrive Musik und **Basic #34** (`id5-spotify-basic-rhmi`) erreichen am F20 die
 
 | ID | Menü am Telefon (0.2.13+) | Rolle |
 |----|---------------------------|--------|
-| `id5-spotify-basic-rhmi` | **E22 Referenz** (einziges F20-Gate) | #34 frozen; #35+ Trace/ACK; **Shell** + Debug-RPC |
+| `id5-spotify-basic-rhmi` | **E22 Referenz** (einziges F20-Gate) | #34 frozen; #35 Trace · #36 ACK · #37 Repro; **Shell** + Debug-RPC |
 | `basic-minimal`, `basic-vehicle`, `am-only`, … | Vollmatrix nur **`MenuLaunch.SIMULATOR`** / Tunnel-Experiment | Sim-Regression E8, E13 |
 | `id5-spotify-music-am`, `multimedia-reference` | aus Telefon-Dropdown (IDs geschützt) | Sim / Historie |
 
@@ -268,8 +268,8 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **F20 E22:** #35 Trace, #36 gezieltes ACK (`confirmId`) — [E22-ACTION-RESEARCH](../basic/E22-ACTION-RESEARCH.md); nicht mit #34-RPC mischen.
-2. **Desk:** Ein grüner Kettenlauf **E22 `rhmi/ready` → SSH-Kanal → `rhmi_diagnose` ok → optional `rhmi_shell_apply`** (7T + Sim).
+1. **F20 E22:** #35 Passiv-Trace · #36 gezieltes ACK (`confirmId=1`) · #37 Reproduktion — [E22-ACTION-RESEARCH](../basic/E22-ACTION-RESEARCH.md); Feldbeweis und Debug-RPC trennen; #34 nicht überschreiben.
+2. **Desk:** Ein grüner Kettenlauf **E22 `rhmi/ready` → SSH-Kanal → `rhmi_diagnose` ok → optional `rhmi_shell_apply`** (7T + Sim); danach Phase C (leere Listeneinträge).
 3. **`basic-vehicle` + Aktion 101** — Bedienabnahme eigene Layouts (Smartthings-SAS); E13 OPEN.
 4. **Sim:** E14 Live-CDS; Paritätstests bei Profilwechsel E8 vs E8b.
 5. Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Timeline `RHMI_RESOURCES`, RPC-`source=DEBUG_RPC`.
