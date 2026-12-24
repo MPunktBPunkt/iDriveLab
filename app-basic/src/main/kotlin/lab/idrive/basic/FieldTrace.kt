@@ -21,6 +21,7 @@ internal class FieldTrace {
     private var lastStep: String? = null
     private var ended = false
     private var sequence = 0L
+    private val handlerReplyMarkers = mutableMapOf<String, String>()
 
     fun append(file: File, run: BasicFieldRun, event: BasicFieldEvent): BasicFieldRun {
         if (ended) return run
@@ -51,7 +52,10 @@ internal class FieldTrace {
                 "UNKNOWN" -> unknown++
                 "DECODER_FAULT" -> faults++
                 "ServiceException", "SecurityException" -> return correlate(event, exception = true)
-                else -> if (event.operation.startsWith("_result_")) return correlate(event)
+                else -> if (event.operation.startsWith("_result_")) {
+                    noteHandlerReply(event)
+                    return correlate(event)
+                }
             }
             "LOCAL" -> {
                 if (event.operation == "SESSION_END") ended = true
@@ -98,6 +102,14 @@ internal class FieldTrace {
         return event.copy(requestId = id, correlation = correlation, elapsedMs = event.offsetMs - request.offset)
     }
 
+    private fun noteHandlerReply(event: BasicFieldEvent) {
+        when (event.operation) {
+            "_result_rhmi_addActionEventHandler",
+            "_result_rhmi_addHmiEventHandler",
+            -> handlerReplyMarkers[event.operation] = classifyVoidHandlerReply(event.fields)
+        }
+    }
+
     private fun summary(): BasicFieldAnalysis {
         return BasicFieldAnalysis(
             lastStep,
@@ -107,11 +119,24 @@ internal class FieldTrace {
             unknown,
             faults,
             interaction.latest,
+            handlerReplyMarkers.toMap(),
         )
     }
 
     private companion object {
         val SEND_ONLY = setOf("rhmi_triggerEvent", "rhmi_setData", "rhmi_ackActionEvent")
+
+        fun classifyVoidHandlerReply(fields: Map<String, String>): String {
+            if (fields["exceptionText"]?.isNotBlank() == true) return "HU_EXCEPTION"
+            val body = fields["bodyLength"]?.toIntOrNull()
+            val kind = fields["resultKind"] ?: "?"
+            return when {
+                kind == "MISSING" && body == 28 -> "VOID_ACCEPT_28B"
+                kind == "MALFORMED" && body != null && body >= 70 -> "HU_EXCEPTION_${body}B"
+                body != null -> "${kind}_${body}B"
+                else -> kind
+            }
+        }
     }
 }
 

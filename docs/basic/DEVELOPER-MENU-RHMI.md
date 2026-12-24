@@ -56,14 +56,14 @@ Upload-Kontrolle Smartthings: **`multimedia-reference`** (#25, MISS → reject).
 
 ### E21 Handler-Feldplan (0.2.10) {#e21-handler-feldplan}
 
-**Stand 0.2.11:** Identität ist ausgeschlossen (#31, E21b). P0-Feldlauf: **`id5-spotify-basic-rhmi`**
-mit `actionId=-1` auf dem Wire — [Feldplan #33](../lab-results/lab-results-20261224-f20-basic-0211-plan.md).
-Bei weiterem Reject: **0.2.12** nur Handler-Reihenfolge (Action vor HMI), dann Desk-Auswertung RX.
+**E21d FIELD:** A/B #31 vs [#33 READY](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md)
+(`actionId` absent → `-1`, Musik-Identität konstant). **P0 #34:** `id5-spotify-basic-rhmi` —
+Identität als einzige Variable. **P2:** `confirmId` auf ACK (E22), dann View — nicht vor #34.
 
 | Priorität | Profil | Zweck |
 |-----------|--------|--------|
-| P0 (#33) | `id5-spotify-basic-rhmi` | Action-Handler mit `actionId=-1` |
-| P3 | `multimedia-reference` | E18 nur auf HU **ohne** ID5-Cache |
+| P0 **#34** | `id5-spotify-basic-rhmi` | E21e: READY auch unter Basic-RHMI? |
+| erledigt #33 | `id5-spotify-music-am` | E21d A/B, READY |
 
 **Auswertung (Pflicht):** nach `initialize` nur noch
 

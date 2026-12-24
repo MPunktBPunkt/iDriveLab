@@ -76,6 +76,11 @@ data class BasicFieldAnalysis(
     val unknownMessages: Int,
     val decoderFaults: Int,
     val interaction: BasicFieldInteraction? = null,
+    /**
+     * RX markers for handler registration, e.g. `_result_rhmi_addActionEventHandler` → `VOID_ACCEPT_28B`
+     * vs `HU_EXCEPTION_80B` (F20 #31/#33).
+     */
+    val handlerReplyMarkers: Map<String, String> = emptyMap(),
 )
 
 /** Latest focus and refresh within this run only. A missing HU reply is never success. */

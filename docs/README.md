@@ -63,7 +63,8 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 **iDrive Basic holen**). [Changelog](basic/CHANGELOG.md) · [gebündelte Assets](basic/BUNDLED-LAB-ASSETS.md) ·
 [ID5-Menü-Profile](basic/DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268) ·
 [**RHMI-Gesamtbericht 24.12.**](lab-results/lab-results-20261224-rhmi-gesamtbericht.md) ·
-[**0.2.11 P0-Feldplan**](lab-results/lab-results-20261224-f20-basic-0211-plan.md) ·
+[**#33 READY / E21d A/B**](lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) ·
+[**P0 #34**](lab-results/lab-results-20261224-f20-basic-0211-plan.md) ·
 [**E21 #30–#32**](lab-results/lab-results-20261224-f20-basic-0210-e21.md) ·
 [**ID5 #25–#29**](lab-results/lab-results-20261224-f20-basic-028-id5.md) ·
 [**23.12. F20-Auswertung**](lab-results/lab-results-20261223-f20-combined-tagesauswertung.md).

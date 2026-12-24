@@ -31,7 +31,10 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E21a | Ursache des Action-Handler-Rejects | **UNKNOWN** | E21; Identitätswechsel #31 reicht nicht | Wire-Fix `actionId` (E21c) |
 | E21b | AAIdrive-Musik-Identität (AM+RHMI) behebt Action-Handler unter Basic am F20 | **REJECTED** | [#31](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | — |
 | E21c | `actionId=-1` auf dem Wire (AAIdrive-Parität) | **DESK FIXED 0.2.11** | `RhmiActionHandlerWireTest` | F20 #33 |
-| E21d | `actionId=-1` behebt F20-`HU_EXCEPTION` auf Action-Handler | **OPEN** | — | #33 `id5-spotify-basic-rhmi` |
+| E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | #34 Basic-Identität |
+| E21e | `actionId=-1` genügt auch unter `lab.idrive.basic.rhmi` (ohne Musik-AM) | **OPEN** | E21d | **#34** |
+| E22 | `rhmi_ackActionEvent` ohne `confirmId` (AAIdrive: `1`) blockiert Action-/View-Pfad | **OPEN** | #33: `onActionEvent` 336, kein ACK | P2 nach #34 |
+| E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | #33 | #34 Repro Basic-Id |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |

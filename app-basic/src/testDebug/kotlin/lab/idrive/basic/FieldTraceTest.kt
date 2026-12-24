@@ -41,11 +41,25 @@ class FieldTraceTest {
             event("RX", "_result_am_create", inReplyTo = 10, fields = mapOf("resultKind" to "INT", "result" to "1")),
         )
         current = trace.append(file, current, event("LOCAL", "am_create", requestId = 10, outcome = "OK", elapsedMs = 12))
+        current = trace.append(
+            file,
+            current,
+            event(
+                "RX",
+                "_result_rhmi_addActionEventHandler",
+                inReplyTo = 9,
+                fields = mapOf("resultKind" to "MISSING", "bodyLength" to "28"),
+            ),
+        )
         current = trace.append(file, current, event("TX", "rhmi_create", requestId = 11))
         current = trace.append(file, current, event("LOCAL", "rhmi_create", requestId = 11, outcome = "TIMEOUT", elapsedMs = 40))
         current = trace.append(file, current, event("LOCAL", "SESSION_END", fields = mapOf("reason" to "MANUAL_RECONNECT")))
         val exported = current.withTrace(file)
         assertEquals("BY_ID", exported.timeline.single { it.operation == "_result_am_create" }.correlation)
+        assertEquals(
+            mapOf("_result_rhmi_addActionEventHandler" to "VOID_ACCEPT_28B"),
+            exported.analysis?.handlerReplyMarkers,
+        )
         assertEquals(listOf("rhmi_create"), exported.analysis?.missingReplies)
         assertEquals(mapOf("rhmi_triggerEvent" to 1), exported.analysis?.unconfirmedWrites)
     }

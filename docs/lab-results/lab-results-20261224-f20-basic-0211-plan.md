@@ -35,9 +35,14 @@ Sim-`READY` allein belegt **keine** HU-Validierung von `actionId` — F20 bleibt
 
 ---
 
-## 3. Feldprofil P0
+## 3. Meilenstein #33 (erledigt)
 
-Nur **`id5-spotify-basic-rhmi`**. Cache nach #27 reicht (kein erneuter Upload nötig).
+**`id5-spotify-music-am`**, 0.2.11: A/B gegen #31 → **READY**. Bericht:
+[run33-ready](lab-results-20261224-f20-basic-0211-run33-ready.md).
+
+## 4. Feldprofil P0 — **#34**
+
+Nur **`id5-spotify-basic-rhmi`**. `actionId=-1` wie #33; Cache reicht.
 
 Auswertung **nur:**
 
@@ -50,7 +55,7 @@ READY                        → sekundär
 
 ---
 
-## 4. Fallback vor weiterem Feld (wenn #33 weiter HU_EXCEPTION)
+## 5. Fallback vor weiterem Feld (wenn #33 weiter HU_EXCEPTION)
 
 1. **Desk:** vollständiges `_result_rhmi_addActionEventHandler`-Etch dekodieren (alle Felder, bodyLength) — unterscheidet (a) Kodierung vs. (c) Policy ohne neuen Lauf, soweit die HU Payload liefert.
 2. **0.2.12 P1:** nur Handler-Reihenfolge tauschen (Action vor HMI), `actionId=-1` bleibt.
@@ -58,7 +63,7 @@ READY                        → sekundär
 
 ---
 
-## 5. Ledger-Hinweise (Methodik)
+## 6. Ledger-Hinweise (Methodik)
 
 ### E16b Upload-Repro
 
@@ -75,15 +80,14 @@ Export beider Läufe: gleiches Profil, Spotify-SAS, gleiche SHA — kein Config-
 
 ---
 
-## 6. Nach READY (nicht jetzt)
+## 7. Nach #34 — P2 (confirmId vor UI)
 
-1. `confirmId` in `rhmi_ackActionEvent` (nach Handler + READY + Tipp).
-2. P2: Tap → `rhmi_onActionEvent` → ACK → **VIEW_OPENED** (ohne Multimedia-Shell).
-3. `basic-vehicle` / Aktion 101: separater Pfad.
+1. Wire: `rhmi_ackActionEvent` + **`confirmId`** (AAIdrive `1`) — **nicht** mit #33/#34 vermischen.
+2. Tipp → Fokus → ACK auf `rhmi_onActionEvent` (z. B. 336) → **VIEW_OPENED**.
 
 ---
 
-## 7. Testbaum (Kurz)
+## 8. Testbaum (Kurz)
 
 ```text
 0.2.11 actionId=-1

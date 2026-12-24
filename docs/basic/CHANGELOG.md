@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.11.1
+
+`versionCode` 62. Export-`analysis.handlerReplyMarkers` (z. B. `VOID_ACCEPT_28B` vs.
+`HU_EXCEPTION_80B` auf Handler-RX). Feldbefund **#33 READY** dokumentiert
+([E21d A/B #31 vs #33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md)).
+
 ## 0.2.11
 
 `versionCode` 61. **Wire-Parität:** `rhmi_addActionEventHandler` inkl. **`actionId=-1`**

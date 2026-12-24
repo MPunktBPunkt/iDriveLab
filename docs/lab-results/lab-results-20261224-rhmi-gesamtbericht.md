@@ -17,7 +17,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 | Frage | Stand 24.12. |
 |-------|----------------|
 | **RHMI-Funktion** (sichtbar, bedienbar) | **SIM belegt** für eigene Minimal-Layouts (E8, E10–E12). ID5-Shell in Basic erst nach `READY`. |
-| **Fahrzeugfreigabe** | **Zwei Ebenen.** SAS + AM = Feld belegt. **Ressourcen:** ID5 unter Spotify-APP-Leaf + Basic-RHMI **installiert** (#27, E16b). **Laufzeit:** `rhmi_addActionEventHandler` **FAIL** (E21); READY unter Basic-ID5 noch nicht. Smartthings-SAS + ID5 = weiter **reject** (E18/#25). |
+| **Fahrzeugfreigabe** | **Drei Ebenen.** Upload E16b (#27). **Handler:** E21d FIELD (#31 vs #33, `actionId=-1`). **READY** #33 (Musik-AM); Basic-Identität #34 offen. View/ACK (E22) offen. |
 | **Simulationsparität** | iDriveSim akzeptiert LAB_MINIMAL; die reale HU hat dieselben Bytes abgelehnt (`known-divergent`). |
 
 **Kernbefund:** Die akzeptierte Menübeschreibung liegt als Bytes vor (ID5: 92 085 / 393 / 162 483 B). Die HU koppelt **Identität + APP-Leaf-Digests + unveränderte Bytes**. AAIdrive Musik hat diese Paarung am F20. Basic mit Smartthings-APP-Leaf hat sie nicht.
@@ -34,7 +34,7 @@ Drei Fragen bleiben getrennt ([RHMI-PLAN-032](../basic/RHMI-PLAN-032.md)):
 
 **Feldlücke (geschlossen 24.12.):** Lauf **#27** (`id5-spotify-basic-rhmi`): MISS×3 → `setResource` OK×3 → `initialize` OK → **E16b FIELD**. E16 bleibt AAIdrive-READY mit **Musik-**Identität; Basic-Upload ≠ AAIdrive-READY.
 
-**E21 Stand (#30–#32, 0.2.10):** Musik-AM-Identität **ändert** Action-Handler-Outcome **nicht** — [E21-Bericht](lab-results-20261224-f20-basic-0210-e21.md). Nächster Schritt: **`actionId=-1`** auf dem Wire (0.2.11), nicht weitere Profil-Matrix.
+**E21:** #33 **READY** — [E21d A/B](lab-results-20261224-f20-basic-0211-run33-ready.md). Nächster Schritt: **#34** Basic-RHMI, dann P2 `confirmId`/VIEW.
 
 ---
 

@@ -61,7 +61,7 @@ export JAVA_HOME=… ANDROID_HOME=…
 # ./gradlew :app-basic:publishBasicDist -PbasicFieldProfiles=true
 ```
 
-Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.11 (61)`**
+Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.11.1 (62)`**
 und APK-Größe ~20 MiB (enthält `assets/secrets/*.p7b` und `assets/rhmi/id5/`).
 Am 7T: **iDriveLab → Host → iDrive Basic holen** — Tab Menü:
 [E21 Handler-Feldplan](DEVELOPER-MENU-RHMI.md#e21-handler-feldplan) (nach E16b #27). Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
