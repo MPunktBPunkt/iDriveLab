@@ -19,6 +19,7 @@ internal fun RhmiMenuProfile.basicAmSpec(readAsset: (String) -> ByteArray): AmAp
             AmAppSpec(basic.appId, basic.name, basic.eventIdent, basic.category, readAsset("am_basic_icon.png"))
         BasicRhmiCatalog.PROFILE_AM_ALTERNATIVE_CATEGORY ->
             AmAppSpec(basic.appId, basic.name, basic.eventIdent, VEHICLE_INFORMATION, basic.iconPng)
+        BasicRhmiCatalog.PROFILE_ID5_SPOTIFY_BASIC,
         BasicRhmiCatalog.PROFILE_ID5_SPOTIFY,
         BasicRhmiCatalog.PROFILE_ID5_SMARTTHINGS_CONTROL,
         ->

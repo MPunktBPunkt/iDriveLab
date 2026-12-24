@@ -3,6 +3,18 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.7
+
+`versionCode` 57. **W0-Feldplan (Digest-Paarung):** neues Primärprofil
+`id5-spotify-basic-rhmi` = **Spotify-SAS** + **`lab.idrive.basic.rhmi`** + dieselben
+ID5-Bytes wie W0 (ohne AAIdrive-Musik-Metadaten). Kontrolle unverändert über
+`multimedia-reference` (Smartthings-SAS + Basic-RHMI) und
+`id5-smartthings-control` (Smartthings-SAS + Musik-Metadaten). Evidenz **E16** von
+Basic-Upload getrennt (**E16b OPEN**). Feldexport: `resourceBytes`, `sasAppAsset`,
+`rhmiMetaAppId`, Timeline-Ereignis `RHMI_RESOURCES` — Auswertung zuerst
+`checkResource` je Typ, dann Byte-Längen / `setResource` / `initialize` (nicht
+Cache-Hit als Upload-Beweis). Ablauf: [DEVELOPER-MENU-RHMI → ID5-Feldplan](DEVELOPER-MENU-RHMI.md#id5-feldplan-027).
+
 ## 0.2.6.8
 
 `versionCode` 56. **Lab = Auto:** SAS-P7B und ID5-Spotify-RHMI **im Repo/APK**

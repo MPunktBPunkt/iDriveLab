@@ -20,6 +20,10 @@ data class BasicFieldRun(
     val category: String,
     val iconSha256: String,
     val resourceSha256: Map<String, String>,
+    /** Byte length per wire type actually registered (upload evidence, not cache). */
+    val resourceBytes: Map<String, Int> = emptyMap(),
+    val sasAppAsset: String? = null,
+    val rhmiMetaAppId: String? = null,
     val focusEventId: Int?,
     val stateId: Int?,
     val labelModelId: Int?,

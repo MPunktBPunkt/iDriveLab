@@ -21,6 +21,7 @@ object BasicRhmiCatalog {
     const val PROFILE_FOCUS_ONLY = "basic-focus-only"
     const val PROFILE_VEHICLE = "basic-vehicle"
     const val PROFILE_REFERENCE = "multimedia-reference"
+    const val PROFILE_ID5_SPOTIFY_BASIC = "id5-spotify-basic-rhmi"
     const val PROFILE_ID5_SPOTIFY = "id5-spotify"
     const val PROFILE_ID5_SMARTTHINGS_CONTROL = "id5-smartthings-control"
     private const val RHMI_DIR = "basic-rhmi"
@@ -34,6 +35,7 @@ object BasicRhmiCatalog {
         PROFILE_FOCUS_ONLY,
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
+        PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_SPOTIFY,
         PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
@@ -42,6 +44,7 @@ object BasicRhmiCatalog {
     val FIELD_RUN_PROFILE_IDS = setOf(
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
+        PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_SPOTIFY,
         PROFILE_ID5_SMARTTHINGS_CONTROL,
     )
@@ -73,7 +76,10 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY, PROFILE_ID5_SMARTTHINGS_CONTROL -> resolvePackage(profile) ?: profile
+            PROFILE_ID5_SPOTIFY_BASIC,
+            PROFILE_ID5_SPOTIFY,
+            PROFILE_ID5_SMARTTHINGS_CONTROL,
+            -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
                 sha256Hex = emptyMap(),
@@ -175,6 +181,16 @@ object BasicRhmiCatalog {
         launch: MenuLaunch,
         text: (Int) -> String,
     ): List<RhmiMenuProfile> = listOf(
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_SPOTIFY_BASIC,
+                text(R.string.menu_id5_spotify_basic_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.BASIC,
+                vehicleFieldRun = true,
+                shellBindings = false,
+            ),
             loadId5MenuBundle(
                 context,
                 launch,

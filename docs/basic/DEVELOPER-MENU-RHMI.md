@@ -27,9 +27,10 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-static` | Debug, statische Labels | Smartthings | ohne Live-`setData` |
 | `basic-focus-only` | wie `basic-minimal` | Smartthings | nur Fokus |
 | `basic-vehicle` | `rhmi/rhmi_basic_vehicle_description.xml` | Smartthings | Live-CDS, Aktion 101 |
-| `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5-Shell, Basic-`rhmi_create`; [Shell](#multimedia-shell-0267) |
+| `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5 + **`lab.idrive.basic.rhmi`** (Kontrolle E18); [Shell](#multimedia-shell-0267) |
+| `id5-spotify-basic-rhmi` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | **Primärversuch 0.2.7:** ID5 + Basic-RHMI, keine AAIdrive-Metadaten; [Feldplan](#id5-feldplan-027) |
 | `id5-spotify` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | ID5 + **Musik-Metadaten** AAIdrive; [F20-Ablauf](#id5-spotify-profile-0268) |
-| `id5-smartthings-control` | dieselben ID5-Bytes | Smartthings | Kontrolllauf (Digest-Mismatch erwartbar) |
+| `id5-smartthings-control` | dieselben ID5-Bytes | Smartthings | W0-Kontrolle mit Musik-Metadaten (Digest-Mismatch erwartbar) |
 | weitere | SFTP `basic-rhmi/` | Smartthings | laut `menu.json` |
 
 Gebündelte Keys/Bytes und W0-Tabelle: [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
@@ -45,6 +46,25 @@ unter **`lab.idrive.basic`** AM-Eintrag und **`lab.idrive.basic.rhmi`** (bzw. be
 Ab **0.2.6.8** kommen die drei Ressourcen **aus der APK** (`assets/rhmi/id5/`); Cache/ZIP
 und `lab-basic-multimedia.py` bleiben für iDriveSim-Isolation. Smartthings-SAS → HU lehnt Upload
 ab (E18); Spotify-SAS → Paarung wie AAIdrive Musik (E17, Feld 23.12.).
+
+### ID5-Feldplan Digest-Paarung (0.2.7) {#id5-feldplan-027}
+
+**Fragestellung:** Kann dieselbe RHMI-Ressource unter **`lab.idrive.basic`** AM, aber mit dem
+APP-Leaf, dessen Digest die Bytes autorisiert, initialisiert werden — **ohne** sofort
+AAIdrive-`rhmi_create`-Metadaten zu übernehmen?
+
+| Reihenfolge | Profil | SAS | `rhmi_create` |
+|-------------|--------|-----|----------------|
+| 1 (Primär) | `id5-spotify-basic-rhmi` | Spotify | `lab.idrive.basic.rhmi` |
+| 2 (Kontrolle) | `multimedia-reference` | Smartthings | `lab.idrive.basic.rhmi` |
+| 3 (optional) | `id5-smartthings-control` | Smartthings | AAIdrive Musik |
+
+**Auswertung (Pflicht, vor `initialize` interpretieren):** pro Typ `rhmi_checkResource`
+(DESCRIPTION, TEXTDB, IMAGEDB) in `steps`; im Export `resourceBytes`, `sasAppAsset`,
+`rhmiMetaAppId`, Timeline `RHMI_RESOURCES`; `setResource`-Outcome und `errors`/`exceptionText`;
+erst danach `rhmi_initialize`. **`checkResource=true` allein** ist Cache, kein Upload-Beweis
+(E20). **`E16b`** (Basic-Upload derselben ID5-Bytes) bleibt **OPEN**, bis `setResource` ohne
+reinen Cache-Hit dokumentiert ist.
 
 ### ID5 Spotify-Profile (0.2.6.8) {#id5-spotify-profile-0268}
 
@@ -379,7 +399,8 @@ bleibt bis zum Löschen der App-Daten erhalten. Der Export ist lokal und unabhä
 Vor Weitergabe HU-Fehlertexte prüfen.
 
 `idrive.basic.field-runs.v1` enthält in `runs` die Versuchsnummer, Zeitstempel (Unix-ms),
-App-Version, Startmodus, Profil, AM-Parameter, Handles, Phasen, Fehler, `endReason`,
+App-Version, Startmodus, Profil, AM-Parameter, `resourceBytes`, `sasAppAsset`,
+`rhmiMetaAppId` (ab **0.2.7**), Handles, Phasen, Fehler, `endReason`,
 Tippzähler, letzte 80 Ereignisnamen, Messungen und die getrennten manuellen
 `observations` und `comment`. Ab **0.2.6.4** zusätzlich:
 

@@ -184,12 +184,26 @@ internal class FieldJournal(
                 category = spec.category,
                 iconSha256 = MessageDigest.getInstance("SHA-256").digest(spec.iconPng).joinToString("") { "%02x".format(it) },
                 resourceSha256 = profile.sha256Hex.mapKeys { it.key.name },
+                resourceBytes = profile.resources.mapKeys { it.key.name }.mapValues { it.value.size },
+                sasAppAsset = profile.sasAppAsset,
+                rhmiMetaAppId = profile.rhmiMeta.appId,
                 focusEventId = profile.openBehavior?.focusEventId,
                 stateId = profile.openBehavior?.stateId,
                 labelModelId = profile.openBehavior?.labelModelId,
             )
         }
         recorder.trace(BasicFieldEvent(started, "LOCAL", "SESSION_START"))
+        if (profile.resources.isNotEmpty()) {
+            val sizes = profile.resources.mapKeys { it.key.name }.mapValues { it.value.size.toString() }
+            recorder.trace(
+                BasicFieldEvent(
+                    started,
+                    "LOCAL",
+                    "RHMI_RESOURCES",
+                    sizes + mapOf("sasAppAsset" to profile.sasAppAsset, "rhmiMetaAppId" to profile.rhmiMeta.appId),
+                ),
+            )
+        }
         return recorder
     }
 

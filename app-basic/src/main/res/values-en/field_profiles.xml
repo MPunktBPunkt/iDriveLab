@@ -4,6 +4,7 @@
     <string name="menu_static_title">Basic · Static display</string>
     <string name="menu_static_label">iDrive Basic · No live data</string>
     <string name="menu_focus_only_title">Basic · Focus only (no setData)</string>
+    <string name="menu_id5_spotify_basic_title">ID5 Spotify · Spotify SAS + lab.idrive.basic.rhmi (primary run)</string>
     <string name="menu_id5_spotify_title">ID5 Spotify · Spotify SAS + music metadata</string>
-    <string name="menu_id5_smartthings_control_title">ID5 Spotify · Smartthings SAS (control run)</string>
+    <string name="menu_id5_smartthings_control_title">ID5 Spotify · Smartthings SAS + music metadata (control)</string>
 </resources>

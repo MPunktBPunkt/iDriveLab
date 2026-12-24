@@ -1,6 +1,6 @@
 # Gebündelte SAS- und RHMI-Assets (privates Repo)
 
-Stand **0.2.6.8** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
+Stand **0.2.7** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
 Lab und Auto nutzen denselben Debug-Build (**iDrive Basic holen** / SFTP).
 
 ## SAS (PKCS#7) in der APK
@@ -41,7 +41,7 @@ Quelle der Bytes: AAIdrive `carapplications/spotify/rhmi/` (ID5 v3). **Kein** Sp
 
 | Asset | Profil |
 |-------|--------|
-| `am_id5_spotify_icon.png` | `id5-spotify`, `id5-smartthings-control` |
+| `am_id5_spotify_icon.png` | `id5-spotify-basic-rhmi`, `id5-spotify`, `id5-smartthings-control` |
 | `am_basic_icon.png` (debug) | `am-custom-icon` |
 
 ## Console-App (`lab.idrive.console`)

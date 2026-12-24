@@ -76,7 +76,10 @@ class BasicRhmiCatalogTest {
     fun phoneCatalogDoesNotFallBackToBuiltInRhmiOrSyncedProfiles() {
         val source = profiles(MenuLaunch.F20) + BasicRhmiCatalog.profileAmOnly().copy(id = "remote")
         val locked = BasicRhmiCatalog.phoneCatalog(source) { null }
-        assertEquals(fieldIds.take(3) + fieldIds.takeLast(2), locked.map { it.id })
+        assertEquals(
+            listOf("am-only", "am-custom-icon", "am-alternative-category", "basic-vehicle", "multimedia-reference"),
+            locked.map { it.id },
+        )
         assertTrue(locked.take(3).all { it.canRegister() })
         assertTrue(locked.takeLast(2).none { it.canRegister() })
         val allowed = BasicRhmiCatalog.phoneCatalog(source) { it.takeIf { p -> p.id == "basic-vehicle" } }
@@ -150,7 +153,10 @@ class BasicRhmiCatalogTest {
     @Test
     fun syncedProfilesCannotReplaceBuiltins(@TempDir tmp: java.nio.file.Path) {
         val manifest = tmp.resolve("menu.json").toFile()
-        assertEquals(fieldIds.toSet(), BasicRhmiCatalog.PROTECTED_BUILTIN_IDS)
+        assertEquals(
+            (fieldIds + listOf("id5-spotify-basic-rhmi", "id5-spotify", "id5-smartthings-control")).toSet(),
+            BasicRhmiCatalog.PROTECTED_BUILTIN_IDS,
+        )
         for (id in fieldIds) {
             manifest.writeText("""{"id":"$id","title":"Remote","mode":"am_only"}""")
             assertTrue(BasicRhmiCatalog.validateProfileDir(tmp.toFile()).isFailure)

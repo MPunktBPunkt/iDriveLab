@@ -61,10 +61,10 @@ export JAVA_HOME=… ANDROID_HOME=…
 # ./gradlew :app-basic:publishBasicDist -PbasicFieldProfiles=true
 ```
 
-Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.6.8 (56)`** (Stand 24.12.2026)
+Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.7 (57)`**
 und APK-Größe ~20 MiB (enthält `assets/secrets/*.p7b` und `assets/rhmi/id5/`).
-Am 7T: **iDriveLab → Host → iDrive Basic holen** — danach Tab Menü: Profile `id5-spotify` /
-`id5-smartthings-control` sichtbar. Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
+Am 7T: **iDriveLab → Host → iDrive Basic holen** — Tab Menü:
+[Feldplan 0.2.7](DEVELOPER-MENU-RHMI.md#id5-feldplan-027). Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
 
 `basicFieldProfiles=false` blendet nur den Hinweis `EXPOSE_FIELD_TEST_PROFILES` aus; Experiment-Profile
-bleiben in 0.2.6.8 standardmäßig aktiv.
+bleiben in 0.2.7 standardmäßig aktiv.

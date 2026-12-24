@@ -161,7 +161,7 @@
     <string name="menu_rhmi_card">Stage 2 — RHMI (experiment)</string>
     <string name="menu_rhmi_aaidrive_hint">The AAIdrive music view does not establish approval for Basic. Test it separately in AAIdrive.</string>
     <string name="menu_vehicle_title">Basic · Vehicle data</string>
-    <string name="menu_reference_title">Multimedia reference (experiment)</string>
+    <string name="menu_reference_title">ID5 · Smartthings SAS + lab.idrive.basic.rhmi (control)</string>
     <string name="menu_exposed_field_profiles">Field catalog (8 test profiles) · myBMW tunnel stays on · Reference profile needs ID5 files</string>
     <string name="menu_simulator_only">iDriveSim only · Vehicle connection disabled for this launch</string>
     <string name="menu_field_title">F20 field test · Parked only · RHMI approval unconfirmed</string>
