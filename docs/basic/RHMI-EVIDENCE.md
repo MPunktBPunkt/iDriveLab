@@ -31,7 +31,7 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E21a | Ursache des Action-Handler-Rejects: fehlendes `actionId` auf dem Wire | **FIELD** | E21c–E21e; A/B #31 vs #33 | — |
 | E21b | AAIdrive-Musik-Identität (AM+RHMI) behebt Action-Handler unter Basic am F20 | **REJECTED** | [#31](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | — |
 | E21c | `actionId=-1` auf dem Wire (AAIdrive-Parität) | **DESK FIXED 0.2.11** | `RhmiActionHandlerWireTest` | erledigt FIELD E21d |
-| E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | — |
+| E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | iDriveSim **M3** (`f20-field`, `RhmiM3ActionHandlerTests`) |
 | E21e | `actionId=-1` genügt auch unter `lab.idrive.basic.rhmi` (ohne Musik-AM) | **FIELD** | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | Repro n>1 |
 | E22 | ACK/`confirmId` und Einzeldruck → erwartete `actionId` | **OPEN** | #34 öffnete die View ohne ACK (`ackSent=false`). Produkt-ACK nur für Shell-IDs 100/272/334/315/298/336, ohne `confirmId`. #35/#37: `CONTROLS_WORK=false` | [#38/#39](E22-ACTION-RESEARCH.md) |
 | E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md), [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md), #35–#37 | — |

@@ -89,3 +89,18 @@ Mit dem aktuellen Spotify-APP-Leaf kann Basic die vorhandene RHMI-Struktur nutze
 deren Datenmodelle beschreiben. Neue `hmiState`-, Component- oder Action-Strukturen zur
 Laufzeit sind damit nicht gezeigt. Eigene DESCRIPTION-Bytes ohne passenden Digest
 scheitern weiter am Upload (E6, E18).
+
+## Desk-Regression (iDriveSim)
+
+Paritätsplan im Simulator-Repo: [`PLAN-BASIC-RHMI-PARITAET-20261225.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/PLAN-BASIC-RHMI-PARITAET-20261225.md) (**M2b** Shell-`setData`, **M3** Action-Handler).
+
+```bash
+# idrivelab — Wire-Helfer
+./gradlew :protocol:test --tests 'lab.idrive.protocol.RhmiImageIdWireTest'
+
+# idrivesim — Stub f20-field (Profil oder Tests)
+cd /home/martin/projects/idrivesim
+dotnet test tests/iDriveSim.Bcl.Tests -c Release --filter 'FullyQualifiedName~RhmiM2b|FullyQualifiedName~RhmiM3'
+```
+
+7T-Smoke mit `IDRIVESIM_PROFILE=f20-field` und `scripts/lab-basic-idrivesim-rhmi-menu.sh` (Default **id5-spotify-basic-rhmi**) bleibt die Integration über die App.
