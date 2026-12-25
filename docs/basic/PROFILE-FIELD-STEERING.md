@@ -1,6 +1,6 @@
 # Menü-Profile · Feldsteuerung (iDrive Basic Debug)
 
-**Stand:** 0.2.15 · E22-Phase · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) ·
+**Stand:** 0.2.16 · E22-Phase · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) ·
 [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md)
 
 ## Aktive Fahrzeug-Forschung (Tab Menü)
@@ -9,7 +9,9 @@
 |-----------|-----------------|-----|-----------|---------------------------|
 | **`id5-spotify-basic-rhmi`** | **E22 Referenz · Spotify-SAS** | Spotify P7B | `lab.idrive.basic` + **`lab.idrive.basic.rhmi`** | **ja** — einziges F20-Gate (#35+) |
 
-**Standardwahl** nach Installation: dieses Profil.
+**Standardwahl** nach Installation: **E22**-Profil (`vehicleFieldRun`).
+
+**Paralleles Lab-Profil (kein Feldlauf-Gate):** **`id5-basic-lab`** — gleiche ID5-Bytes, `vehicleFieldRun=false`; Menü-UI [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md), Desk [0.2.16](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md).
 
 Weitere Einträge am **echten Fahrzeug** (ohne Simulator):
 

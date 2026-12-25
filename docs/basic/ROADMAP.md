@@ -32,7 +32,10 @@ W0 und der CDS-Corpus laufen parallel.
 | DEBUG-Inhalt, IMAGEID-Toolbar, Playlist 458 | DEBUG (25.12.) |
 | Dynamische Listen nach E22 | nach E22 |
 | Live-RHMI-Remote-Debug (SSH/RPC) | 0.2.15; Desk-Kettenlauf härten |
+| **`id5-basic-lab`** (Demo/Monitor, getrennt von E22) | **0.2.16 DESK** — [Profil](ID5-BASIC-LAB-PROFILE.md), [Auswertung](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md); erster Feldtest offen |
 | Eigene RHMI-Layouts, Live-CDS im Layout | später; aktuelles APP-Leaf trägt die ID5-DESCRIPTION |
+
+**Parallelstrang (ab 0.2.16):** E22-Feldläufe (#39 …) nur unter `id5-spotify-basic-rhmi`; neue belegte Capabilities werden im Lab-Profil freigeschaltet, ohne E22-Exports zu vermischen.
 
 **Drei Ebenen (Reihenfolge):**
 

@@ -196,7 +196,9 @@ Lab-Protokoll für Debug/Forensik (ohne App-Version-Bump):
 - `protocol/…/RhmiCalls.kt` — `rhmiSetDataValue`, `rhmiSetDataImageId`
 - Tests + `scripts/rhmi-debug-field-battery.sh`
 
-**Nächster sinnvoller Schritt:** Feld #38/#39 ([E22](../basic/E22-ACTION-RESEARCH.md)). DESCRIPTION-Landkarte: [ID5-DESCRIPTION-MAP](../basic/ID5-DESCRIPTION-MAP.md). Optional 0.2.16: Debug-RPCs `rhmi_set_playlist` / `rhmi_set_image_id`.
+**Nachreichung 0.2.16 (Abend):** Profil **`id5-basic-lab`** + Telefon-UI statt nur Host-RPC — [Desk-Auswertung](lab-results-20261225-f20-id5-basic-lab-profile-0216.md), [CHANGELOG 0.2.16](../basic/CHANGELOG.md). E22 **#39** weiter unter **`id5-spotify-basic-rhmi`**.
+
+**Nächster sinnvoller Schritt:** Feld #39 ACK ([E22](../basic/E22-ACTION-RESEARCH.md)); erster **`id5-basic-lab`**-Feldlauf mit Evidence + HU-Foto. DESCRIPTION: [ID5-DESCRIPTION-MAP](../basic/ID5-DESCRIPTION-MAP.md).
 
 ---
 

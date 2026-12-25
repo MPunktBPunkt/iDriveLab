@@ -12,7 +12,7 @@ Benennung auf Root-Ebene:
 | **LAB-** | Betrieb (ADB, Transport, Lab Agent) |
 | **INFRA-** | Research-Host (SFTP, später Job-Bridge) |
 
-Stand App: **0.4.13** (iDriveLab), **0.2.15** (iDrive Basic Debug-Dist), Dezember 2026.
+Stand App: **0.4.13** (iDriveLab), **0.2.16** (iDrive Basic Debug-Dist), Dezember 2026.
 
 ## Produkt & Feld
 
@@ -59,7 +59,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 
 ## iDrive Basic
 
-`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.15 (66)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` (~20 MiB, SAS+ID5 im APK;
+`:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.2.16 (67)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` (~20 MiB, SAS+ID5 im APK;
 **iDrive Basic holen**). [Changelog](basic/CHANGELOG.md) · [gebündelte Assets](basic/BUNDLED-LAB-ASSETS.md) ·
 [ID5-DESCRIPTION-Landkarte](basic/ID5-DESCRIPTION-MAP.md) ·
 [ID5-Menü-Profile](basic/DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268) ·
@@ -68,6 +68,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 [**#34 READY + View / E21e**](lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) ·
 [**#35 E22 Passiv / 0.2.14 Feld**](lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md) ·
 [**25.12. 0.2.15 Tagesauswertung #35–#37**](lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) ·
+[**25.12. `id5-basic-lab` Profil 0.2.16**](lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md) ·
 [**E21 #30–#32**](lab-results/lab-results-20261224-f20-basic-0210-e21.md) ·
 [**ID5 #25–#29**](lab-results/lab-results-20261224-f20-basic-028-id5.md) ·
 [**23.12. F20-Auswertung**](lab-results/lab-results-20261223-f20-combined-tagesauswertung.md).

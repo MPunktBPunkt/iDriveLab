@@ -1,6 +1,6 @@
 # E22 — Action-Semantik und ACK (nach #34)
 
-**Stand:** 0.2.15 · 25.12.2026 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**.
+**Stand:** 0.2.16 · 25.12.2026 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**.
 Feld: [#35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md),
 [Tagesauswertung #35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
 Desk-Zuordnung der Toolbar: [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md).
@@ -18,7 +18,7 @@ Interaktions- und Datenmodell auf dieser Shell?
 
 | Modus | Profile im Dropdown |
 |--------|---------------------|
-| **Normal / F20 am Telefon** | `am-only`, `basic-minimal`, `basic-vehicle`, **`id5-spotify-basic-rhmi`** (Standard) |
+| **Normal / F20 am Telefon** | `am-only`, `basic-minimal`, `basic-vehicle`, **`id5-spotify-basic-rhmi`** (Standard), **`id5-basic-lab`** |
 | **F20-Feldtest E22** | nur **`id5-spotify-basic-rhmi`** |
 | **F20 Lab / Demo** | **`id5-basic-lab`** (Metadaten/Cover/Monitor — [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md)) |
 | **iDriveSim** | volle Lab-Matrix (AM-Experimente, Referenz Smartthings, ID5-Basic) |

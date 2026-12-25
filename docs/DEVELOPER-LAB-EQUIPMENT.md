@@ -246,7 +246,7 @@ cd /home/martin/projects/idrivelab
 Erwartung: `ConnectionDiag` → `state/AUTHENTICATED`, `cds/subscribed`, ggf. `rhmi/ready`.  
 Berichte: [lab-results/](lab-results/) (`*7t-idrivesim*`).
 
-**Basic 0.2.15 (E22):** `lab-basic-idrivesim-rhmi-menu.sh` default **`id5-spotify-basic-rhmi`**; Sim-Regression weiter mit `BASIC_RHMI_PROFILE=basic-minimal` (volle Matrix nur bei `MenuLaunch.SIMULATOR`). Feldplan: [E22](basic/E22-ACTION-RESEARCH.md).
+**Basic 0.2.16 (E22 + Lab):** `lab-basic-idrivesim-rhmi-menu.sh` default **`id5-spotify-basic-rhmi`**; optional `BASIC_RHMI_PROFILE=id5-basic-lab`. Sim-Regression weiter mit `BASIC_RHMI_PROFILE=basic-minimal` (volle Matrix nur bei `MenuLaunch.SIMULATOR`). Feldplan: [E22](basic/E22-ACTION-RESEARCH.md) · [id5-basic-lab](basic/ID5-BASIC-LAB-PROFILE.md).
 
 ### A′ — RHMI-Debug über SSH (ohne F20)
 

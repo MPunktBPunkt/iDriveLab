@@ -1,4 +1,4 @@
-# iDrive Basic 0.2.15 – Entwicklerhandbuch
+# iDrive Basic 0.2.16 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -324,7 +324,9 @@ JSON-Export. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt aussch
 ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
 **Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 Ab **0.2.6.5** startet der [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)
-direkt im Debug-Tab. Ab **0.2.13** ist am F20-Feldtest nur `id5-spotify-basic-rhmi` das ID5-Gate.
+direkt im Debug-Tab. Ab **0.2.13** ist am F20-Feldtest nur `id5-spotify-basic-rhmi` das ID5-Gate (`vehicleFieldRun`).
+Ab **0.2.16** gibt es zusätzlich **`id5-basic-lab`** (gleiche ID5-Bytes, kein Feldlauf-Gate):
+Metadaten/Cover/Playlist/Monitor im Menü-Tab — [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md).
 `basic-vehicle` bindet „Aktualisieren“ an Aktion 101. Die sichtbare ID5-Shell ist
 `audioHmiState` 24 ([Landkarte](ID5-DESCRIPTION-MAP.md)). `analysis.interaction`
 trennt Aktion, lokalen Versand und HU-Rückmeldung. Ein lokaler Versand ist keine

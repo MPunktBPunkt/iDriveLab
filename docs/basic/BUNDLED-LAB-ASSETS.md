@@ -1,6 +1,6 @@
 # Gebündelte SAS- und RHMI-Assets (privates Repo)
 
-Stand **0.2.15** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
+Stand **0.2.16** — Material liegt **im APK**, nicht nur auf `~/idrive-lab/dist/`.
 DESCRIPTION-Landkarte (States, Modelle, Toolbar-Action-IDs): [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md).
 Lab und Auto nutzen denselben Debug-Build (**iDrive Basic holen** / SFTP).
 
@@ -58,7 +58,7 @@ export JAVA_HOME=…   # JDK 17+ mit Compiler
 ```
 
 → `~/idrive-lab/dist/iDriveBasic-debug.apk` und `iDriveBasic-debug.version.txt`
-(aktuell **0.2.15 (66)**, ~20 MiB mit gebündelten Assets).
+(aktuell **0.2.16 (67)**, ~20 MiB mit gebündelten Assets).
 
 Am Telefon: **iDriveLab → Host → iDrive Basic holen** (SFTP, wie AAIdrive Lab). Optional HTTP:
 [DEVELOPER-LAB-EQUIPMENT.md](../DEVELOPER-LAB-EQUIPMENT.md) Port **8765**.

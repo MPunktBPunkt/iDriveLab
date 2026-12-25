@@ -1,6 +1,6 @@
 # Vision — iDrive Basic & Baukasten
 
-**Ist (0.2.15):** Zweite App **`:app-basic`** mit schmalem UI, geteilter Runtime
+**Ist (0.2.16):** Zweite App **`:app-basic`** mit schmalem UI, geteilter Runtime
 (`:idrive-runtime`) für Tunnel+SAS+CDS, Debug-SFTP und Tab **Menü** (AM + ID5-RHMI).
 Keine Session-Aufzeichnung. Das Baukasten-Zielbild unten beschreibt den nächsten
 Extraktionsschritt (Feature-Module, dünnes Lab). Aktueller RHMI-Stand:

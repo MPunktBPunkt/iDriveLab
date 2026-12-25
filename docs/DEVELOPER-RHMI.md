@@ -1,6 +1,6 @@
 # RHMI & App Manager
 
-Stand: **Lab 0.4.13**, **Basic 0.2.15**. Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht Lab 16.12.](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md). **Basic-ID5 am F20:** Upload #27, READY #33/#34, View #34, Shell-Wire #36/#37 — [Gesamtbericht](lab-results/lab-results-20261224-rhmi-gesamtbericht.md), [Landkarte](basic/ID5-DESCRIPTION-MAP.md), [E22](basic/E22-ACTION-RESEARCH.md). **AAIdrive-Autorisierung:** [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). **Feld/W0–W2:** [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) (Tab **RHMI** ab 0.4.10).
+Stand: **Lab 0.4.13**, **Basic 0.2.16**. Grafik: [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md). [Feldbericht Lab 16.12.](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md). **Basic-ID5 am F20:** Upload #27, READY #33/#34, View #34, Shell-Wire #36/#37 — [Gesamtbericht](lab-results/lab-results-20261224-rhmi-gesamtbericht.md), [Landkarte](basic/ID5-DESCRIPTION-MAP.md), [E22](basic/E22-ACTION-RESEARCH.md). **AAIdrive-Autorisierung:** [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). **Feld/W0–W2:** [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) (Tab **RHMI** ab 0.4.10).
 
 iDriveLab-eigene Lab-XML bleibt am F20 bei `setResource failed.`. Basic öffnet die unveränderte ID5-DESCRIPTION unter Spotify-SAS und `lab.idrive.basic.rhmi`.
 

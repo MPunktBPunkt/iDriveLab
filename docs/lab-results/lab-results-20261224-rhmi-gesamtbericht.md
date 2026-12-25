@@ -1,7 +1,7 @@
 # RHMI-Gesamtbericht — Stand 24.12.2026, Nachtrag 25.12.2026
 
 **Gegenstand:** iDrive Basic HU-Menü / RHMI, AAIdrive-Musikreferenz, B3-Mitschnitt, W0-Digest-Matrix.  
-**Repo-Stand:** `main` nach **0.2.15 (66)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8. Nachreichung **7T/SSH-Debug:** [basic-7t-0214-sim-ssh-debug](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md). **Feld 25.12.:** [0.2.15 Tagesauswertung #35–#37](lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).  
+**Repo-Stand:** `main` nach **0.2.16 (67)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8. Nachreichung **7T/SSH-Debug:** [basic-7t-0214-sim-ssh-debug](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md). **Feld 25.12.:** [0.2.15 Tagesauswertung #35–#37](lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).  
 **Desk-Nachrechnung:** `tools/rhmi-digest-matrix.py` gegen die APK-Assets, 24.12.2026.  
 **Feldstand:** Basic-Senden-Läufe #1–#14 (22.–23.12.), AAIdrive 22.–23.12., B3 Gate B 21.11.2026.  
 **Nachreichung:** [Basic 0.2.8 ID5-Feld #25–#29](lab-results-20261224-f20-basic-028-id5.md) (Senden-Exports in `~/idrive-lab/inbox/basic-menu/`).
@@ -203,15 +203,16 @@ AAIdrive Musik und **Basic #34** (`id5-spotify-basic-rhmi`) erreichen am F20 die
 
 ---
 
-## 8. Softwarestand Basic 0.2.15
+## 8. Softwarestand Basic 0.2.16
 
-`versionName` **0.2.15**, `versionCode` **66**. Dist: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
+`versionName` **0.2.16**, `versionCode` **67**. Dist: `~/idrive-lab/dist/iDriveBasic-debug.apk`.
 
 ### 8.1 Profile (Debug)
 
 | ID | Menü am Telefon (0.2.13+) | Rolle |
 |----|---------------------------|--------|
-| `id5-spotify-basic-rhmi` | **E22 Referenz** (einziges F20-Gate) | #34 frozen; #35–#37 ausgewertet; nächste Läufe #38/#39; **Shell** + Debug-RPC |
+| `id5-spotify-basic-rhmi` | **E22 Referenz** (einziges F20-Gate) | #34 frozen; #38 Toolbar; **#39 ACK**; **Shell** + Debug-RPC |
+| `id5-basic-lab` | F20 Lab Console (kein `vehicleFieldRun`) | [0.2.16 Desk](lab-results-20261225-f20-id5-basic-lab-profile-0216.md); erster Feldtest offen |
 | `basic-minimal`, `basic-vehicle`, `am-only`, … | Vollmatrix nur **`MenuLaunch.SIMULATOR`** / Tunnel-Experiment | Sim-Regression E8, E13 |
 | `id5-spotify-music-am`, `multimedia-reference` | aus Telefon-Dropdown (IDs geschützt) | Sim / Historie |
 
@@ -224,6 +225,7 @@ AAIdrive Musik und **Basic #34** (`id5-spotify-basic-rhmi`) erreichen am F20 die
 - **0.2.13:** Menü-Tab **E22-only** am Fahrzeug; Sim behält volle Builtin-Liste.
 - **0.2.14:** Debug-RPC `rhmi_shell_apply` / `rhmi_set_data_image`; **SSH**-Debugkanal; #35 Feld.
 - **0.2.15:** Shell-Bindings 447/445/456/455; #36/#37 Wire; DEBUG-Inhalt und HU-Fotos.
+- **0.2.16:** Profil **`id5-basic-lab`** — Menü-UI Metadata/Cover/458/Monitor/Evidence ([Profil](../basic/ID5-BASIC-LAB-PROFILE.md)).
 
 Normativ: [DEVELOPER-MENU-RHMI](../basic/DEVELOPER-MENU-RHMI.md), [DEVELOPER-RHMI-DEBUG-CHANNEL](../basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md), [CHANGELOG](../basic/CHANGELOG.md).
 

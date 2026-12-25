@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** 0.2.15 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md)
+**Stand:** 0.2.16 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · Telefon-UI [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md)
 
 ## Architektur
 
@@ -114,7 +114,7 @@ Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md). Toolbar-Semantik und 
 
 ## ID5-Inhalt (Cover + Metadaten)
 
-Profil **`id5-spotify-basic-rhmi`** (0.2.15+): `shellBindings` aktiv — explizite Model-IDs in `multimedia-shell-bindings.json` (447/445/456/455) bzw. Fallback `audioHmiState` in der ID5-DESCRIPTION (`trackTextModel`, `coverImageModel`, …); ab 0.2.14 war leeres `models` + Namensmuster auf `StringModel` der Grund für Feld-`shell_bindings_empty` ([#35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md)).
+Profile **`id5-spotify-basic-rhmi`** und **`id5-basic-lab`** (0.2.15+): `shellBindings` aktiv — explizite Model-IDs in `multimedia-shell-bindings.json` (447/445/**446**/456/455, Playlist **458**) bzw. Fallback `audioHmiState` in der ID5-DESCRIPTION (`trackTextModel`, `coverImageModel`, …); ab 0.2.14 war leeres `models` + Namensmuster auf `StringModel` der Grund für Feld-`shell_bindings_empty` ([#35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md)). **Lab-Profil:** dieselben Ops über Menü-UI (`Id5LabConsole`) statt nur Host-RPC — [0.2.16 Desk](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md).
 
 1. Menü **READY**, Kanal **RPC+TRACE**, HU-Ansicht geöffnet.
 2. `rhmi_diagnose` → `titleModelId`, `artistModelId`, `albumArtBigModelId` in `data`.

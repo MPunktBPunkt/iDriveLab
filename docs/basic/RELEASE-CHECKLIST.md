@@ -63,10 +63,10 @@ export JAVA_HOME=… ANDROID_HOME=…
 # ./gradlew :app-basic:publishBasicDist -PbasicFieldProfiles=true
 ```
 
-Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.15 (66)`**
+Prüfen: `~/idrive-lab/dist/iDriveBasic-debug.version.txt` = **`0.2.16 (67)`**
 und APK-Größe ~20 MiB (enthält `assets/secrets/*.p7b` und `assets/rhmi/id5/`).
 Am 7T: **iDriveLab → Host → iDrive Basic holen** — Tab Menü:
-[E22](E22-ACTION-RESEARCH.md), Profil `id5-spotify-basic-rhmi`. Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
+[E22](E22-ACTION-RESEARCH.md), Profil `id5-spotify-basic-rhmi`; optional [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md). Siehe [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
 
 `basicFieldProfiles=false` blendet nur den Hinweis `EXPOSE_FIELD_TEST_PROFILES` aus; ID5-Experiment-Profile
 bleiben im Debug-Menü sichtbar.

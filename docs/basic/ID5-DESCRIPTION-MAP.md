@@ -8,6 +8,7 @@ Feldkontext: [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-ba
 
 Diese Datei ist die akzeptierte Spotify-ID5-Struktur. Basic beschreibt vorhandene Modelle.
 Eine frei definierte neue Menühierarchie ist mit diesem APP-Leaf derzeit nicht belegt.
+Telefon-Publisher für die Shell (Debug): Profil [`id5-basic-lab`](ID5-BASIC-LAB-PROFILE.md).
 
 ## Sichtbare Shell: `audioHmiState` 24
 

@@ -14,7 +14,7 @@ Normative Übersicht zum Tab **Menü** in iDrive Basic. Ergänzt
 
 Code: `:feature-rhmi` (`AmMenuClient`, `RhmiMenuProfile`), UI `MenuBody.kt`, Session `CarService.registerHuMenu()`.
 
-**Lab (Debug-APK 0.2.15):** E22-Phase — Menü-Tab fokussiert auf **`id5-spotify-basic-rhmi`** (#34 Referenz; #35–#37 ausgewertet; nächste Läufe #38/#39). [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) · [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) · [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md) · [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
+**Lab (Debug-APK 0.2.16):** E22-Phase — Feld-Gate **`id5-spotify-basic-rhmi`** (#34–#38; **#39 ACK**). Parallel **`id5-basic-lab`** (Demo/Monitor ohne `vehicleFieldRun`). [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) · [ID5-BASIC-LAB-PROFILE.md](ID5-BASIC-LAB-PROFILE.md) · [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) · [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md) · [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
 ## Menü-Profile (ab 0.2.3)
 
@@ -31,6 +31,7 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-vehicle` | `rhmi/rhmi_basic_vehicle_description.xml` | Smartthings | Live-CDS, Aktion 101 |
 | `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5 + **`lab.idrive.basic.rhmi`** (Kontrolle E18); [Shell](#multimedia-shell-0267) |
 | `id5-spotify-basic-rhmi` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | E22-Feldprofil: ID5 + **`lab.idrive.basic.rhmi`**; READY/View #34; [E22](E22-ACTION-RESEARCH.md) |
+| `id5-basic-lab` | APK `rhmi/id5/` (gleiche Bytes) | **`sas-app-spotify.p7b`** | F20 RHMI Lab Console; `vehicleFieldRun=false`; UI `Id5LabConsole`; [Profil-Doku](ID5-BASIC-LAB-PROFILE.md) |
 | `id5-spotify-music-am` | wie oben | **`sas-app-spotify.p7b`** | E21-Variante: AM + RHMI **`me.hufman.androidautoidrive.music`** (0.2.9+) |
 | weitere | SFTP `basic-rhmi/` | Smartthings | laut `menu.json` |
 
@@ -142,12 +143,14 @@ dem TX-Event, nicht als Payload.
 
 ### F20-Feldtest
 
-**Ab 0.2.15 (66).** ID5-Bytes in der APK (`rhmi/id5/`); ZIP optional.
+**Ab 0.2.16 (67).** ID5-Bytes in der APK (`rhmi/id5/`); ZIP optional.
 Am F20-Feldtest ist **`id5-spotify-basic-rhmi`** das einzige ID5-Gate (`vehicleFieldRun`).
+Parallel **`id5-basic-lab`** (Demo/Monitor, kein Feldlauf-Gate): [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md).
 Bewegung (`Geschwindigkeit ≠ 0`) sperrt nicht (Beifahrer).
-**Upload / READY / View:** #27, #33, #34. **Shell-Wire 0.2.15:** #36/#37.
-**Offen:** E22 Einzeldruck und ACK — [E22](E22-ACTION-RESEARCH.md),
-[Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
+**Upload / READY / View:** #27, #33, #34. **Shell-Wire 0.2.15:** #36/#37. **Toolbar:** [#38](../lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md).
+**Offen:** E22 **#39 ACK** — [E22](E22-ACTION-RESEARCH.md),
+[Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
+[Lab-Profil Desk](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md).
 
 Ziel bleibt eine sichtbare Basic-Ansicht und eine bestätigte Bedienaktion, keine
 Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)

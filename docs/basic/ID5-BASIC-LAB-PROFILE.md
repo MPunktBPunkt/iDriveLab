@@ -1,6 +1,6 @@
 # Profil `id5-basic-lab` (F20 RHMI Lab Console)
 
-**Stand:** 0.2.16 · Debug-APK
+**Stand:** 0.2.16 · Debug-APK · Desk-Auswertung: [lab-results-20261225-f20-id5-basic-lab-profile-0216.md](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md)
 
 ## Zweck
 

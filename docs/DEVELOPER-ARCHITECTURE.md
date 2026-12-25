@@ -57,7 +57,7 @@ Session-Verzeichnis ist die Quelle der Wahrheit; Rohbytes in `packets.bin` werde
 
 ## Nächste Schichten (offen)
 
-- RHMI Lab-Menü (`lab.idrive.console`) auf F20 zuverlässig öffnen. Basic-ID5 ist FIELD; offen bleibt E22 ACK und eigene Lab-Bytes.
+- RHMI Lab-Menü (`lab.idrive.console`) auf F20 zuverlässig öffnen. Basic-ID5 ist FIELD; E22 ACK offen (#39); **`id5-basic-lab`** (0.2.16) liefert Demo/Monitor auf derselben ID5-Shell — [Profil](basic/ID5-BASIC-LAB-PROFILE.md).
 - Capabilities-Katalog in der UI vertiefen; CDS-Ident-Recherche für volle Probe-Listen.
 - Job-Bridge auf dem Research-Host.
 - Experiment-Runner ([archive/EXPERIMENTS-PLANNED.md](archive/EXPERIMENTS-PLANNED.md)).
