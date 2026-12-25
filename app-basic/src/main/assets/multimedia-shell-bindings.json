@@ -18,7 +18,9 @@
   "models": {
     "title": 447,
     "artist": 445,
+    "album": 446,
     "albumArtBig": 456,
-    "albumArtSmall": 455
+    "albumArtSmall": 455,
+    "playList": 458
   }
 }

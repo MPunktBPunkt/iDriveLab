@@ -547,13 +547,25 @@ class AmMenuClient(
                     op.trackIndex != null -> shell.selectTrackIndex(op.trackIndex)
                     !op.title.isNullOrBlank() && !op.artist.isNullOrBlank() -> {
                         val cover = op.imageJpeg ?: shell.currentTrack().coverJpeg
-                        shell.setMetadata(op.title, op.artist, cover)
+                        shell.setMetadata(op.title, op.artist, cover, op.album)
                     }
                     else -> return RhmiDebugOpResult(false, "shell_apply_needs_track_or_metadata")
                 }
                 return publishShellSnapshot(op.provenance, handle)
             }
             is RhmiDebugOp.ShellPublish -> publishShellSnapshot(op.provenance, handle)
+            is RhmiDebugOp.SetPhonePlaylist -> {
+                val modelId = multimediaShell?.bindings?.playListModelId ?: 458
+                val handle = installation?.handle
+                    ?: return RhmiDebugOpResult(false, "handle_unavailable")
+                if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
+                if (op.rowLabels.isEmpty()) return RhmiDebugOpResult(false, "playlist_empty")
+                val frame = session.phoneMenuFrame(op.handle, modelId, op.rowLabels, encoding)
+                return sendDebugRuntime(
+                    frame.copy(fields = frame.fields + ("source" to op.provenance)),
+                    op.provenance,
+                )
+            }
             is RhmiDebugOp.ReregisterHandlers -> {
                 if (handle == null || handle != op.handle) {
                     return RhmiDebugOpResult(false, "handle_unavailable")

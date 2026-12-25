@@ -9,8 +9,10 @@ import org.json.JSONObject
 data class RhmiShellBindings(
     val titleModelId: Int?,
     val artistModelId: Int?,
+    val albumModelId: Int?,
     val albumArtBigModelId: Int?,
     val albumArtSmallModelId: Int?,
+    val playListModelId: Int?,
     val prevActionId: Int,
     val nextActionId: Int,
     val playPauseActionId: Int,
@@ -38,8 +40,10 @@ data class RhmiShellBindings(
             return RhmiShellBindings(
                 titleModelId = resolveModel(xml, explicit, patterns, "title"),
                 artistModelId = resolveModel(xml, explicit, patterns, "artist"),
+                albumModelId = resolveModel(xml, explicit, patterns, "album"),
                 albumArtBigModelId = resolveModel(xml, explicit, patterns, "albumArtBig"),
                 albumArtSmallModelId = resolveModel(xml, explicit, patterns, "albumArtSmall"),
+                playListModelId = explicit?.optInt("playList", 0)?.takeIf { it > 0 },
                 prevActionId = actions.getInt("prev"),
                 nextActionId = actions.getInt("next"),
                 playPauseActionId = actions.getInt("playPause"),

@@ -68,6 +68,15 @@ data class MenuTab(
     val speedKmh: Float?,
     val onClearLog: () -> Unit,
     val onRefreshProfiles: () -> Unit = {},
+    val onLabExecute: suspend (lab.idrive.feature.rhmi.RhmiDebugOp) -> lab.idrive.feature.rhmi.RhmiDebugOpResult = {
+        lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "unconfigured")
+    },
+    val onLabExportEvidence: (
+        String,
+        Map<String, String>,
+        List<String>,
+        lab.idrive.feature.rhmi.RhmiDebugOpResult?,
+    ) -> Unit = { _, _, _, _ -> },
 )
 
 private const val PRESS_FLASH_MS = 900L
@@ -98,6 +107,14 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
         MenuHero(state, accent)
         if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
             E22ResearchCard(launch)
+        }
+        if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB) {
+            Id5LabConsole(
+                profile = selected,
+                menu = state,
+                onExecute = tab.onLabExecute,
+                onExportEvidence = tab.onLabExportEvidence,
+            )
         }
         MenuProfileCard(
             state,

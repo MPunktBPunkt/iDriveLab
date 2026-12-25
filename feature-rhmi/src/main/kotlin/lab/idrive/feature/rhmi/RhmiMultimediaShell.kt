@@ -20,6 +20,7 @@ class RhmiMultimediaShell(
     private val index = MutableStateFlow(0)
     private val playing = MutableStateFlow(true)
     private var metadataOverride: RhmiMultimediaTrack? = null
+    private var albumOverride: String? = null
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -76,8 +77,9 @@ class RhmiMultimediaShell(
         publish()
     }
 
-    fun setMetadata(title: String, artist: String, coverJpeg: ByteArray) {
+    fun setMetadata(title: String, artist: String, coverJpeg: ByteArray, album: String? = null) {
         metadataOverride = RhmiMultimediaTrack(title.trim(), artist.trim(), coverJpeg)
+        albumOverride = album?.trim()?.takeIf { it.isNotEmpty() }
         publish()
     }
 
@@ -99,6 +101,9 @@ class RhmiMultimediaShell(
         val strings = buildMap {
             bindings.titleModelId?.let { put(it, track.title) }
             bindings.artistModelId?.let { put(it, track.artist) }
+            bindings.albumModelId?.let { id ->
+                albumOverride?.let { put(id, it) }
+            }
             if (!playing.value) bindings.titleModelId?.let { put(it, "${track.title} (pause)") }
         }
         val images = buildMap {

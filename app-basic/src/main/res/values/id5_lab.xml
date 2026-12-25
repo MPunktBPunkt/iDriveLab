@@ -1,0 +1,25 @@
+<resources>
+    <string name="menu_id5_basic_lab_title">ID5 RHMI Lab · Demo + Monitor (nicht E22)</string>
+    <string name="id5_lab_title">F20 RHMI Lab</string>
+    <string name="id5_lab_hint">Gleiche ID5-Shell wie E22. Nur belegte Modelle 447/445/446/456/455/458. Kein E22-ACK-Lauf.</string>
+    <string name="id5_lab_track">Track</string>
+    <string name="id5_lab_artist">Artist</string>
+    <string name="id5_lab_album">Album</string>
+    <string name="id5_lab_select_cover">Cover auswählen</string>
+    <string name="id5_lab_cover_selected">Bild gewählt</string>
+    <string name="id5_lab_cover_missing">Zuerst Cover wählen</string>
+    <string name="id5_lab_publish">Auf HU publizieren</string>
+    <string name="id5_lab_publish_ok">Publish OK</string>
+    <string name="id5_lab_publish_fail">Publish fehlgeschlagen</string>
+    <string name="id5_lab_last_publish">Zuletzt: %1$s</string>
+    <string name="id5_lab_playlist_heading">Playlist (Modell 458)</string>
+    <string name="id5_lab_playlist_add">+ Zeile</string>
+    <string name="id5_lab_playlist_publish">Playlist senden</string>
+    <string name="id5_lab_playlist_ok">Playlist OK</string>
+    <string name="id5_lab_playlist_fail">Playlist fehlgeschlagen</string>
+    <string name="id5_lab_monitor_heading">Action Monitor</string>
+    <string name="id5_lab_monitor_empty">Noch keine Actions (Menü READY, dann HU bedienen).</string>
+    <string name="id5_lab_clear">Leeren</string>
+    <string name="id5_lab_export_evidence">Evidence JSON speichern</string>
+    <string name="id5_lab_evidence_saved">Evidence unter files/id5-lab-evidence/</string>
+</resources>

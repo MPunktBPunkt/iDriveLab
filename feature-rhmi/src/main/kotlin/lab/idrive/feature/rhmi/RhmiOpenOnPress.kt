@@ -2,6 +2,7 @@ package lab.idrive.feature.rhmi
 
 import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.RhmiCalls
+import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.runtime.EtchSession
 
 internal data class RhmiNamedFrame(
@@ -18,6 +19,37 @@ internal fun EtchSession.dataFrame(handle: Int, modelId: Int, text: String, enco
         RhmiCalls.rhmiSetDataString(requestId, handle, modelId, text, encoding),
         requestId,
         mapOf("handle" to "$handle", "modelId" to "$modelId"),
+    )
+}
+
+internal fun EtchSession.tableFrame(
+    handle: Int,
+    modelId: Int,
+    tablePayload: ByteArray,
+    encoding: LinkEncoding,
+): RhmiNamedFrame {
+    val requestId = nextId()
+    return RhmiNamedFrame(
+        "rhmi_setData",
+        RhmiCalls.rhmiSetDataValue(requestId, handle, modelId, tablePayload, encoding),
+        requestId,
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "bytes" to tablePayload.size.toString()),
+    )
+}
+
+internal fun EtchSession.phoneMenuFrame(
+    handle: Int,
+    modelId: Int,
+    labels: List<String>,
+    encoding: LinkEncoding,
+): RhmiNamedFrame {
+    val requestId = nextId()
+    val rows = labels.map { RhmiDataTable.IconMenuRow(it) }
+    return RhmiNamedFrame(
+        "rhmi_setData",
+        RhmiDataTable.rhmiSetDataPhoneMenu(requestId, handle, modelId, rows, encoding),
+        requestId,
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "rows" to labels.size.toString()),
     )
 }
 

@@ -26,6 +26,8 @@ object BasicRhmiCatalog {
     const val PROFILE_ID5_SPOTIFY_MUSIC_AM = "id5-spotify-music-am"
     /** E22+ F20 reference profile (#34 frozen; #35+ trace/ACK). */
     const val E22_FIELD_PROFILE_ID = PROFILE_ID5_SPOTIFY_BASIC
+    /** ID5 shell lab console — same RHMI bytes as E22, separate field/E22 runs. */
+    const val PROFILE_ID5_BASIC_LAB = "id5-basic-lab"
     /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
     private const val PROFILE_ID5_SPOTIFY_LEGACY = "id5-spotify"
     private const val PROFILE_ID5_SMARTTHINGS_LEGACY = "id5-smartthings-control"
@@ -41,6 +43,7 @@ object BasicRhmiCatalog {
         PROFILE_VEHICLE,
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
+        PROFILE_ID5_BASIC_LAB,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SPOTIFY_LEGACY,
         PROFILE_ID5_SMARTTHINGS_LEGACY,
@@ -55,6 +58,7 @@ object BasicRhmiCatalog {
         PROFILE_MINIMAL,
         PROFILE_VEHICLE,
         E22_FIELD_PROFILE_ID,
+        PROFILE_ID5_BASIC_LAB,
     )
 
     const val MAX_RESOURCE_BYTES = 512 * 1024
@@ -67,7 +71,7 @@ object BasicRhmiCatalog {
         if (!BuildConfig.DEBUG) return all
         return when (launch) {
             MenuLaunch.SIMULATOR -> all
-            MenuLaunch.F20 -> all.filter { it.id == E22_FIELD_PROFILE_ID }
+            MenuLaunch.F20 -> all.filter { it.id == E22_FIELD_PROFILE_ID || it.id == PROFILE_ID5_BASIC_LAB }
             else -> all.filter { profile ->
                 profile.id in MENU_TAB_PRIMARY_IDS || profile.source == RhmiMenuProfileSource.SFTP
             }
@@ -100,7 +104,7 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY_BASIC -> resolvePackage(profile) ?: profile
+            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB -> resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
                 sha256Hex = emptyMap(),
@@ -203,6 +207,16 @@ object BasicRhmiCatalog {
                 sasAppAsset = "secrets/sas-app-spotify.p7b",
                 rhmiMeta = RhmiMeta.BASIC,
                 vehicleFieldRun = true,
+                shellBindings = true,
+            )?.let { add(it) }
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_BASIC_LAB,
+                text(R.string.menu_id5_basic_lab_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.BASIC,
+                vehicleFieldRun = false,
                 shellBindings = true,
             )?.let { add(it) }
         }

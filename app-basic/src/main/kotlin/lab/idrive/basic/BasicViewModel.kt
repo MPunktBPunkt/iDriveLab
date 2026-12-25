@@ -20,6 +20,8 @@ import kotlinx.coroutines.withContext
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.RhmiDebugOp
+import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.runtime.ConnectionState
 
@@ -247,6 +249,32 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun clearMenuLog() {
         service?.clearMenuLog()
+    }
+
+    suspend fun executeLabDebug(op: RhmiDebugOp): RhmiDebugOpResult =
+        withContext(Dispatchers.IO) {
+            service?.executeMenuDebug(op) ?: RhmiDebugOpResult(false, "service_unbound")
+        }
+
+    fun exportId5LabEvidence(
+        context: Context,
+        runId: String,
+        metadata: Map<String, String>,
+        playlist: List<String>,
+        publish: RhmiDebugOpResult?,
+    ) {
+        val app = context.applicationContext
+        val profile = BasicRhmiCatalog.resolve(app, menuProfileId.value) ?: return
+        if (profile.id != BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB) return
+        Id5LabEvidence.writeExport(
+            context = app,
+            runId = runId,
+            profile = profile,
+            menu = menu.value,
+            publish = publish,
+            playlistLabels = playlist,
+            metadata = metadata,
+        )
     }
 
     private fun observe(service: CarService?) {

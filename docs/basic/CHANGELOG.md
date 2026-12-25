@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.16
+
+`versionCode` 67. **Profil `id5-basic-lab`:** ID5-Shell wie E22 (`id5-spotify-basic-rhmi`), aber **kein**
+`vehicleFieldRun` — Demo/Forschung getrennt von E22-Feldläufen. Menü-Tab (Debug, F20): Metadata +
+Cover (`ShellApply` → 447/445/446/456/455), Playlist (`SetPhonePlaylist` / Modell **458**),
+Action-Monitor (Toolbar/ACK-Filter), Evidence-JSON unter `files/id5-lab-evidence/`. Bindings:
+`album` **446**, `playList` **458**. Doku: [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md).
+
 ## 0.2.15
 
 `versionCode` 66. **Fix:** ID5 **E22-Shell**-Bindings — `multimedia-shell-bindings.json` mit

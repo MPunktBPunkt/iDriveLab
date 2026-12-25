@@ -284,6 +284,9 @@ class CarService : Service() {
                 onTrace = { event ->
                     recorder?.trace(event)
                     app.rhmiDebug.onFieldEvent(event)
+                    if (BuildConfig.DEBUG && profile.id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB) {
+                        Id5LabMonitor.ingest(event)
+                    }
                 },
                 debugPort = debugPort,
                 rawEtchEnabled = { app.rhmiDebug.rawEtchEnabled() },
@@ -314,6 +317,11 @@ class CarService : Service() {
 
     fun clearMenuLog() {
         menuDisplay.update { it.clearedLog() }
+    }
+
+    suspend fun executeMenuDebug(op: lab.idrive.feature.rhmi.RhmiDebugOp): lab.idrive.feature.rhmi.RhmiDebugOpResult {
+        val port = menuDebugPort ?: return lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "menu_inactive")
+        return port.execute(op)
     }
 
     fun retry() {

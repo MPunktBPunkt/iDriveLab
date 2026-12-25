@@ -45,6 +45,10 @@ class MainActivity : ComponentActivity() {
                     speedKmh = dashboard.telemetry.speedKmh,
                     onClearLog = model::clearMenuLog,
                     onRefreshProfiles = { model.refreshMenuProfiles(this@MainActivity) },
+                    onLabExecute = model::executeLabDebug,
+                    onLabExportEvidence = { runId, meta, playlist, publish ->
+                        model.exportId5LabEvidence(this@MainActivity, runId, meta, playlist, publish)
+                    },
                 ),
                 expertMode = expertMode,
                 expertRead = expertRead,

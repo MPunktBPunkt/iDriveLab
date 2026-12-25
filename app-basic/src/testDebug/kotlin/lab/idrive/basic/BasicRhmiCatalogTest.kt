@@ -162,6 +162,7 @@ class BasicRhmiCatalogTest {
         assertEquals(
             (simRhmiIds + listOf(
                 "id5-spotify-basic-rhmi",
+                "id5-basic-lab",
                 "id5-spotify-music-am",
                 "id5-spotify",
                 "id5-smartthings-control",

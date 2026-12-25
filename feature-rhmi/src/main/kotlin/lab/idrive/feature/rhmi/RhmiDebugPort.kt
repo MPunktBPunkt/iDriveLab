@@ -70,12 +70,20 @@ sealed class RhmiDebugOp {
         val trackIndex: Int? = null,
         val title: String? = null,
         val artist: String? = null,
+        val album: String? = null,
         val imageJpeg: ByteArray? = null,
-        override val provenance: String = "DEBUG_RPC",
+        override val provenance: String = "ID5_LAB",
     ) : RhmiDebugOp()
 
     /** Send current [RhmiMultimediaShell] snapshot once (does not require HU menu tap). */
-    data class ShellPublish(override val provenance: String = "DEBUG_RPC") : RhmiDebugOp()
+    data class ShellPublish(override val provenance: String = "ID5_LAB") : RhmiDebugOp()
+
+    /** Phone-menu rows on ID5 playlist model (458 by default). */
+    data class SetPhonePlaylist(
+        val handle: Int,
+        val rowLabels: List<String>,
+        override val provenance: String = "ID5_LAB",
+    ) : RhmiDebugOp()
 
     data class ReregisterHandlers(
         val handle: Int,

@@ -9,8 +9,10 @@ class RhmiMultimediaShellTest {
     private val bindings = RhmiShellBindings(
       titleModelId = 10,
       artistModelId = 11,
+      albumModelId = 14,
       albumArtBigModelId = 12,
       albumArtSmallModelId = 13,
+      playListModelId = 458,
       prevActionId = 272,
       nextActionId = 334,
       playPauseActionId = 315,
