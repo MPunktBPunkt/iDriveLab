@@ -103,4 +103,4 @@ cd /home/martin/projects/idrivesim
 dotnet test tests/iDriveSim.Bcl.Tests -c Release --filter 'FullyQualifiedName~RhmiM2b|FullyQualifiedName~RhmiM3'
 ```
 
-7T-Smoke mit `IDRIVESIM_PROFILE=f20-field` und `scripts/lab-basic-idrivesim-rhmi-menu.sh` (Default **id5-spotify-basic-rhmi**) bleibt die Integration über die App.
+7T-Smoke: `./scripts/lab-basic-parity-m5.sh` (Verify + RHMI-Menu Default + `basic-minimal`). Golden-Traces: `idrivesim/fixtures/golden/basic-id5-run34-etch.jsonl`.

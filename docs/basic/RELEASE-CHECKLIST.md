@@ -21,6 +21,8 @@ Voraussetzungen: `idrivesim-web` mit `IDRIVESIM_TCP_ETCH_TUNNEL=1`, `adb reverse
 dist-APK aus demselben Commit.
 
 ```bash
+./scripts/lab-basic-parity-m5.sh    # Desk-Tests + Verify + RHMI (mit adb: volles M5)
+# oder einzeln:
 ./scripts/lab-basic-idrivesim-verify.sh
 ```
 
