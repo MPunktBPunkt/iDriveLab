@@ -10,6 +10,8 @@ Zeilen; vollständige Git-Historie auf `main`.
 und `raDataModel`/`raImageModel` für Namensmuster. Behebt Debug-RPC `shell_bindings_empty` und leere
 `rhmi_set_data`/`rhmi_set_image` auf dem Feld (#35). Tests: `RhmiId5ShellBindingsTest`.
 Feldauswertung: [Run #35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md).
+Tagesbericht #35–#37 + Debug: [25.12. Gesamtauswertung](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
+Protocol/Lab: `RhmiDataTable`, `RhmiResourceWire`, `rhmi-debug-field-battery.sh` (Host-Playlist/Toolbar-Frames).
 
 ## 0.2.14
 

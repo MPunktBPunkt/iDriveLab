@@ -1,7 +1,7 @@
 # RHMI-Gesamtbericht — Stand 24.12.2026
 
 **Gegenstand:** iDrive Basic HU-Menü / RHMI, AAIdrive-Musikreferenz, B3-Mitschnitt, W0-Digest-Matrix.  
-**Repo-Stand:** `main` nach **0.2.14 (65)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8. Nachreichung **7T/SSH-Debug:** [basic-7t-0214-sim-ssh-debug](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md).  
+**Repo-Stand:** `main` nach **0.2.15 (66)**; SAS-/ID5-Assets gebündelt seit 0.2.6.8. Nachreichung **7T/SSH-Debug:** [basic-7t-0214-sim-ssh-debug](lab-results-20261224-basic-7t-0214-sim-ssh-debug.md). **Feld 25.12.:** [0.2.15 Tagesauswertung #35–#37](lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).  
 **Desk-Nachrechnung:** `tools/rhmi-digest-matrix.py` gegen die APK-Assets, 24.12.2026.  
 **Feldstand:** Basic-Senden-Läufe #1–#14 (22.–23.12.), AAIdrive 22.–23.12., B3 Gate B 21.11.2026.  
 **Nachreichung:** [Basic 0.2.8 ID5-Feld #25–#29](lab-results-20261224-f20-basic-028-id5.md) (Senden-Exports in `~/idrive-lab/inbox/basic-menu/`).

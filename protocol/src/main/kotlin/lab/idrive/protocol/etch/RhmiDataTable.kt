@@ -1,0 +1,193 @@
+package lab.idrive.protocol.etch
+
+/**
+ * `RHMIDataTable` payloads for ID5 model **458** (`PlayList`).
+ *
+ * Two shapes appear on the wire:
+ * - **Phone menu** (Spotify-Quellenliste): 3 cells/row — bool, opaque bytes or JPEG, label.
+ * - **Audio-HMI state 24** (links, Prev/Titel/Next): **10** cells/row per AAIdrive `PlaylistItem`.
+ *
+ * Custom row icons: `RHMIResourceData` (JPEG) or `RHMIResourceIdentifier` (IMAGEID) in the icon column;
+ * primary label for audio-HMI is column index **2** (third cell).
+ */
+object RhmiDataTable {
+    private val tableType: UInt = EtchSdbm.bmwRemoting("RHMIDataTable")
+    private val fieldData: UInt = EtchSdbm.hash("data")
+    private val fieldNumRows: UInt = EtchSdbm.hash("numRows")
+
+    /** ID5 Spotify-shell skip icons (`MusicImageIDsSpotify`). */
+    object Id5SpotifyImageId {
+        const val SONG = 153
+        const val SKIP_BACK = 160
+        const val SKIP_NEXT = 161
+    }
+
+    data class IconMenuRow(
+        val label: String,
+        /** When null, uses the opaque 3-byte placeholder from iDriveSim phone-menu tests. */
+        val iconJpeg: ByteArray? = null,
+        val iconImageId: Int? = null,
+    )
+
+    data class AudioPlaylistOptions(
+        val centerTitle: String,
+        val skipBackLabel: String = "Zurück",
+        val skipNextLabel: String = "Weiter",
+        val centerIconJpeg: ByteArray? = null,
+        val centerIconImageId: Int = Id5SpotifyImageId.SONG,
+        val skipBackEnabled: Boolean = true,
+        val skipNextEnabled: Boolean = true,
+        val centerAnimated: Boolean = false,
+    )
+
+    /** Phone-source menu (`Zurück` + Zeilen) — 3 columns per row. */
+    fun encodePhoneMenuRows(rows: List<IconMenuRow>): ByteArray =
+        encodeTable(rows.map { encodePhoneMenuRow(it) })
+
+    fun encodePhoneMenuTextRows(labels: List<String>): ByteArray =
+        encodePhoneMenuRows(labels.map { IconMenuRow(it) })
+
+    /** Audio-HMI playlist: exactly three rows (skip back / now playing / skip next). */
+    fun encodeAudioHmiPlaylist(options: AudioPlaylistOptions): ByteArray {
+        val centerIcon = when {
+            options.centerIconJpeg != null -> RhmiResourceWire.encodeImageData(options.centerIconJpeg)
+            options.centerIconImageId != 0 -> RhmiResourceWire.encodeImageId(options.centerIconImageId)
+            else -> phoneMenuPlaceholderIcon()
+        }
+        val rows = listOf(
+            encodePlaylistItemRow(
+                isAnimated = false,
+                isEnabled = options.skipBackEnabled,
+                leftImage = RhmiResourceWire.encodeImageId(Id5SpotifyImageId.SKIP_BACK),
+                firstText = options.skipBackLabel,
+            ),
+            encodePlaylistItemRow(
+                isAnimated = options.centerAnimated,
+                isEnabled = true,
+                leftImage = centerIcon,
+                firstText = options.centerTitle,
+            ),
+            encodePlaylistItemRow(
+                isAnimated = false,
+                isEnabled = options.skipNextEnabled,
+                leftImage = RhmiResourceWire.encodeImageId(Id5SpotifyImageId.SKIP_NEXT),
+                firstText = options.skipNextLabel,
+            ),
+        )
+        return encodeTable(rows)
+    }
+
+    /** @deprecated Use [encodePhoneMenuTextRows] — same wire shape. */
+    fun encodeTextRows(labels: List<String>): ByteArray = encodePhoneMenuTextRows(labels)
+
+    fun rhmiSetDataPlaylist(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        labels: List<String>,
+        encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
+    ): ByteArray = rhmiSetDataAudioPlaylist(
+        messageId,
+        rhmiHandle,
+        modelId,
+        AudioPlaylistOptions(centerTitle = labels.getOrElse(1) { labels.firstOrNull().orEmpty() }),
+        encoding,
+    )
+
+    fun rhmiSetDataPhoneMenu(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        rows: List<IconMenuRow>,
+        encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
+    ): ByteArray = RhmiCalls.rhmiSetDataValue(
+        messageId,
+        rhmiHandle,
+        modelId,
+        encodePhoneMenuRows(rows),
+        encoding,
+    )
+
+    fun rhmiSetDataAudioPlaylist(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        options: AudioPlaylistOptions,
+        encoding: LinkEncoding = LinkEncoding.TCP_ETCH,
+    ): ByteArray = RhmiCalls.rhmiSetDataValue(
+        messageId,
+        rhmiHandle,
+        modelId,
+        encodeAudioHmiPlaylist(options),
+        encoding,
+    )
+
+    /** AAIdrive `PlaylistItem` — width 10. */
+    fun encodePlaylistItemRow(
+        isAnimated: Boolean,
+        isEnabled: Boolean,
+        leftImage: ByteArray,
+        firstText: String,
+        secondText: String = "",
+    ): ByteArray =
+        encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                EtchNested.encodeBool(isAnimated),
+                leftImage,
+                EtchStrings.encode(firstText),
+                EtchStrings.encode(""),
+                EtchNested.encodeBool(false),
+                EtchStrings.encode(""),
+                EtchNested.encodeBool(false),
+                EtchStrings.encode(secondText),
+                EtchNested.encodeBool(secondText.isNotBlank()),
+                EtchNested.encodeBool(isEnabled),
+            ),
+        )
+
+    private fun encodePhoneMenuRow(row: IconMenuRow): ByteArray {
+        val iconCell = when {
+            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
+            else -> phoneMenuPlaceholderIcon()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                EtchNested.encodeBool(false),
+                iconCell,
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
+
+    private fun phoneMenuPlaceholderIcon(): ByteArray =
+        byteArrayOf(EtchConstants.TC_BYTES) + EtchInts.encode(3) + byteArrayOf(1, 2, 3)
+
+    private fun encodeTable(rowCells: List<ByteArray>): ByteArray {
+        val dataArray = encodeRowArray(rowCells)
+        return EtchNested.encodeCustom(
+            tableType,
+            listOf(
+                fieldData to dataArray,
+                fieldNumRows to EtchInts.encode(rowCells.size.toLong()),
+            ),
+        )
+    }
+
+    private fun encodeRowArray(rows: List<ByteArray>): ByteArray = encodeArray(2, rows)
+
+    private fun encodeArray(dimensions: Int, cells: List<ByteArray>): ByteArray {
+        val body = ArrayList<Byte>()
+        body += EtchConstants.TC_ARRAY
+        body += EtchConstants.TC_ANY
+        body.addAll(EtchInts.encode(dimensions.toLong()).asList())
+        body.addAll(EtchInts.encode(cells.size.toLong()).asList())
+        for (cell in cells) {
+            body.addAll(cell.asList())
+        }
+        body += EtchConstants.TC_NONE
+        return body.toByteArray()
+    }
+}

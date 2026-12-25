@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** 0.2.14 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
+**Stand:** 0.2.15 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md)
 
 ## Architektur
 
@@ -86,7 +86,9 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 1. **Einstellungen** → Bereich **RHMI Debug**
 2. Modus **Trace** oder **RPC** wählen, Transport **SSH** (7T-Desk ohne VPN) oder **VPN** (Feldtelefon im Heimnetz)
 3. **Debug-Kanal öffnen** — bei **SSH** gespeichertes Lab-Passwort in den SSH-Einstellungen nötig (Host **192.168.178.187**); das Telefon setzt **Reverse-Forward** auf dem Research-Host (`127.0.0.1:18765`)
-4. Auf Debian: `RHMI_DEBUG_PORT=18765 scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagnose` (SSH) oder `scripts/rhmi-debug-client.sh <phone-ip> <token>` (VPN/LAN)
+4. Auf Debian: `RHMI_DEBUG_PORT=18765 scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagnose` (SSH) oder `scripts/rhmi-debug-cmd.sh <phone-ip> <token> …` (VPN/LAN)
+
+**Feld-Batterie (Toolbar IMAGEID + Playlist 458 + Shell):** `scripts/rhmi-debug-field-battery.sh <phone-ip> <token>` — erfordert Modus **RAW_ETCH**, Frames aus `:protocol:test` (`RhmiImageIdWireTest`).
 
 **Port-Konflikt 7T:** **`lab.mobile.agent`** nutzt ebenfalls **`127.0.0.1:18765`** (HTTP). Vor dem Debug-Kanal `adb shell am force-stop lab.mobile.agent` oder Agent deinstallieren/beenden — sonst startet Basic den Kanal nicht.
 

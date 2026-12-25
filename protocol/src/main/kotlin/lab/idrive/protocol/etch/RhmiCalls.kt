@@ -46,7 +46,9 @@ object RhmiCalls {
     private val rhmiResourceType: UInt = EtchSdbm.bmwRemoting("RHMIResourceType")
     private val resourceDescription: UInt = EtchSdbm.hash("DESCRIPTION")
     private val resourceImageData: UInt = EtchSdbm.hash("IMAGEDATA")
+    private val resourceImageId: UInt = EtchSdbm.hash("IMAGEID")
     private val rhmiResourceData: UInt = EtchSdbm.bmwRemoting("RHMIResourceData")
+    private val rhmiResourceIdentifier: UInt = EtchSdbm.bmwRemoting("RHMIResourceIdentifier")
 
     fun rhmiCreate(
         messageId: Long,
@@ -213,6 +215,54 @@ object RhmiCalls {
                     EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
                     EtchFields.modelId to EtchInts.encode(modelId.toLong()),
                     EtchFields.value to resource,
+                ),
+            ),
+            encoding,
+        )
+    }
+
+    fun rhmiSetDataValue(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        value: ByteArray,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_setData"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.modelId to EtchInts.encode(modelId.toLong()),
+                EtchFields.value to value,
+            ),
+        ),
+        encoding,
+    )
+
+    /** Restore [imageIdModel] toolbar icons from bundled IMAGEDB (not JPEG). */
+    fun rhmiSetDataImageId(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        imageId: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray {
+        val identifier = EtchNested.encodeCustom(
+            rhmiResourceIdentifier,
+            listOf(
+                field("id") to EtchInts.encode(imageId.toLong()),
+                field("type") to EtchNested.encodeEnum(rhmiResourceType, resourceImageId),
+            ),
+        )
+        return etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("rhmi_setData"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                    EtchFields.modelId to EtchInts.encode(modelId.toLong()),
+                    EtchFields.value to identifier,
                 ),
             ),
             encoding,

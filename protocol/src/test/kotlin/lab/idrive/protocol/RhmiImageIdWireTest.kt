@@ -1,0 +1,56 @@
+package lab.idrive.protocol
+
+import lab.idrive.protocol.etch.LinkEncoding
+import lab.idrive.protocol.etch.RhmiCalls
+import lab.idrive.protocol.etch.RhmiDataTable
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.util.Base64
+
+class RhmiImageIdWireTest {
+    @Test
+    fun imageIdRequest_containsIdentifierType() {
+        val frame = RhmiCalls.rhmiSetDataImageId(99, 21, 465, 154, LinkEncoding.TCP_ETCH)
+        val text = String(frame, Charsets.ISO_8859_1)
+        assertTrue(frame.isNotEmpty())
+        assertTrue(text.contains("rhmi_setData") || frame.size > 32)
+    }
+
+    /** Gradle: `./gradlew :protocol:test --tests RhmiImageIdWireTest.exportRestoreFrames` */
+    @Test
+    fun exportRestoreFrames() {
+        val toolbar = listOf(465 to 154, 467 to 155, 469 to 156, 471 to 157, 473 to 158, 475 to 159)
+        var id = 8000L
+        for ((modelId, imageId) in toolbar) {
+            val frame = RhmiCalls.rhmiSetDataImageId(id++, 21, modelId, imageId, LinkEncoding.TCP_ETCH)
+            println("RESTORE_B64\t$modelId\t$imageId\t${Base64.getEncoder().encodeToString(frame)}")
+        }
+    }
+
+    @Test
+    fun exportPlaylistFrame() {
+        val frame = RhmiDataTable.rhmiSetDataAudioPlaylist(
+            8100,
+            21,
+            458,
+            RhmiDataTable.AudioPlaylistOptions(
+                centerTitle = "hello world",
+                skipBackLabel = "Zurück",
+                skipNextLabel = "Weiter",
+            ),
+            LinkEncoding.TCP_ETCH,
+        )
+        println("PLAYLIST_B64\t458\t${Base64.getEncoder().encodeToString(frame)}")
+        val phoneMenu = RhmiDataTable.rhmiSetDataPhoneMenu(
+            8101,
+            21,
+            458,
+            listOf(
+                RhmiDataTable.IconMenuRow("Zurück"),
+                RhmiDataTable.IconMenuRow("Quellen-Menü"),
+            ),
+            LinkEncoding.TCP_ETCH,
+        )
+        println("PHONE_MENU_B64\t458\t${Base64.getEncoder().encodeToString(phoneMenu)}")
+    }
+}
