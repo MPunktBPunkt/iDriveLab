@@ -6,7 +6,8 @@ Android library — **HU-Menüeintrag (Application Manager) ohne UI**. Abhängig
 Stufe 1 schreibt nur `am_create`, `am_addAppEventHandler` und `am_registerApp`. Optional (Stufe 2):
 `menuProfile` oder legacy `rhmiDescription` startet `RhmiInstallation` mit `RhmiMeta.BASIC`; bei
 `ready` sendet `openRhmiOnPress` `rhmi_triggerEvent`/`setData` (`RhmiOpenBehavior` /
-`BasicRhmiMinimal`). Am F20 ohne Whitelist endet DESCRIPTION weiterhin mit `setResource failed.`
+`BasicRhmiMinimal`). Am F20 enden eigene Bytes weiter mit `setResource failed.`.
+ID5 unter Spotify-SAS erreicht READY/View (#27, #33, #34); E22 ACK bleibt offen.
 
 Siehe [DEVELOPER-MENU-RHMI.md](../docs/basic/DEVELOPER-MENU-RHMI.md) für Profile und SFTP-Katalog.
 

@@ -1,0 +1,91 @@
+# ID5-DESCRIPTION — Landkarte (Desk)
+
+**Stand:** 25.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
+(92 085 B, SHA-256 `8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76`).
+Inventar: [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json).
+Feldkontext: [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
+[#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md).
+
+Diese Datei ist die akzeptierte Spotify-ID5-Struktur. Basic beschreibt vorhandene Modelle.
+Eine frei definierte neue Menühierarchie ist mit diesem APP-Leaf derzeit nicht belegt.
+
+## Sichtbare Shell: `audioHmiState` 24
+
+Fokus der App: `focusEvent` **6** → `rhmi_triggerEvent` mit State **24** ([#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)).
+Die HU-Fotos vom 25.12. zeigen diese Shell, nicht `toolbarHmiState` 10.
+
+| Rolle | Modell | Typ |
+|-------|--------|-----|
+| Titel / Track | 447 | `raDataModel` (`trackTextModel`) |
+| Artist | 445 | `raDataModel` |
+| Albumtext | 446 | `raDataModel` |
+| Cover groß | 456 | `raImageModel` |
+| Album-Bild | 455 | `raImageModel` |
+| Artist-Bild | 454 | `raImageModel` |
+| Provider-Logo | 457 | `raImageModel` |
+| Playlist links | 458 | `raListModel` `modelType=PlayList` |
+| Playlist-Fokuszeile | 459 | `raIntModel` |
+| Playlist-Text | 449 | `raDataModel` |
+
+Shell-Bindings der App: [`multimedia-shell-bindings.json`](../../app-basic/src/main/assets/multimedia-shell-bindings.json)
+(`title=447`, `artist=445`, `albumArtBig=456`, `albumArtSmall=455`).
+
+## Audio-Toolbar (State 24)
+
+Sechs Tasten. Icon-Modelle sind `imageIdModel` mit Default-IMAGEID 154–159.
+`rhmi_setData` mit JPEG/`IMAGEDATA` auf 465–475 ist der falsche Typ (Feld 25.12.: Toolbar leer, RX `MALFORMED`).
+
+| Taste | Button | Icon-Modell | Default IMAGEID | Tooltip | Druck → Phone | Select → Phone |
+|-------|--------|-------------|-----------------|---------|---------------|----------------|
+| 1 | 644 | 465 | 154 | 464 | **198** | **238** |
+| 2 | 645 | 467 | 155 | 466 | **201** | **239** |
+| 3 | 646 | 469 | 156 | 468 | **204** | **240** |
+| 4 | 647 | 471 | 157 | 470 | **207** | **241** |
+| 5 | 648 | 473 | 158 | 472 | **210** | **242** |
+| 6 | 649 | 475 | 159 | 474 | **213** | **243** |
+
+Druck läuft über `combinedAction` (197/200/203/206/209/212) mit innerer `raAction`.
+Die Phone-sichtbare `actionId` ist die innere `raAction`.
+
+**Desk-Zuordnung, kein Einzeldruck-Feldbeweis.** #34 sah direkt nach dem Öffnen `actionId=238`
+(~170 ms nach `rhmi_triggerEvent`). Das kann der automatische Fokus von Taste 1 sein.
+#35 sah das Superset inklusive 201, 204, 213, 243.
+
+`toolbarHmiState` **10** hat eine andere Achter-Toolbar (Buttons 49–56, Icon-Modelle 496–510).
+Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.
+
+## Weitere States
+
+| State | Typ | Inhalt (Kurz) |
+|-------|-----|----------------|
+| 9 | `hmiState` | eine Label-Zeile, `textModel` 438 |
+| 10 | `toolbarHmiState` | Achter-Toolbar 496–510 |
+| 11, 16, 20, 21, 22 | `hmiState` | je fünf Listen + Labels |
+| 12 | `hmiState` | Bilder + eine Liste |
+| 13, 19 | `popupHmiState` | Popup |
+| 14, 15 | `hmiState` | Eingabe |
+| 17, 18 | `hmiState` | Liste / Button |
+| 23 | `toolbarHmiState` | zweite Toolbar + Listen 624–626 |
+| 24 | `audioHmiState` | sichtbare ID5-Shell |
+
+State 11 Listen: Modelle 515, 517, 519, 521, 523; Select-Aktionen 272–276.
+Zwei Plugin-Apps: Multimedia `basecore`, OnlineServices `basecoreLink0`.
+TEXTDB-Eintrag **163** = `Spotify` (`bmw/texts.zip`).
+
+## Modelltypen in der DESCRIPTION
+
+| Typ | Anzahl | `rhmi_setData`-Wert |
+|-----|--------|---------------------|
+| `raDataModel` | 122 | String |
+| `raImageModel` | 10 | `IMAGEDATA` (JPEG) oder `IMAGEID` |
+| `imageIdModel` | 32 | **`IMAGEID`**, nicht JPEG |
+| `raListModel` | 37 | `RHMIDataTable` |
+| `raIntModel` | 31 | Int |
+| `raAction` | 127 | Event an das Phone |
+
+## Arbeitsgrenze
+
+Mit dem aktuellen Spotify-APP-Leaf kann Basic die vorhandene RHMI-Struktur nutzen und
+deren Datenmodelle beschreiben. Neue `hmiState`-, Component- oder Action-Strukturen zur
+Laufzeit sind damit nicht gezeigt. Eigene DESCRIPTION-Bytes ohne passenden Digest
+scheitern weiter am Upload (E6, E18).

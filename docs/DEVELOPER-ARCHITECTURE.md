@@ -45,7 +45,8 @@ Details: [DEVELOPER-PROTOCOL.md](DEVELOPER-PROTOCOL.md), Transport [LAB-TRANSPOR
 | CDS `cds_create`, Subscribe, Kit-Katalog (**264**) | Feld **0.4.5** (`20261216-080626`): **179× RESPONSE** mit Overlay; ältere Läufe: 4 Kern + PLACEHOLDER (A-2026-189) |
 | `rhmi_getCapabilities` | Decoder schreibt `capabilities.json`; Auto-Daten + Retry — Feld: Write-Fail direkt nach SAS (noch leer) |
 | AM `am_registerApp` | Feld OK für Lab-Eintrag „iDriveLab“ |
-| RHMI Car-App | `rhmi_setResource` Lab **und** Minimal → F20 **`setResource failed.`** (16.12.2026); Menü-Spinner bei fehlendem `rhmi_initialize` |
+| RHMI Car-App (Lab) | `rhmi_setResource` Lab **und** Minimal → F20 **`setResource failed.`** (16.12.2026); Menü-Spinner bei fehlendem `rhmi_initialize` |
+| RHMI Car-App (Basic ID5) | Spotify-SAS + unveränderte ID5-Bytes: Upload #27, READY #33/#34, View #34; E22 ACK offen. [Basic-Menü](basic/DEVELOPER-MENU-RHMI.md) |
 | Musik-Spine `rhmi_setData` Handle 23 | Legacy-Labpfad; nicht für eigenes HU-Menü |
 
 Operator- und Felddoku: [PRODUCT-UI.md](PRODUCT-UI.md), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md).
@@ -56,7 +57,7 @@ Session-Verzeichnis ist die Quelle der Wahrheit; Rohbytes in `packets.bin` werde
 
 ## Nächste Schichten (offen)
 
-- RHMI Lab-Menü auf F20 zuverlässig öffnen (ohne setResource/204).
+- RHMI Lab-Menü (`lab.idrive.console`) auf F20 zuverlässig öffnen. Basic-ID5 ist FIELD; offen bleibt E22 ACK und eigene Lab-Bytes.
 - Capabilities-Katalog in der UI vertiefen; CDS-Ident-Recherche für volle Probe-Listen.
 - Job-Bridge auf dem Research-Host.
 - Experiment-Runner ([archive/EXPERIMENTS-PLANNED.md](archive/EXPERIMENTS-PLANNED.md)).

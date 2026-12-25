@@ -1,6 +1,6 @@
 # Gradle-Module — Ist-Stand (Baukasten)
 
-Stand **0.2.6.7** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
+Stand **Basic 0.2.15** auf `main`. Zielbild: [MODULE-GRAPH.md](MODULE-GRAPH.md).
 
 ## Übersicht
 
@@ -69,7 +69,7 @@ flowchart LR
 
 | Fähigkeit | Heute |
 |-----------|--------|
-| RHMI-Upload (DESCRIPTION/Assets), voller CDS-Katalog | `:app` / iDriveLab; AM-Eintrag bereits in `:feature-rhmi` |
+| RHMI-Upload (DESCRIPTION/Assets) | Basic: `:feature-rhmi` + `:app-basic` (ID5 in der APK). Lab: `:app`. Voller CDS-Katalog bleibt Lab |
 | SFTP, Lab-Intents | `:app` debug |
 | RFCOMM Transport | `:app` `RfcommLink` |
 | `LinkCoordinator` einheitlich Lab+Basic | offen — Lab nutzt eigenes `TcpTunnelLink` in ViewModel |

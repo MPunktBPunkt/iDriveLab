@@ -10,11 +10,11 @@ Normative Übersicht zum Tab **Menü** in iDrive Basic. Ergänzt
 | Stufe | Verhalten | F20 ohne `rhmi-authorized/` |
 |-------|-----------|-------------------------------|
 | **1** | Nur AM (`am_create` → Handler → `am_registerApp`) | Eintrag sichtbar, Tipp → `am_onAppEvent`, Ladekreis |
-| **2** | AM + RHMI-Bootstrap (`rhmi_setResourceCached`-Kette) | `setResource failed.` üblich; Log zeigt `checkResource` und Handle |
+| **2** | AM + RHMI-Bootstrap (`rhmi_setResourceCached`-Kette) | Eigene Bytes: `setResource failed.`. ID5 + Spotify-SAS: Upload/READY/View **FIELD** (#27, #33, #34) |
 
 Code: `:feature-rhmi` (`AmMenuClient`, `RhmiMenuProfile`), UI `MenuBody.kt`, Session `CarService.registerHuMenu()`.
 
-**Lab (Debug-APK):** E22-Phase ab **0.2.13** — Menü-Tab fokussiert auf **`id5-spotify-basic-rhmi`** (#34 Referenz, Runs #35+). [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) · [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md) · [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
+**Lab (Debug-APK 0.2.15):** E22-Phase — Menü-Tab fokussiert auf **`id5-spotify-basic-rhmi`** (#34 Referenz; #35–#37 ausgewertet; nächste Läufe #38/#39). [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) · [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) · [PROFILE-FIELD-STEERING.md](PROFILE-FIELD-STEERING.md) · [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
 ## Menü-Profile (ab 0.2.3)
 
@@ -30,7 +30,7 @@ Vor **Menüeintrag anmelden** wählt die App ein **Profil**:
 | `basic-focus-only` | wie `basic-minimal` | Smartthings | nur Fokus |
 | `basic-vehicle` | `rhmi/rhmi_basic_vehicle_description.xml` | Smartthings | Live-CDS, Aktion 101 |
 | `multimedia-reference` | APK `rhmi/id5/` oder Cache/ZIP | Smartthings | ID5 + **`lab.idrive.basic.rhmi`** (Kontrolle E18); [Shell](#multimedia-shell-0267) |
-| `id5-spotify-basic-rhmi` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | E16b/E21-Baseline: ID5 + **`lab.idrive.basic.rhmi`**; [Feldplan](#id5-feldplan-027) / [E21](#e21-handler-feldplan) |
+| `id5-spotify-basic-rhmi` | APK `rhmi/id5/` | **`sas-app-spotify.p7b`** | E22-Feldprofil: ID5 + **`lab.idrive.basic.rhmi`**; READY/View #34; [E22](E22-ACTION-RESEARCH.md) |
 | `id5-spotify-music-am` | wie oben | **`sas-app-spotify.p7b`** | E21-Variante: AM + RHMI **`me.hufman.androidautoidrive.music`** (0.2.9+) |
 | weitere | SFTP `basic-rhmi/` | Smartthings | laut `menu.json` |
 
@@ -58,9 +58,10 @@ Upload-Kontrolle Smartthings: **`multimedia-reference`** (#25, MISS → reject).
 
 ### E21 Handler-Feldplan (0.2.10) {#e21-handler-feldplan}
 
-**E21d FIELD:** A/B #31 vs [#33 READY](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md)
-(`actionId` absent → `-1`, Musik-Identität konstant). **P0 #34:** `id5-spotify-basic-rhmi` —
-Identität als einzige Variable. **P2:** `confirmId` auf ACK (E22), dann View — nicht vor #34.
+**E21d/e FIELD:** A/B #31 vs [#33 READY](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md)
+(`actionId` fehlend → `-1`). [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
+READY + View unter Basic-Identität. **P2 E22** (`confirmId`, Einzeldruck) folgt nach der View,
+nicht davor.
 
 | Priorität | Profil | Zweck |
 |-----------|--------|--------|
@@ -131,7 +132,7 @@ dem TX-Event, nicht als Payload.
 **Abgrenzung**
 
 - Kein `am_registerApp` für Spotify, kein `av_*`, keine OAuth-/Web-API-Suche.
-- F20 ohne freigegebenes Paket endet wie bisher bei `setResource failed.` — die Shell läuft **nicht**.
+- F20 ohne passendes APP-Leaf (Smartthings + ID5) endet bei `setResource failed.` — die Shell läuft **nicht**. Unter Spotify-SAS + ID5 läuft die Shell nach READY (#34, #36/#37).
 - Ein exportiertes `rhmi_ackActionEvent` oder `rhmi_setData` ist **kein** Abnahme-Nachweis wie
   Aktion **101** bei `basic-vehicle` (siehe [F20-Feldtest](#f20-feldtest)).
 
@@ -141,11 +142,12 @@ dem TX-Event, nicht als Payload.
 
 ### F20-Feldtest
 
-**Ab 0.2.10 (60).** ID5-Bytes in der APK (`rhmi/id5/`); ZIP optional.
-`basic-vehicle`, `multimedia-reference` und beide ID5-Profile verlangen vor **Menüeintrag anmelden**
-die Session-Bestätigung (`vehicleFieldRun`). Bewegung (`Geschwindigkeit ≠ 0`) sperrt nicht mehr (Beifahrer).
-**Upload unter Spotify-SAS:** belegt (#27, E16b). **Offen:** Action-Handler nach `initialize` (E21) —
-[E21 Handler-Feldplan](#e21-handler-feldplan), [Auswertung #25–#29](../lab-results/lab-results-20261224-f20-basic-028-id5.md).
+**Ab 0.2.15 (66).** ID5-Bytes in der APK (`rhmi/id5/`); ZIP optional.
+Am F20-Feldtest ist **`id5-spotify-basic-rhmi`** das einzige ID5-Gate (`vehicleFieldRun`).
+Bewegung (`Geschwindigkeit ≠ 0`) sperrt nicht (Beifahrer).
+**Upload / READY / View:** #27, #33, #34. **Shell-Wire 0.2.15:** #36/#37.
+**Offen:** E22 Einzeldruck und ACK — [E22](E22-ACTION-RESEARCH.md),
+[Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
 
 Ziel bleibt eine sichtbare Basic-Ansicht und eine bestätigte Bedienaktion, keine
 Musiksteuerung. Am [22.12.](../lab-results/lab-results-20261222-f20-basic-tagesauswertung.md)
@@ -188,7 +190,7 @@ bisherigen Telefonmodus; der normale Debug-Start braucht ihn nicht.
 #### Bisheriger Rechnerstart und Katalogvergleich
 
 Seit **0.2.6.4 (52)** bieten die Debug-Skriptstarts die eingebauten Profile ohne SFTP-Einträge.
-Ab **0.2.10** sind im Menü nur noch die beiden ID5-Profile aus dem [E21-Plan](#e21-handler-feldplan)
+Ab **0.2.13** ist am Fahrzeug nur noch `id5-spotify-basic-rhmi` das ID5-Feldprofil
 (siehe [Historie](#id5-spotify-profile-0268)). Kein automatischer Versand beim Start oder Profilwechsel.
 
 **Nur geparkt.** AAIdrive und andere Lab-Clients trennen, myBMW aktiv lassen. Den

@@ -28,14 +28,19 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E16b | Basic hat **dieselben** ID5-Bytes am F20 per `setResource` hochgeladen (`resourceBytes` > 0, kein reiner Cache-Hit) | **FIELD** (n=1) | [#27](../lab-results/lab-results-20261224-f20-basic-028-id5.md); #26 Gegenlauf failed | Repro nur cache-freie HU |
 | E16c | #26 vs #27 gleiche Bytes/SAS: erster Upload fail, zweiter OK — Konfig im Export gleich | **FIELD** | #26–#27 | transient HU / Session, nicht W0 |
 | E21 | ID5-Pfad nach `rhmi_initialize`: `rhmi_addHmiEventHandler` ok, `rhmi_addActionEventHandler` → `HU_EXCEPTION` (kein READY) | **FIELD** | [#27](../lab-results/lab-results-20261224-f20-basic-028-id5.md), [#30–#32](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | Repro |
-| E21a | Ursache des Action-Handler-Rejects | **UNKNOWN** | E21; Identitätswechsel #31 reicht nicht | Wire-Fix `actionId` (E21c) |
+| E21a | Ursache des Action-Handler-Rejects: fehlendes `actionId` auf dem Wire | **FIELD** | E21c–E21e; A/B #31 vs #33 | — |
 | E21b | AAIdrive-Musik-Identität (AM+RHMI) behebt Action-Handler unter Basic am F20 | **REJECTED** | [#31](../lab-results/lab-results-20261224-f20-basic-0210-e21.md) | — |
-| E21c | `actionId=-1` auf dem Wire (AAIdrive-Parität) | **DESK FIXED 0.2.11** | `RhmiActionHandlerWireTest` | F20 #33 |
-| E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | #34 Basic-Identität |
+| E21c | `actionId=-1` auf dem Wire (AAIdrive-Parität) | **DESK FIXED 0.2.11** | `RhmiActionHandlerWireTest` | erledigt FIELD E21d |
+| E21d | Fehlendes `actionId` auf `rhmi_addActionEventHandler` → `HU_EXCEPTION`; mit `actionId=-1` → OK/READY (**A/B #31 vs #33**, Musik-Identität konstant) | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) | — |
 | E21e | `actionId=-1` genügt auch unter `lab.idrive.basic.rhmi` (ohne Musik-AM) | **FIELD** | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | Repro n>1 |
-| E22 | `rhmi_ackActionEvent` ohne `confirmId` (AAIdrive: `1`) blockiert Action-/View-Pfad | **OPEN** | #33/#34: kein ACK (`ackSent=false`) | P2 E22-Experiment |
-| E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md), [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | — |
-| E24 | Unter Basic-ID5 (#34): Operator `VIEW_OPENED` + `CONTROLS_WORK` nach READY | **FIELD** (n=1) | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) | #33-Vergleich / Repro |
+| E22 | ACK/`confirmId` und Einzeldruck → erwartete `actionId` | **OPEN** | #34 öffnete die View ohne ACK (`ackSent=false`). Produkt-ACK nur für Shell-IDs 100/272/334/315/298/336, ohne `confirmId`. #35/#37: `CONTROLS_WORK=false` | [#38/#39](E22-ACTION-RESEARCH.md) |
+| E23 | Basic ID5-Pfad erreicht `rhmiPhase=READY` am F20 | **FIELD** | [#33](../lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md), [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md), #35–#37 | — |
+| E24 | Unter Basic-ID5 (#34): Operator `VIEW_OPENED` + `CONTROLS_WORK` nach READY | **FIELD** (n=1) | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md). #35/#37: View ja, `CONTROLS_WORK=false` | #38a Repro 0.2.12 |
+| E25 | 0.2.15 sendet Shell-`setData` auf ID5-Modelle 447/445/456/455 | **FIELD** (Wire) | [#36/#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) | — |
+| E26 | Debug-RPC setzt sichtbaren Titel/Cover auf der ID5-Shell | **DEBUG** | HU-Fotos 14:38–14:49, #37 | FIELD nur mit `launch=NORMAL` |
+| E27 | Toolbar-Icons 465–475 sind `imageIdModel`; JPEG/`IMAGEDATA` leert die Toolbar, IMAGEID stellt sie wieder her | **DEBUG** | 25.12. Operator + RAW_ETCH | FIELD-Lauf ohne RAW |
+| E28 | Playlist-Modell 458 nimmt Daten an; Zeilentext auf dem Foto 14:53 in Zeile 1–2 sichtbar | **DEBUG** | [Playlist-Foto](screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg) | Spaltenencoding nach E22 |
+| E29 | Sichtbare ID5-Shell ist `audioHmiState` 24; Toolbar-Druck/Select 198–213 / 238–243 | **DESK** | [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md) | #39 Einzeldruck |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |
@@ -51,4 +56,4 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 
 `resultKind=MALFORMED` heißt: der Etch-Decoder hat `result` nicht als BOOL/INT gelesen — **nicht** automatisch „Antwort syntaktisch kaputt“. Die HU hat geantwortet; der Feldbefund steht in `exceptionText` (z. B. `HU_EXCEPTION` auf `rhmi_addActionEventHandler`, E21). Bei `setResource` gilt dasselbe für die Ablehnungsursache vs. Decoder-Klassifikation.
 
-**Produkt/UI:** „Fahrzeugfreigabe: **ungeklärt**“ — SHA-256 allein ist keine Freigabe.
+**Produkt/UI:** SHA-256 allein ist keine Freigabe. Basic-ID5 unter Spotify-SAS ist am F20 als Upload/READY/View belegt; eigene Layouts und Lab-Bytes bleiben abgelehnt.

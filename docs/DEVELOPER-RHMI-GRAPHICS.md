@@ -1,6 +1,6 @@
 # RHMI-Grafik & Screen Mirroring — Entwicklerleitfaden (eigenständige App)
 
-Stand: **16. Dezember 2026**. Ziel: eigene Inhalte auf einem freigegebenen Layout der BMW-Head Unit (NBT Evo / „ID6“, F20-Lab). Die beiden [Referenz-Sessions](examples/reference-sessions/README.md) enden beim Ressourcen-Upload. Ein sichtbares Bild auf diesem F20 ist noch **nicht** nachgewiesen.
+Stand: **25. Dezember 2026**. Ziel: eigene Inhalte auf einem freigegebenen Layout der BMW-Head Unit (NBT Evo, F20-Lab). Lab-Referenz-Sessions vom 16.12. enden beim Ressourcen-Upload. Basic zeigt am F20 Cover und Toolbar auf der akzeptierten ID5-Shell ([HU-Fotos 25.12.](basic/screenshots/README.md), [Landkarte](basic/ID5-DESCRIPTION-MAP.md)).
 
 **Scope:** öffentlich dokumentiertes Protokoll (Etch/BMWRemoting), Feldbeweise, Referenzimplementierungen (AAIdrive, IDriveConnectKit). **Kein** offizieller BMW-API-Vertrag; HU-Verhalten kann je nach I-Step / Marke abweichen.
 
@@ -188,9 +188,10 @@ Werttypen (praxisnah):
 | --- | --- |
 | `RaImageModel` | `RHMIResourceData(IMAGEDATA, byte[])` — **JPEG oder PNG** raw bytes |
 | `RaImageModel` (Referenz) | `RHMIResourceIdentifier(IMAGEID, id)` — Verweis auf IMAGEDB |
+| `imageIdModel` (ID5-Toolbar 465–475) | **`IMAGEID`**. JPEG/`IMAGEDATA` auf diesen IDs leerte die F20-Toolbar (25.12., DEBUG) |
 | `RaDataModel` | `String` |
 | `RaIntModel` / `RaBoolModel` | `Int` / `Boolean` |
-| `RaListModel` | `RHMIDataTable` mit Zellen, u. a. `RHMIResourceData(IMAGEDATA, …)` |
+| `RaListModel` | `RHMIDataTable` mit Zellen, u. a. `RHMIResourceData(IMAGEDATA, …)`. ID5-Playlist **458** hat 10 Spalten |
 
 Kit-Implementierung (`IDriveConnectKit/.../RHMIModelLive.kt`):
 
@@ -214,8 +215,10 @@ Antwort kann **`ServiceException`** sein (HU lehnt Modell/Wert ab) — im Lab al
 
 Die DESCRIPTION ist **kein** optionaler Kosmetik-Upload: sie definiert:
 
-- **`raImageModel`** — Ziel für Bitmap-Bytes (model **id** = erste Argument von `rhmi_setData`).
+- **`raImageModel`** — Ziel für Bitmap-Bytes (model **id** = erstes Argument von `rhmi_setData`).
+- **`imageIdModel`** — Toolbar-/Status-Icons per IMAGEID, nicht per JPEG.
 - **`raDataModel`**, **`raListModel`**, … — Text, Listen, Kombinationen.
+- ID5-Sichtshell: `audioHmiState` **24** ([Landkarte](basic/ID5-DESCRIPTION-MAP.md)).
 - **`hmiState`** — Seiten mit **Komponenten** (`image`, `list`, `button`, …).
 - **Events** — `focusEvent`, `actionEvent` — für Rotary / Touch auf der HU.
 

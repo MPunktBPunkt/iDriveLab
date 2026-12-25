@@ -1,4 +1,4 @@
-# iDrive Basic 0.2.2 – Entwicklerhandbuch
+# iDrive Basic 0.2.15 – Entwicklerhandbuch
 
 Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 `lab.idrive.basic` unterscheidet sich von `lab.idrive.console`. Das ermöglicht
@@ -14,9 +14,10 @@ Ab **0.2.6.8** liegen mehrere **APP-P7B**-Varianten in
 `app-basic/src/main/assets/secrets/` (im privaten Repo); Gradle kopiert von
 `~/idrive-lab/dist/` nur noch, wenn dort **kein** gebündeltes `sas-app.p7b` existiert.
 Details und W0-geprüfte Digests: [BUNDLED-LAB-ASSETS.md](BUNDLED-LAB-ASSETS.md).
-**F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung
-keine direkte Bluetooth-Verbindung und keine eigene RHMI-Oberfläche; der Tab **Menü** meldet
-auf Knopfdruck nur einen Application-Manager-Eintrag an ([Tab „Menü“](#tab-menü-am-eintrag)). Nach **AUTHENTICATED**
+**F20-Feldnachweis (2026-12-17):** `lab.idrive.basic` **0.1.10** erreichte **AUTHENTICATED** am myBMW-Tunnel (**4007**), SAS **`kit_merge_external_app_p7b`** / **`b512116d5a65f0fc`** — Inbox `basic-status/status-20261217-161849Z.json` und `…162252Z.json`; siehe [lab-results-20261217-f20-idrive-basic-authenticated.md](../lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md). Es gibt keine Fahrtaufzeichnung und keine direkte Bluetooth-Verbindung. Der Tab **Menü**
+meldet den AM-Eintrag und kann die akzeptierte ID5-DESCRIPTION unter Spotify-SAS öffnen
+([Tab „Menü“](#tab-menü-am-eintrag), [ID5-Landkarte](ID5-DESCRIPTION-MAP.md)). Eigene
+Basic-Layouts bleiben am F20 bei `setResource failed.`. Nach **AUTHENTICATED**
 liest Basic nur die CDS-Gruppen, die ein Tab anzeigt (kein Vollkatalog, siehe
 [CDS-Gruppen](#cds-gruppen-und-telemetrie)). Messwerte leben im `Dashboard`/`CarTelemetry`; der
 Streckenzähler seit Verbindung wird aus `driving.speedActual` integriert
@@ -288,9 +289,11 @@ UI in `MenuBody.kt`.
 | Eigene RHMI-DESCRIPTION → `setResource failed.`, danach `Error: 204` / `RHMI application was already connected` | F20-Feld, Lab 0.4.1–0.4.13 | [DEVELOPER-RHMI.md](../DEVELOPER-RHMI.md) |
 | `am_create` → … → `am_registerApp` unter `lab.idrive.basic`, Eintrag sichtbar | F20-Feld, Basic **0.2.1** | [lab-results-20261221-f20-basic-0.2.1-hu-menu.md](../lab-results/lab-results-20261221-f20-basic-0.2.1-hu-menu.md) |
 | Tipp → `am_onAppEvent`, HU-Ladekreis (ohne freigegebenes RHMI) | F20-Feld, Basic **0.2.1** | dieselbe Quelle |
-| Multimedia-Referenz für `lab.idrive.basic.rhmi` | **offen** – keine aus AAIdrive ableitbare Freigabe | [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) |
+| ID5 + Spotify-SAS + `lab.idrive.basic.rhmi`: Upload, READY, View | F20-Feld **#27 / #33 / #34**; Shell-Wire **#36/#37** | [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md), [25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) |
+| Multimedia-Referenz unter Smartthings-SAS | Upload reject (E18) | [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest) |
 | Eigenes RHMI-Minimal (Asset) unter `lab.idrive.basic.rhmi` → `setResource failed.` | F20-Feld, Basic **0.2.2**, RHMI-Handle **21** | [lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md](../lab-results/lab-results-20261221-f20-basic-0.2.2-hu-menu-rhmi.md) |
 | Nach RHMI-Ablehnung: Menü-Tipp → `am_onAppEvent`, kein `rhmi_triggerEvent` | F20-Feld, Basic **0.2.2** | dieselbe Quelle |
+| E22: Einzeldruck → `actionId` und ACK/`confirmId` | **offen** | [E22](E22-ACTION-RESEARCH.md) |
 
 **Ablauf** (`AmMenuClient`, Spec `AmAppSpec.BASIC` = `lab.idrive.basic`, Name „iDrive Basic“,
 Ident `lab.idrive.basic.am`): Button **Menüeintrag anmelden** (nur bei **AUTHENTICATED** und
@@ -306,8 +309,8 @@ Simulator fünf Live-Werte aus `CarTelemetry` und einen Aktualisieren-Button (Ab
 Das Vergleichsprofil `basic-minimal` startet nach AM-Registrierung
 `rhmi_create` und die `rhmi_setResourceCached`-Kette (DESCRIPTION ~1 KiB aus
 `app-basic/src/main/assets/rhmi/rhmi_basic_minimal_description.xml`, Metadaten
-`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.6.8** zeigt der
-Debug-Start alle acht Profile und meldet ohne F20-Umschalter oder Nutzungsdialog an.
+`lab.idrive.basic.rhmi`). Profil `am-only` = nur Stufe 1. Ab **0.2.13** ist am Fahrzeug
+das ID5-Feldprofil **`id5-spotify-basic-rhmi`**; die volle Matrix bleibt auf iDriveSim.
 Bei `ready` sendet die App beim Tipp `rhmi_triggerEvent`, bei Minimal, Static und Fahrzeugdaten
 auch `rhmi_setData`. Die Multimedia-Referenz ist ein Layout-Test; ab **0.2.6.7** kann sie auf
 iDriveSim zusätzlich eine [Demo-Shell](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267) mit
@@ -321,9 +324,9 @@ JSON-Export. [Senden](DEVELOPER-MENU-RHMI.md#senden-im-menü) überträgt aussch
 ausgewählten Versuch; die vollständige Verbindungsdiagnose bleibt unter Einstellungen.
 **Nächster Versuch – neu verbinden** gibt die Auswahl ohne App-Neustart wieder frei.
 Ab **0.2.6.5** startet der [F20-Feldtest am OnePlus 12](DEVELOPER-MENU-RHMI.md#f20-feldtest)
-direkt im Debug-Tab. Ab **0.2.6.8** braucht der Debug-Start dafür keinen eigenen Telefonmodus:
-alle acht Profile sind wählbar, ein geprüftes ZIP gilt sofort. Die Referenz dient nur dem
-Sichttest; `basic-vehicle` bindet „Aktualisieren“ an Aktion 101. `analysis.interaction`
+direkt im Debug-Tab. Ab **0.2.13** ist am F20-Feldtest nur `id5-spotify-basic-rhmi` das ID5-Gate.
+`basic-vehicle` bindet „Aktualisieren“ an Aktion 101. Die sichtbare ID5-Shell ist
+`audioHmiState` 24 ([Landkarte](ID5-DESCRIPTION-MAP.md)). `analysis.interaction`
 trennt Aktion, lokalen Versand und HU-Rückmeldung. Ein lokaler Versand ist keine
 bestätigte Fahrzeugbedienung.
 Ab **0.2.6.6** schließt **Senden** einen offenen Feld-Lauf mit `endReason=EXPORT_SNAPSHOT`.
@@ -342,7 +345,7 @@ Die HU prüft beim Upload **nicht**, ob die XML aus der APK kam. Ablauf auf dem 
 |------|--------------------------------|
 | **XML-Layout iterieren** (IDs, `hmiState`, Texte) — Ergebnis am F20 oft weiterhin `setResource failed.` | **Ja** für den **Entwicklerzyklus** (kein `./gradlew` + `adb install` pro Tweaking), **nein** für das **Whitelist-Ergebnis**, solange der Digest nicht im P7B steht |
 | **Freigegebenes Paket** exakt aus `rhmi-authorized/` testen | **Ja** — Dateien vom Research-Host nachziehen, SHA in der UI anzeigen, erneut anmelden |
-| **AAIdrive-/Spotify-XML** unter `lab.idrive.basic` senden | **Nein** — falscher Digest **und** falsche App-Id; erwartbar `setResource failed.` |
+| **ID5-Spotify-XML** unter `lab.idrive.basic` senden | Unter Smartthings-SAS: `setResource failed.` (E18). Unter Spotify-SAS: Upload/READY/View **FIELD** (#27, #33, #34) |
 | **AM-Eintrag** (`am_registerApp`) | Unabhängig von DESCRIPTION — Asset in APK ist egal |
 
 **iDriveLab-Vorbild:** Tab RHMI mit **Bundle-Dropdown** (`LAB_MINIMAL`, `LAB_MENU`, `AUTHORIZED`,

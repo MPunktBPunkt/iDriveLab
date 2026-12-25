@@ -1,6 +1,7 @@
 # Menü-Profile · Feldsteuerung (iDrive Basic Debug)
 
-**Stand:** 0.2.13 · E22-Phase · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)
+**Stand:** 0.2.15 · E22-Phase · [#34 FIELD](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) ·
+[Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md)
 
 ## Aktive Fahrzeug-Forschung (Tab Menü)
 
@@ -40,7 +41,8 @@ Historische Läufe und SFTP: IDs bleiben in `PROTECTED_BUILTIN_IDS`.
 
 ## Debugkanal
 
-Profil nur am Telefon. Kanal: zuerst **TRACE** (#35), dann **RPC** (#36) — kein `set_profile` RPC.
+Profil nur am Telefon. `#38` reproduziert #34 ohne Debug. Danach TRACE, dann ein einzelnes RPC-ACK
+([E22](E22-ACTION-RESEARCH.md)). Kein `set_profile` RPC.
 
 ## Assets
 
