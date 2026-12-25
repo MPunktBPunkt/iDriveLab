@@ -3,7 +3,8 @@
 Stand: 11. Dezember 2026.  
 Kontext: Sessions unter `~/idrive-lab/inbox/` werden gegen **iDriveSim** (`linkProfile=idrivesim`) getunt, bevor **`linkProfile=vehicle-bmw`** am echten F20 als Referenz dient. Ablage und Agent-Workflow: [iDriveSim `docs/IDRIVELAB-SESSION-INBOX.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/feature/bluetooth-capture/docs/IDRIVELAB-SESSION-INBOX.md).
 
-Dieses Dokument listet **nur iDriveLab-/App-Arbeit**. Änderungen am Simulator liegen im iDriveSim-Repo (CDS-Profil, wire-exakte Capabilities 5306 B, `IDRIVESIM_STRICT_BCL`, **F20 SAS** `IDRIVESIM_F20_SAS_CERT_POLICY=observed`, Analyse-Skripte). **Anleitung Sim ≈ F20:** iDriveSim [`docs/F20-FIELD-PARITY.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/F20-FIELD-PARITY.md); Verifikation: `./scripts/verify-idrivesim-f20-parity.sh`. **Sim-Roadmap (RHMI, Screen Mirroring, Tunnel):** [`docs/SIMULATION-IMPROVEMENT-PLAN.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/SIMULATION-IMPROVEMENT-PLAN.md).
+Dieses Dokument listet **nur iDriveLab-/App-Arbeit**. Änderungen am Simulator liegen im iDriveSim-Repo (CDS-Profil, wire-exakte Capabilities 5306 B, `IDRIVESIM_STRICT_BCL`, **F20 SAS** `IDRIVESIM_F20_SAS_CERT_POLICY=observed`, Analyse-Skripte). **Anleitung Sim ≈ F20:** iDriveSim [`docs/F20-FIELD-PARITY.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/F20-FIELD-PARITY.md); Verifikation: `./scripts/verify-idrivesim-f20-parity.sh`. **Sim-Roadmap (RHMI, Screen Mirroring, Tunnel):** [`docs/SIMULATION-IMPROVEMENT-PLAN.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/SIMULATION-IMPROVEMENT-PLAN.md).  
+**Basic RHMI Parität (24.12. Feld, Agent-Auftrag, 7T):** [`docs/PLAN-BASIC-RHMI-PARITAET-20261225.md`](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/PLAN-BASIC-RHMI-PARITAET-20261225.md).
 
 ---
 

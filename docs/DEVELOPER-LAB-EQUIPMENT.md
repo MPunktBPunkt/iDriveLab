@@ -109,9 +109,18 @@ Ausführlich: [INFRA-SSH-BRIDGE.md](INFRA-SSH-BRIDGE.md).
 **Zugang**
 
 ```bash
-export ADB_SERIAL=e095fdd8          # USB
-# oder nach Connect:
-export ONEPLUS_ADB_PORT=<port>    # vom Handy „Wireless debugging“
+# Empfohlen (USB wenn online, sonst WLAN-Scan):
+/home/martin/projects/mobile/android-lab/scripts/adb-lab-connect.sh
+source /home/martin/projects/mobile/android-lab/logs/adb-lab.env
+
+# Nach Stromausfall: zuerst WLAN, USB-Modus per ADB vorbereiten:
+# adb-lab-connect.sh --wlan-only --prepare-usb  →  Kabel neu  →  adb-lab-connect.sh
+```
+
+Siehe **`~/projects/mobile/android-lab/LAB-ADB-WORKFLOW.md`**.
+
+```bash
+export ONEPLUS_ADB_PORT=<port>    # optional, vom Handy „Wireless debugging“
 /home/martin/projects/mobile/android-lab/scripts/adb-wlan-connect.sh
 ```
 
@@ -203,7 +212,8 @@ Lab-Intents und Auto-Anmelden: [LAB-ADB.md](LAB-ADB.md).
 
 **Wichtig:** Sim-**lab**-Profil kann Basic-RHMI **`rhmi/ready`** liefern; **F20**/`f20-field` lehnt dieselbe DESCRIPTION ohne SAS-Digest ab — Parität bewusst getrennt dokumentiert.
 
-Transport: [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md) · Sim-Doku im **idrivesim**-Repo (`docs/`, `CONNECTED-LOCALHOST-TUNNEL.md`).
+Transport: [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md) · Sim-Doku im **idrivesim**-Repo (`docs/`, `CONNECTED-LOCALHOST-TUNNEL.md`).  
+**Basic RHMI → Sim (Implementierungsplan inkl. 7T-Skripte):** [PLAN-BASIC-RHMI-PARITAET-20261225.md](https://github.com/MPunktBPunkt/iDriveSim/blob/main/docs/PLAN-BASIC-RHMI-PARITAET-20261225.md).
 
 ---
 
