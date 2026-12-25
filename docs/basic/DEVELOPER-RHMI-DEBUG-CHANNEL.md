@@ -103,7 +103,8 @@ Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 Provenance `DEBUG_RPC` im Export prüfen. `actionId=336` ist die AAIdrive-App-Switcher-ID,
 nicht der Default der sichtbaren Audio-Toolbar.
 
-Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md).
+Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md). Toolbar-Semantik und AAIdrive-ACK-Referenz:
+[lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
 
 ## Grenzen
 

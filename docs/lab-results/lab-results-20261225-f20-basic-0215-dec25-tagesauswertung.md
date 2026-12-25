@@ -172,6 +172,10 @@ Ausgeführt über `scripts/rhmi-debug-field-battery.sh <host> <token>` (Frames a
 
 **Nachtrag abend:** Toolbar-Einzeldruck [#38](lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) — 6 Icons, `actionId` 198–213 / 238–243, `CONTROLS_WORK=true`. ACK (#39) offen.
 
+**Nachtrag spät:** App-Lauf **39** = nur Einzeldruck Taste 1 (**238**), **kein** ACK —
+[Klärung](lab-results-20261225-f20-basic-run39-einzeldruck-clarification.md).
+Desk: [AAIdrive ↔ Basic Toolbar](lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
+
 | ID | These | Status |
 |----|--------|--------|
 | E21e | Basic-Identität READY + View (#34) | **FIELD** (eingefroren) |

@@ -41,6 +41,8 @@ Gemeinsame Session: `startedAtMs=1798215602604`, `rhmiPhase=READY`, `rhmiHandle=
 
 Vollständige Pfade: `~/idrive-lab/inbox/basic-menu/run-1798215646214-38-306d9f5b-….json` … `run-1798215880006-38-8f2b31ef-….json`.
 
+**Desk / AAIdrive:** [Toolbar-Korrelation Basic ↔ labdbg](lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md) (`scripts/compare-basic-aaidrive-toolbar-acks.py`).
+
 ---
 
 ## 3. Desk-Zuordnung (Toolbar `audioHmiState` 24)

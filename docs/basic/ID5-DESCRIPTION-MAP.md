@@ -49,7 +49,26 @@ Die Phone-sichtbare `actionId` ist die innere `raAction`.
 
 **Desk-Zuordnung, kein Einzeldruck-Feldbeweis.** #34 sah direkt nach dem Öffnen `actionId=238`
 (~170 ms nach `rhmi_triggerEvent`). Das kann der automatische Fokus von Taste 1 sein.
-#35 sah das Superset inklusive 201, 204, 213, 243.
+#35 sah das Superset inklusive 201, 204, 213, 243. **#38 (25.12.)** bestätigte alle sechs
+Select/Druck-Paare am F20 mit Operator-Kommentaren (Apps, Lupe, …) —
+[Tagesauswertung](../lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md).
+
+## AAIdrive-Referenz (Semantik, kein Basic-Feldbeweis)
+
+Quelle: `~/projects/AAIdrive` · `PlaybackView.initWidgets` für ID5-`AudioHmiState` (6 Toolbar-Buttons).
+
+| Taste | AAIdrive-Ziel (Code) | Kurz |
+|-------|----------------------|------|
+| 1 | `AppSwitcherView` | Audio-App-Liste (`MUSIC_APPLIST_TITLE`) |
+| 2 | `BrowseView` / `SearchInputView` | Hierarchie + Suche (`MUSIC_BROWSE_TITLE`) |
+| 3 | `EnqueuedView` | Warteschlange (`MUSIC_QUEUE_TITLE`) |
+| 4 | `CustomActionsView` | Buch-Icon = Custom Actions (nicht Taste 2) |
+| 5 | Shuffle-Handler | `toggleShuffle` |
+| 6 | Repeat (ID5) | Wiedergabe-Modus |
+
+Jede Toolbar-`raAction` wird in `MusicApp.rhmi_onActionEvent` mit **`rhmi_ackActionEvent(..., confirmId=1, true)`**
+quittiert. Desk-Korrelation mit Basic #38/#39 und labdbg-Journal:
+[lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
 
 `toolbarHmiState` **10** hat eine andere Achter-Toolbar (Buttons 49–56, Icon-Modelle 496–510).
 Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.

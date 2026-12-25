@@ -271,8 +271,8 @@ Selbst gebaute Zertifikate scheitern an der `a4a`-Kette. Digest-Listen stehen BM
 
 ## 11. Nächste Schritte
 
-1. **F20 E22:** ~~Einzeldruck~~ **FIELD** [#38](lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) · **#39** ein ACK (`confirmId=1`) — [E22](../basic/E22-ACTION-RESEARCH.md); optional #38a 0.2.12-Goldrepro.
-2. **Desk:** Ein grüner Kettenlauf **E22 `rhmi/ready` → SSH-Kanal → `rhmi_diagnose` ok → optional `rhmi_shell_apply`** (7T + Sim); danach Phase C (leere Listeneinträge).
+1. **F20 E22:** ~~Einzeldruck~~ **FIELD** [#38](lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) · **#39** ein ACK (`confirmId=1`) — [E22](../basic/E22-ACTION-RESEARCH.md); Laufnummer 39 (25.12.) war **kein** ACK ([Klärung](lab-results-20261225-f20-basic-run39-einzeldruck-clarification.md)); optional #38a 0.2.12-Goldrepro.
+2. **Desk:** [Basic #38 ↔ AAIdrive Toolbar/ACK](lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md) · `compare-basic-aaidrive-toolbar-acks.py`; 7T-Kette **E22 `rhmi/ready` → SSH → `rhmi_diagnose`**; danach Phase C (leere Listeneinträge).
 3. **`basic-vehicle` + Aktion 101** — Bedienabnahme eigene Layouts (Smartthings-SAS); E13 OPEN.
 4. **Sim:** E14 Live-CDS; Paritätstests bei Profilwechsel E8 vs E8b.
 5. Export-Felder: `amAppId`, `amEventIdent`, `rhmiEventIdent`, Timeline `RHMI_RESOURCES`, RPC-`source=DEBUG_RPC`.

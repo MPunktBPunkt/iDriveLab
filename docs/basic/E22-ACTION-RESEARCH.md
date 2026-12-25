@@ -83,6 +83,23 @@ Ziel: minimale Kette **eine Taste → erwartete `actionId` → ein ACK → HU-Re
 - Danach **ein** `rhmi_ackActionEvent` mit **`confirmId=1`** (Debug-RPC, Provenance `DEBUG_RPC`).
 - Messen: ACK-TX → HU-Antwort → folgende HMI-/Action-Events → sichtbare Änderung.
 
+**Welche Antworten wir suchen (Wire, nicht „Apps fertig bauen“):**
+
+| Signal | Bedeutung |
+|--------|-----------|
+| TX `rhmi_ackActionEvent` + `confirmId=1` | Basic/Host sendet dieselbe Semantik wie AAIdrive `MusicApp.kt` |
+| RX `_result_rhmi_ackActionEvent` / `resultKind=MISSING` | HU akzeptiert ACK (Void-Accept, vgl. #35-Debug-ACK) |
+| Folge-`rhmi_onHmiEvent` / weitere Actions | Optional: HU wartet auf Phone-ACK vs. nur lokales `hmiAction` |
+| Operator HU | Sichtbare Änderung oder explizit „keine“ — Ergänzung zum Wire |
+
+**Nicht verwechseln:** App-Laufnummer **39** am 25.12. war ein **Einzeldruck ohne ACK**
+([Klärungsbericht](../lab-results/lab-results-20261225-f20-basic-run39-einzeldruck-clarification.md)).
+Normatives E22-#39: Kommentar z. B. `E22-#39-ACK` — Laufzähler kann **40+** sein.
+
+**AAIdrive-Referenz:** Toolbar-Bedeutung (Apps, Browse/Suche, Queue, …) und immer-ACK mit `confirmId=1`:
+[Desk-Korrelation](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md) ·
+Auswertung `python3 scripts/compare-basic-aaidrive-toolbar-acks.py`.
+
 **E22 FIELD** ist erfüllt, wenn zwei getrennte Läufe dieselbe Einzeldruck-`actionId` und dieselbe
 HU-Reaktion nach ACK zeigen.
 

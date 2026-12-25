@@ -41,6 +41,7 @@ Bestehende IDs bleiben. Neue Messpunkte bekommen neue IDs.
 | E27 | Toolbar-Icons 465–475 sind `imageIdModel`; JPEG/`IMAGEDATA` leert die Toolbar, IMAGEID stellt sie wieder her | **DEBUG** | 25.12. Operator + RAW_ETCH | FIELD-Lauf ohne RAW |
 | E28 | Playlist-Modell 458 nimmt Daten an; Zeilentext auf dem Foto 14:53 in Zeile 1–2 sichtbar | **DEBUG** | [Playlist-Foto](screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg) | Spaltenencoding nach E22 |
 | E29 | Sichtbare ID5-Shell ist `audioHmiState` 24; Toolbar-Druck/Select 198–213 / 238–243 | **FIELD** (Einzeldruck) | [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md), [#38](../lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) | #39 ACK |
+| E29b | Toolbar-Tasten 1–6 HU-Labels (Apps…Play) ↔ AAIdrive `PlaybackView` + labdbg-ACK **198/238/…** | **DESK** | [Korrelation 25.12.](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md) | — |
 | E17 | ID5-SHA-256 (92 085 / 393 / 162 483 B) ∈ B3/Spotify-APP-Leaf-Digests | **DESK FACT** | W0 24.12., `multimedia-reference.json` | — |
 | E18 | Dieselben ID5-Bytes ∉ smartthings-APP-Leaf (`sas-app.p7b`) | **DESK FACT** | W0 24.12. | erklärt Basic-`multimedia-reference`-Reject mechanistisch |
 | E19 | F20 akzeptiert Upload einer nicht in APP-Leaf gelisteten Ressource unter autorisierter Session | **UNKNOWN** | — | W1 Ein-Byte nur wenn Produktentscheid offen |
