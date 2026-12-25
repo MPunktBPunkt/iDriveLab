@@ -19,24 +19,27 @@ W0 und der CDS-Corpus laufen parallel.
 
 ## RHMI Forschungsphase 2 (nach F20 #34, Stand 2026-12-25)
 
-**Erreicht (FIELD):** Spotify-SAS + ID5-Bytes unter **`lab.idrive.basic` / `lab.idrive.basic.rhmi`** → `rhmiPhase=READY` → ID5-View geöffnet und bedienbar ([#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)); Musik-AM ist **nicht** Voraussetzung (#33 vs #34).
+**Erreicht (FIELD):** Spotify-SAS + ID5-Bytes unter **`lab.idrive.basic` / `lab.idrive.basic.rhmi`** → `rhmiPhase=READY` → ID5-View ([#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)); Musik-AM ist **nicht** Voraussetzung (#33 vs #34). 0.2.15 schreibt die Shell-Modelle 447/445/456/455 ([#36/#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md)).
 
 | Bereich | Status (Kurz) |
 |---------|----------------|
-| SAS, APP-Leaf/Digest, ID5-Upload, Resource-Cache, initialize, Handler, `actionId=-1` | ✅ FIELD |
-| View / Bedienung | ✅ FIELD (n=1) |
-| ACK / `confirmId`, Action-Semantik | 🔶 E22 (#35–#37) |
-| Dynamische Menüinhalte, vollständige Listeneinträge | 🔶 nach E22 |
-| Live-RHMI-Remote-Debug (SSH/RPC) | 🟡 0.2.14; Desk-Kettenlauf noch härten |
-| Eigene RHMI-Layouts, Live-CDS im Layout | ⬜ später (0.2.6+) |
+| SAS, APP-Leaf/Digest, ID5-Upload, Resource-Cache, initialize, Handler, `actionId=-1` | FIELD |
+| View | FIELD (#34 n=1; #35/#37 View ohne `CONTROLS_WORK`) |
+| Bedienung wie #34 | n=1; Repro #38a |
+| ACK / `confirmId`, Einzeldruck → `actionId` | E22 offen (#38/#39) |
+| Shell-`setData` 447/445/456/455 | FIELD Wire (#36/#37) |
+| DEBUG-Inhalt, IMAGEID-Toolbar, Playlist 458 | DEBUG (25.12.) |
+| Dynamische Listen nach E22 | nach E22 |
+| Live-RHMI-Remote-Debug (SSH/RPC) | 0.2.15; Desk-Kettenlauf härten |
+| Eigene RHMI-Layouts, Live-CDS im Layout | später; aktuelles APP-Leaf trägt die ID5-DESCRIPTION |
 
 **Drei Ebenen (Reihenfolge):**
 
-1. **Phase A — E22:** [#35 Trace → #36 ein ACK → #37 Reproduktion](E22-ACTION-RESEARCH.md); Feldbeweis `launch=NORMAL` von Debug-RPC trennen.
+1. **Phase A — E22:** [#38a/#38b Repro → #39 eine Taste + ein ACK](E22-ACTION-RESEARCH.md); Feldbeweis `launch=NORMAL` von Debug-RPC trennen. #35–#37 sind ausgewertet.
 2. **Phase B — Debugkanal:** bidirektional Trace/RPC am laufenden Session-Handle; keine Roh-Etch-Standardoperation.
-3. **Phase C — leere Einträge:** statische Referenz vs `setData` vs States vs Event-Fokus vs AAIdrive-Laufzeit — experimentell über Debugkanal, nicht durch gleichzeitiges Ändern von SAS/ID5/Identität.
+3. **Phase C — Playlist/Listen:** nach E22; DESCRIPTION-Landkarte [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md).
 
-Normativ: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md), [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md), [lab-results-20261224-rhmi-gesamtbericht.md](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md).
+Normativ: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md), [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md), [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md), [lab-results-20261224-rhmi-gesamtbericht.md](../lab-results/lab-results-20261224-rhmi-gesamtbericht.md).
 
 ## Phase 0 — Planung (jetzt)
 

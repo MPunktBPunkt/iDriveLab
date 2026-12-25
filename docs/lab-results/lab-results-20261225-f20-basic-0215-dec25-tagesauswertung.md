@@ -26,7 +26,7 @@
 **Noch offen (Operator / Produkt):**
 
 - Assistent weiter **`SPINNER=true`**, **`CONTROLS_WORK=false`** (#37 — anders als #34).
-- Playlist **458**: Icons sichtbar, **Zeilentext** links unvollständig → 10-Spalten-`PlaylistItem`-Encoding (Protocol-Nacharbeit, §7).
+- Playlist **458**: Icons und Zeilentext in Zeile 1–2 sichtbar (`iDrive Basic`, `hello world`); dritte Zeile ohne Icon. Spaltenencoding bleibt Protocol-Arbeit (§7).
 - Einmalig **JPEG auf `imageIdModel` 465–475** geleert Toolbar — nur **IMAGEID** verwenden.
 
 HU-Fotos 14:38–14:53: [§9](#9-hu-fotos).
@@ -164,7 +164,7 @@ Ausgeführt über `scripts/rhmi-debug-field-battery.sh <host> <token>` (Frames a
 | `onActionEvent` | 9 | 85 | 70 (+ längere HU-Bedienung) |
 | Operator Bedienung | **CONTROLS_WORK=true** | false | false |
 | Zentrum Inhalt | Metadata OK | Spinner | Static/blau + RPC-Text/Cover (**DEBUG**) |
-| Playlist links | — | — | Icons ja, Text teilweise |
+| Playlist links | — | — | Icons ja; Text Zeile 1–2 sichtbar |
 
 ---
 
@@ -190,7 +190,7 @@ Lab-Protokoll für Debug/Forensik (ohne App-Version-Bump):
 - `protocol/…/RhmiCalls.kt` — `rhmiSetDataValue`, `rhmiSetDataImageId`
 - Tests + `scripts/rhmi-debug-field-battery.sh`
 
-**Nächster sinnvoller Schritt (0.2.16-Vorschlag):** dedizierte Debug-RPCs `rhmi_set_playlist` / `rhmi_set_image_id` im Router; Playlist-Frame aus `encodeAudioHmiPlaylist` im Battery-Script.
+**Nächster sinnvoller Schritt:** Feld #38/#39 ([E22](../basic/E22-ACTION-RESEARCH.md)). DESCRIPTION-Landkarte: [ID5-DESCRIPTION-MAP](../basic/ID5-DESCRIPTION-MAP.md). Optional 0.2.16: Debug-RPCs `rhmi_set_playlist` / `rhmi_set_image_id`.
 
 ---
 
@@ -218,8 +218,8 @@ Aufnahmen der F20-Anzeige am 25.12.2026, 14:38–14:53. Ablage:
 | 14:38 | [Lab Static Shell](../basic/screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg) | Blaues Cover, Titel `Lab Static Shell`, Toolbar links. Passt zum Operator-Kommentar in #37. |
 | 14:43 | [hello world + Cover](../basic/screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg) | Basic-Icon als Cover, Titel `hello world`, Toolbar links. Debug-Inhalt auf der HU. |
 | 14:49 | [Lab Shell](../basic/screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg) | Kopfzeile `Lab Shell`, Cover mit kleinem Overlay, `hello world` blass. |
-| 14:53 | [Playlist-Icons](../basic/screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg) | Liste links: Basic-Icon + `iDrive Basic`, blaues Cover + `hello world`, dritte Zeile `iDrive Basic`. Icons da, Text nur teilweise. |
-| 14:53 | [Suchfokus](../basic/screenshots/f20-field-20261225-hu-1453-search-focus.jpg) | Suchzeile der Toolbar fokussiert, übrige Toolbar-Icons sichtbar. |
+| 14:53 | [Playlist-Icons](../basic/screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg) | Liste links: Basic-Icon + `iDrive Basic`, blaues Cover + `hello world`, dritte Zeile `iDrive Basic` ohne Icon. |
+| 14:53 | [Suchfokus](../basic/screenshots/f20-field-20261225-hu-1453-search-focus.jpg) | Native HU-Suchzeile fokussiert; übrige Toolbar-Icons sichtbar. Kein App-Erfolg. |
 
 ![14:38 Lab Static Shell](../basic/screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg)
 

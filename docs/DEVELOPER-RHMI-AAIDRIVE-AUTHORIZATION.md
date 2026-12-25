@@ -1,6 +1,8 @@
 # RHMI-Ressourcen & Autorisierung — Tiefenanalyse (AAIdrive-Quellen)
 
-Stand: **17.12.2026** · App **0.4.9** · Gegenstand: Warum F20 **`setResource failed.`** für iDriveLab liefert, welche Ressourcen AAIdrive nutzt, und ob wir sie für **`lab.idrive.console`** übernehmen oder anpassen dürfen.
+Stand der Quellenanalyse: **17.12.2026**. Nachtrag **25.12.2026:** W0 liest die APP-Leaf-Digests; ID5 unter Spotify-SAS ist MATCH (E17); Basic hat ID5 am F20 hochgeladen und READY/View erreicht (#27, #33, #34). iDriveLab-eigene Bytes unter Lab-SAS bleiben `setResource failed.`. Aktueller Basic-Stand: [RHMI-EVIDENCE](basic/RHMI-EVIDENCE.md), [Landkarte](basic/ID5-DESCRIPTION-MAP.md).
+
+Gegenstand der Analyse vom 17.12.: Warum F20 **`setResource failed.`** für iDriveLab liefert, welche Ressourcen AAIdrive nutzt, und ob wir sie für **`lab.idrive.console`** übernehmen oder anpassen dürfen.
 
 **Siehe auch:** [DEVELOPER-RHMI.md](DEVELOPER-RHMI.md), [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md), [lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md), Technology-Audit [A-2026-189](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-idfrivelab-post-sas-cds-2026-12), [bimmergestalt-rhmi-checkresource-2026-11-17](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bimmergestalt-rhmi-checkresource-2026-11-17).
 
@@ -23,8 +25,8 @@ Stand: **17.12.2026** · App **0.4.9** · Gegenstand: Warum F20 **`setResource f
 | SHA-256-Digests in APP-Zertifikat (`SAS.Digests.*`) | **Desk STRONG** |
 | AAIdrive **lädt** DESCRIPTION **immer** hoch | **REJECTED** — oft Cache-Hit, 0× `setResource` |
 | AAIdrive nutzt OEM-Bytes + Runtime-`setData` | **STRONG** (Code + Feldmuster) |
-| iDriveLab scheitert wegen Digest-Mismatch | **HYPOTHESIS** bis W0+W1 |
-| `smartthings.p7b` allein erklärt Lab-Reject | **HYPOTHESIS** (SAS-Slot ≠ RHMI-Ressourcen-Slot) |
+| iDriveLab/Basic eigene Bytes scheitern wegen Digest-Mismatch | **FIELD SUPPORTED** (E6, E16a); W0 24.12. `NO_MATCH` |
+| `smartthings.p7b` allein erklärt Lab-Reject | **DESK FACT** für ID5-Bytes (E18 `NO_MATCH`); SAS-Slot und RHMI-Slot weiter trennen |
 
 Feldplan und App-Tab: [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md).
 
@@ -32,8 +34,8 @@ Feldplan und App-Tab: [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS
 
 | Frage | Antwort |
 |-------|---------|
-| Sind die „freigegebenen“ RHMI-Pakete bekannt? | **Ja, strukturell:** `assets/carapplications/<slot>/` in AAIdrive (§4). **Digest-Listen** in `*.p7b` — Extraktion am Host oft **OPEN** (ASCII-`strings` reicht nicht immer); Membership per Desk-Tool wenn Permissions lesbar sind. |
-| Können wir dieselben Bytes in **iDriveLab** senden? | **Nur mit passender Cert+Slot+Bytes-Kombination** — typisch AAIdrive **`multimedia`**-Etch, nicht automatisch unter **`lab.idrive.console.rhmi`** mit Lab-SAS. **FIELD TEST fehlt** für volles A-Paar. |
+| Sind die „freigegebenen“ RHMI-Pakete bekannt? | **Ja:** AAIdrive `carapplications/<slot>/` plus W0-Digest-Listen im APP-Leaf. ID5-SHA steht in Spotify-/B3-APP (E17). |
+| Können wir dieselben Bytes in **iDriveLab** senden? | Lab-Console unter Lab-SAS: weiter Reject. **Basic** + Spotify-SAS + unveränderte ID5-Bytes: Upload/READY/View **FIELD** (#27, #33, #34). |
 | Dürfen/können wir XML/ZIPs **modifizieren**? | Geänderte Bytes → neuer SHA-256 → ohne neues Zertifikat **`setResource failed`** (**Desk STRONG**). OEM-Assets nicht blind in öffentliche App packen. |
 | „Apple-ID“? | **Nein** — **`applicationId`** / Digests / ggf. `createSecurityContext`. |
 

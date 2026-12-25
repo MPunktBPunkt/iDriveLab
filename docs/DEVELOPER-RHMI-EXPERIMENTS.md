@@ -1,6 +1,6 @@
 # RHMI-Feldexperimente (W0–W2)
 
-Stand: **17.12.2026** · App **0.4.12**. Epistemik: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md). App-UI: Tab **RHMI**.
+Stand der W0–W2-Vorlage: **17.12.2026**. Nachtrag **25.12.2026:** W0 ist lesbar; E16b Upload **FIELD** (#27); Basic-ID5 READY/View **FIELD** (#33/#34). Lab-Tab **RHMI** bleibt der Console-Pfad. Basic-Feld: [E22](basic/E22-ACTION-RESEARCH.md). Epistemik: [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md](DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md).
 
 ## Bündel-Matrix: F20 vs. Sim (Spotify · Multimedia · Lab · Authorized)
 
@@ -28,9 +28,9 @@ Kurz: **„Zertifiziert“** heißt SHA-256 der Ressourcen steht im **APP-PKCS#7
 | `checkResource(true)` → kein `setResource` für diesen Typ | **Desk + Feld** (B3 / AAIdrive Music) |
 | Ressourcen über `SAS.Digests.*` (SHA-256) autorisiert | **Desk STRONG** (Doku + Code) |
 | iDriveLab DESCRIPTION `setResource failed` (0.4.4–0.4.5) | **FIELD FACT** (C-POST-RHMI-005) |
-| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **DESK FACT** für ID5 unter Basic+smartthings (W0 24.12.); eigene Basic-Bytes **FIELD SUPPORTED** (E6); ID5 unter Basic **FIELD SUPPORTED** (E16a); identischer ID5-Upload unter Basic **OPEN** (E16b) |
+| Abgelehnt weil Digest ∉ Zertifikat der SAS-Session | **DESK FACT** für ID5 unter Basic+smartthings (W0 24.12.); eigene Basic-Bytes **FIELD SUPPORTED** (E6); ID5 unter Smartthings **FIELD** (E16a); identischer ID5-Upload unter Spotify-SAS **FIELD** (#27, E16b) |
 | `smartthings.p7b` deckt ID5-Spotify-Bytes nicht ab | **DESK FACT** (W0 `NO_MATCH` auf allen drei Typen) — SAS-Slot und RHMI-Slot weiter trennen |
-| Runtime-UI ohne eigene XML (OEM-Hülle + `setData`) | **STRONG** (AAIdrive-Code + Feldmuster), eigener F20-iDriveLab-Lauf **OPEN** |
+| Runtime-UI ohne eigene XML (OEM-Hülle + `setData`) | **STRONG** (AAIdrive). Basic-ID5: Shell-`setData` **FIELD** Wire (#36/#37); sichtbarer DEBUG-Inhalt 25.12. |
 
 ## W0 — Desk (vor F20)
 

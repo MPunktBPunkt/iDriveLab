@@ -1,6 +1,6 @@
 # Basic RHMI — Umsetzungsplan 0.2.3–0.3.0
 
-Stand: **2026-12-22** · Normative Architektur: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md) · Evidenz: [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md)
+Stand des Plans: **2026-12-22**. Feldnachtrag **25.12.2026:** ID5-Upload/READY/View unter Spotify-SAS sind FIELD (#27, #33, #34); E22 bleibt offen. Normative Architektur: [DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md) · Evidenz: [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) · [E22](E22-ACTION-RESEARCH.md)
 
 Drei Fragen bleiben getrennt:
 
@@ -118,9 +118,9 @@ Tool: [`tools/rhmi-digest-matrix.py`](../../tools/rhmi-digest-matrix.py).
 | `UNREADABLE` | Zertifikat oder Liste nicht zuverlässig auswertbar |
 | `NOT_AVAILABLE` | Datei fehlt |
 
-Ein fehlender ASCII-Treffer im Roh-P7B ist **kein** `NO_MATCH`. E7 bleibt deshalb `UNREADABLE`, bis eine vollständige Liste vorliegt.
+Ein fehlender ASCII-Treffer im Roh-P7B ist **kein** `NO_MATCH`. W0 liest seit 24.12. die APP-Leaf-Listen; E7 ist `NO_MATCH`, E17/E18 sind Desk FACT.
 
-Führende Hypothese für die F20-Ablehnung: Die HU verweigert die Installation wegen fehlender oder nicht passender Autorisierung. Der Digest ist eine Unterhypothese, neben Format, Größe, Typ, Handle und anderer Policy.
+Die F20-Ablehnung eigener Bytes ist **FIELD SUPPORTED** als fehlende oder unpassende Autorisierung (E6d). Digest-MATCH allein ist keine Freigabe; `checkResource=true` bleibt Cache (E20).
 
 ## CDS-Corpus (parallel zu 0.2.5)
 

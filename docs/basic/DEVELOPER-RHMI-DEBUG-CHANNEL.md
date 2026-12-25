@@ -21,7 +21,7 @@ Cursor spricht **nie** direkt mit Etch/HU. Basic bleibt alleiniger Writer der Pr
 | `RhmiDebugPort` / `AmMenuClient` | Ausführung auf dem Menu-Coroutine-Scope |
 | `FieldJournal` / JSON-Export | Unverändert (`~/idrive-lab/inbox/basic-menu/`) |
 
-Debug **aus** = identisches Verhalten wie #33-Pfad (keine SAS-/Init-Änderung).
+Debug **aus** = identisches Verhalten wie der #34-Feldpfad (keine SAS-/Init-Änderung).
 
 ## Modi
 
@@ -94,13 +94,16 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 
 Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 
-## Feldtest (nach #33)
+## Feldtest (nach #34 / #35–#37)
 
-**Phase 1 (nur Beobachtung):** F20 → RHMI READY → Kanal **Trace** → Host sieht `rhmi_onActionEvent` / `actionId=336`.
+**#38a/#38b:** #34 auf 0.2.12 bzw. 0.2.15 reproduzieren, Debug **aus**, normaler Publisher.
 
-**Phase 2 (E22, separat dokumentieren):** RPC `rhmi_ack_action` mit `confirmId=1` → HU-Antwort, `VIEW_OPENED`, Fokus — Provenance `DEBUG_RPC` im Export prüfen.
+**#39:** eine Toolbar-Taste, erwartete `actionId` aus der [Landkarte](ID5-DESCRIPTION-MAP.md)
+(Select 238–243, Druck 198–213). Danach **ein** RPC `rhmi_ack_action` mit `confirmId=1`.
+Provenance `DEBUG_RPC` im Export prüfen. `actionId=336` ist die AAIdrive-App-Switcher-ID,
+nicht der Default der sichtbaren Audio-Toolbar.
 
-**#34:** Identität `id5-spotify-basic-rhmi` mit `actionId=-1` wie Run 33 — **ohne** Debug-RPC mischen.
+Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md).
 
 ## Grenzen
 
@@ -117,7 +120,7 @@ Profil **`id5-spotify-basic-rhmi`** (0.2.15+): `shellBindings` aktiv — explizi
 3. `rhmi_shell_apply trackIndex=1` oder `title=… artist=…` → HU zeigt Titel/Künstler/Cover (JPEG aus Demo-Playlist oder Base64).
 4. Einzelnes Modell: `rhmi_set_data` / `rhmi_set_data_image` mit `handle` aus Diagnose.
 
-**Listen/Einträge** (`raListModel` in ID5): noch nicht per RPC — nächste Stufe nach E22 Action-Mapping.
+**Listen/Einträge** (`raListModel` **458**): 25.12. DEBUG-Wire OK; Zeilentext auf dem HU-Foto in Zeile 1–2 sichtbar. Produkt-RPC und Spaltenencoding nach E22. Toolbar-Icons 465–475 nur **IMAGEID**.
 
 ## Host-Helfer
 

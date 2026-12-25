@@ -11,6 +11,7 @@ und `raDataModel`/`raImageModel` für Namensmuster. Behebt Debug-RPC `shell_bind
 `rhmi_set_data`/`rhmi_set_image` auf dem Feld (#35). Tests: `RhmiId5ShellBindingsTest`.
 Feldauswertung: [Run #35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md).
 Tagesbericht #35–#37 + Debug: [25.12. Gesamtauswertung](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
+DESCRIPTION-Landkarte: [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md).
 Protocol/Lab: `RhmiDataTable`, `RhmiResourceWire`, `rhmi-debug-field-battery.sh` (Host-Playlist/Toolbar-Frames).
 
 ## 0.2.14
@@ -25,6 +26,13 @@ Doku: **Forschungsphase 2** nach #34 — E22 Run-Plan #35–#37, FIELD vs DEBUG 
 `id5-spotify-music-am` und Fahrzeug-`multimedia-reference` aus dem Telefon-Dropdown;
 volle Matrix nur **iDriveSim**. F20-Feldmodus: ein Profil. UI: E22-Karte (#35 Trace, #36 ACK).
 Doku: [E22-ACTION-RESEARCH](E22-ACTION-RESEARCH.md).
+
+## 0.2.12
+
+`versionCode` 63. **RHMI-Lab-Debugkanal:** Trace, RPC, SSH-Reverse-Forward, Raw-Etch.
+Feld **#34** READY + View unter `lab.idrive.basic.rhmi`
+([Run 34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md)).
+Doku: [DEVELOPER-RHMI-DEBUG-CHANNEL](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
 ## 0.2.11.1
 

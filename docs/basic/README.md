@@ -2,7 +2,8 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Quellstand (Dez. 2026):** App **0.2.11** — [0.2.11 P0-Feldplan](../lab-results/lab-results-20261224-f20-basic-0211-plan.md),
+**Quellstand (Dez. 2026):** App **0.2.15** — [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
+[ID5-DESCRIPTION-Landkarte](ID5-DESCRIPTION-MAP.md),
 [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest),
 [Multimedia-Referenz-Shell (Debug)](DEVELOPER-MENU-RHMI.md#multimedia-shell-0267),
 [Entwicklerhandbuch](DEVELOPER-BASIC.md) (normativ),
@@ -38,7 +39,7 @@ Dual-Fahrt mit Lab:
 **Sim:** [lab-results-20261217-basic-7t-idrivesim-tunnel.md](../lab-results/lab-results-20261217-basic-7t-idrivesim-tunnel.md).
 
 Planungsdokumente unten = Zielbild und Extraktionspfad (teilweise älter als der
-ausgelieferte MVP). Dist / Release **0.2.11**: [CHANGELOG](CHANGELOG.md), Lab-App-Stand [docs/README.md](../README.md).
+ausgelieferte MVP). Dist / Release **0.2.15**: [CHANGELOG](CHANGELOG.md), Lab-App-Stand [docs/README.md](../README.md).
 
 ## Lesereihenfolge
 
@@ -52,6 +53,9 @@ ausgelieferte MVP). Dist / Release **0.2.11**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [MODULES-IST.md](MODULES-IST.md) | Welches Modul enthält was (heute) |
 | [RUNTIME-API.md](RUNTIME-API.md) | `IdriveConnection`, `:feature-cds`, `:idrive-auth-sas` |
 | [BACKLOG.md](BACKLOG.md) | Priorisierte Produkt- und Baukasten-Maßnahmen |
+| [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) | States, Shell-Modelle, Toolbar-Action-IDs der akzeptierten DESCRIPTION |
+| [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) | Evidenz-IDs E1–E29 |
+| [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) | Nächste Feldläufe #38/#39 |
 
 Normative Technik der bestehenden App: [../DEVELOPER-ARCHITECTURE.md](../DEVELOPER-ARCHITECTURE.md), SAS [../DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md), Transport [../LAB-TRANSPORT-TUNNEL.md](../LAB-TRANSPORT-TUNNEL.md).
 

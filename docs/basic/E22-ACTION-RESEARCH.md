@@ -1,12 +1,18 @@
 # E22 — Action-Semantik und ACK (nach #34)
 
-**Stand:** 0.2.15 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**. Feld #35: [Auswertung](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md).
+**Stand:** 0.2.15 · 25.12.2026 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**.
+Feld: [#35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md),
+[Tagesauswertung #35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md).
+Desk-Zuordnung der Toolbar: [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md).
 
-Authorization → RHMI READY → ID5-View (**E21d/e, E23, E24 = FIELD**) sind abgeschlossen. Offen: **E22** (`rhmi_ackActionEvent`, **`confirmId`**, Zuordnung `rhmi_onActionEvent` ↔ Bedienung) und danach **dynamische Menüinhalte** (Phase C).
+Authorization → RHMI READY → ID5-View (**E21d/e, E23 = FIELD**; **E24 n=1**) sind abgeschlossen.
+Offen: **E22** (`rhmi_ackActionEvent`, **`confirmId`**, Einzeldruck → erwartete `actionId`) und
+danach reproduzierbare dynamische Inhalte.
 
-**Neue Leitfrage (nach #34):** Nicht mehr „bekommen wir Basic-ID5-RHMI auf der HU?“, sondern: *Wir haben eine akzeptierte ID5-Instanz unter `lab.idrive.basic` — wie funktionieren Interaktions- und Datenmodell?*
+**Leitfrage:** Die akzeptierte ID5-Instanz läuft unter `lab.idrive.basic`. Wie funktionieren
+Interaktions- und Datenmodell auf dieser Shell?
 
-Überblick Forschungsebenen: [ROADMAP.md](ROADMAP.md) (Abschnitt **RHMI Forschungsphase 2**).
+Überblick: [ROADMAP.md](ROADMAP.md) (Abschnitt **RHMI Forschungsphase 2**).
 
 ## Menü-Tab (Debug-APK)
 
@@ -25,58 +31,71 @@ Authorization → RHMI READY → ID5-View (**E21d/e, E23, E24 = FIELD**) sind ab
 | **Feldbeweis** (E21/E23/E24, E22 FIELD) | `NORMAL` | aus | HU-Verhalten ohne Host-Eingriff; JSON-Export Assistent |
 | **Forschungslauf** | `DEBUG` oder NORMAL + Kanal | TRACE / RPC erlaubt | Live-Korrelation, gezieltes ACK, `setData`/`setState` |
 
-**Regel:** E22-FIELD (#35 ohne RPC-Schreiben; #37 reproduziert #36 ohne neue Variablen) nicht mit Debug-ACK aus #36 in einem Export vermischen. RPC-Acks tragen `source=DEBUG_RPC` — sie beweisen Wire-Semantik, nicht automatisch Produkt-`AmMenuClient`-ACK.
+**Regel:** E22-FIELD nicht mit Debug-ACK in einem Export vermischen. RPC-Acks tragen `source=DEBUG_RPC` — sie belegen Wire-Semantik, nicht automatisch Produkt-`AmMenuClient`-ACK.
 
-## Phase A — E22 schließen (Runs #35–#37)
+## Was #35–#37 geschlossen haben
 
-Ziel: minimale Kette **HU → `onActionEvent` → Basic ACK → HU Folgeevent/State** als **E22 FIELD** dokumentieren.
+| Lauf | Build | Ergebnis |
+|------|-------|----------|
+| **#35** | 0.2.14 | Passiv-Trace **FIELD**: 85× `rhmi_onActionEvent`, Superset von #34 (+ 201, 204, 213, 243). `VIEW_OPENED=true`, **`SPINNER=true`**, **`CONTROLS_WORK=false`**. Shell-RPC `shell_bindings_empty`. |
+| **#36** | 0.2.15 | Shell-`setData` auf **447/445/456/455** **FIELD** (Wire). |
+| **#37** | 0.2.15 | 70× `onActionEvent`; DEBUG-Inhalt sichtbar (hello world, Cover, Lab Static Shell). Toolbar-Restore per **IMAGEID**. Playlist **458** Wire OK. Operator weiter `CONTROLS_WORK=false`. |
 
-### #35 — E22-A · Passiv-Trace (kein RPC-Schreiben)
+HU-Fotos 14:38–14:53: [Tagesauswertung §9](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md#9-hu-fotos).
 
-- Profil: **`id5-spotify-basic-rhmi`**, bevorzugt `launch=NORMAL` + Assistent-Export; alternativ TRACE ohne RPC.
-- **Rhmi-Debug:** TRACE an, **RPC aus** (kein `rhmi_ack_action`, kein `setData`).
-- Ablauf: READY → Menü auf HU → View offen → **einen** definierten Eintrag/Control tippen → gesamte `rhmi_onActionEvent`-Kette erfassen.
-- Ziel-Matrix (Referenzspur): Zeitstempel · `actionId` · `componentId` · `eventId` · `handle` · Event-Payload · Sequenz · sichtbares UI-Element · HMI-State unmittelbar davor/danach.
-- Nicht `336` aus #33 als Default annehmen — #34-Kontext nutzen.
+**Produkt-ACK (Code, 0.2.15):** `AmMenuClient.ackAction` bestätigt im Referenzmodus nur die
+gebundenen Shell-Aktionen **100 / 272 / 334 / 315 / 298 / 336**. Die Audio-Toolbar der sichtbaren
+Shell (Druck **198/201/204/207/210/213**, Select **238–243**) liegt außerhalb dieser Menge.
+Produkt-`rhmi_ackActionEvent` sendet **kein** `confirmId`. AAIdrive nutzt `confirmId=1`.
 
-Bekannte IDs aus #34 (Ausgangspunkt): **238** (direkt nach Open), später **198, 207, 210, 239–242**.
+**Desk, kein Einzeldruck-Beweis:** Taste 1 der `audioHmiState`-Toolbar ist Select **238** /
+Druck **198**. #34 sah **238** ~170 ms nach dem Öffnen — das kann der automatische Fokus sein.
 
-**#35 FIELD (25.12.2026, 0.2.14):** **FIELD** für Passiv-Trace — 85× `rhmi_onActionEvent`, Superset von #34 (+ **201, 204, 213, 243**); Operator `VIEW_OPENED=true`, **`SPINNER=true`**, **`CONTROLS_WORK=false`** (Regression zu #34). Kein automatisches `rhmi_ackActionEvent` im Produktpfad (`analysis.interaction.ackSent=false`). Shell-RPC scheiterte mit **`shell_bindings_empty`** (Model-IDs fehlten) → Fix **0.2.15**.
+## Phase A — E22 schließen (nächste Läufe)
 
-### #36 — E22-B · ein gezieltes ACK
+Ziel: minimale Kette **eine Taste → erwartete `actionId` → ein ACK → HU-Reaktion**.
 
-- **Separater Lauf**; **nicht** #34/#35 überschreiben.
-- Debug: **RPC + TRACE**, genau **ein** `rhmi_ackActionEvent` mit **`confirmId=1`** für die in #35 gemappte `actionId` (Host: `rhmi-debug-cmd.sh` / [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md)).
-- Messen: ACK-TX → HU-Antwort (RX) → folgende HMI-/Action-Events → Operator-Assistent (Verhaltensänderung sichtbar?).
+### #38a — #34 reproduzieren (Goldpfad)
 
-### #37 — E22-C · ACK-Reaktion reproduzieren
+- Build **0.2.12**, Profil **`id5-spotify-basic-rhmi`**, `launch=NORMAL`, Debug **aus**.
+- Normalen Publisher behalten. Kein RPC-Schreiben.
+- Messen: READY, View, `CONTROLS_WORK`, ob **238** ohne Tastendruck kommt.
 
-- **Wieder separater Lauf** (eigene Run-Nummer, eigener Export).
-- Gleiches Profil und gleiche Bediensequenz wie #36; **dieselbe** `actionId` und **`confirmId=1`**.
-- Ziel: dieselbe RX-/Folgeevent-Signatur wie #36 (Reproduzierbarkeit für E22 FIELD).
-- Optional zweiter Versuch nur mit Produkt-ACK-Pfad, wenn in Basic explizit aktiviert und von DEBUG-RPC getrennt dokumentiert — sonst FIELD-Gate = zwei übereinstimmende DEBUG-RPC- oder NORMAL-Läufe nach Runbook.
+### #38b — derselbe Pfad auf 0.2.15
 
-**E22 FIELD** ist erfüllt, wenn #35 die Referenzmatrix liefert und #36+#37 (oder äquivalent zwei konsistente ACK-Läufe) dieselbe HU-Reaktion zeigen.
+- Gleicher Ablauf wie #38a auf dem aktuellen Dist-Build.
+- Trennt die #34-Bedienung von der 0.2.15-Shell-/Debug-Sitzung.
+
+### #39 — eine Taste, dann ein ACK
+
+- Nach stabilem READY/View: **eine** Toolbar-Taste.
+- Zuerst ohne ACK: kommt die Desk-`actionId` (z. B. Select **238** oder Druck **198**)?
+- Danach **ein** `rhmi_ackActionEvent` mit **`confirmId=1`** (Debug-RPC, Provenance `DEBUG_RPC`).
+- Messen: ACK-TX → HU-Antwort → folgende HMI-/Action-Events → sichtbare Änderung.
+
+**E22 FIELD** ist erfüllt, wenn zwei getrennte Läufe dieselbe Einzeldruck-`actionId` und dieselbe
+HU-Reaktion nach ACK zeigen.
 
 ### Danach (Phase C, nicht vor E22)
 
-Menüinhalt (leere Einträge, TEXTDB/DESCRIPTION/IMAGEDB ↔ Liste, `rhmi_setData`, States, Focus) — siehe [ROADMAP.md](ROADMAP.md) Phase C und Debug-RPC `rhmi_shell_apply` (Titel/Cover; `raListModel` noch offen).
+Playlist **458** (10 Spalten) erst nach E22. Toolbar-Icons nur als **IMAGEID** auf
+`imageIdModel` 465–475. JPEG/`IMAGEDATA` auf diesen Modellen leerte die Toolbar (25.12.).
 
 ## Phase B — Live-RHMI-Debug (Infrastruktur)
 
-Telefon hält die HU-Session; Research-Host (z. B. `192.168.178.187`) beobachtet und steuert über SSH/VPN:
+Telefon hält die HU-Session; Research-Host (`192.168.178.187`) beobachtet über SSH/VPN:
 
 - **Lesen:** SESSION, HANDLE, RHMI-Phase, HMI/Action-Events, TX/RX, Ressourcen, Focus.
 - **Schreiben (Allowlist):** `rhmi_ack_action`, `rhmi_trigger_event`, `rhmi_set_data` / `rhmi_set_data_image`, `rhmi_set_state`, `rhmi_shell_apply` / `rhmi_shell_publish`.
-- **Nicht** Standard: `raw_etch_send` (nur explizite Gefahrenstufe).
+- **Nicht** Standard: `raw_etch_send` (nur explizite Gefahrenstufe). IMAGEID-Restore am 25.12. lief über diesen Pfad und bleibt DEBUG.
 
 Desk-Ziel: ein grüner Kettenlauf **`rhmi/ready` → SSH-Kanal → `rhmi_diagnose` ok → optional `rhmi_shell_apply`** ([lab-results-20261224-basic-7t-0214-sim-ssh-debug.md](../lab-results/lab-results-20261224-basic-7t-0214-sim-ssh-debug.md)).
 
-## Bewusst zurückstellen (nach #34)
+## Bewusst zurückstellen
 
-Kein paralleles Sweeps auf: neue Zertifikate, weitere APP-Leafs, Identitäts-Matrix, DESCRIPTION-Änderungen, `setResource`-Experimente, mehrere Variablen in einem Feldlauf — Gatekeeper Upload/READY/View ist **FIELD** belegt (#27, #33, #34).
+Kein paralleles Sweep auf: neue Zertifikate, weitere APP-Leafs, Identitäts-Matrix, DESCRIPTION-Änderungen, `setResource`-Experimente, mehrere Variablen in einem Feldlauf. Upload/READY/View ist **FIELD** (#27, #33, #34).
 
 ## Provenance
 
-- Feldbefund: JSON-Export über Assistent (wie bisher).
+- Feldbefund: JSON-Export über Assistent.
 - Live-Korrelation: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) · `scripts/rhmi-debug-client.sh` · `scripts/rhmi-debug-cmd.sh`
