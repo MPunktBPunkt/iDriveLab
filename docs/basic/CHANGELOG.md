@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.16.1
+
+`versionCode` 68. **Fix:** Menü-Tab — Profil **`id5-basic-lab`** crashte beim Auswählen (verschachteltes `verticalScroll` in `Id5LabConsole` im bereits scrollbaren Tab).
+
 ## 0.2.16
 
 `versionCode` 67. **Profil `id5-basic-lab`:** ID5-Shell wie E22 (`id5-spotify-basic-rhmi`), aber **kein**

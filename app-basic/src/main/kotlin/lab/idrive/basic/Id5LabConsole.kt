@@ -71,7 +71,7 @@ internal fun Id5LabConsole(
 
     BasicCard(Modifier.fillMaxWidth()) {
         Column(
-            Modifier.padding(14.dp).verticalScroll(rememberScrollState()),
+            Modifier.padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(stringResource(R.string.id5_lab_title), style = MaterialTheme.typography.titleMedium)
