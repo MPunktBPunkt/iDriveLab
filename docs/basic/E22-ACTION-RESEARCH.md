@@ -1,6 +1,6 @@
 # E22 — Action-Semantik und ACK (nach #34)
 
-**Stand:** 0.2.14 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**.
+**Stand:** 0.2.15 · Referenzlauf [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) bleibt **eingefroren**. Feld #35: [Auswertung](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md).
 
 Authorization → RHMI READY → ID5-View (**E21d/e, E23, E24 = FIELD**) sind abgeschlossen. Offen: **E22** (`rhmi_ackActionEvent`, **`confirmId`**, Zuordnung `rhmi_onActionEvent` ↔ Bedienung) und danach **dynamische Menüinhalte** (Phase C).
 
@@ -40,6 +40,8 @@ Ziel: minimale Kette **HU → `onActionEvent` → Basic ACK → HU Folgeevent/St
 - Nicht `336` aus #33 als Default annehmen — #34-Kontext nutzen.
 
 Bekannte IDs aus #34 (Ausgangspunkt): **238** (direkt nach Open), später **198, 207, 210, 239–242**.
+
+**#35 FIELD (25.12.2026, 0.2.14):** **FIELD** für Passiv-Trace — 85× `rhmi_onActionEvent`, Superset von #34 (+ **201, 204, 213, 243**); Operator `VIEW_OPENED=true`, **`SPINNER=true`**, **`CONTROLS_WORK=false`** (Regression zu #34). Kein automatisches `rhmi_ackActionEvent` im Produktpfad (`analysis.interaction.ackSent=false`). Shell-RPC scheiterte mit **`shell_bindings_empty`** (Model-IDs fehlten) → Fix **0.2.15**.
 
 ### #36 — E22-B · ein gezieltes ACK
 

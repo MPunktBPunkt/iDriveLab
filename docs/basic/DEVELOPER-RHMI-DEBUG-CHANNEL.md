@@ -108,7 +108,7 @@ Token-Volltext: nur in der App (Einstellungen); UI zeigt Präfix.
 
 ## ID5-Inhalt (Cover + Metadaten)
 
-Profil **`id5-spotify-basic-rhmi`** (0.2.14+): `shellBindings` aktiv — Model-IDs aus `multimedia-shell-bindings.json` + DESCRIPTION-Namen (`title`, `artist`, `albumArtBig`, …).
+Profil **`id5-spotify-basic-rhmi`** (0.2.15+): `shellBindings` aktiv — explizite Model-IDs in `multimedia-shell-bindings.json` (447/445/456/455) bzw. Fallback `audioHmiState` in der ID5-DESCRIPTION (`trackTextModel`, `coverImageModel`, …); ab 0.2.14 war leeres `models` + Namensmuster auf `StringModel` der Grund für Feld-`shell_bindings_empty` ([#35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md)).
 
 1. Menü **READY**, Kanal **RPC+TRACE**, HU-Ansicht geöffnet.
 2. `rhmi_diagnose` → `titleModelId`, `artistModelId`, `albumArtBigModelId` in `data`.

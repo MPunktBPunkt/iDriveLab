@@ -61,9 +61,12 @@ data class RhmiShellBindings(
             key: String,
         ): Int? {
             explicit?.optInt(key, 0)?.takeIf { it > 0 }?.let { return it }
+            RhmiDescriptionXml.audioHmiShellModels(xml)[key]?.let { return it }
             val needles = patterns?.optJSONArray(key) ?: return null
             val candidates = RhmiDescriptionXml.modelIdsByTag(xml, "StringModel") +
-                RhmiDescriptionXml.modelIdsByTag(xml, "ImageModel")
+                RhmiDescriptionXml.modelIdsByTag(xml, "ImageModel") +
+                RhmiDescriptionXml.modelIdsByTag(xml, "raDataModel") +
+                RhmiDescriptionXml.modelIdsByTag(xml, "raImageModel")
             for (index in 0 until needles.length()) {
                 val needle = needles.getString(index).lowercase()
                 candidates.firstOrNull { (_, name) ->

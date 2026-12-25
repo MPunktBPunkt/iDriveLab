@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.15
+
+`versionCode` 66. **Fix:** ID5 **E22-Shell**-Bindings — `multimedia-shell-bindings.json` mit
+`audioHmiState`-Model-IDs (447/445/456/455); Parser-Fallback `RhmiDescriptionXml.audioHmiShellModels`
+und `raDataModel`/`raImageModel` für Namensmuster. Behebt Debug-RPC `shell_bindings_empty` und leere
+`rhmi_set_data`/`rhmi_set_image` auf dem Feld (#35). Tests: `RhmiId5ShellBindingsTest`.
+Feldauswertung: [Run #35](../lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md).
+
 ## 0.2.14
 
 `versionCode` 65. RHMI-Debug-RPC: `rhmi_set_data_image`, `rhmi_shell_apply`, `rhmi_shell_publish`.

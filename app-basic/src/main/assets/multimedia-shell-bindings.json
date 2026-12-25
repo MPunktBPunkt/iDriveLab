@@ -15,5 +15,10 @@
     "albumArtBig": ["albumartbig", "coverbig", "artbig", "playbackcover"],
     "albumArtSmall": ["albumartsmall", "coversmall", "artsmall", "sidebarcover"]
   },
-  "models": {}
+  "models": {
+    "title": 447,
+    "artist": 445,
+    "albumArtBig": 456,
+    "albumArtSmall": 455
+  }
 }

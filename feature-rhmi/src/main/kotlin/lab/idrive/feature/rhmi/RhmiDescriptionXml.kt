@@ -30,6 +30,24 @@ object RhmiDescriptionXml {
             id to name
         }.toList()
 
+    /** IDs from the first `audioHmiState` element (ID5 Spotify shell). */
+    fun audioHmiShellModels(xml: String): Map<String, Int> {
+        val match = AUDIO_HMI_STATE.find(xml) ?: return emptyMap()
+        val attrs = match.groupValues[1]
+        return buildMap {
+            for ((key, attr) in AUDIO_HMI_ATTRS) {
+                ATTR_VALUE(attr).find(attrs)?.groupValues?.get(1)?.toIntOrNull()?.takeIf { it > 0 }?.let { put(key, it) }
+            }
+        }
+    }
+
+    private val AUDIO_HMI_ATTRS = listOf(
+        "title" to "trackTextModel",
+        "artist" to "artistTextModel",
+        "albumArtBig" to "coverImageModel",
+        "albumArtSmall" to "albumImageModel",
+    )
+
     private val ELEMENT = Regex("""<([^\s>/]+)([^>]*)>""")
     private val ATTR_ID = Regex("""\bid\s*=\s*["'](\d+)["']""")
 
@@ -37,4 +55,12 @@ object RhmiDescriptionXml {
         """<[^>]*$marker[^>]*(?:\bname\s*=\s*["']([^"']*)["'][^>]*)?\bid\s*=\s*["'](\d+)["']""",
         RegexOption.IGNORE_CASE,
     )
+
+    private val AUDIO_HMI_STATE = Regex(
+        """<audioHmiState\s+([^>]+)>""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val ATTR_VALUE = { name: String ->
+        Regex("""\b$name\s*=\s*["'](\d+)["']""", RegexOption.IGNORE_CASE)
+    }
 }
