@@ -51,9 +51,19 @@ Produkt-`rhmi_ackActionEvent` sendet **kein** `confirmId`. AAIdrive nutzt `confi
 **Desk, kein Einzeldruck-Beweis:** Taste 1 der `audioHmiState`-Toolbar ist Select **238** /
 Druck **198**. #34 sah **238** ~170 ms nach dem Öffnen — das kann der automatische Fokus sein.
 
+## #38 — Toolbar-Sweep 25.12.2026 (FIELD, Einzeldruck)
+
+**Bericht:** [lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md](../lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md)
+
+- **0.2.15**, `launch=NORMAL`, sechs Exports einer Session (je ein Toolbar-Icon + Senden).
+- Timeline-Delta: Select/Druck **238/198** … **243/213** passend zu [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md).
+- Operator: **`CONTROLS_WORK=true`**, `VIEW_OPENED=true`, **`SPINNER=true`**.
+- Kein `rhmi_ackActionEvent` · `ackSent=false`.
+- Entspricht fachlich **#38b-Einzeldruck** (0.2.15), nicht dem strikten **#38a**-Build 0.2.12.
+
 ## Phase A — E22 schließen (nächste Läufe)
 
-Ziel: minimale Kette **eine Taste → erwartete `actionId` → ein ACK → HU-Reaktion**.
+Ziel: minimale Kette **eine Taste → erwartete `actionId` → ein ACK → HU-Reaktion**. Einzeldruck: **erledigt (#38)**. Offen: **#39 ACK**.
 
 ### #38a — #34 reproduzieren (Goldpfad)
 

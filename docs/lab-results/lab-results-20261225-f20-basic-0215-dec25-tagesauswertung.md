@@ -170,13 +170,15 @@ Ausgeführt über `scripts/rhmi-debug-field-battery.sh <host> <token>` (Frames a
 
 ## 6. E22-Status (25.12.2026)
 
+**Nachtrag abend:** Toolbar-Einzeldruck [#38](lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) — 6 Icons, `actionId` 198–213 / 238–243, `CONTROLS_WORK=true`. ACK (#39) offen.
+
 | ID | These | Status |
 |----|--------|--------|
 | E21e | Basic-Identität READY + View (#34) | **FIELD** (eingefroren) |
 | E22 #35 | Action-Matrix unter Spinner | **FIELD** |
 | E22 #36 | Shell-Wire nach 0.2.15 | **FIELD** |
 | E22 #37 | Repro + Debug-Inhalt | **FIELD** (Wire) + **DEBUG** (Inhalt) |
-| E24 | `CONTROLS_WORK` wie #34 | **offen** |
+| E24 | `CONTROLS_WORK` wie #34 | **FIELD** [#38](lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md) (0.2.15 Toolbar) |
 | Phase C | Playlist-Text + Custom-Zeilen-Icons | **in Arbeit** (Protocol) |
 
 ---
