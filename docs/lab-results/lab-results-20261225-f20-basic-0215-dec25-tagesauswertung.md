@@ -29,6 +29,8 @@
 - Playlist **458**: Icons sichtbar, **Zeilentext** links unvollständig → 10-Spalten-`PlaylistItem`-Encoding (Protocol-Nacharbeit, §7).
 - Einmalig **JPEG auf `imageIdModel` 465–475** geleert Toolbar — nur **IMAGEID** verwenden.
 
+HU-Fotos 14:38–14:53: [§9](#9-hu-fotos).
+
 ---
 
 ## 2. Build- und Profilstände
@@ -203,3 +205,28 @@ Lab-Protokoll für Debug/Forensik (ohne App-Version-Bump):
 | Status | `basic-status/status-20261225-{105645,133741,135430}Z.json` |
 
 **Sicherheit:** Debug-Token nur in der App rotieren — nicht in Repo/Chat archivieren.
+
+---
+
+## 9. HU-Fotos
+
+Aufnahmen der F20-Anzeige am 25.12.2026, 14:38–14:53. Ablage:
+[`docs/basic/screenshots/`](../basic/screenshots/).
+
+| HU | Datei | Sichtbar |
+|----|-------|----------|
+| 14:38 | [Lab Static Shell](../basic/screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg) | Blaues Cover, Titel `Lab Static Shell`, Toolbar links. Passt zum Operator-Kommentar in #37. |
+| 14:43 | [hello world + Cover](../basic/screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg) | Basic-Icon als Cover, Titel `hello world`, Toolbar links. Debug-Inhalt auf der HU. |
+| 14:49 | [Lab Shell](../basic/screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg) | Kopfzeile `Lab Shell`, Cover mit kleinem Overlay, `hello world` blass. |
+| 14:53 | [Playlist-Icons](../basic/screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg) | Liste links: Basic-Icon + `iDrive Basic`, blaues Cover + `hello world`, dritte Zeile `iDrive Basic`. Icons da, Text nur teilweise. |
+| 14:53 | [Suchfokus](../basic/screenshots/f20-field-20261225-hu-1453-search-focus.jpg) | Suchzeile der Toolbar fokussiert, übrige Toolbar-Icons sichtbar. |
+
+![14:38 Lab Static Shell](../basic/screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg)
+
+![14:43 hello world und Basic-Cover](../basic/screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg)
+
+![14:49 Lab Shell mit Cover](../basic/screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg)
+
+![14:53 Playlist mit Icons](../basic/screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg)
+
+![14:53 Suchzeile fokussiert](../basic/screenshots/f20-field-20261225-hu-1453-search-focus.jpg)

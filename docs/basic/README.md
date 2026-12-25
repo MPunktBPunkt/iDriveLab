@@ -24,6 +24,11 @@ UI-Referenz: [mockup-drive-ui.jpg](screenshots/mockup-drive-ui.jpg).
 F20-Live (18.12.2026, **0.1.16** Build): [Tank/Reichweite](screenshots/f20-field-20261218-app-tank.jpg),
 [Instrumente](screenshots/f20-field-20261218-app-gauges.jpg),
 [Kombi](screenshots/f20-field-20261218-cluster.jpg).
+F20-HU (25.12.2026, **0.2.15**): [Lab Static Shell](screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg),
+[hello world + Cover](screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg),
+[Lab Shell](screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg),
+[Playlist-Icons](screenshots/f20-field-20261225-hu-1453-playlist-icons.jpg),
+[Suchfokus](screenshots/f20-field-20261225-hu-1453-search-focus.jpg).
 Älter: [screenshot-20261217-drive-tab.jpg](screenshots/screenshot-20261217-drive-tab.jpg).
 
 **F20:** AUTHENTICATED + Tunnel **4007** (17.12. **0.1.10**, 18.12. **0.1.16** mit Live-CDS):

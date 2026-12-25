@@ -66,6 +66,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 [**#33 READY / E21d A/B**](lab-results/lab-results-20261224-f20-basic-0211-run33-ready.md) ·
 [**#34 READY + View / E21e**](lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) ·
 [**#35 E22 Passiv / 0.2.14 Feld**](lab-results/lab-results-20261225-f20-basic-0214-run35-e22-field.md) ·
+[**25.12. 0.2.15 Tagesauswertung #35–#37**](lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) ·
 [**E21 #30–#32**](lab-results/lab-results-20261224-f20-basic-0210-e21.md) ·
 [**ID5 #25–#29**](lab-results/lab-results-20261224-f20-basic-028-id5.md) ·
 [**23.12. F20-Auswertung**](lab-results/lab-results-20261223-f20-combined-tagesauswertung.md).
