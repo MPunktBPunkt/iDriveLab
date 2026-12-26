@@ -118,8 +118,9 @@ if ! adb_cmd shell pidof "$PACKAGE" >/dev/null; then
   adb_cmd logcat -d | grep -E 'AndroidRuntime|FATAL' | tail -40 || true
   exit 1
 fi
-if grep -q 'F20 RHMI Lab' "$UI_DIR/lab_selected.xml" 2>/dev/null; then
-  echo "PASS: id5-basic-lab UI visible, process alive"
+if grep -q 'F20 RHMI Lab' "$UI_DIR/lab_selected.xml" 2>/dev/null &&
+  grep -qE 'Image Lab|IMAGEDATA' "$UI_DIR/lab_selected.xml" 2>/dev/null; then
+  echo "PASS: id5-basic-lab UI (+ Image Lab) visible, process alive"
   echo "log=$LOG ui=$UI_DIR"
   exit 0
 fi

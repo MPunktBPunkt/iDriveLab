@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.17.0
+
+`versionCode` 69. **`RhmiReferencePolicy`:** `id5-basic-lab` startet am F20 unter Menü **`launch=F20`**
+(BASIC_LAB), nicht unter `NORMAL` (`reference_unavailable`, siehe Feldtag #41). E22 bleibt
+**E22_FIELD** mit Feldfreigabe. Feldexport: `referencePolicy`. **Id5 Lab Console:** IMAGEDATA-Testbild
++ Slideshow (456/455), Action-Monitor mit **ACK** (confirmId=1 / ohne). `ackSent` im Assistenten
+wertet gesendete `rhmi_ackActionEvent` aus.
+
 ## 0.2.16.1
 
 `versionCode` 68. **Fix:** Menü-Tab — Profil **`id5-basic-lab`** crashte beim Auswählen (verschachteltes `verticalScroll` in `Id5LabConsole` im bereits scrollbaren Tab).

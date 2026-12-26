@@ -4,6 +4,18 @@ import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 
 /** How the HU menu reacts after AM registration. */
+/** How [RhmiMenuMode.RHMI_REFERENCE] may start on simulator vs. real F20 (provenance in field exports). */
+enum class RhmiReferencePolicy {
+    /** Built-in reference packages (e.g. multimedia-reference on sim). */
+    DEFAULT,
+
+    /** E22 field profile (`vehicleFieldRun`): explicit operator confirmation on F20. */
+    E22_FIELD,
+
+    /** ID5 Basic Lab console: F20 lab menu or simulator, not `NORMAL` without confirmation. */
+    BASIC_LAB,
+}
+
 enum class RhmiMenuMode {
     /** AM only; no RHMI bootstrap. */
     AM_ONLY,
@@ -44,6 +56,7 @@ data class RhmiMenuProfile(
     val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     /** Parked F20 (nicht Simulator): Feld-Bestätigung im Menü-Tab. */
     val vehicleFieldRun: Boolean = false,
+    val referencePolicy: RhmiReferencePolicy = RhmiReferencePolicy.DEFAULT,
     /** `am_registerApp` + Handler wie AAIdrive Musik (`me.hufman.androidautoidrive.music`), nicht nur `rhmi_create`. */
     val aaidriveMusicAm: Boolean = false,
 ) {

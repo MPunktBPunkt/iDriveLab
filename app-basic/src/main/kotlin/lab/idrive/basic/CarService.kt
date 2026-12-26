@@ -30,6 +30,7 @@ import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiLiveModels
 import lab.idrive.feature.rhmi.RhmiMultimediaShell
+import lab.idrive.feature.rhmi.RhmiReferencePolicy
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.feature.rhmi.withEvent
@@ -265,10 +266,14 @@ class CarService : Service() {
             }
             fieldRecorder = recorder
             recorder?.connection(state.value)
-            val referenceConfirmed = when {
-                profile.vehicleFieldRun -> confirmation?.profileId == profile.id
-                menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE -> true
-                else -> false
+            val referenceConfirmed = when (profile.referencePolicy) {
+                RhmiReferencePolicy.BASIC_LAB -> menuLaunch == MenuLaunch.F20
+                RhmiReferencePolicy.E22_FIELD -> confirmation?.profileId == profile.id
+                RhmiReferencePolicy.DEFAULT -> when {
+                    profile.vehicleFieldRun -> confirmation?.profileId == profile.id
+                    menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE -> true
+                    else -> false
+                }
             }
             val debugPort = app.rhmiDebug.createMenuDebugPort()
             menuDebugPort = debugPort

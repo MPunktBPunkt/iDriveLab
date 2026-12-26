@@ -181,6 +181,7 @@ internal class FieldJournal(
                     else -> "ADB"
                 },
                 profile = profile.id,
+                referencePolicy = profile.referencePolicy.name,
                 category = spec.category,
                 amAppId = spec.appId,
                 amEventIdent = spec.eventIdent,

@@ -31,6 +31,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
@@ -62,8 +65,13 @@ internal fun Id5LabConsole(
     }
 
     val monitor by Id5LabMonitor.lines.collectAsStateWithLifecycle()
+    val lastAction by Id5LabMonitor.lastAction.collectAsStateWithLifecycle()
     var toolbarFilter by remember { mutableStateOf(false) }
     var ackFilter by remember { mutableStateOf(false) }
+    var imageModelId by remember { mutableStateOf(456) }
+    var slideshowSec by remember { mutableStateOf("1.0") }
+    var slideshowJob by remember { mutableStateOf<Job?>(null) }
+    var frame by remember { mutableStateOf(1) }
 
     val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         coverUri = uri
@@ -163,7 +171,111 @@ internal fun Id5LabConsole(
                 ) { Text(stringResource(R.string.id5_lab_playlist_publish)) }
             }
 
+            Text(stringResource(R.string.id5_lab_image_heading), style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(455, 456).forEach { id ->
+                    FilterChip(
+                        selected = imageModelId == id,
+                        onClick = { imageModelId = id },
+                        label = { Text("$id") },
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Button(
+                    onClick = {
+                        scope.launch {
+                            val jpeg = Id5LabTestPattern.jpeg(frame++, modelId = imageModelId)
+                            val result = onExecute(
+                                RhmiDebugOp.SetDataImage(handle, imageModelId, jpeg, provenance = "ID5_LAB"),
+                            )
+                            Toast.makeText(
+                                context,
+                                if (result.ok) R.string.id5_lab_publish_ok else R.string.id5_lab_publish_fail,
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    },
+                    enabled = ready,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.id5_lab_image_send_test)) }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    slideshowSec,
+                    { if (it.length <= 4) slideshowSec = it },
+                    label = { Text(stringResource(R.string.id5_lab_image_interval)) },
+                    modifier = Modifier.weight(1f),
+                )
+                Button(
+                    onClick = {
+                        slideshowJob?.cancel()
+                        val intervalMs = ((slideshowSec.toDoubleOrNull() ?: 1.0) * 1000).toLong().coerceAtLeast(250)
+                        slideshowJob = scope.launch {
+                            var n = frame
+                            while (isActive) {
+                                val jpeg = Id5LabTestPattern.jpeg(n++, modelId = imageModelId)
+                                onExecute(RhmiDebugOp.SetDataImage(handle, imageModelId, jpeg, provenance = "ID5_LAB"))
+                                frame = n
+                                delay(intervalMs)
+                            }
+                        }
+                    },
+                    enabled = ready && slideshowJob == null,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.id5_lab_image_start)) }
+                OutlinedButton(
+                    onClick = {
+                        slideshowJob?.cancel()
+                        slideshowJob = null
+                    },
+                    enabled = slideshowJob != null,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.id5_lab_image_stop)) }
+            }
+
             Text(stringResource(R.string.id5_lab_monitor_heading), style = MaterialTheme.typography.labelLarge)
+            lastAction?.let {
+                Text(
+                    stringResource(R.string.id5_lab_last_action, it.actionId),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = FontFamily.Monospace,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                onExecute(
+                                    RhmiDebugOp.AckActionEvent(
+                                        handle = handle,
+                                        actionId = it.actionId,
+                                        confirmId = 1,
+                                        provenance = "ID5_LAB",
+                                    ),
+                                )
+                            }
+                        },
+                        enabled = ready,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.id5_lab_ack_confirm)) }
+                    OutlinedButton(
+                        onClick = {
+                            scope.launch {
+                                onExecute(
+                                    RhmiDebugOp.AckActionEvent(
+                                        handle = handle,
+                                        actionId = it.actionId,
+                                        confirmId = null,
+                                        provenance = "ID5_LAB",
+                                    ),
+                                )
+                            }
+                        },
+                        enabled = ready,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.id5_lab_ack_plain)) }
+                }
+            }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 FilterChip(
                     selected = toolbarFilter,

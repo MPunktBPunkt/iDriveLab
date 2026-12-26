@@ -17,6 +17,8 @@ data class BasicFieldRun(
     val version: String,
     val launch: String,
     val profile: String,
+    /** Provenance: E22_FIELD, BASIC_LAB, DEFAULT — absent in older exports. */
+    val referencePolicy: String? = null,
     val category: String,
     val amAppId: String? = null,
     val amEventIdent: String? = null,

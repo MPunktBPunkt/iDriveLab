@@ -15,12 +15,20 @@ data class Id5LabMonitorLine(
     val summary: String,
 )
 
+data class Id5LastAction(
+    val actionId: Int,
+    val atMs: Long,
+)
+
 object Id5LabMonitor {
     private const val MAX_LINES = 120
     private val clock = DateTimeFormatter.ofPattern("HH:mm:ss.SSS").withZone(ZoneId.systemDefault())
 
     private val _lines = MutableStateFlow<List<Id5LabMonitorLine>>(emptyList())
     val lines: StateFlow<List<Id5LabMonitorLine>> = _lines.asStateFlow()
+
+    private val _lastAction = MutableStateFlow<Id5LastAction?>(null)
+    val lastAction: StateFlow<Id5LastAction?> = _lastAction.asStateFlow()
 
     private var toolbarOnly = false
     private var ackOnly = false
@@ -35,6 +43,7 @@ object Id5LabMonitor {
 
     fun clear() {
         _lines.value = emptyList()
+        _lastAction.value = null
     }
 
     fun ingest(event: BasicFieldEvent) {
@@ -51,6 +60,9 @@ object Id5LabMonitor {
             event.fields["modelId"]?.let { append("model=$it ") }
             event.fields["outcome"]?.let { append("outcome=$it ") }
         }.trim().ifEmpty { event.fields.values.take(3).joinToString(" ") }
+        if (op == "rhmi_onActionEvent" && actionId != null) {
+            _lastAction.value = Id5LastAction(actionId, event.atMs)
+        }
         val line = Id5LabMonitorLine(
             atMs = event.atMs,
             direction = event.direction,

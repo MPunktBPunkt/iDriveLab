@@ -29,8 +29,13 @@ internal class FieldInteraction {
                 "rhmi_triggerEvent" -> if (request != null && request == latest.focusRequestId) {
                     latest = latest.copy(focusSent = row.fields["outcome"] == "SENT")
                 }
-                "rhmi_ackActionEvent" -> if (request != null && request == latest.ackRequestId) {
-                    latest = latest.copy(ackSent = row.fields["outcome"] == "SENT")
+                "rhmi_ackActionEvent" -> if (row.fields["outcome"] == "SENT") {
+                    latest = latest.copy(
+                        ackSent = true,
+                        actionId = action ?: latest.actionId,
+                        handle = handle ?: latest.handle,
+                        ackRequestId = request ?: latest.ackRequestId,
+                    )
                 }
             }
             "TX" -> when (row.operation) {
@@ -48,7 +53,11 @@ internal class FieldInteraction {
                     }
                 }
             }
-            "RX" -> if (request != null && row.correlation == "BY_ID") {
+            "RX" -> {
+                if (row.operation == "rhmi_onActionEvent" && action != null) {
+                    latest = latest.copy(actionId = action, handle = handle ?: latest.handle)
+                }
+                if (request != null && row.correlation == "BY_ID") {
                 // A fast HU can reply before the local SENT event. Record the two facts independently.
                 val outcome = when (row.operation) {
                     "ServiceException", "SecurityException" -> "HU_EXCEPTION"
@@ -58,6 +67,7 @@ internal class FieldInteraction {
                 when (request) {
                     latest.focusRequestId -> latest = latest.copy(focusReply = outcome)
                     latest.ackRequestId -> latest = latest.copy(ackReply = outcome)
+                }
                 }
             }
         }

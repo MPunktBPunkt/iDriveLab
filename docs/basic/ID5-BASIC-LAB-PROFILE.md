@@ -1,23 +1,26 @@
 # Profil `id5-basic-lab` (F20 RHMI Lab Console)
 
-**Stand:** 0.2.16 · Debug-APK · Desk-Auswertung: [lab-results-20261225-f20-id5-basic-lab-profile-0216.md](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md)
+**Stand:** 0.2.17 · Debug-APK · F20-Feld #41: [lab-results-20261226-f20-basic-0216-field.md](../lab-results/lab-results-20261226-f20-basic-0216-field.md)
 
 ## Zweck
 
 Experimentier- und Demonstrationsoberfläche auf der **bereits akzeptierten ID5-Shell** (dieselben RHMI-Bytes wie `id5-spotify-basic-rhmi`), **ohne** E22-Feldläufe oder ACK-Forschung zu vermischen.
 
-| Profil | `vehicleFieldRun` | Menü-Zweck |
-|--------|-------------------|------------|
-| `id5-spotify-basic-rhmi` | ja | **E22** Referenz (#34, #38, #39 ACK) |
-| `id5-basic-lab` | nein | Metadaten, Cover, Playlist, Action-Monitor, Evidence |
+| Profil | `referencePolicy` | Menü-Zweck |
+|--------|-----------------|------------|
+| `id5-spotify-basic-rhmi` | **E22_FIELD** | Feldtest **F20** + Feldfreigabe (#34, #38, #39 ACK) |
+| `id5-basic-lab` | **BASIC_LAB** | **F20**-Lab-Menü oder **iDriveSim** — nicht `NORMAL` am Auto |
+
+Am Fahrzeug: **Debug** → Menümodus **F20** wählen, dann Profil **ID5 RHMI Lab**. Unter normalem `NORMAL` endet die Registrierung mit `reference_unavailable` (Feldbeweis #41).
 
 ## Top-5 (v1)
 
 1. **Metadata** — Track / Artist / Album → Modelle **447 / 445 / 446**
 2. **Cover** — Galerie → JPEG → **456 / 455**
 3. **Playlist** — Zeilen-Editor → **458** (Phone-Menu-Encoding)
-4. **Action Monitor** — `rhmi_onActionEvent`, ACK, `_result_*` (Filter 198–243)
-5. **Evidence Export** — `files/id5-lab-evidence/RHMI-LAB-*.json`
+4. **Action Monitor** — `rhmi_onActionEvent`, **ACK**-Buttons (confirmId=1 / ohne), Filter 198–243
+5. **Image Lab** — eingebettetes Testbild (FRAME/Modell/Auflösung), optional Slideshow auf **456/455**
+6. **Evidence Export** — `files/id5-lab-evidence/RHMI-LAB-*.json`
 
 ## Bedienung
 

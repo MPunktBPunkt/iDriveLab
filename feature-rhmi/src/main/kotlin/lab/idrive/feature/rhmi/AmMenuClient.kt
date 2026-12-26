@@ -100,13 +100,35 @@ class AmMenuClient(
 
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
         if (!profile.canRegister() || liveModels != null) return false
-        if (session.simulatorOnly) {
-            return profile.mode == RhmiMenuMode.RHMI_REFERENCE &&
-                (profile.source == RhmiMenuProfileSource.SIMULATOR || profile.vehicleFieldRun)
+        if (profile.mode != RhmiMenuMode.RHMI_REFERENCE) return false
+        return when (profile.referencePolicy) {
+            RhmiReferencePolicy.BASIC_LAB -> {
+                if (session.simulatorOnly) {
+                    profile.source == RhmiMenuProfileSource.SIMULATOR && preservesAmIdentity(profile)
+                } else {
+                    f20ReferenceConfirmed && preservesAmIdentity(profile) && profile.rhmiMeta == rhmiMeta
+                }
+            }
+            RhmiReferencePolicy.E22_FIELD -> {
+                if (session.simulatorOnly) {
+                    profile.vehicleFieldRun && profile.source == RhmiMenuProfileSource.SIMULATOR
+                } else {
+                    f20ReferenceConfirmed && preservesAmIdentity(profile) &&
+                        profile.vehicleFieldRun && profile.rhmiMeta == rhmiMeta
+                }
+            }
+            RhmiReferencePolicy.DEFAULT -> {
+                if (session.simulatorOnly) {
+                    profile.source == RhmiMenuProfileSource.SIMULATOR || profile.vehicleFieldRun
+                } else if (!f20ReferenceConfirmed || !preservesAmIdentity(profile)) {
+                    false
+                } else if (profile.vehicleFieldRun) {
+                    profile.rhmiMeta == rhmiMeta
+                } else {
+                    rhmiMeta == RhmiMeta.BASIC
+                }
+            }
         }
-        if (!f20ReferenceConfirmed || !preservesAmIdentity(profile)) return false
-        if (profile.vehicleFieldRun) return profile.rhmiMeta == rhmiMeta
-        return rhmiMeta == RhmiMeta.BASIC
     }
 
     /** Runs the registration and keeps reporting until the link closes. */

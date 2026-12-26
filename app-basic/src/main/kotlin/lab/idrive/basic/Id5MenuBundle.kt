@@ -5,6 +5,7 @@ import lab.idrive.feature.rhmi.RhmiMenuMode
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
 import lab.idrive.feature.rhmi.RhmiOpenBehavior
+import lab.idrive.feature.rhmi.RhmiReferencePolicy
 import lab.idrive.feature.rhmi.RhmiShellBindings
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
@@ -59,6 +60,11 @@ internal fun loadId5MenuBundle(
     } else {
         null
     }
+    val referencePolicy = when {
+        vehicleFieldRun -> RhmiReferencePolicy.E22_FIELD
+        id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB -> RhmiReferencePolicy.BASIC_LAB
+        else -> RhmiReferencePolicy.DEFAULT
+    }
     RhmiMenuProfile(
         id = id,
         title = title,
@@ -72,6 +78,7 @@ internal fun loadId5MenuBundle(
         sasAppAsset = sasAppAsset,
         rhmiMeta = rhmiMeta,
         vehicleFieldRun = vehicleFieldRun,
+        referencePolicy = referencePolicy,
     )
 }.onFailure {
     ConnectionDiagLog.event("rhmi", "id5_bundle_failed", mapOf("id" to id, "error" to it.javaClass.simpleName))

@@ -439,7 +439,38 @@ class AmMenuClientTest {
             RhmiResourceType.entries.associateWith { it.name.encodeToByteArray() },
             RhmiOpenBehavior(9, 72),
             source,
+            referencePolicy = RhmiReferencePolicy.E22_FIELD,
+            vehicleFieldRun = true,
         )
+
+    @Test
+    fun `basic lab reference requires f20 confirmation on vehicle link`() = runBlocking {
+        val lab = reference(RhmiMenuProfileSource.F20_EXPERIMENT).copy(
+            referencePolicy = RhmiReferencePolicy.BASIC_LAB,
+        )
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val denied = AmMenuClient(car, menuProfile = lab, f20ReferenceConfirmed = false).register().toList()
+        assertTrue(denied.single() is HuMenuEvent.Failed)
+        assertTrue(car.frames.isEmpty())
+    }
+
+    @Test
+    fun `basic lab reference starts am chain when f20 lab confirmed`() = runBlocking {
+        val lab = reference(RhmiMenuProfileSource.F20_EXPERIMENT).copy(
+            referencePolicy = RhmiReferencePolicy.BASIC_LAB,
+        )
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        withTimeout(5_000) {
+            coroutineScope {
+                val events = async {
+                    AmMenuClient(car, menuProfile = lab, f20ReferenceConfirmed = true).register().toList()
+                }
+                car.awaitFrames(4)
+                car.close()
+                assertFalse(events.await().any { it is HuMenuEvent.Failed })
+            }
+        }
+    }
 
     @Test
     fun `field reference allows custom am icon with basic identity`() = runBlocking {

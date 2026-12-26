@@ -22,4 +22,13 @@
     <string name="id5_lab_clear">Leeren</string>
     <string name="id5_lab_export_evidence">Evidence JSON speichern</string>
     <string name="id5_lab_evidence_saved">Evidence unter files/id5-lab-evidence/</string>
+    <string name="id5_lab_image_heading">Image Lab (IMAGEDATA)</string>
+    <string name="id5_lab_image_model">Ziel-Modell</string>
+    <string name="id5_lab_image_send_test">Testbild senden</string>
+    <string name="id5_lab_image_interval">Intervall (s)</string>
+    <string name="id5_lab_image_start">Slideshow start</string>
+    <string name="id5_lab_image_stop">Stopp</string>
+    <string name="id5_lab_last_action">Letzte actionId: %1$d</string>
+    <string name="id5_lab_ack_confirm">ACK · confirmId=1</string>
+    <string name="id5_lab_ack_plain">ACK · ohne confirmId</string>
 </resources>

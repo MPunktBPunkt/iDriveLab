@@ -111,15 +111,21 @@ E22 gesamt: **teil-offen** — Einzeldruck weiter belegt (#38/#42); normatives *
 
 ---
 
-## 6. Empfehlung nächste Session
+## 6. Umsetzung nach Feldtag (0.2.17.0)
 
-1. **Lab-Profil:** nur im Menümodus **F20 Lab**, nicht `NORMAL` (#41 nicht wiederholen).
+- **`RhmiReferencePolicy`:** `BASIC_LAB` / `E22_FIELD` — Lab-Profil unter **`MenuLaunch.F20`** (nicht `NORMAL`).
+- **Lab Console:** IMAGEDATA-Testbild + Slideshow (456/455), ACK aus Action Monitor, `referencePolicy` im Feldexport.
+- Siehe [CHANGELOG 0.2.17](../basic/CHANGELOG.md) · [ID5-BASIC-LAB-PROFILE](../basic/ID5-BASIC-LAB-PROFILE.md).
+
+## 7. Empfehlung nächste Session
+
+1. **Lab-Profil:** Menümodus **F20**, nicht `NORMAL` (#41 nicht wiederholen).
 2. **E22:** weiter `id5-spotify-basic-rhmi` + Assistent **F20**; pro Icon ein Senden **oder** ein Export am Ende mit aktuellem Kommentar (2–3 s warten nach Kommentar-Edit).
 3. **Lupe/Queue:** erst nach Produkt- oder gezieltem Debug-ACK (**201** / **204** + `confirmId=1`) sichtbare HU-Änderung erwarten; sonst nur Metadaten-Rückfall dokumentieren.
 
 ---
 
-## 7. Diagnose-Snapshots (26.12.)
+## 8. Diagnose-Snapshots (26.12.)
 
 | Datei | `capturedAt` (UTC) |
 |-------|-------------------|
