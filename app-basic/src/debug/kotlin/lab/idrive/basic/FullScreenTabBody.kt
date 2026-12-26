@@ -1,0 +1,227 @@
+package lab.idrive.basic
+
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenu
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.launch
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun FullScreenTabBody(
+    dashboard: Dashboard,
+    menu: MenuTab,
+    onSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
+) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var activated by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf<String?>(null) }
+    var fileUri by remember { mutableStateOf<Uri?>(null) }
+    var fileName by remember { mutableStateOf<String?>(null) }
+    var profileExpanded by remember { mutableStateOf(false) }
+    var selectedProfile by remember { mutableStateOf(FullScreenTestProfileId.STANDARD_512_288) }
+    var sending by remember { mutableStateOf(false) }
+
+    val ready = menu.state.phase == MenuPhase.REGISTERED &&
+        menu.state.rhmiPhase == RhmiExperimentPhase.READY
+    val controlsEnabled = activated && ready && !sending
+
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            fileUri = uri
+            fileName = uri.lastPathSegment?.substringAfterLast('/') ?: uri.toString()
+        }
+    }
+
+    BasicCard(Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(stringResource(R.string.fullscreen_tab_title), style = MaterialTheme.typography.titleMedium)
+            if (!activated) {
+                Button(
+                    onClick = {
+                        activated = true
+                        status = context.getString(R.string.fullscreen_status_ready)
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.fullscreen_activate)) }
+            } else {
+                OutlinedButton(
+                    onClick = { status = context.getString(R.string.fullscreen_status_ready) },
+                    enabled = controlsEnabled,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.fullscreen_activate)) }
+            }
+
+            if (!ready && activated) {
+                Text(
+                    stringResource(R.string.fullscreen_need_ready),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
+            Text(stringResource(R.string.fullscreen_file_heading), style = MaterialTheme.typography.labelLarge)
+            TextField(
+                value = fileName ?: stringResource(R.string.fullscreen_file_none),
+                onValueChange = {},
+                readOnly = true,
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+            )
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(
+                    onClick = { pickFile.launch(arrayOf("image/*")) },
+                    enabled = controlsEnabled,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.fullscreen_pick_file)) }
+                Button(
+                    onClick = {
+                        val uri = fileUri ?: return@Button
+                        scope.launch {
+                            sending = true
+                            val bytes = runCatching {
+                                context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                            }.getOrNull()
+                            if (bytes == null || bytes.isEmpty()) {
+                                Toast.makeText(context, R.string.fullscreen_file_read_fail, Toast.LENGTH_SHORT).show()
+                                sending = false
+                                return@launch
+                            }
+                            val result = onSend(
+                                FullScreenImageRequest(
+                                    source = FullScreenImageSource.FILE,
+                                    payload = bytes,
+                                    originalFileName = fileName,
+                                ),
+                            )
+                            status = fullscreenStatusLine(context, result)
+                            sending = false
+                        }
+                    },
+                    enabled = controlsEnabled && fileUri != null,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.fullscreen_send_file)) }
+            }
+
+            Text(stringResource(R.string.fullscreen_profile_heading), style = MaterialTheme.typography.labelLarge)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                ExposedDropdownMenuBox(
+                    expanded = profileExpanded,
+                    onExpandedChange = { if (controlsEnabled) profileExpanded = it },
+                    modifier = Modifier.weight(1f),
+                ) {
+                    TextField(
+                        value = profileLabel(selectedProfile),
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(profileExpanded) },
+                        modifier = Modifier.menuAnchor().fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    ExposedDropdownMenu(
+                        expanded = profileExpanded,
+                        onDismissRequest = { profileExpanded = false },
+                    ) {
+                        FullScreenTestProfileId.entries.forEach { profile ->
+                            DropdownMenuItem(
+                                text = { Text(profileLabel(profile), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                onClick = {
+                                    selectedProfile = profile
+                                    profileExpanded = false
+                                },
+                            )
+                        }
+                    }
+                }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            sending = true
+                            val bytes = Id5LabTestPattern.jpeg(
+                                frame = (System.currentTimeMillis() % 10_000).toInt(),
+                                width = selectedProfile.width,
+                                height = selectedProfile.height,
+                                modelId = FullScreenImageTarget.IMAGE_456.modelId,
+                            )
+                            val result = onSend(
+                                FullScreenImageRequest(
+                                    source = FullScreenImageSource.TEST_PATTERN,
+                                    payload = bytes,
+                                    profile = selectedProfile,
+                                ),
+                            )
+                            status = fullscreenStatusLine(context, result)
+                            sending = false
+                        }
+                    },
+                    enabled = controlsEnabled,
+                    modifier = Modifier.weight(1f),
+                ) { Text(stringResource(R.string.fullscreen_send_profile)) }
+            }
+
+            Text(
+                status ?: stringResource(
+                    if (activated) R.string.fullscreen_status_ready else R.string.fullscreen_status_inactive,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+            )
+        }
+    }
+
+    Column(
+        Modifier.fillMaxWidth().padding(top = 20.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        DiagSendButton(dashboard, menu)
+    }
+}
+
+@Composable
+private fun profileLabel(profile: FullScreenTestProfileId): String = when (profile) {
+    FullScreenTestProfileId.STANDARD_512_288 -> stringResource(R.string.fullscreen_profile_standard)
+    FullScreenTestProfileId.DISPLAY_800_480 -> stringResource(R.string.fullscreen_profile_display)
+    FullScreenTestProfileId.SMALL_256_144 -> stringResource(R.string.fullscreen_profile_small)
+    FullScreenTestProfileId.MINIMAL_128_72 -> stringResource(R.string.fullscreen_profile_minimal)
+}
+
+private fun fullscreenStatusLine(context: android.content.Context, result: FullScreenSendResult): String =
+    if (result.ok) {
+        context.getString(
+            R.string.fullscreen_status_sent,
+            result.jpegBytes,
+            result.sendDurationMs,
+            result.wireRequestId ?: -1L,
+        )
+    } else {
+        context.getString(R.string.fullscreen_status_failed, result.error ?: "?")
+    }

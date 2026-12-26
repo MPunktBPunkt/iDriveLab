@@ -22,6 +22,7 @@ import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.runtime.ConnectionState
 
@@ -254,6 +255,53 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     suspend fun executeLabDebug(op: RhmiDebugOp): RhmiDebugOpResult =
         withContext(Dispatchers.IO) {
             service?.executeMenuDebug(op) ?: RhmiDebugOpResult(false, "service_unbound")
+        }
+
+    suspend fun sendFullScreenImage(request: FullScreenImageRequest): FullScreenSendResult =
+        withContext(Dispatchers.IO) {
+            val menuState = menu.value
+            if (menuState.rhmiPhase != RhmiExperimentPhase.READY) {
+                return@withContext FullScreenSendResult(false, "rhmi_not_ready")
+            }
+            val handle = menuState.rhmiHandle
+                ?: return@withContext FullScreenSendResult(false, "rhmi_handle_missing")
+            if (request.payload.isEmpty()) {
+                return@withContext FullScreenSendResult(false, "empty_payload")
+            }
+            val frameId = (System.nanoTime() % 100_000).toInt()
+            val started = android.os.SystemClock.elapsedRealtime()
+            val result = executeLabDebug(
+                RhmiDebugOp.SetDataImage(
+                    handle = handle,
+                    modelId = request.target.modelId,
+                    imageJpeg = request.payload,
+                    provenance = "FULLSCREEN_TAB",
+                ),
+            )
+            val elapsed = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)
+            val quality = if (request.source == FullScreenImageSource.TEST_PATTERN) {
+                Id5LabImageJournal.DEFAULT_QUALITY
+            } else {
+                0
+            }
+            val dims = request.profile?.let { it.width to it.height } ?: (0 to 0)
+            Id5LabImageJournal.record(
+                frameId = frameId,
+                modelId = request.target.modelId,
+                width = dims.first,
+                height = dims.second,
+                jpegQuality = quality,
+                jpegBytes = request.payload.size,
+                sendDurationMs = elapsed,
+                result = result,
+            )
+            FullScreenSendResult(
+                ok = result.ok,
+                error = result.error,
+                wireRequestId = result.wireRequestId,
+                jpegBytes = request.payload.size,
+                sendDurationMs = elapsed,
+            )
         }
 
     fun exportId5LabEvidence(

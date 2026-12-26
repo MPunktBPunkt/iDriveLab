@@ -78,6 +78,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
     ),
     EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
     MENU(R.string.menu_tab, R.drawable.ic_hu_menu, emptySet()),
+    FULLSCREEN(R.string.fullscreen_tab, R.drawable.ic_fullscreen, emptySet()),
     SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
     ;
 
@@ -86,7 +87,13 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         val cdsProperties: Set<String> get() = CdsGroup.propertiesOf(entries.flatMap { it.cds })
 
         fun drawerEntries(expertMode: Boolean): List<BasicSection> =
-            entries.filter { section -> section != EXPERT || expertMode }
+            entries.filter { section ->
+                when (section) {
+                    EXPERT -> expertMode
+                    FULLSCREEN -> BuildConfig.DEBUG
+                    else -> true
+                }
+            }
     }
 }
 
@@ -101,6 +108,7 @@ fun BasicScreen(
     onExpertReadOnce: (List<String>) -> Unit,
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
+    onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -141,6 +149,7 @@ fun BasicScreen(
                 onExpertReadOnce = onExpertReadOnce,
                 onExpertStartWatch = onExpertStartWatch,
                 onExpertStopWatch = onExpertStopWatch,
+                onFullScreenSend = onFullScreenSend,
                 retry = retry,
                 toggleBackground = toggleBackground,
                 resetTrip = resetTrip,
@@ -182,6 +191,7 @@ private fun BasicMainScaffold(
     onExpertReadOnce: (List<String>) -> Unit,
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
+    onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -211,6 +221,14 @@ private fun BasicMainScaffold(
                     }
                     BasicSection.MENU -> {
                         MenuBody(menu, accent.color, live = state.authenticated)
+                        ConnectionControls(state, retry, toggleBackground)
+                    }
+                    BasicSection.FULLSCREEN -> {
+                        FullScreenTabBody(
+                            dashboard = state,
+                            menu = menu,
+                            onSend = onFullScreenSend,
+                        )
                         ConnectionControls(state, retry, toggleBackground)
                     }
                 }

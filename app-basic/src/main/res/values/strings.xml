@@ -64,6 +64,27 @@
     <string name="diag_send">Diagnose senden</string>
     <string name="diag_sent">Diagnose hochgeladen.</string>
     <string name="diag_failed">Diagnose fehlgeschlagen. WLAN und Zugang prüfen.</string>
+    <string name="fullscreen_tab">Vollbild</string>
+    <string name="fullscreen_tab_title">Vollbild</string>
+    <string name="fullscreen_activate">Vollbild aktivieren</string>
+    <string name="fullscreen_file_heading">Bilddatei</string>
+    <string name="fullscreen_file_none">keine Datei ausgewählt</string>
+    <string name="fullscreen_pick_file">Datei wählen</string>
+    <string name="fullscreen_send_file">Bild senden</string>
+    <string name="fullscreen_profile_heading">Testprofil</string>
+    <string name="fullscreen_profile_standard">512×288 – Standard</string>
+    <string name="fullscreen_profile_display">800×480 – Displaygröße</string>
+    <string name="fullscreen_profile_small">256×144 – Klein</string>
+    <string name="fullscreen_profile_minimal">128×72 – Minimal</string>
+    <string name="fullscreen_send_profile">Senden</string>
+    <string name="fullscreen_status_inactive">Status: inaktiv</string>
+    <string name="fullscreen_status_ready">Status: bereit</string>
+    <string name="fullscreen_status_sent">Status: OK · %1$d B · %2$d ms · req %3$d</string>
+    <string name="fullscreen_status_failed">Status: Fehler · %1$s</string>
+    <string name="fullscreen_need_ready">Menü-Tab: RHMI READY erforderlich (z. B. id5-basic-lab, launch=F20).</string>
+    <string name="fullscreen_file_read_fail">Datei konnte nicht gelesen werden.</string>
+    <string name="fullscreen_diag_credentials_hint">Diagnose: SSH-Zugang unter Einstellungen hinterlegen.</string>
+    <string name="fullscreen_debug_only">Vollbild-Tab nur in der Debug-APK.</string>
     <string name="gauge_rpm">Drehzahl</string>
     <string name="gauge_speed">Geschwindigkeit</string>
     <string name="gauge_fuel">Tank</string>

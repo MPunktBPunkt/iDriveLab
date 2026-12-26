@@ -1,7 +1,7 @@
 # Spezifikation — iDrive Basic Tab „Vollbild“ (nach Forensic Review)
 
 **Stand:** 26.12.2026 · **Vorbedingung:** Abschlussbericht [lab-results-20261226-aaidrive-screen-mirror-forensic-review.md](../lab-results/lab-results-20261226-aaidrive-screen-mirror-forensic-review.md).  
-**Status:** Spezifikation — **Implementierung erst nach T1/M1-Feldfakten.**
+**Status:** Transport-Stufen unten; **UI** in Debug **0.2.23.0** ([ID5-VOLLBILD-UI-SPEC.md](ID5-VOLLBILD-UI-SPEC.md)). Feldmessung T1/M1 weiter offen.
 
 Der Tab „Vollbild“ ist **nicht** identisch mit dem ID5-Cover-Widget (**456**). AAIdrive/Add-on-Vollfläche nutzt eine **eigene PlainState+Image**-DESCRIPTION (Smartthings **State 19**, Modell **531**). iDrive Basic bleibt vorerst auf der **akzeptierten Spotify-ID5-Shell**.
 
@@ -56,14 +56,15 @@ Späterer Menü-Tab **Vollbild** in der Debug-APK: kontrolliert JPEGs an die HU 
 
 ---
 
-## Abgrenzung zum Tab (noch nicht bauen)
+## Abgrenzung (Tab vs. Risiko-Features)
 
-Bis V0 **FIELD** auf F20:
+Der Tab sendet nur **`SetDataImage` auf 456** — kein `setProperty`, kein VirtualDisplay, keine neue DESCRIPTION.
 
-- keinen neuen Tab in `BasicScreen` / `MenuBody`
-- kein `MediaProjection`
-- keine neue DESCRIPTION signieren
-- SAS / Toolbar / E22 **#39** unverändert lassen
+Bis M1 **FIELD** auf F20 weiterhin:
+
+- keine SAS/DESCRIPTION-Änderung
+- kein E22-Toolbar-ACK parallel
+- V2 (`MediaProjection`) erst nach M1.1/M1.2
 
 ---
 

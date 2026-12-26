@@ -56,6 +56,7 @@ class MainActivity : ComponentActivity() {
                 onExpertReadOnce = model::readExpertPropertiesOnce,
                 onExpertStartWatch = model::startExpertWatch,
                 onExpertStopWatch = model::stopExpertWatch,
+                onFullScreenSend = model::sendFullScreenImage,
                 retry = model::retry,
                 toggleBackground = ::toggleBackground,
                 resetTrip = model::resetTripDistance,
