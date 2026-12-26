@@ -2,7 +2,15 @@
 
 **Stand:** 26.12.2026 · **Status:** Konzept (kein ausgeliefertes Profil)  
 **Normativ Grafik/Wire:** [../DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md)  
-**Paralleles Static-Lab:** [`id5-basic-lab`](ID5-BASIC-LAB-PROFILE.md) (Cover **456/455**, kein Frame-Loop)
+**Vorgesehenes Profil:** `id5-mirror-lab` — eigenes Menüprofil, getrennt von bestehenden Profilen.
+
+| Profil | Rolle | Mirror |
+|--------|--------|--------|
+| `id5-spotify-basic-rhmi` | E22 Feld (#34, #38, #39 ACK) | nein |
+| `id5-basic-lab` | Static-Lab: Cover **456/455**, Playlist, Monitor | nein |
+| `id5-mirror-lab` | Live-JPEG / Slideshow / später größerer Slot | ja, erst nach Umsetzung |
+
+`id5-basic-lab` und `id5-spotify-basic-rhmi` bleiben unverändert: Cover, Playlist, E22-Feldläufe und Action-Monitor laufen weiter unter den bestehenden Profil-IDs.
 
 ## Ziel
 
@@ -15,7 +23,7 @@ Auf der **akzeptierten ID5-Spotify-Shell** (oder einem abgeleiteten RHMI-Leaf) *
 | Pixel anzeigen | **`rhmi_setData` → `RHMIResourceType.IMAGEDATA`** auf ein gebundenes **`raImageModel`** (oder Listenzeile mit `IMAGEDATA`) |
 | Vollbild sichtbar halten | State **fokussiert** + Image-**WIDTH/HEIGHT** + ggf. **`rhmi_triggerEvent`** (Focus) |
 
-**Abgrenzung zu `id5-basic-lab`:** Dort einmaliges Cover (max. Kante 512 px, JPEG Q=88) auf **456** — kein periodischer Loop, kein VirtualDisplay, kein Fokus-Wechsel auf einen Vollbild-State.
+**Rolle von `id5-basic-lab`:** einmaliges Cover (max. Kante 512 px, JPEG Q=88) auf **456**. Periodischer Loop, VirtualDisplay und Fokuswechsel auf einen Bild-State gehören in **`id5-mirror-lab`**.
 
 ## Referenz: AAIdrive-Quellen (Screen Mirroring)
 
@@ -89,17 +97,30 @@ AAIdrive nutzt dieselbe **`IMAGEDATA`**-Payload an anderen Stellen — sinnvoll 
 
 ### Phase A — Slideshow auf Shell-Cover (**456** / optional **455**)
 
-- **Profil-Vorschlag:** Erweiterung unter [`id5-basic-lab`](ID5-BASIC-LAB-PROFILE.md) oder Alias `id5-mirror-lab-a`.
+- **Profil:** nur **`id5-mirror-lab`**. Dieselben ID5-Bytes und Spotify-SAS wie die Lab-Profile, eigener Katalogeintrag, eigene UI, Provenance `ID5_MIRROR`.
 - Mechanismus: **kein** VirtualDisplay; periodisch (z. B. 1 s wie `FrameUpdater`-Idle) Galerie/Canvas → JPEG → **`rhmi_setData` auf 456** während State **24** fokussiert.
 - Evidenz: Wire `valueKind=bytes`, Größenverteilung; HU: Cover wechselt.
 - Risiko: HU behandelt Cover als statisches Widget — Akzeptanz und Max-Refresh unklar; Bandbreite moderat (≤512 px wie `Id5LabImage`).
 
 ### Phase B — Größerer sichtbarer Slot in **bestehender** ID5-DESCRIPTION
 
-- Kandidaten laut [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md): State **12** (Bilder + Liste); Komponenten **441/442/453** neben **456**; ggf. Focus-Wechsel von **24** auf einen dieser States (erst Sim, dann F20).
-- AAIdrive-Muster übernehmen: vor Frames **`WIDTH`/`HEIGHT`**/`POSITION` der Image-Komponente setzen (vgl. `FullImageView.initWidgets` negative Offsets für Padding).
-- Optional Listen-Thumbnails: `RaListModel`-Zeile mit `IMAGEDATA` wie `FrameUpdater` Zeile 83–85.
-- **Nicht** Toolbar-**465–475** (`imageIdModel` / IMAGEID-only — Feld-MALFORMED).
+Nur unter **`id5-mirror-lab`**. Fokuswechsel und `setProperty` laufen in diesem Profil.
+
+Bildmodelle laut DESCRIPTION (IDs der `raImageModel`, Komponenten-IDs stehen in der XML daneben). Größe: Property **9** = WIDTH, Property **10** = HEIGHT (IDriveConnectKit `RHMIProperty`).
+
+| State | Typ | `raImageModel` | XML WIDTH×HEIGHT | Hinweis |
+|-------|-----|----------------|------------------|---------|
+| **24** | `audioHmiState` | **456** Cover, **455** Album, **454** Artist, **457** Logo | HU-Widget | Phase A |
+| **12** | `hmiState` | **528**, **529** | **528**: 180×180; **529**: 3×190 | Bilder + Liste **530** |
+| **10** | `toolbarHmiState` | **441**, **442**, **453** | **441**: 320×320; **453**: 200×200; **442**: 200×50 | Fokus am F20 ungemessen; sichtbare Shell bleibt State 24 |
+| **23** | `toolbarHmiState` | **615** | 240×110 | zweite Toolbar; Fokus am F20 ungemessen |
+
+- **441/442/453** liegen in State **10**. Cover **456** liegt in State **24**. State **12** nutzt **528/529**.
+- Die größte `raImageModel`-Fläche in der bestehenden DESCRIPTION ist **441** (320×320) in State 10. **528** ist 180×180. **529** ist ein 3 px breiter Streifen.
+- Ob Basic State 12, 10 oder 23 am F20 fokussieren kann: zuerst Sim, dann F20.
+- AAIdrive-Muster übernehmen: vor Frames **`WIDTH`/`HEIGHT`**/`POSITION` der Image-Komponente setzen (vgl. `FullImageView.initWidgets` negative Offsets für Padding). `rhmi_setProperty` ist im Protokoll bekannt, in Basic noch nicht verdrahtet.
+- Optional Listen-Thumbnails: `RaListModel`-Zeile mit `IMAGEDATA` wie `FrameUpdater` Zeile 83–85. State 12 Liste ist Modell **530**.
+- JPEG/`IMAGEDATA` gehört auf `raImageModel`. Toolbar-Icons **465–475**, State-10-Icons **476–478 / 485–487 / 496–510** und State-23-Icons **616–621** sind `imageIdModel` (IMAGEID). Feld 25.12.: JPEG auf 465–475 → Toolbar leer, RX `MALFORMED`.
 
 ### Phase C — Eigene DESCRIPTION (mapview-Parität)
 
@@ -109,6 +130,7 @@ AAIdrive nutzt dieselbe **`IMAGEDATA`**-Payload an anderen Stellen — sinnvoll 
 
 ## Implementierungs-Checkliste (wenn Phase A startet)
 
+- [ ] Katalog: neuer Eintrag **`id5-mirror-lab`**, getrennt von `id5-spotify-basic-rhmi` und `id5-basic-lab`.
 - [ ] `rhmi_getCapabilities` → `visibleWidth`/`visibleHeight` cachen (für B/C).
 - [ ] Frame-Scheduler: Backlog sofort, sonst ~1 s; bei Menü-Pause stoppen (Focus verloren).
 - [ ] `RhmiApplication`/`setData`: async wie `RHMIApplicationEtchBackground` oder iDriveLab-Äquivalent; gleiche Frames nicht erneut senden.
@@ -119,21 +141,21 @@ AAIdrive nutzt dieselbe **`IMAGEDATA`**-Payload an anderen Stellen — sinnvoll 
 ## Offene Fragen (F20)
 
 1. Max. Refresh auf **456** ohne State-Wechsel?
-2. Welcher State liefert die größte **raImageModel**-Fläche ohne Custom-DESCRIPTION?
+2. Welcher State liefert die größte **raImageModel**-Fläche ohne Custom-DESCRIPTION? Desk: **441** in State 10 (320×320), **453** 200×200, **528** in State 12 (180×180), **615** in State 23 (240×110), Cover **456** in State 24.
 3. Braucht „echtes“ Mirror zwingend **FocusEvent** wie `FullImageView`, oder reicht dauerhaft State 24?
 4. Parität Journal: nur **gmap**-AAIdrive erzeugt `screen-mirror-journal.jsonl` — für Basic reicht strukturiertes `rhmi_setData`-Logging in `ConnectionDiag`.
 
 ## Skripte / Tests
 
 ```bash
-# Sim — Lab-Profil (statisch, keine Mirror-Phase)
+# Sim — bestehendes Static-Lab, keine Mirror-Phase
 BASIC_RHMI_PROFILE=id5-basic-lab ./scripts/lab-basic-idrivesim-rhmi-menu.sh
 
 # 7T — Menü + Id5LabConsole (sobald adb-lab-connect grün)
 ./scripts/lab-basic-7t-id5-lab-ui.sh
 ```
 
-Nach Umsetzung Phase A: dediziertes Skript `lab-basic-7t-id5-mirror.sh` analog vorschlagen.
+Nach Umsetzung: eigenes Skript `lab-basic-7t-id5-mirror.sh` mit `BASIC_RHMI_PROFILE=id5-mirror-lab`. Die bestehenden Lab- und E22-Skripte bleiben unverändert.
 
 ## Siehe auch
 

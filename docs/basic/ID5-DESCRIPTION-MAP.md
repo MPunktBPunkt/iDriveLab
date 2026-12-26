@@ -1,6 +1,6 @@
 # ID5-DESCRIPTION — Landkarte (Desk)
 
-**Stand:** 25.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
+**Stand:** 26.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
 (92 085 B, SHA-256 `8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76`).
 Inventar: [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json).
 Feldkontext: [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
@@ -79,13 +79,13 @@ Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.
 | State | Typ | Inhalt (Kurz) |
 |-------|-----|----------------|
 | 9 | `hmiState` | eine Label-Zeile, `textModel` 438 |
-| 10 | `toolbarHmiState` | Achter-Toolbar 496–510 |
+| 10 | `toolbarHmiState` | Achter-Toolbar 496–510; `raImageModel` **441/442/453** |
 | 11, 16, 20, 21, 22 | `hmiState` | je fünf Listen + Labels |
-| 12 | `hmiState` | Bilder + eine Liste |
+| 12 | `hmiState` | `raImageModel` **528/529**, Liste **530** |
 | 13, 19 | `popupHmiState` | Popup |
 | 14, 15 | `hmiState` | Eingabe |
 | 17, 18 | `hmiState` | Liste / Button |
-| 23 | `toolbarHmiState` | zweite Toolbar + Listen 624–626 |
+| 23 | `toolbarHmiState` | zweite Toolbar + Listen 624–626; `raImageModel` **615** |
 | 24 | `audioHmiState` | sichtbare ID5-Shell |
 
 State 11 Listen: Modelle 515, 517, 519, 521, 523; Select-Aktionen 272–276.
