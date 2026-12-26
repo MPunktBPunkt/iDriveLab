@@ -3,6 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.18.0
+
+`versionCode` 70. **ID5-Menü-Lab** (`id5MenuLab` in `multimedia-shell-bindings.json`): nach AAIdrive-Analyse
+Toolbar-Tooltips **464–474** (Apps … Wiederholen) per `rhmi_setData`; pro Toolbar-Ziel beim Öffnen
+Titel-`textModel` + Listen-`raListModel` mit Dummyzeilen **Action1…Action5** (Browse/Queue eigene
+Präfixe). Toolbar-/Listen-`actionId` werden quittiert (`confirmId=1` wo AAIdrive-Pattern). Profile:
+`id5-spotify-basic-rhmi`, `id5-basic-lab`. Doku:
+[lab-results-20261226-idf5-menu-dummy-lists](../lab-results/lab-results-20261226-idf5-menu-dummy-lists.md).
+
 ## 0.2.17.0
 
 `versionCode` 69. **`RhmiReferencePolicy`:** `id5-basic-lab` startet am F20 unter Menü **`launch=F20`**

@@ -1,5 +1,6 @@
 {
   "enabled": true,
+  "id5MenuLab": true,
   "actions": {
     "entry": 100,
     "prev": 272,

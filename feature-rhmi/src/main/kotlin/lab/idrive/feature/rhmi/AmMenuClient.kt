@@ -350,7 +350,8 @@ class AmMenuClient(
                 val shell = multimediaShell ?: return
                 if (actionId !in shell.bindings.trackedActionIds()) return
                 shell.onAction(actionId)
-                if (!sendActionAck(handle, actionId)) return
+                val confirmId = if (shell.bindings.id5MenuLab && RhmiId5MenuLab.usesConfirmId(actionId)) 1 else null
+                if (!sendActionAck(handle, actionId, confirmId)) return
                 liveJob?.cancelAndJoin()
                 startMultimediaShell(handle)
             }

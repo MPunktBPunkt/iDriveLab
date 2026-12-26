@@ -1,0 +1,55 @@
+package lab.idrive.feature.rhmi
+
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class RhmiId5MenuLabTest {
+    @Test
+    fun toolbarPressOpensDummyList() {
+        val bindings = RhmiShellBindings(
+            titleModelId = 447,
+            artistModelId = 445,
+            albumModelId = 446,
+            albumArtBigModelId = 456,
+            albumArtSmallModelId = 455,
+            playListModelId = 458,
+            prevActionId = 1,
+            nextActionId = 2,
+            playPauseActionId = 3,
+            searchActionId = 298,
+            appSwitcherActionId = 336,
+            id5MenuLab = true,
+        )
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        assertTrue(shell.onAction(198))
+        val snap = shell.currentSnapshot()
+        assertEquals("Apps", snap.strings[511])
+        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), snap.lists[515])
+        assertEquals("Apps", snap.strings[464])
+        assertTrue(198 in bindings.trackedActionIds())
+    }
+
+    @Test
+    fun browseUsesDurchsuchenTitle() {
+        val bindings = RhmiShellBindings(
+            titleModelId = 447,
+            artistModelId = 445,
+            albumModelId = null,
+            albumArtBigModelId = 456,
+            albumArtSmallModelId = 455,
+            playListModelId = null,
+            prevActionId = 1,
+            nextActionId = 2,
+            playPauseActionId = 3,
+            searchActionId = 298,
+            appSwitcherActionId = 336,
+            id5MenuLab = true,
+        )
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        shell.onAction(239)
+        val snap = shell.currentSnapshot()
+        assertEquals("Durchsuchen", snap.strings[550])
+        assertEquals(5, snap.lists[554]?.size)
+    }
+}

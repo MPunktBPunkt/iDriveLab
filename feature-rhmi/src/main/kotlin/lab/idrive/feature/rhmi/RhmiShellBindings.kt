@@ -20,15 +20,17 @@ data class RhmiShellBindings(
     val appSwitcherActionId: Int,
     val entryActionId: Int = BasicRhmiMinimal.ENTRY_ACTION_ID,
     val searchEventIds: Set<Int> = emptySet(),
+    val id5MenuLab: Boolean = false,
 ) {
-    fun trackedActionIds(): Set<Int> = setOf(
-        entryActionId,
-        prevActionId,
-        nextActionId,
-        playPauseActionId,
-        searchActionId,
-        appSwitcherActionId,
-    )
+    fun trackedActionIds(): Set<Int> = buildSet {
+        add(entryActionId)
+        add(prevActionId)
+        add(nextActionId)
+        add(playPauseActionId)
+        add(searchActionId)
+        add(appSwitcherActionId)
+        if (id5MenuLab) addAll(RhmiId5MenuLab.allAckActionIds())
+    }
 
     companion object {
         fun fromJson(description: ByteArray, json: JSONObject): RhmiShellBindings? {
@@ -37,6 +39,7 @@ data class RhmiShellBindings(
             val actions = json.getJSONObject("actions")
             val patterns = json.optJSONObject("modelPatterns")
             val explicit = json.optJSONObject("models")
+            val id5MenuLab = json.optBoolean("id5MenuLab", false)
             return RhmiShellBindings(
                 titleModelId = resolveModel(xml, explicit, patterns, "title"),
                 artistModelId = resolveModel(xml, explicit, patterns, "artist"),
@@ -55,6 +58,7 @@ data class RhmiShellBindings(
                         for (index in 0 until array.length()) add(array.getInt(index))
                     }
                 }.orEmpty(),
+                id5MenuLab = id5MenuLab,
             )
         }
 

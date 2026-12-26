@@ -31,6 +31,13 @@ internal class RhmiMultimediaPublisher(
                     previousSnapshot.images[id]?.contentEquals(bytes) != true
                 }
             }
+            val changedLists = if (previousSnapshot == null) {
+                snapshot.lists
+            } else {
+                snapshot.lists.filter { (id, rows) ->
+                    previousSnapshot.lists[id] != rows
+                }
+            }
             for ((id, text) in changedStrings) {
                 if (!sendFrame(session.dataFrame(handle, id, text, encoding))) {
                     onFailure(id)
@@ -43,6 +50,12 @@ internal class RhmiMultimediaPublisher(
                     return@takeWhile false
                 }
             }
+            for ((id, rows) in changedLists) {
+                if (!sendFrame(session.phoneMenuFrame(handle, id, rows, encoding))) {
+                    onFailure(id)
+                    return@takeWhile false
+                }
+            }
             if (previousSnapshot == null) {
                 ConnectionDiagLog.event(
                     "rhmi",
@@ -50,6 +63,7 @@ internal class RhmiMultimediaPublisher(
                     mapOf(
                         "strings" to changedStrings.keys.joinToString(","),
                         "images" to changedImages.map { "${it.key}:${it.value.size}" }.joinToString(","),
+                        "lists" to changedLists.map { "${it.key}:${it.value.size}" }.joinToString(","),
                     ),
                 )
             }

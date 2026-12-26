@@ -21,6 +21,7 @@ class RhmiMultimediaShell(
     private val playing = MutableStateFlow(true)
     private var metadataOverride: RhmiMultimediaTrack? = null
     private var albumOverride: String? = null
+    private var id5MenuDestination: RhmiId5MenuLab.Destination? = null
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -41,24 +42,34 @@ class RhmiMultimediaShell(
         publish()
     }
 
-    fun onAction(actionId: Int): Boolean = when (actionId) {
-        bindings.prevActionId -> {
-            index.update { (it - 1).coerceAtLeast(0) }
-            publish()
-            true
+    fun onAction(actionId: Int): Boolean {
+        if (bindings.id5MenuLab) {
+            RhmiId5MenuLab.destinationFor(actionId)?.let { destination ->
+                id5MenuDestination = destination
+                publish()
+                return true
+            }
+            if (actionId in RhmiId5MenuLab.allAckActionIds()) return true
         }
-        bindings.nextActionId -> {
-            index.update { (it + 1).coerceAtMost(allTracks.lastIndex) }
-            publish()
-            true
+        return when (actionId) {
+            bindings.prevActionId -> {
+                index.update { (it - 1).coerceAtLeast(0) }
+                publish()
+                true
+            }
+            bindings.nextActionId -> {
+                index.update { (it + 1).coerceAtMost(allTracks.lastIndex) }
+                publish()
+                true
+            }
+            bindings.playPauseActionId -> {
+                playing.update { !it }
+                publish()
+                true
+            }
+            bindings.searchActionId, bindings.appSwitcherActionId, bindings.entryActionId -> true
+            else -> false
         }
-        bindings.playPauseActionId -> {
-            playing.update { !it }
-            publish()
-            true
-        }
-        bindings.searchActionId, bindings.appSwitcherActionId, bindings.entryActionId -> true
-        else -> false
     }
 
     fun currentTrack(): RhmiMultimediaTrack =
@@ -105,18 +116,34 @@ class RhmiMultimediaShell(
                 albumOverride?.let { put(id, it) }
             }
             if (!playing.value) bindings.titleModelId?.let { put(it, "${track.title} (pause)") }
+            if (bindings.id5MenuLab) {
+                putAll(RhmiId5MenuLab.TOOLBAR_TOOLTIPS)
+                id5MenuDestination?.let { destination ->
+                    put(destination.titleModelId, destination.title)
+                }
+            }
         }
         val images = buildMap {
             bindings.albumArtBigModelId?.let { put(it, track.coverJpeg) }
             bindings.albumArtSmallModelId?.let { put(it, track.coverJpeg) }
         }
-        return RhmiMultimediaSnapshot(strings, images)
+        val lists = if (bindings.id5MenuLab) {
+            id5MenuDestination?.let { destination ->
+                mapOf(
+                    destination.listModelId to RhmiId5MenuLab.dummyLabels(destination.rowPrefix),
+                )
+            }.orEmpty()
+        } else {
+            emptyMap()
+        }
+        return RhmiMultimediaSnapshot(strings, images, lists)
     }
 }
 
 data class RhmiMultimediaSnapshot(
     val strings: Map<Int, String>,
     val images: Map<Int, ByteArray>,
+    val lists: Map<Int, List<String>> = emptyMap(),
 )
 
 internal object MinimalJpeg {
