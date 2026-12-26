@@ -7,7 +7,8 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 `versionCode` 77. **Debugkanal:** Lab-RPC (`lab_profile_sync/select/register`, `lab_logs_snapshot`,
 `fullscreen_send`); `raw_etch_send` auch im Modus **RPC** (Cursor entscheidet). Playbook:
-[CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md).
+[CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md). Feld-/Dist-Notiz:
+[lab-results-20261226-basic-031-release.md](../lab-results/lab-results-20261226-basic-031-release.md).
 
 ## 0.3.0
 

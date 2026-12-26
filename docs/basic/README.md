@@ -2,7 +2,9 @@
 
 Ziel: eine **schlanke Basis-App** und ein **modulares Baukastensystem**, auf dem iDriveLab-Forschung und spätere Produktideen aufsetzen — ohne jedes Mal die 3000+ Zeilen `ConsoleViewModel` zu duplizieren.
 
-**Quellstand (Dez. 2026):** App **0.2.16** — [Profil `id5-basic-lab` (Desk)](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md),
+**Quellstand (Dez. 2026):** Lab-APK **0.3.1** — [Release-Notiz 26.12.](../lab-results/lab-results-20261226-basic-031-release.md)
+(Vollbild M1, **Update holen**, Debugkanal Lab-RPC, [Cursor-Remote-Lab](CURSOR-REMOTE-RHMI-LAB.md)).
+Zuvor: [Profil `id5-basic-lab` (Desk)](../lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md),
 [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
 [ID5-DESCRIPTION-Landkarte](ID5-DESCRIPTION-MAP.md),
 [F20-Feldtest](DEVELOPER-MENU-RHMI.md#f20-feldtest),

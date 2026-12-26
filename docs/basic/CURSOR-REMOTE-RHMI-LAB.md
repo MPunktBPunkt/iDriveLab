@@ -6,6 +6,12 @@
 
 Normative Kanal-Details: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
+**Lab-APK (ab 0.3.1):** `~/idrive-lab/dist/iDriveBasic-debug.apk` nach
+`./gradlew :app-basic:publishBasicDist` (Forschungshost, `JAVA_HOME` + `ANDROID_HOME`).
+Auf dem Phone: **Einstellungen → Update holen** oder iDriveLab **iDrive Basic holen**.
+Release-Notiz mit RPC-Tabelle und Fehlercodes:
+[lab-results-20261226-basic-031-release.md](../lab-results/lab-results-20261226-basic-031-release.md).
+
 ## Wann Cursor aktiv werden soll
 
 | Situation | Aktion |

@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** 0.2.16 · E22 Inhalt per RPC · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · Telefon-UI [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md)
+**Stand:** **0.3.1** · E22 + Lab-RPC + Cursor-Remote · Release-Notiz [0.3.1](../lab-results/lab-results-20261226-basic-031-release.md) · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md) · [Vollbild M1](ID5-VOLLBILD-UI-SPEC.md)
 
 ## Architektur
 
@@ -30,9 +30,9 @@ Debug **aus** = identisches Verhalten wie der #34-Feldpfad (keine SAS-/Init-Änd
 | A Trace | `TRACE` | Nur `rhmi_event`-Stream (redigiert wie `BasicFieldEvent`) |
 | B RPC | `RPC` | Trace + allowlist-Kommandos |
 | C Transport | `VPN` / `SSH` | Gleiches Protokoll; SSH = `127.0.0.1` + `setPortForwardingR` auf Lab-Host |
-| D Raw | `RAW_ETCH` | RPC + `raw_etch_send` (Base64-Frame via `session.send`) |
+| D Raw | `RAW_ETCH` | wie RPC, UI warnt zusätzlich vor Session-Störung |
 
-Raw ist im UI als experimentell markiert und vom Router technisch getrennt (`raw_command_requires_raw_mode`).
+Ab **0.3.1:** `raw_etch_send` ist auch im Modus **RPC** erlaubt (Cursor entscheidet). UI-Modus **RAW_ETCH** bleibt für explizite Feld-Batterie.
 
 ## Protokoll (v1)
 
@@ -80,7 +80,41 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 | `lab_logs_snapshot` | Menü-Log-Tail, letzte Field-Runs, `Id5LabImageJournal` |
 | `fullscreen_send` | `profile=standard_512_288` oder `imageBase64`; `modelId` default **456** |
 
+### Args und `debug_result.data` (Detail)
+
+**RHMI (aktive Menü-Session nötig, sonst `rhmi_session_inactive`):**
+
+| command | Pflicht-args | Optional |
+|---------|--------------|----------|
+| `rhmi_ack_action` | `handle`, `actionId` | `success`, `confirmId` |
+| `rhmi_trigger_event` | `handle`, `eventId`, `stateId` oder `targetStateId` | — |
+| `rhmi_set_state` | `handle`, `stateId` | — |
+| `rhmi_set_data` | `handle`, `modelId`, `text` | — |
+| `rhmi_set_data_image` | `handle`, `modelId`, `imageBase64` | — |
+| `rhmi_shell_apply` | — | `trackIndex`, `title`, `artist`, `imageBase64` |
+| `rhmi_shell_publish` | — | — |
+| `rhmi_reregister_handlers` | `handle`, `eventIdent`/`ident` | `actionId` |
+| `rhmi_diagnose` | — | — → `data`: `rhmiHandle`, `rhmiReady`, Model-IDs, … |
+| `raw_etch_send` | `frameBase64` | — |
+
+**Lab (App-Host, kein `RhmiDebugPort` nötig):**
+
+| command | args | `data` (Auszug) |
+|---------|------|----------------|
+| `lab_profile_sync` | — | `profilesSynced` |
+| `lab_profile_list` | — | `selectedProfileId`, `profile_N_id`, `profile_N_title` |
+| `lab_profile_select` | `profileId` | `selectedProfileId` |
+| `lab_menu_register` | `profileId?`, `confirmFieldRun=true?` | `registeredProfileId`, `fieldConfirmation` |
+| `lab_logs_snapshot` | `maxImageJournal` | `menuLogTail`, `fieldRunsJson`, `imageJournalJson`, `rhmiPhase` |
+| `fullscreen_send` | `profile` *oder* `imageBase64` | `jpegBytes`, `sendDurationMs`, `wireRequestId` |
+
+**Profile-Werte für `fullscreen_send`:** `standard_512_288`, `display_800_480`, `small_256_144`, `minimal_128_72` (auch Kurzform `512x288`).
+
+**Lab-Fehler:** `lab_host_unavailable`, `sftp_password_missing`, `unknown_profile`, `field_run_ticket_missing`.
+
 ## Sicherheit
+
+Lab-Annahme: kein Datenschutz-Risiko auf dem Kanal (keine SAS-Passwörter, keine VIN). Störungen: App-Neustart, Kanal schließen, Menü neu registrieren. Siehe [CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md).
 
 - Nur Debug-APK
 - Token-Pflicht, **ein** aktiver Client
@@ -94,7 +128,7 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 3. **Debug-Kanal öffnen** — bei **SSH** gespeichertes Lab-Passwort in den SSH-Einstellungen nötig (Host **192.168.178.187**); das Telefon setzt **Reverse-Forward** auf dem Research-Host (`127.0.0.1:18765`)
 4. Auf Debian: `RHMI_DEBUG_PORT=18765 scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagnose` (SSH) oder `scripts/rhmi-debug-cmd.sh <phone-ip> <token> …` (VPN/LAN)
 
-**Feld-Batterie (Toolbar IMAGEID + Playlist 458 + Shell):** `scripts/rhmi-debug-field-battery.sh <phone-ip> <token>` — erfordert Modus **RAW_ETCH**, Frames aus `:protocol:test` (`RhmiImageIdWireTest`).
+**Feld-Batterie (Toolbar IMAGEID + Playlist 458 + Shell):** `scripts/rhmi-debug-field-battery.sh <phone-ip> <token>` — nutzt `raw_etch_send`; Modus **RPC** oder **RAW_ETCH** (0.3.1+). Frames aus `:protocol:test` (`RhmiImageIdWireTest`).
 
 **Port-Konflikt 7T:** **`lab.mobile.agent`** nutzt ebenfalls **`127.0.0.1:18765`** (HTTP). Vor dem Debug-Kanal `adb shell am force-stop lab.mobile.agent` oder Agent deinstallieren/beenden — sonst startet Basic den Kanal nicht.
 
@@ -143,6 +177,8 @@ Profile **`id5-spotify-basic-rhmi`** und **`id5-basic-lab`** (0.2.15+): `shellBi
 | [`rhmi-debug-client.sh`](../../scripts/rhmi-debug-client.sh) | Live-Trace (stdin offen lassen) |
 | [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC von Debian/Cursor (`rhmi_shell_apply`, …) |
 | [`rhmi-debug-shell-demo.sh`](../../scripts/rhmi-debug-shell-demo.sh) | Diagnose + Demo-Track 1 pushen |
+| [`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh) | Cursor-Batch → `inbox/basic-debug-probes/` |
+| [`lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) | Kanal per UI + Auth-Smoke |
 
 Token: **Einstellungen → RHMI Debug → Token kopieren** (0.2.14).
 
