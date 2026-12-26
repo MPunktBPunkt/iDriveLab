@@ -72,7 +72,13 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 | `rhmi_shell_publish` | aktuellen Shell-Snapshot erneut an die HU senden |
 | `rhmi_reregister_handlers` | `rhmi_addHmiEventHandler` + `rhmi_addActionEventHandler` |
 | `rhmi_diagnose` | Session-Metadaten (kein Wire) |
-| `raw_etch_send` | nur `RAW_ETCH` |
+| `raw_etch_send` | Base64-Etch-Frame (`session.send`); Modus **RPC** oder **RAW_ETCH** |
+| `lab_profile_list` | Menü-Profile (id, title, selected) |
+| `lab_profile_select` | `profileId` → Prefs + optional SAS-Asset |
+| `lab_profile_sync` | SFTP `idrive-lab/dist/basic-rhmi/` (gleiche SSH-Daten wie Einstellungen) |
+| `lab_menu_register` | `profileId` optional; `confirmFieldRun=true` für E22-Ticket |
+| `lab_logs_snapshot` | Menü-Log-Tail, letzte Field-Runs, `Id5LabImageJournal` |
+| `fullscreen_send` | `profile=standard_512_288` oder `imageBase64`; `modelId` default **456** |
 
 ## Sicherheit
 

@@ -19,7 +19,18 @@ internal object RhmiDebugCommandRouter {
         "rhmi_diagnose",
     )
 
+    val labRpc = setOf(
+        "lab_profile_list",
+        "lab_profile_select",
+        "lab_profile_sync",
+        "lab_menu_register",
+        "lab_logs_snapshot",
+        "fullscreen_send",
+    )
+
     val rawOnly = setOf("raw_etch_send")
+
+    private val rpcModes = setOf(RhmiDebugChannelMode.RPC, RhmiDebugChannelMode.RAW_ETCH)
 
     suspend fun dispatch(
         mode: RhmiDebugChannelMode,
@@ -27,13 +38,15 @@ internal object RhmiDebugCommandRouter {
         message: RhmiDebugCommand,
     ): RhmiDebugOpResult {
         val cmd = message.command
-        if (cmd in rawOnly) {
-            if (mode != RhmiDebugChannelMode.RAW_ETCH) {
-                return RhmiDebugOpResult(false, "raw_command_requires_raw_mode")
-            }
-        } else if (mode != RhmiDebugChannelMode.RPC && mode != RhmiDebugChannelMode.RAW_ETCH) {
+        if (mode !in rpcModes) {
             return RhmiDebugOpResult(false, "rpc_disabled")
-        } else if (cmd !in allowedRpc && cmd !in rawOnly) {
+        }
+        if (cmd in labRpc) {
+            val host = RhmiDebugLabHosts.current
+                ?: return RhmiDebugOpResult(false, "lab_host_unavailable")
+            return dispatchLab(host, cmd, message.args)
+        }
+        if (cmd !in allowedRpc && cmd !in rawOnly) {
             return RhmiDebugOpResult(false, "command_not_allowed")
         }
         val sink = port ?: return RhmiDebugOpResult(false, "rhmi_session_inactive")
@@ -108,6 +121,32 @@ internal object RhmiDebugCommandRouter {
             }
             else -> RhmiDebugOpResult(false, "command_not_allowed")
         }
+    }
+
+    private suspend fun dispatchLab(
+        host: RhmiDebugLabHost,
+        cmd: String,
+        args: Map<String, String>,
+    ): RhmiDebugOpResult = when (cmd) {
+        "lab_profile_list" -> host.profileList()
+        "lab_profile_select" -> {
+            val id = args["profileId"] ?: return missing("profileId")
+            host.profileSelect(id)
+        }
+        "lab_profile_sync" -> host.profileSyncSftp()
+        "lab_menu_register" -> {
+            val confirm = args.boolean("confirmFieldRun") ?: false
+            host.menuRegister(args["profileId"], confirm)
+        }
+        "lab_logs_snapshot" -> {
+            val max = args.int("maxImageJournal") ?: 20
+            host.logsSnapshot(max)
+        }
+        "fullscreen_send" -> {
+            val modelId = args.int("modelId") ?: 456
+            host.fullscreenSend(args["profile"], args["imageBase64"], modelId)
+        }
+        else -> RhmiDebugOpResult(false, "command_not_allowed")
     }
 
     private fun missing(field: String) = RhmiDebugOpResult(false, "missing_$field")

@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.1
+
+`versionCode` 77. **Debugkanal:** Lab-RPC (`lab_profile_sync/select/register`, `lab_logs_snapshot`,
+`fullscreen_send`); `raw_etch_send` auch im Modus **RPC** (Cursor entscheidet). Playbook:
+[CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md).
+
 ## 0.3.0
 
 `versionCode` 76. **Version** dreistellig; Tab **„Vollbild“** in allen Builds (vorletzter Drawer).

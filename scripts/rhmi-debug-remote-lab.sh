@@ -105,6 +105,8 @@ PY
 
 echo "Logging to $LOG"
 
+run_rpc lab_sync lab_profile_sync
+run_rpc lab_list lab_profile_list
 run_rpc diagnose rhmi_diagnose
 
 HANDLE="$(python3 - "$LOG" <<'PY'
@@ -155,6 +157,8 @@ PY
   run_rpc "m1_image_${M1_MODEL}" rhmi_set_data_image "handle=$HANDLE" "modelId=$M1_MODEL" "imageBase64=$B64"
 fi
 
+run_rpc fullscreen fullscreen_send profile=standard_512_288
+run_rpc logs lab_logs_snapshot maxImageJournal=15
 run_rpc diagnose_after rhmi_diagnose
 
 echo "finished_utc=$(date -u +%Y%m%d-%H%M%SZ)" >>"$META"

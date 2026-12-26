@@ -23,5 +23,6 @@ internal class RhmiDebugBridgeImpl(
     override fun createMenuDebugPort(): RhmiDebugPort = RhmiDebugPort()
 
     override fun rawEtchEnabled(): Boolean =
-        channel.settings().channelMode == RhmiDebugChannelMode.RAW_ETCH
+        channel.settings().channelMode == RhmiDebugChannelMode.RAW_ETCH ||
+            channel.settings().channelMode == RhmiDebugChannelMode.RPC
 }

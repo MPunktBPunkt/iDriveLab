@@ -24,6 +24,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
+            RhmiDebugLabHostEffect(model)
             val dashboard by model.dashboard.collectAsStateWithLifecycle()
             val expertMode by model.expertModeState.collectAsStateWithLifecycle()
             val expertRead by model.expertReadState.collectAsStateWithLifecycle()

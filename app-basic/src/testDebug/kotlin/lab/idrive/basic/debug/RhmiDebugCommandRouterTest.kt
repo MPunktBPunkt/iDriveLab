@@ -30,14 +30,14 @@ class RhmiDebugCommandRouterTest {
     }
 
     @Test
-    fun `raw command blocked outside raw mode`() = runBlocking {
+    fun `raw command allowed in rpc mode but needs active session`() = runBlocking {
         val result = RhmiDebugCommandRouter.dispatch(
             RhmiDebugChannelMode.RPC,
             port = null,
             RhmiDebugCommand(id = 4, command = "raw_etch_send", args = mapOf("frameBase64" to "AA==")),
         )
         assertFalse(result.ok)
-        assertEquals("raw_command_requires_raw_mode", result.error)
+        assertEquals("rhmi_session_inactive", result.error)
     }
 
     @Test

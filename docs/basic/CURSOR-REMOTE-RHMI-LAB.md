@@ -14,7 +14,9 @@ Normative Kanal-Details: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-
 | RHMI **READY** vermutet, aber unklar | `rhmi_diagnose` → Handle + Model-IDs parsen |
 | M1 Vollbild / Cover | `rhmi_set_data_image` **456** (512×288-JPEG vom Host) — gleicher Wire-Kern wie Tab **Vollbild** |
 | Toolbar / E22 offen | `rhmi_ack_action`, `rhmi_trigger_event` laut Landkarte — ein Parameter pro Schuss |
-| „Ins Blaue“ | Nur **Allowlist** (+ optional **RAW_ETCH** wenn User/Setup RAW erlaubt); sonst `command_not_allowed` erwartbar |
+| Profil wechseln / von Host nachladen | `lab_profile_sync` → `lab_profile_select` → `lab_menu_register` |
+| Logs sofort | `lab_logs_snapshot` (Menü-Log, Field-Runs, Image-Journal) parallel zu Wire-Tests |
+| „Ins Blaue“ | **Allowlist**; `raw_etch_send` auch im Modus **RPC** (Cursor wählt bei IMAGEID/Playlist-Frames) |
 
 **Nicht warten** auf „darf ich?“ — solange Kanal + Token (+ ggf. ADB für Token) da sind, **ausführen und loggen**.
 
@@ -39,14 +41,19 @@ Normative Kanal-Details: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-
 | Priorität | command | Warum |
 |-----------|---------|--------|
 | P0 | `rhmi_diagnose` | Handle, Phase, Shell-Model-IDs |
-| P1 | `rhmi_set_data_image` `modelId=456` | M1 Vollbild/Cover-Feld |
+| P0 | `lab_logs_snapshot` | Wire + Menü-Log + Journal in einer Antwort |
+| P1 | `fullscreen_send` `profile=standard_512_288` | Wie Vollbild-Tab inkl. `Id5LabImageJournal` |
+| P1 | `rhmi_set_data_image` `modelId=456` | Low-level M1 (Provenance `DEBUG_RPC`) |
+| P1 | `lab_profile_sync` + `lab_menu_register` `profileId=id5-basic-lab` | Neues RHMI-Bundle testen ohne UI |
 | P1 | `rhmi_shell_apply` `trackIndex=1` | Bekannter ID5-Shell-Pfad |
 | P2 | `rhmi_set_data` auf Titelmodell | harmloser String |
 | P2 | `rhmi_set_state` | nur wenn State-ID aus Profil/Doku |
 | P3 | `rhmi_ack_action` | nur mit dokumentierter `actionId` |
-| — | `raw_etch_send` | nur Modus RAW_ETCH, Sim/Desk bevorzugt |
+| — | `raw_etch_send` | Modus **RPC** oder **RAW_ETCH**; nur wenn kein Allowlist-RPC reicht (IMAGEID-Battery) |
 
-**Nicht** auf dem Kanal: neue DESCRIPTION hochladen, SAS, beliebiges Etch ohne Raw-Modus.
+**Parallel:** Nach jedem Schuss `lab_logs_snapshot` oder Trace-Zeilen lesen — nicht erst am Ende sammeln.
+
+**Nicht** auf dem Kanal: SAS-Secrets; DESCRIPTION-Upload weiterhin nur über Profil-SFTP + Register, nicht als Roh-XML-RPC.
 
 ## Auswertung (Wire-first)
 
