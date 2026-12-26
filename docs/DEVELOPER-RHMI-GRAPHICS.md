@@ -252,7 +252,7 @@ Befund. Siehe [Ablauf und Feldbelege](DEVELOPER-RHMI.md).
 
 ## 9. Live-Bild: VirtualDisplay-Pipeline (Referenz)
 
-Dateien: `VirtualDisplayScreenCapture.kt`, `FrameUpdater.kt`, `FullImageView.kt`.
+Dateien: `VirtualDisplayScreenCapture.kt`, `FrameUpdater.kt`, `FullImageView.kt`. Ausführliches iDrive-Basic-Konzept (Phasen, ID5-Grenzen): [basic/ID5-MIRROR-LAB-PROFILE-CONCEPT.md](basic/ID5-MIRROR-LAB-PROFILE-CONCEPT.md).
 
 ### 9.1 Konfiguration
 

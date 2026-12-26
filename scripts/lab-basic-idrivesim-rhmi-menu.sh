@@ -20,6 +20,7 @@ case "$PROFILE" in
   basic-minimal) LABEL="Basic minimal (DESCRIPTION)" ;;
   basic-vehicle) LABEL="Basic · Fahrzeugdaten" ;;
   id5-spotify-basic-rhmi) LABEL="E22 Referenz · Spotify-SAS + lab.idrive.basic.rhmi (#34)" ;;
+  id5-basic-lab) LABEL="ID5 RHMI Lab · Demo + Monitor (nicht E22)" ;;
   *) echo "Unknown lab profile: $PROFILE" >&2; exit 2 ;;
 esac
 

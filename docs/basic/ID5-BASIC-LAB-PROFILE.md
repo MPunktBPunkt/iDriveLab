@@ -30,6 +30,7 @@ Experimentier- und Demonstrationsoberfläche auf der **bereits akzeptierten ID5-
 
 - Keine neue DESCRIPTION; nur belegte Modelle aus [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md) und `multimedia-shell-bindings.json`
 - **Kein** JPEG auf Toolbar-`imageIdModel` **465–475** (IMAGEID-only; Feld-MALFORMED vermeiden)
+- **Kein** Live-Mirror / VirtualDisplay in v1 — Konzept Phasen A–C: [ID5-MIRROR-LAB-PROFILE-CONCEPT](ID5-MIRROR-LAB-PROFILE-CONCEPT.md) (AAIdrive `FrameUpdater` / `FullImageView`)
 - Browse-State-Editor / Demo-Mode → Backlog nach E22 #39
 
 ## Technik

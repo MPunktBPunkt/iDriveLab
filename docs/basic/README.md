@@ -58,6 +58,7 @@ ausgelieferte MVP). Dist / Release **0.2.16**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) | Evidenz-IDs E1–E29 |
 | [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) | Nächste Feldläufe #38/#39 |
 | [ID5-BASIC-LAB-PROFILE.md](ID5-BASIC-LAB-PROFILE.md) | Profil `id5-basic-lab` (Demo/Monitor, getrennt von E22) |
+| [ID5-MIRROR-LAB-PROFILE-CONCEPT.md](ID5-MIRROR-LAB-PROFILE-CONCEPT.md) | Screen Mirror / Live-JPEG (AAIdrive-Referenz, Phasen A–C) |
 
 Normative Technik der bestehenden App: [../DEVELOPER-ARCHITECTURE.md](../DEVELOPER-ARCHITECTURE.md), SAS [../DEVELOPER-SAS-MYBMW.md](../DEVELOPER-SAS-MYBMW.md), Transport [../LAB-TRANSPORT-TUNNEL.md](../LAB-TRANSPORT-TUNNEL.md).
 
