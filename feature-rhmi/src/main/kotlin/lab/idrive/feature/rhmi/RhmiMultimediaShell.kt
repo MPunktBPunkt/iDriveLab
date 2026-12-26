@@ -23,6 +23,8 @@ class RhmiMultimediaShell(
     private var metadataOverride: RhmiMultimediaTrack? = null
     private var albumOverride: String? = null
     private var id5MenuDestination: RhmiId5MenuLab.Destination? = null
+    private var id5ShuffleOn = false
+    private var id5RepeatMode = RhmiId5MenuLab.RepeatMode.OFF
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -48,6 +50,20 @@ class RhmiMultimediaShell(
 
     fun onAction(actionId: Int): Boolean {
         if (bindings.id5MenuLab) {
+            if (actionId in RhmiId5MenuLab.SHUFFLE_ACTIONS) {
+                id5ShuffleOn = !id5ShuffleOn
+                publish()
+                return true
+            }
+            if (actionId in RhmiId5MenuLab.REPEAT_ACTIONS) {
+                id5RepeatMode = when (id5RepeatMode) {
+                    RhmiId5MenuLab.RepeatMode.OFF -> RhmiId5MenuLab.RepeatMode.ALL
+                    RhmiId5MenuLab.RepeatMode.ALL -> RhmiId5MenuLab.RepeatMode.ONE
+                    RhmiId5MenuLab.RepeatMode.ONE -> RhmiId5MenuLab.RepeatMode.OFF
+                }
+                publish()
+                return true
+            }
             RhmiId5MenuLab.destinationFor(actionId)?.let { destination ->
                 id5MenuDestination = destination
                 publish()
@@ -122,6 +138,8 @@ class RhmiMultimediaShell(
             if (!playing.value) bindings.titleModelId?.let { put(it, "${track.title} (pause)") }
             if (bindings.id5MenuLab) {
                 putAll(RhmiId5MenuLab.TOOLBAR_TOOLTIPS)
+                put(RhmiId5MenuLab.TOOLTIP_SHUFFLE_MODEL, RhmiId5MenuLab.shuffleTooltip(id5ShuffleOn))
+                put(RhmiId5MenuLab.TOOLTIP_REPEAT_MODEL, RhmiId5MenuLab.repeatTooltip(id5RepeatMode))
                 id5MenuDestination?.let { destination ->
                     put(destination.titleModelId, destination.title)
                 }
@@ -131,7 +149,7 @@ class RhmiMultimediaShell(
             bindings.albumArtBigModelId?.let { put(it, track.coverJpeg) }
             bindings.albumArtSmallModelId?.let { put(it, track.coverJpeg) }
         }
-        val (phoneMenus, dataTables) = if (bindings.id5MenuLab) {
+        val phoneMenusData = if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
             val menus = mapOf(
                 destination.listModelId to RhmiId5MenuLab.dummyLabels(destination.rowPrefix),
@@ -151,11 +169,16 @@ class RhmiMultimediaShell(
                     ),
                 )
             }.orEmpty()
-            menus to tables
+            val imageIds = mapOf(
+                RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL to RhmiId5MenuLab.shuffleImageId(id5ShuffleOn),
+                RhmiId5MenuLab.ToolbarImage.REPEAT_MODEL to RhmiId5MenuLab.repeatImageId(id5RepeatMode),
+            )
+            Triple(menus, tables, imageIds)
         } else {
-            emptyMap<Int, List<String>>() to emptyMap()
+            Triple(emptyMap<Int, List<String>>(), emptyMap(), emptyMap<Int, Int>())
         }
-        return RhmiMultimediaSnapshot(strings, images, phoneMenus, dataTables)
+        val (phoneMenus, dataTables, toolbarImageIds) = phoneMenusData
+        return RhmiMultimediaSnapshot(strings, images, phoneMenus, dataTables, toolbarImageIds)
     }
 }
 
@@ -164,6 +187,7 @@ data class RhmiMultimediaSnapshot(
     val images: Map<Int, ByteArray>,
     val lists: Map<Int, List<String>> = emptyMap(),
     val dataTables: Map<Int, ByteArray> = emptyMap(),
+    val imageIds: Map<Int, Int> = emptyMap(),
 )
 
 internal object MinimalJpeg {

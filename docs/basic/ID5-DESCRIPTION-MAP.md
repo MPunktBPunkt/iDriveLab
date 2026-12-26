@@ -67,9 +67,34 @@ Quelle: `~/projects/AAIdrive` · `PlaybackView.initWidgets` für ID5-`AudioHmiSt
 | 5 | Shuffle-Handler | `toggleShuffle` |
 | 6 | Repeat (ID5) | Wiedergabe-Modus |
 
+### Toolbar 5–6: Toggle (keine `raListModel`-Liste)
+
+**Häufige Verwechslung:** Long-Press **„Zufallswiedergabe …“** (Modell **472**) ist **kein** Eintrag in einer
+App-/Bibliotheks-**Liste**. Es sind genau **zwei** gebundene Modelle am Toolbar-Button:
+
+| Rolle | Modell | Typ | AAIdrive / Basic-Menü-Lab |
+|-------|--------|-----|---------------------------|
+| Tooltip | **472** | `raDataModel` | `MUSIC_TURN_SHUFFLE_ON/OFF` (DE: *Zufallswiedergabe aktivieren/deaktivieren*) |
+| Icon | **473** | `imageIdModel` | **IMAGEID** **152** / **159** (`MusicImageIDsSpotify`) |
+| Tooltip Repeat | **474** | `raDataModel` | Repeat-Modus-Texte |
+| Icon Repeat | **475** | `imageIdModel` | **1007** / **1008** / **1015** |
+
+Die DESCRIPTION enthält für **210** zwar ein **`combinedAction`** mit **`hmiAction`** (Ziel-Int-Modell **184** —
+gleiche Klasse wie Custom Actions), aber AAIdrive bricht nach `toggleShuffle()` mit **`RHMIActionAbort`** ab, damit
+die HU **nicht** den Custom-Actions-**Listen**-Screen (**570**) öffnet. Wenn auf einem Foto eine **Liste mit Icons**
+sichtbar ist, gehört sie fast immer zu **Apps (515)**, **Browse (554)**, **Queue (530)** oder **Custom Actions (570)** —
+nicht zur Shuffle-Taste.
+
+**Listen mit Symbolen** sind dagegen **`raListModel`**-Tabellen (**515**, **554**, …): pro Zeile festes Spaltenlayout
+(AAIdrive App-Switcher: **3 Spalten** — optional Checkmark-**IMAGEID**, **IMAGEDATA**-Icon, Text). Inhalt und Icons
+sind **beliebig wählbar**, solange Zeilenbreite und Zelltypen zur DESCRIPTION passen.
+
 Jede Toolbar-`raAction` wird in `MusicApp.rhmi_onActionEvent` mit **`rhmi_ackActionEvent(..., confirmId=1, true)`**
 quittiert. Desk-Korrelation mit Basic #38/#39 und labdbg-Journal:
 [lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
+
+Menü-Lab-Verhalten ab **0.2.20.0**: [Dummy-Listen](lab-results-20261226-idf5-menu-dummy-lists.md) ·
+[Gesamtbericht](lab-results-20261226-idf5-menu-lab-gesamtbericht.md).
 
 `toolbarHmiState` **10** hat eine andere Achter-Toolbar (Buttons 49–56, Icon-Modelle 496–510).
 Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.

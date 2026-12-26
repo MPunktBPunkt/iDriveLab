@@ -1,6 +1,6 @@
 # Profil `id5-basic-lab` (F20 RHMI Lab Console)
 
-**Stand:** 0.2.18 · Debug-APK · F20-Feld #41: [lab-results-20261226-f20-basic-0216-field.md](../lab-results/lab-results-20261226-f20-basic-0216-field.md)
+**Stand:** 0.2.20 · Debug-APK · F20-Feld #41: [lab-results-20261226-f20-basic-0216-field.md](../lab-results/lab-results-20261226-f20-basic-0216-field.md)
 
 ## Zweck
 
@@ -19,7 +19,7 @@ Am Fahrzeug: **Debug** → Menümodus **F20** wählen, dann Profil **ID5 RHMI La
 2. **Cover** — Galerie → JPEG → **456 / 455**
 3. **Playlist** — Zeilen-Editor → **458** (Phone-Menu-Encoding)
 4. **Action Monitor** — `rhmi_onActionEvent`, **ACK**-Buttons (confirmId=1 / ohne), Filter 198–243
-5. **ID5-Menü-Lab** (0.2.18+, `id5MenuLab`) — Toolbar-Tooltips + Dummy-Listen **Action1…** pro Icon; siehe [Auswertung](../lab-results/lab-results-20261226-idf5-menu-dummy-lists.md)
+5. **ID5-Menü-Lab** (0.2.18+, `id5MenuLab`) — Tooltips + Dummy-Listen **1–4**; Shuffle/Repeat (**5–6**) nur Tooltip/IMAGEID — [Auswertung](../lab-results/lab-results-20261226-idf5-menu-dummy-lists.md)
 6. **Image Lab** — eingebettetes Testbild (FRAME/Modell/Auflösung), optional Slideshow auf **456/455**
 7. **Evidence Export** — `files/id5-lab-evidence/RHMI-LAB-*.json`
 
@@ -33,7 +33,7 @@ Am Fahrzeug: **Debug** → Menümodus **F20** wählen, dann Profil **ID5 RHMI La
 ## Capability-Grenzen
 
 - Keine neue DESCRIPTION; nur belegte Modelle aus [ID5-DESCRIPTION-MAP](ID5-DESCRIPTION-MAP.md) und `multimedia-shell-bindings.json`
-- **Kein** JPEG auf Toolbar-`imageIdModel` **465–475** (IMAGEID-only; Feld-MALFORMED vermeiden)
+- **Kein** JPEG auf Toolbar-`imageIdModel` **465–475** (nur **IMAGEID**; Menü-Lab setzt **473/475** für Shuffle/Repeat)
 - Live-Mirror / VirtualDisplay: eigenes Profil **`id5-mirror-lab`** ([Konzept](ID5-MIRROR-LAB-PROFILE-CONCEPT.md)). Dieses Profil bleibt bei einmaligem Cover.
 - Browse-State-Editor / Demo-Mode → Backlog nach E22 #39
 

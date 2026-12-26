@@ -21,17 +21,54 @@ object RhmiId5MenuLab {
         466 to "Durchsuchen",
         468 to "Warteschlange",
         470 to "Aktionen",
-        472 to "Zufall",
-        474 to "Wiederholen",
     )
 
+    /** Spotify ID5 / `MusicImageIDsSpotify` — toolbar `imageIdModel` 473 / 475. */
+    object ToolbarImage {
+        const val SHUFFLE_MODEL = 473
+        const val REPEAT_MODEL = 475
+        const val SHUFFLE_OFF = 159
+        const val SHUFFLE_ON = 152
+        const val REPEAT_OFF = 1015
+        const val REPEAT_ALL_ON = 1007
+        const val REPEAT_ONE_ON = 1008
+    }
+
+    const val TOOLTIP_SHUFFLE_MODEL = 472
+    const val TOOLTIP_REPEAT_MODEL = 474
+
+    val SHUFFLE_ACTIONS = setOf(210, 242)
+    val REPEAT_ACTIONS = setOf(213, 243)
+
+    enum class RepeatMode { OFF, ALL, ONE }
+
+    fun shuffleTooltip(shuffleOn: Boolean): String = if (shuffleOn) {
+        "Zufallswiedergabe deaktivieren"
+    } else {
+        "Zufallswiedergabe aktivieren"
+    }
+
+    fun repeatTooltip(mode: RepeatMode): String = when (mode) {
+        RepeatMode.OFF -> "Wiederholung aktivieren"
+        RepeatMode.ALL -> "Alle Titel wiederholen"
+        RepeatMode.ONE -> "Einen Titel wiederholen"
+    }
+
+    fun shuffleImageId(shuffleOn: Boolean): Int =
+        if (shuffleOn) ToolbarImage.SHUFFLE_ON else ToolbarImage.SHUFFLE_OFF
+
+    fun repeatImageId(mode: RepeatMode): Int = when (mode) {
+        RepeatMode.OFF -> ToolbarImage.REPEAT_OFF
+        RepeatMode.ALL -> ToolbarImage.REPEAT_ALL_ON
+        RepeatMode.ONE -> ToolbarImage.REPEAT_ONE_ON
+    }
+
+    /** Opens an `hmiState` with a `raListModel` — not shuffle/repeat toggles. */
     val DESTINATIONS: List<Destination> = listOf(
         Destination(setOf(198, 238, 336), 511, 515, "Apps"),
         Destination(setOf(201, 239, 298), 550, 554, "Durchsuchen"),
         Destination(setOf(204, 240), 524, 530, "Warteschlange"),
         Destination(setOf(207, 241), 569, 570, "Aktionen"),
-        Destination(setOf(210, 242), 569, 570, "Zufall", rowPrefix = "Shuffle"),
-        Destination(setOf(213, 243), 602, 606, "Wiederholen", rowPrefix = "Repeat"),
     )
 
     private val byAction: Map<Int, Destination> = buildMap {
@@ -55,6 +92,8 @@ object RhmiId5MenuLab {
 
     fun toolbarAckActionIds(): Set<Int> = buildSet {
         DESTINATIONS.flatMap { it.actionIds }.forEach { add(it) }
+        addAll(SHUFFLE_ACTIONS)
+        addAll(REPEAT_ACTIONS)
         addAll(TOOLBAR_PRESS)
         addAll(TOOLBAR_SELECT)
         addAll(LIST_NAV_ACTION_IDS)
@@ -75,7 +114,8 @@ object RhmiId5MenuLab {
     fun allAckActionIds(): Set<Int> = toolbarAckActionIds()
 
     fun usesConfirmId(actionId: Int): Boolean =
-        actionId in byAction.keys || actionId in LIST_NAV_ACTION_IDS ||
+        actionId in byAction.keys || actionId in SHUFFLE_ACTIONS || actionId in REPEAT_ACTIONS ||
+            actionId in LIST_NAV_ACTION_IDS ||
             actionId in TOOLBAR_PRESS || actionId in TOOLBAR_SELECT
 
     private val TOOLBAR_PRESS = setOf(198, 201, 204, 207, 210, 213)

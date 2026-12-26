@@ -34,6 +34,35 @@ class RhmiId5MenuLabTest {
     }
 
     @Test
+    fun shuffleToggleUpdatesTooltipWithoutListNavigation() {
+        val bindings = RhmiShellBindings(
+            titleModelId = 447,
+            artistModelId = 445,
+            albumModelId = null,
+            albumArtBigModelId = 456,
+            albumArtSmallModelId = 455,
+            playListModelId = null,
+            prevActionId = 1,
+            nextActionId = 2,
+            playPauseActionId = 3,
+            searchActionId = 298,
+            appSwitcherActionId = 336,
+            id5MenuLab = true,
+        )
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        shell.onAction(198)
+        val before = shell.currentSnapshot()
+        assertEquals("Apps", before.strings[511])
+        assertEquals("Zufallswiedergabe aktivieren", before.strings[RhmiId5MenuLab.TOOLTIP_SHUFFLE_MODEL])
+        shell.onAction(210)
+        val after = shell.currentSnapshot()
+        assertEquals("Apps", after.strings[511])
+        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), after.lists[515])
+        assertEquals("Zufallswiedergabe deaktivieren", after.strings[RhmiId5MenuLab.TOOLTIP_SHUFFLE_MODEL])
+        assertEquals(RhmiId5MenuLab.ToolbarImage.SHUFFLE_ON, after.imageIds[RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL])
+    }
+
+    @Test
     fun browseUsesDurchsuchenTitle() {
         val bindings = RhmiShellBindings(
             titleModelId = 447,

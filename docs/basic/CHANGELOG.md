@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.20.0
+
+`versionCode` 72. **ID5-Menü-Lab:** Toolbar **5/6** (Shuffle/Wiederholen) wie AAIdrive — **keine**
+`raListModel`-Navigation mehr; dynamische Tooltips **472/474** („Zufallswiedergabe …“) und **IMAGEID**
+auf **473/475** (`MusicImageIDsSpotify`). Nur Tasten **1–4** öffnen Dummy-Listen. Doku:
+[Gesamtbericht](../lab-results/lab-results-20261226-idf5-menu-lab-gesamtbericht.md) § Listen vs. Toggle.
+
 ## 0.2.19.0
 
 `versionCode` 71. **ID5-Menü-Lab:** Listen-`rhmi_setData` ab **READY** (Standardziel Apps, **515** Action1…5);

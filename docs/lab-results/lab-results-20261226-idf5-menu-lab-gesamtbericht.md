@@ -1,6 +1,7 @@
 # ID5-Menü-Lab — Gesamtbericht Beschriftung, Symbole, Apps-Listen (26.12.2026)
 
-**Auslöser:** Debug-Session am **7T** (RHMI-Debugkanal, `rhmi_diagnose`), Auswertung der AAIdrive-Aufzeichnungen vom **23.12.**, Feldläufe **#38** (25.12.) und Menü-Lab in **iDrive Basic 0.2.18–0.2.19** (lokal).  
+**Auslöser:** Debug-Session am **7T** (RHMI-Debugkanal), AAIdrive-Aufzeichnungen **23.12.**, Feldläufe **#38** (25.12.), Menü-Lab **iDrive Basic 0.2.18–0.2.20**.  
+**Letzte Aktualisierung:** 26.12.2026 (Klarstellung Listen vs. „Zufallswiedergabe“, Code **0.2.20.0**).
 **Normativ:** [ID5-DESCRIPTION-MAP](../basic/ID5-DESCRIPTION-MAP.md) · [Toolbar-Korrelation AAIdrive ↔ Basic](lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md) · [AAIdrive Tiefenanalyse 23.12.](lab-results-20261223-f20-aaidrive-music-deep-analysis.md) · [Dummy-Listen-Lab](lab-results-20261226-idf5-menu-dummy-lists.md)
 
 ---
@@ -14,7 +15,7 @@
 | **Listeninhalt** | Dummy **Action1…5** auf **515**, **554**, **530**, … ab **READY** | Echte Daten: Discovery, Browse, Queue, Custom Actions |
 | **Sidebar links (458)** | **Zurück / Titel / Nächster**, IMAGEID **160/161** | Gleiches **10-Spalten**-`PlaylistItem`-Encoding |
 | **App-Liste bei „Apps“** | **Noch nicht** produktiv — nur Platzhalter auf **515** | `AppSwitcherView` + `validApps` + 3-Spalten-Zeilen (Checkmark, **48×48**-Icon, Name) |
-| **Zufallswiedergabe** | Lab-Tooltip **„Zufall“**; fälschlich Dummy-**Liste** auf State **18** | **Kein** Listen-Screen — `toggleShuffle()` + **`RHMIActionAbort`**, Tooltip dynamisch (z. B. „Zufallswiedergabe“) |
+| **Zufallswiedergabe** (Taste 5) | **0.2.20:** Tooltip **472** + IMAGEID **473** — **keine** Liste | `toggleShuffle()` + **`RHMIActionAbort`**; DE-Tooltip *Zufallswiedergabe aktivieren/deaktivieren* |
 | **AM-Liste** (Connected Drive / Medien) | Basic: optional **`am_registerApp`** (eigener Eintrag), **nicht** die Spotify-Innen-App-Liste | Audible/VLC per **`am_registerApp`**; Spotify auf ID5 oft **ohne** AM-Eintrag |
 
 **Fazit:** Beschriftungen und statische Symbole sind über **`rhmi_setData`** gut beherrschbar, sobald SAS/RHMI **READY** ist. **Gefüllte** App-, Browse- und Queue-Listen erfordern dieselbe RHMI-Tabelle wie AAIdrive, aber **zusätzliche Telefonlogik** (Medien-Sessions, AV-Kontext, Browse-API). Der Debugkanal eignet sich zum Verifizieren von Snapshots; **`rhmi_diagnose`** meldet ohne aktive HU-Session **`rhmi_session_inactive`**.
@@ -58,8 +59,8 @@ Jeder Toolbar-Druck ist in der XML ein **`combinedAction`**: Die HU kann **lokal
 | **466** | `raDataModel` | Durchsuchen | `MUSIC_BROWSE_TITLE` |
 | **468** | `raDataModel` | Warteschlange | `MUSIC_QUEUE_TITLE` |
 | **470** | `raDataModel` | Aktionen | Custom-Actions-Titel (Buch-Taste) |
-| **472** | `raDataModel` | Zufall | Shuffle-Tooltip (wird dynamisch gesetzt) |
-| **474** | `raDataModel` | Wiederholen | Repeat-Tooltip |
+| **472** | `raDataModel` | *Zufallswiedergabe aktivieren/deaktivieren* (0.2.20) | dynamisch wie AAIdrive DE-Strings |
+| **474** | `raDataModel` | Wiederholungs-Modus | dynamisch (OFF/ALL/ONE) |
 
 **Wire:** `rhmi_setData(handle, modelId, String)` — kein TEXTDB-Upload nötig, solange die Shell bereits autorisiert ist.
 
@@ -75,6 +76,8 @@ Nach Navigation öffnet die DESCRIPTION jeweils einen **`hmiState`** mit **`text
 | **Durchsuchen** | **12** (u. a.) | **550** | **554** | Browse-spezifisch |
 | **Warteschlange** | **12** | **524** | **530** | Queue |
 | **Aktionen** (Buch) | **18** | **569** | **570** | Custom Actions |
+
+Tasten **5–6** haben **keine** Zeile in dieser Tabelle — siehe §5.
 
 **Apps-State in XML:** `hmiState id="11" textModel="511"` mit Liste **`list id="60" model="515" action="256" selectAction="272"`** — bis zu **fünf** paralleler Listen (**515, 517, 519, 521, 523**) für Kategorien/Spaltenlayout der OEM-Oberfläche.
 
@@ -137,24 +140,53 @@ Einträge in der **HU-Medienliste außerhalb** der Spotify-Shell (Connected Driv
 
 ---
 
-## 5. „Zufallswiedergabe“ im HU-Bild
+## 5. „Zufallswiedergabe“ auf Fotos — Liste oder nicht?
 
-**Beobachtung:** In Screenshots / HU erscheint beim **fünften** Toolbar-Icon lang der Text **„Zufallswiedergabe“** (oder Varianten je nach Shuffle-Status).
+### 5.1 Kurzantwort
 
-**AAIdrive-Verhalten (Referenz):**
+| UI-Element | Braucht `raListModel` / Tabelle mit Zeilen? | Symbole |
+|------------|---------------------------------------------|---------|
+| **Zufallswiedergabe** (Long-Press Taste **5**) | **Nein** — nur **472** (Text) + **473** (**IMAGEID**) | Icons aus **IMAGEDB** (z. B. 152/159), frei wechselbar per `setData` |
+| **Apps, Bibliothek, Queue, Custom Actions** | **Ja** — **515**, **554**, **530**, **570** | Pro Zeile: JPEG und/oder IMAGEID in Tabellenzellen — Layout vorgegeben, Inhalt beliebig |
+| **Sidebar links (458)** | **Ja** — spezielles **10-Spalten**-Playlist-Format | 160/161 Skip, optional Cover JPEG |
 
-- Taste **5** = **`shuffleButton`**, nicht „Aktionen öffnen“.
-- Aktion **210/242**: ruft **`controller.toggleShuffle()`** auf und wirft **`RHMIActionAbort`**, damit die HU **nicht** auf den gleichen Ziel-State wie die **Buch-/Custom-Actions**-Taste navigiert.
-- Tooltip und Icon werden in **`redrawShuffleButton()`** aus Übersetzungen + **`musicImageIDs.SHUFFLE_OFF/ON`** aktualisiert — daher **„Zufallswiedergabe“** als **String auf Modell 472**, kein eigener Listen-Screen.
+**„Geht das beliebig?“** — **Ja**, innerhalb des jeweiligen Modelltyps: Tooltip-Strings sind frei; Listenzeilen können beliebige Labels und Icons tragen, solange die Spaltenanzahl und Ressourcentypen zur DESCRIPTION passen (3-Spalten-Phone-Menü vs. 10-Spalten-Playlist). Shuffle ist **kein** freies Listen-Experiment, sondern ein **fester Button** mit zwei Modellen.
 
-**Basic Menü-Lab (0.2.18/19) — Abweichung:**
+### 5.2 Warum der Text trotzdem wie ein „Menüeintrag“ wirkt
 
-- Tooltip **472** = kurz **„Zufall“** (statisch).
-- Mapping führt fälschlich zu **State 18 / Liste 570** mit **Shuffle1…Shuffle5** — das ist **nur Lab-Platzhalter**, nicht AAIdrive-semantisch.
+AAIdrive setzt auf Modell **472** deutsche Strings aus `MUSIC_TURN_SHUFFLE_*`, z. B.:
 
-**Empfehlung:** Produktpfad für Taste 5 = **ACK + Shuffle-Status** (MediaSession), **keine** `setData`-Liste; optional **IMAGEID** auf **473** und String auf **472** wie AAIdrive.
+- *Zufallswiedergabe nicht verfügbar*
+- *Zufallswiedergabe aktivieren*
+- *Zufallswiedergabe deaktivieren*
 
-**Operator #38:** Taste 5 als **„Aktionen“** kommentiert — HU-Iconografie kann Buch vs. Shuffle verwechseln; Wire **242/210** ist eindeutig Shuffle-Pfad in ID5-`AudioHmiState`.
+Das erscheint auf der HU beim **Gedrückthalten** des Shuffle-Icons — gleiche **Tooltip-Komponente** wie „Apps“ oder „Durchsuchen“, aber **ohne** dass Modell **515** (oder ein anderes Listenmodell) gefüllt wird.
+
+### 5.3 AAIdrive-Verhalten (Referenz)
+
+- Taste **5** = **`shuffleButton`** (`PlaybackView`).
+- **210/242:** `toggleShuffle()`, danach **`RHMIActionAbort`** — verhindert HU-Navigation auf **Custom Actions** (State **18**, Liste **570**), obwohl `combinedAction` **209** technisch ein `hmiAction` mit `targetModel` **184** enthält.
+- Icon **473:** `SHUFFLE_OFF` **159** / `SHUFFLE_ON` **152** (`MusicImageIDsSpotify`).
+
+### 5.4 Basic Menü-Lab
+
+| Version | Verhalten Taste 5/6 |
+|---------|---------------------|
+| **0.2.18–0.2.19** | Fälschlich Dummy-Listen auf **570** / **606** — **verworfen** |
+| **0.2.20+** | Wie AAIdrive-UI-Pfad: Toggle auf **472/474** + **IMAGEID 473/475**; Tasten **1–4** weiterhin Dummy-Listen |
+
+**Operator #38:** HU-Kommentar „Aktionen“ für Taste 5 bezieht sich auf Iconografie, nicht auf Listeninhalt; Wire **210/242** = Shuffle.
+
+### 5.5 Wenn auf einem Foto wirklich eine Liste mit Symbolen zu sehen ist
+
+Dann ist das sehr wahrscheinlich:
+
+1. **Apps** (**515**) — App-Icons 48×48 + Namen, oder  
+2. **Browse** — Ordner/Playlists (**554**), oder  
+3. **Warteschlange** (**530**), oder  
+4. **Custom Actions** (**570**, Taste **4** Buch).
+
+Zum Abgleich: welche `actionId` zuletzt kam (**198/201/204/207**), und ob `rhmi_setData` auf **515** vs. nur **472** geloggt wurde.
 
 ---
 
@@ -246,7 +278,7 @@ Journal **23.12. ~11:45Z:** **198** ACK → **272** ACK — genau dieses Muster.
 
 1. **Apps (515):** `validApps` aus `MediaSessionManager` (minimal) → `encodePhoneMenuRows` mit **echten Icons** (48×48 JPEG) + Namen; auf **272** Paket aus Zeile → Kontextwechsel (zunächst Log / Toast, später AV).  
 2. **Symbole:** pro Zeile `iconImageId` oder JPEG; Checkmark-Spalte für aktive App.  
-3. **Shuffle/Repeat:** Tooltips **472/474** + **IMAGEID 473/475** an Session koppeln; **`RHMIActionAbort`**-Semantik nachbauen (kein Listen-State für Taste 5).  
+3. **Shuffle/Repeat:** MediaSession koppeln; **0.2.20** liefert bereits Tooltip/IMAGEID-Pfad.  
 4. **Queue (530):** MediaSession-Queue oder Lab-Fixliste.  
 5. **Browse (554):** erst nach Spotify-OAuth oder lokaler Datei-Browse — gleicher Table-Encoder.
 

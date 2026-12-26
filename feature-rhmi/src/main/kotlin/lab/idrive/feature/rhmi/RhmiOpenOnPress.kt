@@ -60,6 +60,21 @@ internal fun EtchSession.phoneMenuFrame(
     )
 }
 
+internal fun EtchSession.imageIdFrame(
+    handle: Int,
+    modelId: Int,
+    imageId: Int,
+    encoding: LinkEncoding,
+): RhmiNamedFrame {
+    val requestId = nextId()
+    return RhmiNamedFrame(
+        "rhmi_setData",
+        RhmiCalls.rhmiSetDataImageId(requestId, handle, modelId, imageId, encoding),
+        requestId,
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "imageId" to "$imageId"),
+    )
+}
+
 internal fun EtchSession.imageFrame(
     handle: Int,
     modelId: Int,
