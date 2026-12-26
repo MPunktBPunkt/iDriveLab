@@ -22,6 +22,9 @@ class RhmiId5MenuLabTest {
             id5MenuLab = true,
         )
         val shell = RhmiMultimediaShell(bindings, emptyList())
+        val snap0 = shell.currentSnapshot()
+        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), snap0.lists[515])
+        assertTrue(snap0.dataTables.containsKey(458))
         assertTrue(shell.onAction(198))
         val snap = shell.currentSnapshot()
         assertEquals("Apps", snap.strings[511])

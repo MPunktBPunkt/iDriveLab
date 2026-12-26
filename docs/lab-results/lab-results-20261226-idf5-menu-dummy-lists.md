@@ -1,6 +1,6 @@
 # ID5-Menü-Lab — Toolbar-Beschriftung und Dummy-Listen (26.12.2026)
 
-**Build:** iDrive Basic **0.2.18.0** (`versionCode` 70)  
+**Build:** iDrive Basic **0.2.19.0** (`versionCode` 71); Listen ab 0.2.19 automatisch nach **READY**  
 **Auslöser:** AAIdrive-labdbg-Auswertung (23.12.) — wie „Apps“ und App-Listen auf die HU kommen; Basic soll
 diesen Pfad **nachbauen** mit kontrollierten Platzhaltern.
 
@@ -27,6 +27,10 @@ Mit `id5MenuLab: true` in [`multimedia-shell-bindings.json`](../basic/../../app-
 | 6 Wiederholen | 213 / 243 | 602 | 606 | Repeat1 … Repeat5 |
 
 Playback-Metadaten (447/445/456/455) laufen unverändert parallel.
+
+**0.2.19:** Zusätzlich **458** (linke Dreierliste): `encodeAudioHmiPlaylist` mit **Zurück** / Tracktitel /
+**Nächster** (Icons **160/161**); bei Toolbar-Ziel **Warteschlange** ist **Nächster** deaktiviert (Demo
+ohne Skip-Next). Menü-Listen (**515**, **554**, …) gehen ab READY mit Dummyzeilen mit raus.
 
 ## Code
 

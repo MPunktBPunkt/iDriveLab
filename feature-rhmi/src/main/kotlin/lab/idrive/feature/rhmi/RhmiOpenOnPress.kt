@@ -37,6 +37,13 @@ internal fun EtchSession.tableFrame(
     )
 }
 
+internal fun EtchSession.audioPlaylistFrame(
+    handle: Int,
+    modelId: Int,
+    tablePayload: ByteArray,
+    encoding: LinkEncoding,
+): RhmiNamedFrame = tableFrame(handle, modelId, tablePayload, encoding)
+
 internal fun EtchSession.phoneMenuFrame(
     handle: Int,
     modelId: Int,

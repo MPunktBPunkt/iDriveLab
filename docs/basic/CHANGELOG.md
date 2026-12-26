@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.19.0
+
+`versionCode` 71. **ID5-Menü-Lab:** Listen-`rhmi_setData` ab **READY** (Standardziel Apps, **515** Action1…5);
+Sidebar-**458** mit AAIdrive-**10-Spalten**-Playlist (**Zurück** / Titel / **Nächster**, IMAGEID 160/161,
+`skipNext` bei Ziel „Warteschlange“ aus). Toolbar-Wechsel aktualisiert jeweilige `raListModel`-Tabelle.
+
 ## 0.2.18.0
 
 `versionCode` 70. **ID5-Menü-Lab** (`id5MenuLab` in `multimedia-shell-bindings.json`): nach AAIdrive-Analyse

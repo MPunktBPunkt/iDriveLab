@@ -42,8 +42,16 @@ object RhmiId5MenuLab {
 
     fun destinationFor(actionId: Int): Destination? = byAction[actionId]
 
+    fun defaultDestination(): Destination = DESTINATIONS.first()
+
     fun dummyLabels(prefix: String, count: Int = DUMMY_ROW_COUNT): List<String> =
         (1..count).map { "$prefix$it" }
+
+    /** Demo: Warteschlange-Profil ohne „Nächster“ (Audible-ähnlich am F20). */
+    fun playlistSkipFlags(destination: Destination): Pair<Boolean, Boolean> = when (destination.title) {
+        "Warteschlange" -> true to false
+        else -> true to true
+    }
 
     fun toolbarAckActionIds(): Set<Int> = buildSet {
         DESTINATIONS.flatMap { it.actionIds }.forEach { add(it) }

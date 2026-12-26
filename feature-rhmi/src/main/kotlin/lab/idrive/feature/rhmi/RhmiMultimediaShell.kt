@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
+import lab.idrive.protocol.etch.RhmiDataTable
 
 /** Local demo queue for the ID5 reference shell — metadata only, no AV session. */
 class RhmiMultimediaShell(
@@ -27,6 +28,9 @@ class RhmiMultimediaShell(
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
 
     init {
+        if (bindings.id5MenuLab) {
+            id5MenuDestination = RhmiId5MenuLab.defaultDestination()
+        }
         snapshot.tryEmit(buildSnapshot())
     }
 
@@ -127,16 +131,31 @@ class RhmiMultimediaShell(
             bindings.albumArtBigModelId?.let { put(it, track.coverJpeg) }
             bindings.albumArtSmallModelId?.let { put(it, track.coverJpeg) }
         }
-        val lists = if (bindings.id5MenuLab) {
-            id5MenuDestination?.let { destination ->
+        val (phoneMenus, dataTables) = if (bindings.id5MenuLab) {
+            val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
+            val menus = mapOf(
+                destination.listModelId to RhmiId5MenuLab.dummyLabels(destination.rowPrefix),
+            )
+            val tables = bindings.playListModelId?.let { playListId ->
+                val skip = RhmiId5MenuLab.playlistSkipFlags(destination)
                 mapOf(
-                    destination.listModelId to RhmiId5MenuLab.dummyLabels(destination.rowPrefix),
+                    playListId to RhmiDataTable.encodeAudioHmiPlaylist(
+                        RhmiDataTable.AudioPlaylistOptions(
+                            centerTitle = track.title,
+                            skipBackLabel = "Zurück",
+                            skipNextLabel = "Nächster",
+                            skipBackEnabled = skip.first,
+                            skipNextEnabled = skip.second,
+                            centerIconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                        ),
+                    ),
                 )
             }.orEmpty()
+            menus to tables
         } else {
-            emptyMap()
+            emptyMap<Int, List<String>>() to emptyMap()
         }
-        return RhmiMultimediaSnapshot(strings, images, lists)
+        return RhmiMultimediaSnapshot(strings, images, phoneMenus, dataTables)
     }
 }
 
@@ -144,6 +163,7 @@ data class RhmiMultimediaSnapshot(
     val strings: Map<Int, String>,
     val images: Map<Int, ByteArray>,
     val lists: Map<Int, List<String>> = emptyMap(),
+    val dataTables: Map<Int, ByteArray> = emptyMap(),
 )
 
 internal object MinimalJpeg {
