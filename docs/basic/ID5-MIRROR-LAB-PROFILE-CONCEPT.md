@@ -1,6 +1,7 @@
 # Konzept: RHMI Screen Mirror / Live-Bild auf ID5 (Lab-Profil)
 
 **Stand:** 26.12.2026 · **Status:** Konzept (kein ausgeliefertes Profil)  
+**Forensic Review:** [lab-results-20261226-aaidrive-screen-mirror-forensic-review.md](../lab-results/lab-results-20261226-aaidrive-screen-mirror-forensic-review.md) · Tab-Spec [ID5-VOLLBILD-TAB-SPEC.md](ID5-VOLLBILD-TAB-SPEC.md)  
 **Normativ Grafik/Wire:** [../DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md)  
 **Vorgesehenes Profil:** `id5-mirror-lab` — eigenes Menüprofil, getrennt von bestehenden Profilen.
 
