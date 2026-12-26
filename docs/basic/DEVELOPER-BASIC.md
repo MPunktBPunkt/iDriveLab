@@ -422,8 +422,10 @@ Zustand `ExpertCdsReadState` in `BasicViewModel`. Qualitätslabels wie
 Paket-ID. Ohne Veröffentlichung existiert dort noch kein verfügbares Update.
 Kein APK-Installer, keine SSH-Abhängigkeit, kein Nachladen ausführbaren Codes.
 
-**Debug:** „Update laden“ liest genau eine Datendatei über das SSH File Transfer
-Protocol (SFTP). Es ersetzt keine App-Version. Der Server benötigt nur Lesezugriff.
+**Debug/Lab:** „Update laden“ holt `basic.theme` per SFTP (Akzent). **„Update holen“**
+lädt `idrive-lab/dist/iDriveBasic-debug.apk` (wie iDriveLab Host) und startet den
+Android-Installationsdialog — gleiche SSH-Zugangsdaten, Signatur muss passen
+(`publishBasicDist` am Forschungshost).
 
 1. Hostname oder IPv4-Adresse, Port (Standard 22), Benutzer und Pfad eintragen.
    Standardpfad relativ zum SSH-Home: `idrive-lab/dist/basic.theme`.

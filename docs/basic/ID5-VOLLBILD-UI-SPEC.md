@@ -1,6 +1,6 @@
 # UI-Spezifikation — Tab „Vollbild“ (Debug-APK)
 
-**Stand:** 26.12.2026 · **Implementierung:** Basic **0.2.23.0** (`FullScreenTabBody`).  
+**Stand:** 26.12.2026 · **Implementierung:** Basic **0.3.0** (`FullScreenTabBody`).  
 **Transport-Spezifikation:** [ID5-VOLLBILD-TAB-SPEC.md](ID5-VOLLBILD-TAB-SPEC.md) · **Forensic Review:** [lab-results-20261226-aaidrive-screen-mirror-forensic-review.md](../lab-results/lab-results-20261226-aaidrive-screen-mirror-forensic-review.md).
 
 ---

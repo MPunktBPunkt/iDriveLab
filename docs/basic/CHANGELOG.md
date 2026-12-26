@@ -3,9 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.0
+
+`versionCode` 76. **Version** dreistellig; Tab **„Vollbild“** in allen Builds (vorletzter Drawer).
+**Einstellungen → Update holen:** SFTP `iDriveBasic-debug.apk` wie iDriveLab (`publishBasicDist`).
+0.2.23.0-Funktionen: Vollbild-Panel, Journal, UI-Spec.
+
 ## 0.2.23.0
 
-`versionCode` 75. **Tab „Vollbild“** (Debug, vorletzter Drawer): aktivieren → Datei **oder** Testprofil →
+`versionCode` 75. **Tab „Vollbild“** (vorletzter Drawer): aktivieren → Datei **oder** Testprofil →
 `FullScreenImageRequest` → `rhmi_setData` IMAGEDATA (**456**, Provenance `FULLSCREEN_TAB`) +
 `Id5LabImageJournal`; unten **Diagnose senden**. UI: [ID5-VOLLBILD-UI-SPEC.md](ID5-VOLLBILD-UI-SPEC.md).
 

@@ -58,6 +58,11 @@
     <string name="update">Update laden</string>
     <string name="updated">Darstellung aktualisiert</string>
     <string name="update_failed">Update fehlgeschlagen. WLAN, Zugang und Dateiformat prüfen.</string>
+    <string name="apk_fetch_update">Update holen</string>
+    <string name="apk_update_hint">Lädt idrive-lab/dist/iDriveBasic-debug.apk per SFTP (wie iDriveLab). Signatur muss zur installierten App passen.</string>
+    <string name="apk_install_unknown_sources">Android muss Installationen aus dieser App erlauben. Danach „Update holen“ erneut drücken.</string>
+    <string name="apk_install_started">Installationsdialog ist offen. Die Einstellungs-Zeile „Version“ zeigt erst nach der Installation die neue Nummer.</string>
+    <string name="apk_update_ok">Server-APK: %1$s — %2$s</string>
     <string name="storage_failed">Geschützter Speicher nicht verfügbar. Es wurden keine Einstellungen übernommen.</string>
     <string name="diag_title">Verbindungsdiagnose</string>
     <string name="diag_hint">Letzte Verbindungs- und SAS-Schritte als JSON an den Forschungsserver senden (gleiche SSH-Zugangsdaten wie oben). Keine Rohpakete, kein Passwort in der Datei.</string>
@@ -84,7 +89,6 @@
     <string name="fullscreen_need_ready">Menü-Tab: RHMI READY erforderlich (z. B. id5-basic-lab, launch=F20).</string>
     <string name="fullscreen_file_read_fail">Datei konnte nicht gelesen werden.</string>
     <string name="fullscreen_diag_credentials_hint">Diagnose: SSH-Zugang unter Einstellungen hinterlegen.</string>
-    <string name="fullscreen_debug_only">Vollbild-Tab nur in der Debug-APK.</string>
     <string name="gauge_rpm">Drehzahl</string>
     <string name="gauge_speed">Geschwindigkeit</string>
     <string name="gauge_fuel">Tank</string>

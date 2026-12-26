@@ -90,7 +90,6 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
             entries.filter { section ->
                 when (section) {
                     EXPERT -> expertMode
-                    FULLSCREEN -> BuildConfig.DEBUG
                     else -> true
                 }
             }
