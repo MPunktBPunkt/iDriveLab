@@ -1,6 +1,6 @@
 # Profil `id5-basic-lab` (F20 RHMI Lab Console)
 
-**Stand:** 0.2.20 · Debug-APK · F20-Feld #41: [lab-results-20261226-f20-basic-0216-field.md](../lab-results/lab-results-20261226-f20-basic-0216-field.md)
+**Stand:** 0.2.22 · Debug-APK · T1 READY-Protokoll: [lab-results-20261226-t1-id5-basic-lab-ready-protocol.md](../lab-results/lab-results-20261226-t1-id5-basic-lab-ready-protocol.md) · F20-Feld #41: [lab-results-20261226-f20-basic-0216-field.md](../lab-results/lab-results-20261226-f20-basic-0216-field.md)
 
 ## Zweck
 
@@ -20,8 +20,8 @@ Am Fahrzeug: **Debug** → Menümodus **F20** wählen, dann Profil **ID5 RHMI La
 3. **Playlist** — Zeilen-Editor → **458** (Phone-Menu-Encoding)
 4. **Action Monitor** — `rhmi_onActionEvent`, **ACK**-Buttons (confirmId=1 / ohne), Filter 198–243
 5. **ID5-Menü-Lab** (0.2.18+, `id5MenuLab`) — Tooltips + Dummy-Listen **1–4**; Shuffle/Repeat (**5–6**) nur Tooltip/IMAGEID — [Auswertung](../lab-results/lab-results-20261226-idf5-menu-dummy-lists.md)
-6. **Image Lab** — eingebettetes Testbild (FRAME/Modell/Auflösung), optional Slideshow auf **456/455**
-7. **Evidence Export** — `files/id5-lab-evidence/RHMI-LAB-*.json`
+6. **Image Lab** — Testkarte **512×288** (FRAME/TIME/Modell), Slideshow auf **456/455**; `imageJournal` pro `SetDataImage`
+7. **Evidence Export** — `files/id5-lab-evidence/RHMI-LAB-*.json` inkl. `referencePolicy` + `imageJournal`
 
 ## Bedienung
 

@@ -28,6 +28,9 @@
     <string name="id5_lab_image_interval">Intervall (s)</string>
     <string name="id5_lab_image_start">Slideshow start</string>
     <string name="id5_lab_image_stop">Stopp</string>
+    <string name="id5_lab_image_hu_visible">HU zeigt Bild (nächster Frame)</string>
+    <string name="id5_lab_image_clear_journal">Image-Journal leeren</string>
+    <string name="id5_lab_image_journal_count">Journal: %1$d Frame(s)</string>
     <string name="id5_lab_last_action">Letzte actionId: %1$d</string>
     <string name="id5_lab_ack_confirm">ACK · confirmId=1</string>
     <string name="id5_lab_ack_plain">ACK · ohne confirmId</string>

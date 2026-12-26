@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.22.0
+
+`versionCode` 74. **Mirror-Lab POC (Image Lab):** Testkarte **512×288** (`ID5 MIRROR LAB`), pro Frame
+`imageJournal` im Evidence-Export (`frameId`, Größe, JPEG-Bytes, `sendDurationMs`, `setDataOk`,
+optional `huVisible`). Feldprotokoll T1 BASIC_LAB READY:
+[lab-results-20261226-t1-id5-basic-lab-ready-protocol.md](../lab-results/lab-results-20261226-t1-id5-basic-lab-ready-protocol.md).
+
 ## 0.2.21.0
 
 `versionCode` 73. **ID5-Menü-Lab:** **10** Listeneinträge je Menü (**1–4**) mit IMAGEID-Icon-Spalte;

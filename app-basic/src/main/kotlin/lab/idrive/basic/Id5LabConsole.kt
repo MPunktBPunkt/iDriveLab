@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,6 +26,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -72,6 +74,8 @@ internal fun Id5LabConsole(
     var slideshowSec by remember { mutableStateOf("1.0") }
     var slideshowJob by remember { mutableStateOf<Job?>(null) }
     var frame by remember { mutableStateOf(1) }
+    var markHuVisible by remember { mutableStateOf(false) }
+    val imageJournal by Id5LabImageJournal.entries.collectAsStateWithLifecycle()
 
     val pickCover = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         coverUri = uri
@@ -181,13 +185,34 @@ internal fun Id5LabConsole(
                     )
                 }
             }
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Checkbox(checked = markHuVisible, onCheckedChange = { markHuVisible = it })
+                Text(
+                    stringResource(R.string.id5_lab_image_hu_visible),
+                    style = MaterialTheme.typography.bodySmall,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Text(
+                stringResource(R.string.id5_lab_image_journal_count, imageJournal.size),
+                style = MaterialTheme.typography.labelSmall,
+                fontFamily = FontFamily.Monospace,
+            )
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(
                     onClick = {
                         scope.launch {
-                            val jpeg = Id5LabTestPattern.jpeg(frame++, modelId = imageModelId)
-                            val result = onExecute(
-                                RhmiDebugOp.SetDataImage(handle, imageModelId, jpeg, provenance = "ID5_LAB"),
+                            val fid = frame++
+                            val hu = if (markHuVisible) true else null
+                            val result = Id5LabImageJournal.sendTestFrame(
+                                onExecute = onExecute,
+                                handle = handle,
+                                frameId = fid,
+                                modelId = imageModelId,
+                                huVisible = hu,
                             )
                             Toast.makeText(
                                 context,
@@ -199,6 +224,9 @@ internal fun Id5LabConsole(
                     enabled = ready,
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.id5_lab_image_send_test)) }
+                OutlinedButton(onClick = { Id5LabImageJournal.clear() }) {
+                    Text(stringResource(R.string.id5_lab_image_clear_journal))
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
@@ -214,9 +242,15 @@ internal fun Id5LabConsole(
                         slideshowJob = scope.launch {
                             var n = frame
                             while (isActive) {
-                                val jpeg = Id5LabTestPattern.jpeg(n++, modelId = imageModelId)
-                                onExecute(RhmiDebugOp.SetDataImage(handle, imageModelId, jpeg, provenance = "ID5_LAB"))
-                                frame = n
+                                val hu = if (markHuVisible) true else null
+                                Id5LabImageJournal.sendTestFrame(
+                                    onExecute = onExecute,
+                                    handle = handle,
+                                    frameId = n,
+                                    modelId = imageModelId,
+                                    huVisible = hu,
+                                )
+                                frame = ++n
                                 delay(intervalMs)
                             }
                         }

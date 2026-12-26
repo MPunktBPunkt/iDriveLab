@@ -46,6 +46,7 @@ object Id5LabEvidence {
             .put("exportedAtMs", System.currentTimeMillis())
             .put("exportedAtUtc", utcNow())
             .put("profileId", profile.id)
+            .put("referencePolicy", profile.referencePolicy.name)
             .put("appVersion", BuildConfig.VERSION_NAME)
             .put("versionCode", BuildConfig.VERSION_CODE)
             .put("rhmiPhase", menu.rhmiPhase.name)
@@ -63,6 +64,7 @@ object Id5LabEvidence {
                 } ?: JSONObject.NULL,
             )
             .put("actionMonitor", monitor)
+            .put("imageJournal", Id5LabImageJournal.toJsonArray())
         file.writeText(json.toString(2))
         return file
     }
