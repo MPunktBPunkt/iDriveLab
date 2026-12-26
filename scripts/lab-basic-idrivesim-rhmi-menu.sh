@@ -194,9 +194,26 @@ tap_contains "$UI_DIR/menu.xml" "E22 Referenz" ||
   tap_contains "$UI_DIR/menu.xml" "Basic · Fahrzeugdaten" ||
   { echo "FAIL: open Menü profile picker (see $UI_DIR/menu.xml)" >&2; exit 1; }
 sleep 0.8
-ui_dump dropdown
-tap_contains "$UI_DIR/dropdown.xml" "$LABEL" || { echo "FAIL: missing dropdown item $LABEL" >&2; exit 1; }
-sleep 0.8
+if adb_cmd shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; then
+  adb_cmd pull /sdcard/ui.xml "$UI_DIR/pre_register.xml" >/dev/null 2>&1 || true
+  if grep -qF "$PROFILE" "$UI_DIR/pre_register.xml" 2>/dev/null; then
+    echo "profile $PROFILE already selected — skip dropdown"
+  else
+    tap_contains "$UI_DIR/menu.xml" "E22 Referenz" ||
+      tap_contains "$UI_DIR/menu.xml" "ID5 RHMI Lab" ||
+      tap_contains "$UI_DIR/menu.xml" "Menü-Profil" ||
+      tap_contains "$UI_DIR/menu.xml" "Basic minimal" ||
+      adb_cmd shell input tap 540 2080
+    sleep 0.8
+    ui_dump dropdown
+    tap_contains "$UI_DIR/dropdown.xml" "Demo + Monitor" ||
+      tap_contains "$UI_DIR/dropdown.xml" "E22 Referenz" ||
+      tap_contains "$UI_DIR/dropdown.xml" "Basic minimal" ||
+      tap_contains "$UI_DIR/dropdown.xml" "$LABEL" ||
+      { echo "FAIL: missing dropdown item $LABEL (see $UI_DIR/dropdown.xml)" >&2; exit 1; }
+    sleep 0.8
+  fi
+fi
 tap_register_button
 
 echo "Waiting 15s for RHMI install…"

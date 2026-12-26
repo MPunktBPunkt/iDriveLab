@@ -151,7 +151,7 @@ class AmMenuClient(
     private suspend fun ProducerScope<HuMenuEvent>.registerAndMonitor(traceOnCollector: Boolean) {
         debugPort?.let { port ->
             launch {
-                port.run { op -> executeDebug(op) }
+                port.run { op -> this@registerAndMonitor.executeDebug(op) }
             }
         }
         val monitor = launch(start = CoroutineStart.UNDISPATCHED) {

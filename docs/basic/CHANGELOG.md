@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.2
+
+`versionCode` 78. **Debugkanal:** `lab_menu_register` wartet auf **RHMI READY**; Sim auto **E22-Ticket**;
+`lab_rhmi_diagnose` ohne offenen Menü-Port; `rhmi-debug-cmd.sh` eindeutige IDs + längerer Timeout.
+**RHMI:** `AmMenuClient` Debug-RPC mit korrektem `ProducerScope`. Desk-Notiz:
+[lab-results-20261226-basic-7t-idrivesim-032.md](../lab-results/lab-results-20261226-basic-7t-idrivesim-032.md).
+
 ## 0.3.1
 
 `versionCode` 77. **Debugkanal:** Lab-RPC (`lab_profile_sync/select/register`, `lab_logs_snapshot`,

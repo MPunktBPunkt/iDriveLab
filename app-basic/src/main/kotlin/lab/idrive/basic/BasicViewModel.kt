@@ -20,6 +20,7 @@ import kotlinx.coroutines.withContext
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
 import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
@@ -242,6 +243,23 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun registerHuMenu(confirmation: FieldConfirmation?) {
         service?.registerHuMenu(menuProfileId.value, confirmation)
+    }
+
+    /** Blocks until RHMI registers, fails, or [timeoutMs] elapses (polls in-memory menu state). */
+    suspend fun awaitMenuRhmiOutcome(timeoutMs: Long = 90_000): HuMenuState {
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            val current = menu.value
+            when (current.rhmiPhase) {
+                RhmiExperimentPhase.READY,
+                RhmiExperimentPhase.FAILED,
+                -> return current
+                else -> Unit
+            }
+            if (current.phase == MenuPhase.FAILED) return current
+            delay(250)
+        }
+        return menu.value
     }
 
     fun nextFieldRun() {

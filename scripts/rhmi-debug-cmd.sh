@@ -11,7 +11,8 @@ TOKEN="${2:?token}"
 CMD="${3:?command}"
 shift 3
 PORT="${RHMI_DEBUG_PORT:-18765}"
-ID="${RHMI_DEBUG_CMD_ID:-$(( $(date +%s) % 100000 + 1000 ))}"
+ID="${RHMI_DEBUG_CMD_ID:-$(( $(date +%s%N) / 1000000 ))}"
+READ_TIMEOUT="${RHMI_DEBUG_READ_TIMEOUT:-60}"
 ARGS_JSON="{}"
 if (("$#" > 0)); then
   ARGS_JSON=$(python3 - "$@" <<'PY'
@@ -53,7 +54,7 @@ while read -r -t 10 line <&3; do
   fi
 done
 printf '%s\n' "$PAYLOAD" >&3
-while read -r -t 15 line <&3; do
+while read -r -t "$READ_TIMEOUT" line <&3; do
   echo "$line"
   if [[ "$line" == *"\"type\":\"debug_result\""* && "$line" == *"\"id\":$ID"* ]]; then
     exit 0

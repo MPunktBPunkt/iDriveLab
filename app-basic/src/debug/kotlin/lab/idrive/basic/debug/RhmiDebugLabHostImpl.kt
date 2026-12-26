@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import lab.idrive.basic.BasicApplication
 import lab.idrive.basic.BasicRhmiCatalog
+import lab.idrive.basic.MenuLaunch
 import lab.idrive.basic.FieldConfirmation
 import lab.idrive.basic.FullScreenImageRequest
 import lab.idrive.basic.FullScreenImageSource
@@ -17,6 +18,8 @@ import lab.idrive.basic.BasicViewModel
 import lab.idrive.basic.menuLogText
 import lab.idrive.basic.syncRhmiProfilesFromSftp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -82,25 +85,56 @@ internal class RhmiDebugLabHostImpl(
             val id = model.menuProfileIdState.value
             val profile = BasicRhmiCatalog.resolve(app, id)
                 ?: return@withContext RhmiDebugOpResult(false, "no_profile")
-            val ticket = model.fieldTicket.value
+            var ticket = model.fieldTicket.value
+            val needsFieldTicket = profile.vehicleFieldRun || id in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS
+            if (needsFieldTicket && ticket == null && app.menuLaunch != MenuLaunch.F20) {
+                model.nextFieldRun()
+                ticket = model.fieldTicket.value
+            }
             val confirmation = when {
-                profile.vehicleFieldRun || id in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS -> {
-                    ticket?.let { FieldConfirmation(id, it) }
-                }
+                needsFieldTicket -> ticket?.let { FieldConfirmation(id, it) }
                 else -> null
             }
-            if ((profile.vehicleFieldRun || id in BasicRhmiCatalog.FIELD_RUN_PROFILE_IDS) && confirmation == null) {
+            if (needsFieldTicket && confirmation == null) {
                 return@withContext RhmiDebugOpResult(false, "field_run_ticket_missing")
             }
             model.registerHuMenu(confirmation)
+            val menu = model.awaitMenuRhmiOutcome()
+            val rhmiReady = menu.rhmiPhase == RhmiExperimentPhase.READY
             RhmiDebugOpResult(
-                ok = true,
+                ok = rhmiReady,
+                error = when {
+                    rhmiReady -> null
+                    menu.rhmiPhase == RhmiExperimentPhase.FAILED -> "rhmi_failed"
+                    menu.phase == MenuPhase.FAILED -> "menu_failed"
+                    else -> "registration_timeout"
+                },
                 detail = mapOf(
                     "registeredProfileId" to id,
                     "fieldConfirmation" to (confirmation != null).toString(),
+                    "menuPhase" to menu.phase.name,
+                    "rhmiPhase" to menu.rhmiPhase.name,
+                    "rhmiHandle" to (menu.rhmiHandle?.toString() ?: "-"),
+                    "rhmiFailure" to (menu.rhmiFailure ?: "-"),
                 ),
             )
         }
+
+    override suspend fun rhmiDiagnose(): RhmiDebugOpResult = withContext(Dispatchers.Main) {
+        val menu = model.menuState.value
+        val profileId = model.menuProfileIdState.value
+        RhmiDebugOpResult(
+            ok = menu.rhmiPhase == RhmiExperimentPhase.READY,
+            detail = mapOf(
+                "menuPhase" to menu.phase.name,
+                "rhmiPhase" to menu.rhmiPhase.name,
+                "rhmiHandle" to (menu.rhmiHandle?.toString() ?: "-"),
+                "rhmiFailure" to (menu.rhmiFailure ?: "-"),
+                "menuProfileId" to profileId,
+                "pressCount" to menu.pressCount.toString(),
+            ),
+        )
+    }
 
     override suspend fun logsSnapshot(maxImageJournal: Int): RhmiDebugOpResult = withContext(Dispatchers.IO) {
         val menu = model.menuState.value

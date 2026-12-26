@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** **0.3.1** · E22 + Lab-RPC + Cursor-Remote · Release-Notiz [0.3.1](../lab-results/lab-results-20261226-basic-031-release.md) · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md) · [Vollbild M1](ID5-VOLLBILD-UI-SPEC.md)
+**Stand:** **0.3.2** · E22 + Lab-RPC + Cursor-Remote · 7T/Sim-Notiz [0.3.2](../lab-results/lab-results-20261226-basic-7t-idrivesim-032.md) · Release [0.3.1](../lab-results/lab-results-20261226-basic-031-release.md) · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md) · [Vollbild M1](ID5-VOLLBILD-UI-SPEC.md)
 
 ## Architektur
 
@@ -76,7 +76,8 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 | `lab_profile_list` | Menü-Profile (id, title, selected) |
 | `lab_profile_select` | `profileId` → Prefs + optional SAS-Asset |
 | `lab_profile_sync` | SFTP `idrive-lab/dist/basic-rhmi/` (gleiche SSH-Daten wie Einstellungen) |
-| `lab_menu_register` | `profileId` optional; `confirmFieldRun=true` für E22-Ticket |
+| `lab_menu_register` | `profileId` optional; wartet auf **RHMI READY**; Sim: E22-Ticket auto |
+| `lab_rhmi_diagnose` | Menü/RHMI-State ohne aktiven `RhmiDebugPort` |
 | `lab_logs_snapshot` | Menü-Log-Tail, letzte Field-Runs, `Id5LabImageJournal` |
 | `fullscreen_send` | `profile=standard_512_288` oder `imageBase64`; `modelId` default **456** |
 
@@ -104,7 +105,8 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 | `lab_profile_sync` | — | `profilesSynced` |
 | `lab_profile_list` | — | `selectedProfileId`, `profile_N_id`, `profile_N_title` |
 | `lab_profile_select` | `profileId` | `selectedProfileId` |
-| `lab_menu_register` | `profileId?`, `confirmFieldRun=true?` | `registeredProfileId`, `fieldConfirmation` |
+| `lab_menu_register` | `profileId?`, `confirmFieldRun=true?` | `registeredProfileId`, `menuPhase`, `rhmiPhase`, `rhmiHandle` |
+| `lab_rhmi_diagnose` | — | `menuPhase`, `rhmiPhase`, `rhmiHandle`, `menuProfileId` |
 | `lab_logs_snapshot` | `maxImageJournal` | `menuLogTail`, `fieldRunsJson`, `imageJournalJson`, `rhmiPhase` |
 | `fullscreen_send` | `profile` *oder* `imageBase64` | `jpegBytes`, `sendDurationMs`, `wireRequestId` |
 

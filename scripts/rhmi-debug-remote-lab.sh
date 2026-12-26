@@ -107,7 +107,8 @@ echo "Logging to $LOG"
 
 run_rpc lab_sync lab_profile_sync
 run_rpc lab_list lab_profile_list
-run_rpc diagnose rhmi_diagnose
+run_rpc lab_register lab_menu_register
+run_rpc diagnose lab_rhmi_diagnose
 
 HANDLE="$(python3 - "$LOG" <<'PY'
 import json, sys
@@ -159,7 +160,7 @@ fi
 
 run_rpc fullscreen fullscreen_send profile=standard_512_288
 run_rpc logs lab_logs_snapshot maxImageJournal=15
-run_rpc diagnose_after rhmi_diagnose
+run_rpc diagnose_after lab_rhmi_diagnose
 
 echo "finished_utc=$(date -u +%Y%m%d-%H%M%SZ)" >>"$META"
 echo "Batch complete → $LOG"
