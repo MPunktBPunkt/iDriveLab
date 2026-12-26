@@ -16,6 +16,7 @@ import lab.idrive.protocol.etch.LinkEncoding
 import lab.idrive.protocol.etch.MenuCalls
 import lab.idrive.protocol.etch.MenuReplyOutcome
 import lab.idrive.protocol.etch.RhmiCalls
+import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
@@ -583,7 +584,8 @@ class AmMenuClient(
                     ?: return RhmiDebugOpResult(false, "handle_unavailable")
                 if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
                 if (op.rowLabels.isEmpty()) return RhmiDebugOpResult(false, "playlist_empty")
-                val frame = session.phoneMenuFrame(op.handle, modelId, op.rowLabels, encoding)
+                val rows = op.rowLabels.map { label -> RhmiDataTable.IconMenuRow(label) }
+                val frame = session.phoneMenuFrame(op.handle, modelId, rows, encoding)
                 return sendDebugRuntime(
                     frame.copy(fields = frame.fields + ("source" to op.provenance)),
                     op.provenance,

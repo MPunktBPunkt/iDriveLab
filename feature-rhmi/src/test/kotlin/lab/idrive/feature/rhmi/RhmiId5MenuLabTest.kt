@@ -23,12 +23,14 @@ class RhmiId5MenuLabTest {
         )
         val shell = RhmiMultimediaShell(bindings, emptyList())
         val snap0 = shell.currentSnapshot()
-        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), snap0.lists[515])
+        assertEquals(10, snap0.listLabels(515)?.size)
+        assertEquals("App 1 (1)", snap0.listLabels(515)?.first())
         assertTrue(snap0.dataTables.containsKey(458))
         assertTrue(shell.onAction(198))
         val snap = shell.currentSnapshot()
         assertEquals("Apps", snap.strings[511])
-        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), snap.lists[515])
+        assertEquals(10, snap.listLabels(515)?.size)
+        assertEquals(5, snap.phoneMenus.keys.size)
         assertEquals("Apps", snap.strings[464])
         assertTrue(198 in bindings.trackedActionIds())
     }
@@ -57,7 +59,7 @@ class RhmiId5MenuLabTest {
         shell.onAction(210)
         val after = shell.currentSnapshot()
         assertEquals("Apps", after.strings[511])
-        assertEquals(listOf("Action1", "Action2", "Action3", "Action4", "Action5"), after.lists[515])
+        assertEquals(10, after.listLabels(515)?.size)
         assertEquals("Zufallswiedergabe deaktivieren", after.strings[RhmiId5MenuLab.TOOLTIP_SHUFFLE_MODEL])
         assertEquals(RhmiId5MenuLab.ToolbarImage.SHUFFLE_ON, after.imageIds[RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL])
     }
@@ -82,6 +84,7 @@ class RhmiId5MenuLabTest {
         shell.onAction(239)
         val snap = shell.currentSnapshot()
         assertEquals("Durchsuchen", snap.strings[550])
-        assertEquals(5, snap.lists[554]?.size)
+        assertEquals(10, snap.listLabels(554)?.size)
+        assertEquals("Bibliothek 1", snap.listLabels(554)?.first())
     }
 }

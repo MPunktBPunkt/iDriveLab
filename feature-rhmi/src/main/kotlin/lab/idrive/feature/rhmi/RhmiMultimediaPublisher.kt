@@ -31,11 +31,11 @@ internal class RhmiMultimediaPublisher(
                     previousSnapshot.images[id]?.contentEquals(bytes) != true
                 }
             }
-            val changedLists = if (previousSnapshot == null) {
-                snapshot.lists
+            val changedMenus = if (previousSnapshot == null) {
+                snapshot.phoneMenus
             } else {
-                snapshot.lists.filter { (id, rows) ->
-                    previousSnapshot.lists[id] != rows
+                snapshot.phoneMenus.filter { (id, rows) ->
+                    previousSnapshot.phoneMenus[id] != rows
                 }
             }
             val changedTables = if (previousSnapshot == null) {
@@ -64,7 +64,7 @@ internal class RhmiMultimediaPublisher(
                     return@takeWhile false
                 }
             }
-            for ((id, rows) in changedLists) {
+            for ((id, rows) in changedMenus) {
                 if (!sendFrame(session.phoneMenuFrame(handle, id, rows, encoding))) {
                     onFailure(id)
                     return@takeWhile false
@@ -89,7 +89,7 @@ internal class RhmiMultimediaPublisher(
                     mapOf(
                         "strings" to changedStrings.keys.joinToString(","),
                         "images" to changedImages.map { "${it.key}:${it.value.size}" }.joinToString(","),
-                        "lists" to changedLists.map { "${it.key}:${it.value.size}" }.joinToString(","),
+                        "phoneMenus" to changedMenus.map { "${it.key}:${it.value.size}" }.joinToString(","),
                         "tables" to changedTables.map { "${it.key}:${it.value.size}" }.joinToString(","),
                         "imageIds" to changedImageIds.entries.joinToString(",") { "${it.key}:${it.value}" },
                     ),

@@ -1,6 +1,6 @@
 # ID5-Menü-Lab — Toolbar-Beschriftung und Dummy-Listen (26.12.2026)
 
-**Build:** iDrive Basic **0.2.20.0** (`versionCode` 72)  
+**Build:** iDrive Basic **0.2.21.0** (`versionCode` 73)  
 **Auslöser:** AAIdrive-labdbg-Auswertung (23.12.) — wie „Apps“ und App-Listen auf die HU kommen; Basic soll
 diesen Pfad **nachbauen** mit kontrollierten Platzhaltern.
 
@@ -24,10 +24,10 @@ Mit `id5MenuLab: true` in [`multimedia-shell-bindings.json`](../basic/../../app-
 
 | Taste | Druck / Select | Listennavigation? | Titel-Modell | Listen-Modell | Inhalt |
 |-------|----------------|-------------------|--------------|---------------|--------|
-| 1 Apps | 198 / 238 (+336) | ja | 511 | 515 | Action1 … Action5 |
-| 2 Durchsuchen | 201 / 239 | ja | 550 | 554 | Action1 … Action5 |
-| 3 Warteschlange | 204 / 240 | ja | 524 | 530 | Action1 … Action5 |
-| 4 Aktionen | 207 / 241 | ja | 569 | 570 | Action1 … Action5 |
+| 1 Apps | 198 / 238 (+336) | ja | 511 | **515–523** (5×) | **App 1…10** je Spalte |
+| 2 Durchsuchen | 201 / 239 | ja | 550 | 554 | **Bibliothek 1…10** |
+| 3 Warteschlange | 204 / 240 | ja | 524 | 530 | **Titel 1…10** |
+| 4 Aktionen | 207 / 241 | ja | 569 | 570 | **Aktion 1…10** |
 | 5 Shuffle | 210 / 242 | **nein** | — | — | Tooltip **472**, Icon **473** (152/159) |
 | 6 Wiederholen | 213 / 243 | **nein** | — | — | Tooltip **474**, Icon **475** (1007/1008/1015) |
 

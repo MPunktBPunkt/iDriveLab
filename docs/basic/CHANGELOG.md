@@ -3,6 +3,11 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.2.21.0
+
+`versionCode` 73. **ID5-Menü-Lab:** **10** Listeneinträge je Menü (**1–4**) mit IMAGEID-Icon-Spalte;
+bei **Apps** zusätzlich alle fünf OEM-Listen **515/517/519/521/523** (Spaltenlayout State **11**).
+
 ## 0.2.20.0
 
 `versionCode` 72. **ID5-Menü-Lab:** Toolbar **5/6** (Shuffle/Wiederholen) wie AAIdrive — **keine**

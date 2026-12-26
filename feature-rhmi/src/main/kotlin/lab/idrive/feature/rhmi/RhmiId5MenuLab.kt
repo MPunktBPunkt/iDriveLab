@@ -1,11 +1,17 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.protocol.etch.RhmiDataTable
+import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
+
 /**
  * AAIdrive-style ID5 toolbar labels and per-destination dummy lists (Desk / F20 lab).
  * Model IDs from [`ui_description.xml`](../../../app-basic/src/main/assets/rhmi/id5/ui_description.xml).
  */
 object RhmiId5MenuLab {
-    const val DUMMY_ROW_COUNT = 5
+    const val DUMMY_ROW_COUNT = 10
+
+    /** `hmiState` 11 — OEM zeigt bis zu fünf Listen nebeneinander. */
+    val STATE_11_LIST_MODELS = listOf(515, 517, 519, 521, 523)
 
     data class Destination(
         val actionIds: Set<Int>,
@@ -82,7 +88,41 @@ object RhmiId5MenuLab {
     fun defaultDestination(): Destination = DESTINATIONS.first()
 
     fun dummyLabels(prefix: String, count: Int = DUMMY_ROW_COUNT): List<String> =
-        (1..count).map { "$prefix$it" }
+        (1..count).map { index -> "$prefix $index" }
+
+    fun rowLabelPrefix(destination: Destination): String = when (destination.title) {
+        "Apps" -> "App"
+        "Durchsuchen" -> "Bibliothek"
+        "Warteschlange" -> "Titel"
+        "Aktionen" -> "Aktion"
+        else -> destination.rowPrefix
+    }
+
+    fun dummyRows(destination: Destination, count: Int = DUMMY_ROW_COUNT): List<IconMenuRow> {
+        val prefix = rowLabelPrefix(destination)
+        return (1..count).map { index ->
+            IconMenuRow(
+                label = "$prefix $index",
+                iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+            )
+        }
+    }
+
+    /** Primary list + bei Apps alle OEM-Spaltenlisten mit je [DUMMY_ROW_COUNT] Zeilen. */
+    fun allListPayloads(destination: Destination): Map<Int, List<IconMenuRow>> {
+        if (destination.title != "Apps") {
+            return mapOf(destination.listModelId to dummyRows(destination))
+        }
+        return STATE_11_LIST_MODELS.associateWith { modelId ->
+            val column = STATE_11_LIST_MODELS.indexOf(modelId) + 1
+            (1..DUMMY_ROW_COUNT).map { index ->
+                IconMenuRow(
+                    label = "App $index ($column)",
+                    iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                )
+            }
+        }
+    }
 
     /** Demo: Warteschlange-Profil ohne „Nächster“ (Audible-ähnlich am F20). */
     fun playlistSkipFlags(destination: Destination): Pair<Boolean, Boolean> = when (destination.title) {

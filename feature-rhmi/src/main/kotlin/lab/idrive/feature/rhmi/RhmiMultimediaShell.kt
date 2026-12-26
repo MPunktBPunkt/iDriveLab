@@ -151,9 +151,7 @@ class RhmiMultimediaShell(
         }
         val phoneMenusData = if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
-            val menus = mapOf(
-                destination.listModelId to RhmiId5MenuLab.dummyLabels(destination.rowPrefix),
-            )
+            val menus = RhmiId5MenuLab.allListPayloads(destination)
             val tables = bindings.playListModelId?.let { playListId ->
                 val skip = RhmiId5MenuLab.playlistSkipFlags(destination)
                 mapOf(
@@ -175,7 +173,7 @@ class RhmiMultimediaShell(
             )
             Triple(menus, tables, imageIds)
         } else {
-            Triple(emptyMap<Int, List<String>>(), emptyMap(), emptyMap<Int, Int>())
+            Triple(emptyMap<Int, List<RhmiDataTable.IconMenuRow>>(), emptyMap(), emptyMap<Int, Int>())
         }
         val (phoneMenus, dataTables, toolbarImageIds) = phoneMenusData
         return RhmiMultimediaSnapshot(strings, images, phoneMenus, dataTables, toolbarImageIds)
@@ -185,10 +183,12 @@ class RhmiMultimediaShell(
 data class RhmiMultimediaSnapshot(
     val strings: Map<Int, String>,
     val images: Map<Int, ByteArray>,
-    val lists: Map<Int, List<String>> = emptyMap(),
+    val phoneMenus: Map<Int, List<RhmiDataTable.IconMenuRow>> = emptyMap(),
     val dataTables: Map<Int, ByteArray> = emptyMap(),
     val imageIds: Map<Int, Int> = emptyMap(),
-)
+) {
+    fun listLabels(modelId: Int): List<String>? = phoneMenus[modelId]?.map { it.label }
+}
 
 internal object MinimalJpeg {
     /** Tiny placeholder cover for simulator tests; field traces log only the byte length. */

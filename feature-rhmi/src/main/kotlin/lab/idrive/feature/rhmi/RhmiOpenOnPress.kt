@@ -47,16 +47,15 @@ internal fun EtchSession.audioPlaylistFrame(
 internal fun EtchSession.phoneMenuFrame(
     handle: Int,
     modelId: Int,
-    labels: List<String>,
+    rows: List<RhmiDataTable.IconMenuRow>,
     encoding: LinkEncoding,
 ): RhmiNamedFrame {
     val requestId = nextId()
-    val rows = labels.map { RhmiDataTable.IconMenuRow(it) }
     return RhmiNamedFrame(
         "rhmi_setData",
         RhmiDataTable.rhmiSetDataPhoneMenu(requestId, handle, modelId, rows, encoding),
         requestId,
-        mapOf("handle" to "$handle", "modelId" to "$modelId", "rows" to labels.size.toString()),
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "rows" to rows.size.toString()),
     )
 }
 
