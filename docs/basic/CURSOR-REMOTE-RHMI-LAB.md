@@ -1,0 +1,71 @@
+# Cursor — Remote RHMI-Lab (offener Debugkanal)
+
+**Ziel:** Kurze Autosessions. Sobald der Kanal offen ist (7T am Desk, Sim, oder Feldtelefon per SSH-Forward), **alles testen, was Wire und Allowlist hergeben** — Antworten sofort holen, auswerten, iterieren. Der Mensch im Auto bestätigt nur noch **Sicht** (HU-Foto), wenn nötig.
+
+**Sicherheitsannahme (bewusst):** Lab-Basic auf dem Prüfstand, kein Produktiv-VIN-Pfad über den Kanal, keine SAS-/SSH-Passwörter im Protokoll. **Wir können praktisch nichts „kaputt“ machen**, das nicht durch App-Neustart / Kanal schließen / erneutes Anmelden behoben ist. **Keine sensiblen Daten** im Debug-RPC-Pfad — nur RHMI-Handle, Model-IDs, JPEG-Testbilder, Demo-Shell-Texte.
+
+Normative Kanal-Details: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
+
+## Wann Cursor aktiv werden soll
+
+| Situation | Aktion |
+|-----------|--------|
+| User schreibt „Kanal ist an“ / kurze Autopause | Sofort Probe-Suite + sinnvolle Einzel-RPCs; Ergebnis in Inbox ablegen |
+| RHMI **READY** vermutet, aber unklar | `rhmi_diagnose` → Handle + Model-IDs parsen |
+| M1 Vollbild / Cover | `rhmi_set_data_image` **456** (512×288-JPEG vom Host) — gleicher Wire-Kern wie Tab **Vollbild** |
+| Toolbar / E22 offen | `rhmi_ack_action`, `rhmi_trigger_event` laut Landkarte — ein Parameter pro Schuss |
+| „Ins Blaue“ | Nur **Allowlist** (+ optional **RAW_ETCH** wenn User/Setup RAW erlaubt); sonst `command_not_allowed` erwartbar |
+
+**Nicht warten** auf „darf ich?“ — solange Kanal + Token (+ ggf. ADB für Token) da sind, **ausführen und loggen**.
+
+## Ablauf pro Kurzsession (Mensch)
+
+1. App: Menü **READY** (einmalig, wie T1).
+2. **Einstellungen → RHMI Debug → RPC + SSH → Debug-Kanal öffnen** (oder Desk: `scripts/lab-basic-rhmi-debug-channel.sh`).
+3. Optional eine Zeile an Cursor: „Kanal an, F20“ / „Sim“ / „nur Desk“.
+4. **Cursor** übernimmt RPC + Auswertung; Mensch macht nur HU-Blick oder Foto, wenn Wire `ok` und Sicht unklar.
+
+## Ablauf pro Session (Cursor / Agent)
+
+1. **Erreichbarkeit:** `127.0.0.1:18765` (SSH-Forward) oder Telefon-IP (VPN/LAN); `lab.mobile.agent` beendet (Port-Konflikt).
+2. **Token:** aus Logcat (`lab-basic-rhmi-debug-channel.sh`) oder User aus Einstellungen.
+3. **Batch:** `scripts/rhmi-debug-remote-lab.sh` (Diagnose + dokumentierte Probes + optional M1-JPEG).
+4. **Einzelkommandos:** `scripts/rhmi-debug-cmd.sh` für Hypothesen (ein geändertes Argument).
+5. **Artefakt:** Ausgabe unter `~/idrive-lab/inbox/basic-debug-probes/` committen oder in `lab-results-*.md` zusammenfassen.
+6. **HU-Sicht:** erst wenn `setDataOk` / `debug_result.ok` true und Forschungsfrage Sichtbarkeit betrifft.
+
+## Aggressive, aber sinnvolle Probes
+
+| Priorität | command | Warum |
+|-----------|---------|--------|
+| P0 | `rhmi_diagnose` | Handle, Phase, Shell-Model-IDs |
+| P1 | `rhmi_set_data_image` `modelId=456` | M1 Vollbild/Cover-Feld |
+| P1 | `rhmi_shell_apply` `trackIndex=1` | Bekannter ID5-Shell-Pfad |
+| P2 | `rhmi_set_data` auf Titelmodell | harmloser String |
+| P2 | `rhmi_set_state` | nur wenn State-ID aus Profil/Doku |
+| P3 | `rhmi_ack_action` | nur mit dokumentierter `actionId` |
+| — | `raw_etch_send` | nur Modus RAW_ETCH, Sim/Desk bevorzugt |
+
+**Nicht** auf dem Kanal: neue DESCRIPTION hochladen, SAS, beliebiges Etch ohne Raw-Modus.
+
+## Auswertung (Wire-first)
+
+| Ergebnis | Deutung |
+|----------|---------|
+| `rhmi_not_ready` / `rhmi_session_inactive` | T1/Menü — kein weiterer Bild-RPC |
+| `debug_result.ok=false` | Payload/Handle/Phase — nächster Schuss nur eine Variable ändern |
+| `ok=true`, HU unverändert | Darstellung/Modell — M1-Matrix (Journal/Export) |
+| `ok=true`, HU ändert sich | Feld-Hypothese **bestätigt** — Foto optional |
+
+## Skripte
+
+| Skript | Rolle |
+|--------|--------|
+| [`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh) | Standard-Batch + JSONL-Log |
+| [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC |
+| [`lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) | Kanal per UI + Auth-Smoke |
+| [`rhmi-debug-shell-demo.sh`](../../scripts/rhmi-debug-shell-demo.sh) | Diagnose + Demo-Track |
+
+## Agent-Regel (Kurzform)
+
+> **Offener Debugkanal = Cursor führt aus.** Allowlist und Scripts nutzen, Ergebnisse persistieren, schnell iterieren. Keine Scheu wegen „Kaputtmachen“ oder Datenschutz im Lab-RPC — maximal Session/Handle zurücksetzen. Autoszeit nur für RHMI READY halten und HU-Sicht.

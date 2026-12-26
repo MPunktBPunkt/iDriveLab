@@ -106,6 +106,13 @@ nicht der Default der sichtbaren Audio-Toolbar.
 Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md). Toolbar-Semantik und AAIdrive-ACK-Referenz:
 [lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
 
+## Cursor / kurze Autosessions
+
+Wenn der Kanal offen ist, sollen Agents **proaktiv** RPCs fahren und Antworten loggen
+(Lab ohne sensible Kanal-Daten; Störungen durch Neustart/Kanal zu beheben).
+Playbook: [CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md) · Batch:
+[`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh).
+
 ## Grenzen
 
 - Kein generisches Etch-RPC (nur Raw-Modus für undokumentierte Bytes)

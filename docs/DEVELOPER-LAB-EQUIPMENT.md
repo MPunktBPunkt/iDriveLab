@@ -69,6 +69,7 @@ flowchart LR
 | `inbox/status/` | iDriveLab **Status senden** |
 | `inbox/basic-status/` | iDrive Basic **Diagnose senden** |
 | `inbox/basic-verify/` | Agent-/Skript-Logcat (`lab-basic-idrivesim-*.sh`) |
+| `inbox/basic-debug-probes/` | Cursor-Batch `rhmi-debug-remote-lab.sh` (RPC-JSONL) |
 
 ### HTTP-Download (WLAN)
 
