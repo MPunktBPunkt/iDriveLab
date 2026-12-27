@@ -75,6 +75,11 @@
     <string name="lab_cursor">Cursor</string>
     <string name="lab_connected">verbunden</string>
     <string name="lab_disconnected">getrennt</string>
+    <string name="lab_debug_channel">Debug-Kanal</string>
+    <string name="lab_channel_open">offen</string>
+    <string name="lab_channel_closed">geschlossen</string>
+    <string name="lab_cursor_wait_hint">Kanal offen — Cursor verbindet sich vom Forschungshost (Bridge). Nachrichten werden bis dahin zwischengespeichert.</string>
+    <string name="lab_chat_empty">Noch keine Chat-Nachrichten.</string>
     <string name="lab_debug_mode">Debug-Modus</string>
     <string name="lab_rhmi">RHMI</string>
     <string name="lab_experiment">Experiment</string>

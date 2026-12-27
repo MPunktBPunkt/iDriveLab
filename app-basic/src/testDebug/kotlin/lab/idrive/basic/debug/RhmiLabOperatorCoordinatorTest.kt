@@ -5,19 +5,23 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import java.time.ZoneOffset
+import java.util.concurrent.atomic.AtomicBoolean
 
 class RhmiLabOperatorCoordinatorTest {
-    private fun coordinator(): Pair<RhmiLabOperatorCoordinator, MutableList<String>> {
+    private fun coordinator(): Triple<RhmiLabOperatorCoordinator, MutableList<String>, AtomicBoolean> {
         val lines = mutableListOf<String>()
-        return RhmiLabOperatorCoordinator(
+        val wireReady = AtomicBoolean(false)
+        val c = RhmiLabOperatorCoordinator(
             sendWire = { lines += it },
+            isWireReady = { wireReady.get() },
             zoneId = ZoneOffset.of("+01:00"),
-        ) to lines
+        )
+        return Triple(c, lines, wireReady)
     }
 
     @Test
     fun instruction_updatesUi() {
-        val (c, _) = coordinator()
+        val (c, _, _) = coordinator()
         c.onInstruction(
             RhmiDebugInstruction(
                 instructionId = "i-1",
@@ -38,7 +42,7 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun erledigt_emitsUserResponse() {
-        val (c, lines) = coordinator()
+        val (c, lines, wireReady) = coordinator()
         c.onInstruction(
             RhmiDebugInstruction(instructionId = "i-1", experimentId = "E", stepId = "1", text = "x", responses = listOf("ERLEDIGT")),
         )
@@ -50,7 +54,7 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun staleInstruction_emitsRejected() {
-        val (c, lines) = coordinator()
+        val (c, lines, wireReady) = coordinator()
         c.onInstruction(
             RhmiDebugInstruction(instructionId = "i-1", text = "x", responses = listOf("ERLEDIGT")),
         )
@@ -61,7 +65,7 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun comment_requiredForKommentar() {
-        val (c, lines) = coordinator()
+        val (c, lines, wireReady) = coordinator()
         c.onInstruction(
             RhmiDebugInstruction(instructionId = "i-1", text = "x", responses = listOf("KOMMENTAR")),
         )
@@ -72,8 +76,9 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun chat_doesNotHitOperatorWireAsResponse() {
-        val (c, lines) = coordinator()
+        val (c, lines, wireReady) = coordinator()
         c.bindMeta(cursorConnected = false, debugChannelOpen = true, debugMode = "RPC", rhmiPhase = "OFF", lastEvent = null)
+        wireReady.set(true)
         c.onHostConnected()
         c.sendChat("Hallo Cursor")
         assertEquals(1, lines.size)
@@ -83,11 +88,12 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun chat_queuesWhileCursorDisconnected() {
-        val (c, lines) = coordinator()
+        val (c, lines, wireReady) = coordinator()
         c.bindMeta(cursorConnected = false, debugChannelOpen = true, debugMode = "RPC", rhmiPhase = "OFF", lastEvent = null)
         c.sendChat("Wartet auf Cursor")
         assertEquals(1, c.buildUiSnapshot().chatMessages.size)
         assertEquals(0, lines.size)
+        wireReady.set(true)
         c.onHostConnected()
         assertEquals(1, lines.size)
         assertTrue(lines[0].contains("Wartet auf Cursor"))
@@ -95,7 +101,7 @@ class RhmiLabOperatorCoordinatorTest {
 
     @Test
     fun disconnect_keepsInstruction() {
-        val (c, _) = coordinator()
+        val (c, _, _) = coordinator()
         c.onInstruction(RhmiDebugInstruction(instructionId = "i-1", text = "stay", responses = emptyList()))
         c.onHostDisconnected()
         val ui = c.buildUiSnapshot()

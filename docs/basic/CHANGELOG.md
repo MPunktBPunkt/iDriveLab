@@ -3,6 +3,42 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.11
+
+`versionCode` 87. **LAB Cursor stabil:** Debug-TCP ohne Read-Timeout (kein Idle-Disconnect nach ~2 min);
+alter Client-Disconnect überschreibt neuen Host nicht mehr; Chat-Wire wenn Session authentifiziert
+(nicht nur UI-Flag); Kanal-Stop schließt TCP. Bridge: `debug_ping` alle 45 s.
+
+## 0.3.10
+
+`versionCode` 86. **LAB-Chat:** `debug_chat_message` / Operator-Wire nicht mehr vom UI-Thread
+(Crash beim Senden); Ausgabe serialisiert auf IO.
+
+## 0.3.9
+
+`versionCode` 85. **LAB Cursor-Anzeige:** entprellte RHMI-Trace-Updates überschreiben
+`cursorConnected` nicht mehr (kurz „verbunden“, dann „getrennt“ trotz offener Bridge); Connect-Status
+kommt aus Session/`_live`.
+
+## 0.3.8
+
+`versionCode` 84. **Stabilität LAB:** Debug-Host-Callbacks (Auth, Chat, Instructions) nur noch auf dem
+Main-Thread ins LAB-UI; RHMI-Trace-Status entprellt (~350 ms), sofort bei Connect/Disconnect.
+0.3.7-Fixes bleiben erhalten.
+
+## 0.3.7
+
+`versionCode` 83. **Stabilität LAB/Debug:** kein Dauer-`statusFlow.collect` mehr (vermeidet UI-Updates
+vom IO-Thread und Crash beim LAB-Tab); Session meldet Live-Status gezielt auf dem Main-Thread.
+0.3.6-Fix (Cursor-Anzeige) bleibt erhalten.
+
+## 0.3.6
+
+`versionCode` 82. **LAB-Tab:** Cursor-Status folgt dem Debug-Host sofort nach TCP-Auth
+(`statusFlow` → Meta), nicht erst nach RHMI-Feldereignissen; getrennte Zeilen Debug-Kanal /
+Cursor mit Hinweis bei offenem Kanal ohne Host; leerer Chat-Hinweis. Host-Bridge unverändert
+(`rhmi-lab-chat-bridge.sh`).
+
 ## 0.3.5
 
 `versionCode` 81 (Dist nach LAB-Chat-Fix). **Debugkanal:** Token-Auth standardmäßig **aus** (Lab); optional „Token verlangen“ in Einstellungen · `debug_hello.tokenRequired` · Host `rhmi-debug-cmd.sh` mit `-` statt Token. **LAB-Tab:** Compose-Crash beim Öffnen behoben (`LazyColumn` in der bereits

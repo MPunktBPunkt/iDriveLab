@@ -23,6 +23,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
@@ -50,14 +51,39 @@ internal fun BasicLabTabHost() {
         )
         BasicCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                StatusRow(
-                    stringResource(R.string.lab_cursor),
-                    if (ui.cursorConnected) {
+                LabStatusRow(
+                    label = stringResource(R.string.lab_debug_channel),
+                    value = if (ui.debugChannelOpen) {
+                        stringResource(R.string.lab_channel_open)
+                    } else {
+                        stringResource(R.string.lab_channel_closed)
+                    },
+                    emphasis = if (ui.debugChannelOpen) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                )
+                LabStatusRow(
+                    label = stringResource(R.string.lab_cursor),
+                    value = if (ui.cursorConnected) {
                         stringResource(R.string.lab_connected)
                     } else {
                         stringResource(R.string.lab_disconnected)
                     },
+                    emphasis = if (ui.cursorConnected) {
+                        MaterialTheme.colorScheme.tertiary
+                    } else {
+                        MaterialTheme.colorScheme.error
+                    },
                 )
+                if (ui.debugChannelOpen && !ui.cursorConnected) {
+                    Text(
+                        stringResource(R.string.lab_cursor_wait_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
                 StatusRow(stringResource(R.string.lab_debug_mode), ui.debugMode)
                 StatusRow(stringResource(R.string.lab_rhmi), ui.rhmiPhase)
                 if (ui.experimentId.isNotEmpty()) {
@@ -119,6 +145,13 @@ internal fun BasicLabTabHost() {
                     modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
+                    if (ui.chatMessages.isEmpty()) {
+                        Text(
+                            stringResource(R.string.lab_chat_empty),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     for (line in ui.chatMessages) {
                         val prefix = if (line.fromOperator) {
                             stringResource(R.string.lab_chat_you)
@@ -200,7 +233,16 @@ internal fun BasicLabTabHost() {
 
 @Composable
 private fun StatusRow(label: String, value: String) {
-    Text("$label: $value", style = MaterialTheme.typography.bodyMedium)
+    LabStatusRow(label = label, value = value, emphasis = MaterialTheme.colorScheme.onSurface)
+}
+
+@Composable
+private fun LabStatusRow(label: String, value: String, emphasis: Color) {
+    Text(
+        text = "$label: $value",
+        style = MaterialTheme.typography.bodyMedium,
+        color = emphasis,
+    )
 }
 
 @OptIn(ExperimentalLayoutApi::class)

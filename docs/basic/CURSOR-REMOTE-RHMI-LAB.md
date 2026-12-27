@@ -6,9 +6,9 @@
 
 Normative Kanal-Details: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
-**Lab-APK (ab 0.3.1):** `~/idrive-lab/dist/iDriveBasic-debug.apk` nach
+**Lab-APK (ab 0.3.11 für stabile Cursor/LAB-Wire):** `~/idrive-lab/dist/iDriveBasic-debug.apk` nach
 `./gradlew :app-basic:publishBasicDist` (Forschungshost, `JAVA_HOME` + `ANDROID_HOME`).
-Auf dem Phone: **Einstellungen → Update holen** oder iDriveLab **iDrive Basic holen**.
+Auf dem Phone: **Einstellungen → Update holen** oder iDriveLab **iDrive Basic holen** (`versionCode` ≥ 87).
 Release-Notiz mit RPC-Tabelle und Fehlercodes:
 [lab-results-20261226-basic-031-release.md](../lab-results/lab-results-20261226-basic-031-release.md).
 
@@ -35,14 +35,50 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 
 ## Ablauf pro Session (Cursor / Agent)
 
+### Modus A — Direkt-RPC (Standard für Mess-Schleifen)
+
+Für **Wire-Experimente, Probes und Executor-Läufe** immer Modus A: kurze TCP-Verbindungen pro RPC (`rhmi-debug-cmd.sh`, `rhmi-probe`, `rhmi-experiment-run`). **Kein** laufendes `rhmi-lab-chat-bridge.sh`.
+
+| Umgebung | Beispiel |
+|----------|----------|
+| OnePlus 12 (VPN, ohne Token) | `export RHMI_DEBUG_HOST=192.168.178.205 RHMI_DEBUG_TOKEN=- RHMI_DEBUG_PORT=18765` |
+| 7T / Desk (Forward) | `127.0.0.1:18765`, Token aus Einstellungen oder `-` wenn Lab-Token aus |
+
+Vor der ersten Probe: Bridge beenden (`pkill -f 'tools/rhmi_lab/chat_bridge'`), sonst `duplicate_client` oder blockierte RPCs.
+
+### Modus B — LAB-Chat-Bridge (optional, Koordination)
+
+Nur wenn der Mensch im **LAB-Tab** mit Cursor chatten soll. Eine **dauerhafte** TCP-Session; `debug_chat_message` transportiert Text, **führt keine Allowlist-RPCs aus**. Siehe unten — **nie** parallel zu Modus A.
+
 1. **Erreichbarkeit:** `127.0.0.1:18765` (SSH-Forward) oder Telefon-IP (VPN/LAN); `lab.mobile.agent` beendet (Port-Konflikt).
-2. **Token:** aus Logcat (`lab-basic-rhmi-debug-channel.sh`) oder User aus Einstellungen.
-3. **Experimente (0.3.3+):** [RHMI-LAB-EXECUTOR.md](RHMI-LAB-EXECUTOR.md) — `scripts/rhmi-probe` / `scripts/rhmi-experiment-run` mit Assertions und Evidenzpaket.
+2. **Token:** aus Logcat (`lab-basic-rhmi-debug-channel.sh`), User aus Einstellungen, oder `-` (Lab ohne Token).
+3. **Experimente (0.3.3+):** [RHMI-LAB-EXECUTOR.md](RHMI-LAB-EXECUTOR.md) — `scripts/rhmi-probe` / `scripts/rhmi-experiment-run` mit Assertions und Evidenzpaket (**Modus A**).
 4. **Batch:** `scripts/rhmi-debug-remote-lab.sh` (Diagnose + dokumentierte Probes + optional M1-JPEG).
 5. **Einzelkommandos:** `scripts/rhmi-debug-cmd.sh` nur wenn kein fertiger Experiment-Step existiert.
 6. **Artefakt:** `experiment-<id>/` oder `session-*.jsonl` unter `~/idrive-lab/inbox/basic-debug-probes/`.
 7. **HU-Sicht:** nie aus `ok:true` ableiten — `PHOTO_REQUIRED` + Klassifikation `UNKNOWN`.
 8. **Human-in-the-loop:** Für HU-Bedienung oder Sichtfragen `debug_instruction` auf dem offenen Kanal senden; Antworten als `debug_user_response` lesen. Spontanes: `debug_chat_message` (führt **keine** RPC aus). Telefon-UI: Drawer-Tab **LAB** (vorletzter Tab). Harness: `scripts/rhmi-lab-operator-harness.sh`; **7T:** [RHMI-LAB-OPERATOR-7T.md](RHMI-LAB-OPERATOR-7T.md) / `rhmi-lab-operator-harness-7t.sh`; Python: `tools/rhmi_lab/operator.py`.
+
+### Modus B — LAB-Tab-Konversation mit Cursor (optional)
+
+Ablauf mit Mensch:
+
+1. Konversation in **Cursor** starten (Ziel, Kontext).
+2. Am Phone: Debug-Kanal öffnen, Tab **LAB**; kurz in Cursor: **„Kanal ist an“** (Gerät nennen, z. B. OnePlus 12 ohne Token).
+3. Im **LAB** weiter schreiben; Antworten erscheinen als **cursor** solange eine Host-Session offen ist.
+
+Technik: Eine TCP-Session muss **dauerhaft** offen bleiben (`cursorConnected` in der App). Dafür:
+
+| Skript | Rolle |
+|--------|--------|
+| `scripts/rhmi-lab-chat-bridge.sh` | Verbindung halten; LAB → `~/idrive-lab/tmp/lab-chat-bridge/events.jsonl` |
+| `scripts/rhmi-lab-chat-reply.sh '…'` | Antwort in die Queue (vom Agent/Cursor), Bridge sendet als `author: cursor` |
+
+**OnePlus 12 (VPN, Lab ohne Token):** `RHMI_DEBUG_HOST=192.168.178.205 RHMI_DEBUG_TOKEN=- ./scripts/rhmi-lab-chat-bridge.sh` — nicht über ADB am 7T.
+
+**Ein Client pro Kanal:** Parallel `rhmi-debug-cmd.sh` / Executor schlägt mit `duplicate_client` fehl. Für Messungen Bridge stoppen und Modus A nutzen.
+
+**0.3.11+ (APK ≥ 87):** kein Socket-Read-Timeout bei Idle; Disconnect eines alten Clients löscht einen neuen Host nicht; Chat nutzt authentifizierte Wire (`isWireReady`); Bridge sendet optional `debug_ping` alle 45 s.
 
 ## Experiment-Playbook (Pflicht)
 
@@ -90,7 +126,9 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 | [`rhmi-probe`](../../scripts/rhmi-probe) | Builtin-Probe (z. B. `state23-imageid 616 154`) |
 | [`rhmi-experiment-run`](../../scripts/rhmi-experiment-run) | JSON/YAML-Experiment + Evidenzbundle |
 | [`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh) | Standard-Batch + JSONL-Log |
-| [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC |
+| [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC (**Modus A**) |
+| [`rhmi-lab-chat-bridge.sh`](../../scripts/rhmi-lab-chat-bridge.sh) | LAB ↔ Host Events (**Modus B**) |
+| [`rhmi-lab-chat-reply.sh`](../../scripts/rhmi-lab-chat-reply.sh) | Cursor-Antwort in die Bridge-Queue |
 | [`lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) | Kanal per UI + Auth-Smoke |
 | [`rhmi-debug-shell-demo.sh`](../../scripts/rhmi-debug-shell-demo.sh) | Diagnose + Demo-Track |
 

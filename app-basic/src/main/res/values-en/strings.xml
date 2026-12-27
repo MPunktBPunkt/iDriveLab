@@ -68,6 +68,11 @@
     <string name="lab_cursor">Cursor</string>
     <string name="lab_connected">connected</string>
     <string name="lab_disconnected">disconnected</string>
+    <string name="lab_debug_channel">Debug channel</string>
+    <string name="lab_channel_open">open</string>
+    <string name="lab_channel_closed">closed</string>
+    <string name="lab_cursor_wait_hint">Channel open — Cursor connects from the research host (bridge). Messages are queued until then.</string>
+    <string name="lab_chat_empty">No chat messages yet.</string>
     <string name="lab_debug_mode">Debug mode</string>
     <string name="lab_rhmi">RHMI</string>
     <string name="lab_experiment">Experiment</string>

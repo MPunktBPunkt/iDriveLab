@@ -29,14 +29,21 @@ import java.util.concurrent.atomic.AtomicReference
 /** Thin lab layer: trace tap + allowlisted RPC. Does not own the Etch session. */
 internal class RhmiDebugChannel(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val wireSendDispatcher = Dispatchers.IO.limitedParallelism(1)
     private val store = RhmiDebugStore(context)
     val labOperatorCoordinator = RhmiLabOperatorCoordinator(
-        sendWire = { line -> activeClient.get()?.sendLabWireLine(line) },
+        sendWire = { line ->
+            scope.launch(wireSendDispatcher) {
+                activeClient.get()?.sendLabWireLine(line)
+            }
+        },
+        isWireReady = { activeClient.get()?.isAuthenticated() == true },
     )
     private val activeClient = AtomicReference<RhmiDebugSession?>(null)
     private val debugPort = AtomicReference<RhmiDebugPort?>(null)
     private var serverJob: Job? = null
     private var sshJob: Job? = null
+    private var metaRefreshJob: Job? = null
     private var localServer: ServerSocket? = null
 
     private val _live = MutableStateFlow(RhmiDebugLiveStatus(
@@ -66,14 +73,48 @@ internal class RhmiDebugChannel(private val context: Context) {
     fun onFieldEvent(event: BasicFieldEvent) {
         val session = activeClient.get() ?: return
         session.onFieldEvent(event)
-        _live.value = session.statusFlow.value
-        refreshLabMeta()
     }
 
-    private fun refreshLabMeta() {
+    private fun publishLiveStatus(status: RhmiDebugLiveStatus) {
+        if (_live.value == status) return
+        val prev = _live.value
+        _live.value = status
+        val connectionChanged = prev.channelConnected != status.channelConnected ||
+            prev.hostReachable != status.hostReachable ||
+            prev.debugSessionId != status.debugSessionId
+        if (connectionChanged) {
+            metaRefreshJob?.cancel()
+            metaRefreshJob = null
+            refreshLabMeta(updateCursor = true)
+        } else {
+            scheduleRefreshLabMeta()
+        }
+    }
+
+    private fun scheduleRefreshLabMeta() {
+        metaRefreshJob?.cancel()
+        metaRefreshJob = scope.launch(Dispatchers.Main.immediate) {
+            kotlinx.coroutines.delay(LAB_META_DEBOUNCE_MS)
+            refreshLabMeta(updateCursor = false)
+            metaRefreshJob = null
+        }
+    }
+
+    private fun resolveCursorConnected(live: RhmiDebugLiveStatus): Boolean {
+        if (live.channelConnected) return true
+        return activeClient.get()?.isAuthenticated() == true
+    }
+
+    private fun publishLiveStatusOnMain(status: RhmiDebugLiveStatus) {
+        scope.launch(Dispatchers.Main.immediate) {
+            publishLiveStatus(status)
+        }
+    }
+
+    private fun refreshLabMeta(updateCursor: Boolean) {
         val live = _live.value
         labOperatorCoordinator.bindMeta(
-            cursorConnected = live.channelConnected,
+            cursorConnected = if (updateCursor) resolveCursorConnected(live) else null,
             debugChannelOpen = isRunning(),
             debugMode = store.channelMode.name,
             rhmiPhase = live.rhmiPhase,
@@ -94,7 +135,7 @@ internal class RhmiDebugChannel(private val context: Context) {
         serverJob = scope.launch {
             runLocalServer(mode, transport, token, tokenAuth, port)
         }
-        refreshLabMeta()
+        publishLiveStatusOnMain(_live.value)
         if (transport == RhmiDebugTransport.SSH) {
             sshJob = scope.launch {
                 runSshReverseForward(localPort = port)
@@ -103,19 +144,23 @@ internal class RhmiDebugChannel(private val context: Context) {
     }
 
     fun stop() {
+        metaRefreshJob?.cancel()
+        metaRefreshJob = null
         sshJob?.cancel()
         sshJob = null
         serverJob?.cancel()
         serverJob = null
-        activeClient.getAndSet(null)
+        activeClient.getAndSet(null)?.forceClose()
         runCatching { localServer?.close() }
         localServer = null
-        _live.value = _live.value.copy(
-            hostReachable = false,
-            channelConnected = false,
-            debugSessionId = "",
-        )
-        refreshLabMeta()
+        scope.launch(Dispatchers.Main.immediate) {
+            _live.value = _live.value.copy(
+                hostReachable = false,
+                channelConnected = false,
+                debugSessionId = "",
+            )
+            refreshLabMeta(updateCursor = true)
+        }
     }
 
     fun readTokenForUi(): String {
@@ -138,8 +183,7 @@ internal class RhmiDebugChannel(private val context: Context) {
             }
             val server = ServerSocket(port, 2, InetAddress.getByName(bindHost))
             localServer = server
-            _live.value = _live.value.copy(hostReachable = true)
-            refreshLabMeta()
+            publishLiveStatusOnMain(_live.value.copy(hostReachable = true))
             Log.i(TAG, "RHMI debug listening on $bindHost:$port mode=$mode transport=$transport tokenAuth=$tokenAuth")
             if (tokenAuth) {
                 Log.i(TAG, "RHMI debug lab token (logcat only, do not forward): $token")
@@ -169,22 +213,35 @@ internal class RhmiDebugChannel(private val context: Context) {
                     rhmiPhase = rhmiPhaseProvider,
                     debugPort = { debugPort.get() },
                     labOperator = labOperatorCoordinator,
+                    onLiveStatusChanged = { status -> publishLiveStatusOnMain(status) },
                 )
                 activeClient.set(session)
-                _live.value = session.statusFlow.value
-                refreshLabMeta()
                 scope.launch {
-                    handleClient(session, socket)
-                    activeClient.compareAndSet(session, null)
-                    _live.value = _live.value.copy(channelConnected = false)
-                    refreshLabMeta()
+                    try {
+                        handleClient(session, socket)
+                    } finally {
+                        val cleared = activeClient.compareAndSet(session, null)
+                        if (cleared) {
+                            publishLiveStatusOnMain(
+                                _live.value.copy(
+                                    channelConnected = false,
+                                    debugSessionId = "",
+                                ),
+                            )
+                        } else {
+                            scope.launch(Dispatchers.Main.immediate) {
+                                refreshLabMeta(updateCursor = true)
+                            }
+                        }
+                    }
                 }
             }
         }
     }
 
     private suspend fun handleClient(session: RhmiDebugSession, socket: Socket) {
-        socket.soTimeout = 120_000
+        // Long-lived LAB bridge; read timeout would drop Cursor after idle minutes.
+        socket.soTimeout = 0
         val reader = BufferedReader(InputStreamReader(socket.getInputStream(), Charsets.UTF_8))
         val writer = BufferedWriter(OutputStreamWriter(socket.getOutputStream(), Charsets.UTF_8))
         session.attachWriter(writer)
@@ -225,5 +282,6 @@ internal class RhmiDebugChannel(private val context: Context) {
 
     companion object {
         private const val TAG = "RhmiDebugChannel"
+        private const val LAB_META_DEBOUNCE_MS = 350L
     }
 }

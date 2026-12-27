@@ -1,5 +1,7 @@
 package lab.idrive.basic.debug
 
+import android.os.Handler
+import android.os.Looper
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +20,7 @@ import java.util.UUID
 
 internal class RhmiLabOperatorCoordinator(
     private val sendWire: (String) -> Unit,
+    private val isWireReady: () -> Boolean = { false },
     private val zoneId: ZoneId = ZoneId.systemDefault(),
 ) {
     private val _operator = MutableStateFlow(OperatorSlot())
@@ -29,6 +32,15 @@ internal class RhmiLabOperatorCoordinator(
 
     private val pendingOutboundChat = ArrayDeque<String>()
 
+    private inline fun onMain(crossinline block: () -> Unit) {
+        val mainLooper = runCatching { Looper.getMainLooper() }.getOrNull()
+        if (mainLooper == null || Looper.myLooper() == mainLooper) {
+            block()
+        } else {
+            Handler(mainLooper).post { block() }
+        }
+    }
+
     fun operatorSlot(): OperatorSlot = _operator.value
 
     /** Test hook: simulate host already advanced instruction. */
@@ -37,36 +49,48 @@ internal class RhmiLabOperatorCoordinator(
     }
 
     fun bindMeta(
-        cursorConnected: Boolean,
+        cursorConnected: Boolean? = null,
         debugChannelOpen: Boolean,
         debugMode: String,
         rhmiPhase: String,
         lastEvent: String?,
     ) {
-        _meta.update {
-            it.copy(
-                cursorConnected = cursorConnected,
-                debugChannelOpen = debugChannelOpen,
-                debugMode = debugMode,
-                rhmiPhase = rhmiPhase,
-                lastEvent = lastEvent,
-            )
+        onMain {
+            _meta.update {
+                it.copy(
+                    cursorConnected = cursorConnected ?: it.cursorConnected,
+                    debugChannelOpen = debugChannelOpen,
+                    debugMode = debugMode,
+                    rhmiPhase = rhmiPhase,
+                    lastEvent = lastEvent,
+                )
+            }
+            publishUi()
         }
-        publishUi()
     }
 
     fun onHostConnected() {
-        _meta.update { it.copy(cursorConnected = true) }
-        flushPendingChat()
-        publishUi()
+        onMain {
+            _meta.update { it.copy(cursorConnected = true) }
+            flushPendingChat()
+            publishUi()
+        }
     }
 
     fun onHostDisconnected() {
-        _meta.update { it.copy(cursorConnected = false) }
-        publishUi()
+        onMain {
+            _meta.update { it.copy(cursorConnected = false) }
+            publishUi()
+        }
     }
 
     fun onInstruction(msg: RhmiDebugInstruction) {
+        onMain {
+            onInstructionOnMain(msg)
+        }
+    }
+
+    private fun onInstructionOnMain(msg: RhmiDebugInstruction) {
         activeInstructionId = msg.instructionId
         _operator.value = OperatorSlot(
             instructionId = msg.instructionId,
@@ -85,6 +109,10 @@ internal class RhmiLabOperatorCoordinator(
     }
 
     fun onInstructionClear(msg: RhmiDebugInstructionClear) {
+        onMain { onInstructionClearOnMain(msg) }
+    }
+
+    private fun onInstructionClearOnMain(msg: RhmiDebugInstructionClear) {
         if (msg.experimentId.isNotEmpty() && _operator.value.experimentId.isNotEmpty() &&
             msg.experimentId != _operator.value.experimentId
         ) {
@@ -96,14 +124,16 @@ internal class RhmiLabOperatorCoordinator(
     }
 
     fun onChatFromHost(msg: RhmiDebugChatMessage) {
-        appendChat(
-            RhmiLabChatLine(
-                messageId = msg.messageId,
-                timestamp = msg.timestamp,
-                text = msg.text,
-                fromOperator = false,
-            ),
-        )
+        onMain {
+            appendChat(
+                RhmiLabChatLine(
+                    messageId = msg.messageId,
+                    timestamp = msg.timestamp,
+                    text = msg.text,
+                    fromOperator = false,
+                ),
+            )
+        }
     }
 
     fun submitOperatorResponse(response: String, comment: String?) {
@@ -167,7 +197,7 @@ internal class RhmiLabOperatorCoordinator(
             ),
         )
         val wire = DomainJson.json.encodeToString(msg)
-        if (_meta.value.cursorConnected) {
+        if (isWireReady()) {
             sendWire(wire)
         } else {
             pendingOutboundChat.addLast(wire)
@@ -230,7 +260,7 @@ internal class RhmiLabOperatorCoordinator(
     }
 
     private fun flushPendingChat() {
-        if (!_meta.value.cursorConnected) return
+        if (!isWireReady()) return
         while (pendingOutboundChat.isNotEmpty()) {
             sendWire(pendingOutboundChat.removeFirst())
         }

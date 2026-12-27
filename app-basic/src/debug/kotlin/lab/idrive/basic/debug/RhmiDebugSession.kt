@@ -38,9 +38,12 @@ internal class RhmiDebugSession(
     private val rhmiPhase: () -> String,
     private val debugPort: () -> RhmiDebugPort?,
     private val labOperator: RhmiLabOperatorCoordinator? = null,
+    private val onLiveStatusChanged: ((RhmiDebugLiveStatus) -> Unit)? = null,
 ) {
     private val authenticated = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
+
+    fun isAuthenticated(): Boolean = authenticated.get()
     private val rxCount = AtomicLong()
     private val txCount = AtomicLong()
     private val lastEvent = AtomicReference<String?>(null)
@@ -100,6 +103,10 @@ internal class RhmiDebugSession(
         }
     }
 
+    private fun emitLiveStatus() {
+        onLiveStatusChanged?.invoke(_status.value)
+    }
+
     private suspend fun handleLine(writer: BufferedWriter, line: String) {
         val type = runCatching {
             DomainJson.json.decodeFromString<Map<String, kotlinx.serialization.json.JsonElement>>(line)["type"]
@@ -141,13 +148,20 @@ internal class RhmiDebugSession(
         labOperator?.onChatFromHost(msg)
     }
 
+    fun forceClose() {
+        if (!closed.compareAndSet(false, true)) return
+        runCatching { socket.close() }
+    }
+
     fun sendLabWireLine(text: String) {
         if (!authenticated.get()) return
         val writer = liveWriter ?: return
-        synchronized(this) {
-            writer.write(text)
-            writer.newLine()
-            writer.flush()
+        runCatching {
+            synchronized(this) {
+                writer.write(text)
+                writer.newLine()
+                writer.flush()
+            }
         }
     }
 
@@ -284,6 +298,7 @@ internal class RhmiDebugSession(
             lastActionId = status.lastActionId,
             debugSessionId = debugSessionId,
         )
+        emitLiveStatus()
     }
 
     private suspend fun writeResult(writer: BufferedWriter, id: Long, ok: Boolean, error: String) {
@@ -307,6 +322,7 @@ internal class RhmiDebugSession(
                 hostReachable = !disconnected,
             )
         }
+        emitLiveStatus()
     }
 
     companion object {
