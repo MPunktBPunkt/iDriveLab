@@ -1,8 +1,10 @@
 # Bluetooth, myBMW und AAIdrive — wie die Verbindung wirklich aufgebaut wird
 
-Stand: **18. Dezember 2026**. Quellen: **AAIdrive** und **IDriveConnectKit/Android** auf dem Lab-Host (`~/projects/AAIdrive`, `~/projects/IDriveConnectKitAndroid`), **iDriveLab** `app/`, Feld-Sessions Dezember 2026.
+Stand: **27. Dezember 2026**. Quellen: **AAIdrive** und **IDriveConnectKit/Android** auf dem Lab-Host (`~/projects/AAIdrive`, `~/projects/IDriveConnectKitAndroid`), **iDriveLab** `app/`, Feld-Sessions Dezember 2026.
 
 **Kurzantwort fürs Auto:** **myBMW/Connected** hält die **physische** Verbindung zum Fahrzeug (Bluetooth Classic, optional USB) und den **BCL-Multiplexer** zur Head Unit. Drittanbieter-Apps (**AAIdrive**, **iDriveLab**, **iDrive Basic**) sind **TCP-Clients auf `127.0.0.1:400x`** und sprechen darüber **rohes Etch** — sie öffnen **keinen** eigenen RFCOMM-Socket zur HU. Für euch bedeutet das: **Transport = myBMW-Tunnel**, gleiche SAS-/CDS-/RHMI-Kette wie in den Feldläufen — **nicht** „Bluetooth weglassen“, sondern **Bluetooth an myBMW delegieren**.
+
+**Audio (Musik):** Etch in Car-Apps transportiert **keine** Musik-PCM/SBC-Frames (Desk-Audit **A-2026-192** @ [`47f1956`](https://github.com/MPunktBPunkt/technology-audit/tree/47f1956/audits/aaidrive-audio-transport-forensics-2026-12)). Wiedergabe läuft über **Android → A2DP**; Connected/`av_*` = **Steuerung + BMW-AV-Kontext** (siehe **A-2026-193**, [DEVELOPER-AUDIO-CONNECTED-A2DP.md](DEVELOPER-AUDIO-CONNECTED-A2DP.md), [Gesamtbericht 27.12.](lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md)).
 
 Siehe auch: [LAB-TRANSPORT-TUNNEL.md](LAB-TRANSPORT-TUNNEL.md), [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md), [FIELD-F20-DATA.md](FIELD-F20-DATA.md), [archive/AAIDRIVE-DEEP-ANALYSIS.md](archive/AAIDRIVE-DEEP-ANALYSIS.md).
 

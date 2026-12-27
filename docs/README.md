@@ -21,7 +21,7 @@ Stand App: **0.4.13** (iDriveLab), **0.3.2** (iDrive Basic Debug-Dist), Dezember
 | [PRODUCT-UI.md](PRODUCT-UI.md) | Tabs Lab / Daten / Aufnahmen / Host, Kurven, Auto-HU-Menü |
 | [FIELD-F20-DATA.md](FIELD-F20-DATA.md) | CDS-Live, Probe, Capabilities nach SAS |
 
-Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) · **16.12.** [lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) · **17.12.** [lab-results/lab-results-20261217-f20-idrivelab-0410-cds-rhmi-tab.md](lab-results/lab-results-20261217-f20-idrivelab-0410-cds-rhmi-tab.md) · **18.12.** Basic **0.1.16** + Lab **0.4.13** (Dual-Upload, CDS **167×**, RHMI weiter `setResource failed`): [lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md](lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md) · technology-audit **A-2026-186**, **A-2026-189**.
+Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f20-authenticated-audit.md](lab-results/lab-results-20261215-f20-authenticated-audit.md) · **16.12.** [lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md](lab-results/lab-results-20261216-f20-idrivelab-044-hu-menu-cds.md) · **17.12.** [lab-results/lab-results-20261217-f20-idrivelab-0410-cds-rhmi-tab.md](lab-results/lab-results-20261217-f20-idrivelab-0410-cds-rhmi-tab.md) · **18.12.** Basic **0.1.16** + Lab **0.4.13** (Dual-Upload, CDS **167×**, RHMI weiter `setResource failed`): [lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md](lab-results/lab-results-20261218-f20-basic-idrivelab-dual-upload.md) · technology-audit **A-2026-186**, **A-2026-189** · **27.12.** AAIdrive Audio Dual-Plane (**[A-2026-192](https://github.com/MPunktBPunkt/technology-audit/tree/47f1956/audits/aaidrive-audio-transport-forensics-2026-12)** + **A-2026-193**): [lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md](lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md).
 
 ## Entwicklerleitfäden
 
@@ -37,6 +37,7 @@ Aktuelle Gesamtauswertung (nicht normativ): [lab-results/lab-results-20261215-f2
 | [DEVELOPER-RHMI-EXPERIMENTS.md](DEVELOPER-RHMI-EXPERIMENTS.md) | W0–W2, Bündel-Matrix F20/Sim, AAIdrive-Spotify, RHMI-Tab |
 | [DEVELOPER-SAS-MYBMW.md](DEVELOPER-SAS-MYBMW.md) | SAS-Kette für eigene Apps (Kit-Merge, Tunnel) |
 | [DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md](DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md) | Wer hält BT/BCL, AAIdrive-Einstellungen, Tunnel vs. RFCOMM |
+| [DEVELOPER-AUDIO-CONNECTED-A2DP.md](DEVELOPER-AUDIO-CONNECTED-A2DP.md) | **Dual Plane:** Connected/`av_*` vs. A2DP; Audits **A-2026-192** / **193** |
 | [DEVELOPER-RHMI-GRAPHICS.md](DEVELOPER-RHMI-GRAPHICS.md) | DESCRIPTION, IMAGEDATA, Screen-Mirror-Muster |
 | [DEVELOPER-LAB-EQUIPMENT.md](DEVELOPER-LAB-EQUIPMENT.md) | **Lab-Ausstattung:** Proxmox, Research-Host, 7T, ADB, iDriveSim, Dist/Inbox |
 
