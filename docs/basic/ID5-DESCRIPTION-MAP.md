@@ -3,6 +3,9 @@
 **Stand:** 26.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
 (92 085 B, SHA-256 `8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76`).
 Inventar: [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json).
+**IMAGEDB-Icons (32 PNGs, referenziert vs. runtime):** normatives Inventar
+[technology-audit `IMAGEDB-ICON-INVENTORY.md`](https://github.com/MPunktBPunkt/technology-audit/blob/main/technologies/bmw-rhmi/IMAGEDB-ICON-INVENTORY.md)
+— Rekonstruktion: [`tools/rhmi-imagedb-inventory.py`](../../tools/rhmi-imagedb-inventory.py).
 Feldkontext: [Tagesauswertung 25.12.](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md),
 [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md).
 

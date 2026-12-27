@@ -312,6 +312,10 @@ Siehe AAIdrive `AMAppList.kt`, iDriveLab-Parität [AAIDRIVE-PARITY-BACKLOG.md](A
 
 `rhmi_setResourceCached(handle, IMAGEDB, zipBytes)` — Icons in XML als `imageId` referenzieren statt roher Bytes pro Frame (spart Bandbreite für statische UI).
 
+ID5-Spotify-Referenzpaket (32 PNGs, statische vs. runtime-leere `imageIdModel`, State 23/24): normatives Inventar
+[technology-audit `IMAGEDB-ICON-INVENTORY.md`](https://github.com/MPunktBPunkt/technology-audit/blob/main/technologies/bmw-rhmi/IMAGEDB-ICON-INVENTORY.md);
+lokale Rekonstruktion: `tools/rhmi-imagedb-inventory.py` gegen `app-basic/src/main/assets/rhmi/id5/`.
+
 ---
 
 ## 11. Bildgrößen & Bandbreite (Planung)

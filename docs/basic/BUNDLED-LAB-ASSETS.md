@@ -27,6 +27,7 @@ unveränderte Bytes** (Paarungsmodell, [DEVELOPER-RHMI-AAIDRIVE-AUTHORIZATION.md
 
 Pfad: `assets/rhmi/id5/` — Inventar [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json),
 Fokus [`focus.json`](../../app-basic/src/main/assets/rhmi/id5/focus.json) (6 → State 24).
+IMAGEDB-Icon-Pool: [technology-audit Inventar](https://github.com/MPunktBPunkt/technology-audit/blob/main/technologies/bmw-rhmi/IMAGEDB-ICON-INVENTORY.md).
 
 | Typ | Größe | SHA-256 (SHA-256 des Dateiinhalts) |
 |-----|-------|-------------------------------------|
