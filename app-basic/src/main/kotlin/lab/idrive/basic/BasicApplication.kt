@@ -24,6 +24,14 @@ class BasicApplication : Application(), MyBmwLogin, SasAuthEventsProvider {
         activeLaunch.value = if (phoneField) MenuLaunch.NORMAL else MenuLaunch.F20
     }
 
+    /** Phone installs: BASIC_LAB profiles need `launch=F20` without manual toggle. */
+    internal fun ensurePhoneFieldForBasicLab() {
+        if (!BuildConfig.DEBUG) return
+        if (processLaunch != MenuLaunch.NORMAL) return
+        if (menuLaunch == MenuLaunch.F20) return
+        activeLaunch.value = MenuLaunch.F20
+    }
+
     internal val fieldJournal by lazy { FieldJournal(filesDir.resolve("field-runs")) }
 
     internal val rhmiDebug: RhmiDebugBridge by lazy { rhmiDebugBridge(this) }

@@ -24,6 +24,7 @@ internal fun RhmiDebugPanel(channel: RhmiDebugChannel) {
   val context = LocalContext.current.applicationContext
     var mode by remember { mutableStateOf(channel.settings().channelMode) }
     var transport by remember { mutableStateOf(channel.settings().transport) }
+    var tokenAuth by remember { mutableStateOf(channel.settings().tokenAuthEnabled) }
     val live by channel.liveStatus.collectAsState()
     val running = channel.isRunning()
 
@@ -50,19 +51,39 @@ internal fun RhmiDebugPanel(channel: RhmiDebugChannel) {
             style = MaterialTheme.typography.bodySmall,
         )
     }
-    val clipboard = LocalClipboardManager.current
-    val fullToken = channel.readTokenForUi()
-    Text(
-        stringResource(R.string.rhmi_debug_token_hint, fullToken.take(8) + "…"),
-        style = MaterialTheme.typography.bodySmall,
-    )
-    OutlinedButton(
-        modifier = Modifier.fillMaxWidth(),
-        onClick = {
-            clipboard.setText(AnnotatedString(fullToken))
-            Toast.makeText(context, R.string.rhmi_debug_token_copied, Toast.LENGTH_SHORT).show()
+    RowChoice(
+        enabled = !running,
+        labels = listOf(
+            stringResource(R.string.rhmi_debug_token_off),
+            stringResource(R.string.rhmi_debug_token_on),
+        ),
+        selected = if (tokenAuth) 1 else 0,
+        onPick = {
+            tokenAuth = it == 1
+            channel.settings().tokenAuthEnabled = tokenAuth
         },
-    ) { Text(stringResource(R.string.rhmi_debug_copy_token)) }
+    )
+    if (tokenAuth) {
+        val clipboard = LocalClipboardManager.current
+        val fullToken = channel.readTokenForUi()
+        Text(
+            stringResource(R.string.rhmi_debug_token_hint, fullToken.take(8) + "…"),
+            style = MaterialTheme.typography.bodySmall,
+        )
+        OutlinedButton(
+            modifier = Modifier.fillMaxWidth(),
+            onClick = {
+                clipboard.setText(AnnotatedString(fullToken))
+                Toast.makeText(context, R.string.rhmi_debug_token_copied, Toast.LENGTH_SHORT).show()
+            },
+        ) { Text(stringResource(R.string.rhmi_debug_copy_token)) }
+    } else {
+        Text(
+            stringResource(R.string.rhmi_debug_token_disabled_hint),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
     if (running) {
         OutlinedButton(
             modifier = Modifier.fillMaxWidth(),

@@ -33,10 +33,7 @@ def main(argv: list[str] | None = None) -> int:
     p_diff.add_argument("test", type=Path)
 
     args = parser.parse_args(argv)
-    token = args.token or __import__("os").environ.get("RHMI_DEBUG_TOKEN")
-    if args.cmd in ("run", "probe") and not token:
-        print("Set --token or RHMI_DEBUG_TOKEN", file=sys.stderr)
-        return 2
+    token = args.token if args.token is not None else __import__("os").environ.get("RHMI_DEBUG_TOKEN", "")
 
     if args.cmd == "trace-diff":
         def load_trace(p: Path) -> list[dict]:

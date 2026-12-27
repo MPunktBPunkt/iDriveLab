@@ -6,9 +6,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
@@ -19,7 +16,6 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -41,13 +37,6 @@ internal fun BasicLabTabHost() {
     var showCommentFor by remember { mutableStateOf<String?>(null) }
     var chatDraft by rememberSaveable { mutableStateOf("") }
     val facade = app.rhmiDebug.labOperator
-    val listState = rememberLazyListState()
-
-    LaunchedEffect(ui.chatMessages.size) {
-        if (ui.chatMessages.isNotEmpty()) {
-            listState.animateScrollToItem(ui.chatMessages.lastIndex)
-        }
-    }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
@@ -126,14 +115,11 @@ internal fun BasicLabTabHost() {
         BasicCard(Modifier.fillMaxWidth()) {
             Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.lab_chat_heading), style = MaterialTheme.typography.titleMedium)
-                LazyColumn(
-                    state = listState,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 4.dp),
+                Column(
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    items(ui.chatMessages, key = { it.messageId }) { line ->
+                    for (line in ui.chatMessages) {
                         val prefix = if (line.fromOperator) {
                             stringResource(R.string.lab_chat_you)
                         } else {
@@ -153,7 +139,7 @@ internal fun BasicLabTabHost() {
                         if (it.length <= RhmiLabOperatorCoordinator.CHAT_MAX) chatDraft = it
                     },
                     modifier = Modifier.fillMaxWidth(),
-                    enabled = ui.cursorConnected,
+                    enabled = ui.debugChannelOpen,
                     placeholder = { Text(stringResource(R.string.lab_chat_hint)) },
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(
@@ -170,7 +156,7 @@ internal fun BasicLabTabHost() {
                         facade.sendChat(chatDraft)
                         chatDraft = ""
                     },
-                    enabled = ui.cursorConnected && chatDraft.isNotBlank(),
+                    enabled = ui.debugChannelOpen && chatDraft.isNotBlank(),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Text(stringResource(R.string.lab_chat_send))

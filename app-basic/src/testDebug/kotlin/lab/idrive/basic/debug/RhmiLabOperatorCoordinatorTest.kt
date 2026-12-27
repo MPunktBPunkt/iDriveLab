@@ -73,11 +73,24 @@ class RhmiLabOperatorCoordinatorTest {
     @Test
     fun chat_doesNotHitOperatorWireAsResponse() {
         val (c, lines) = coordinator()
+        c.bindMeta(cursorConnected = false, debugChannelOpen = true, debugMode = "RPC", rhmiPhase = "OFF", lastEvent = null)
         c.onHostConnected()
         c.sendChat("Hallo Cursor")
         assertEquals(1, lines.size)
         assertTrue(lines[0].contains("debug_chat_message"))
         assertTrue(lines[0].contains("operator"))
+    }
+
+    @Test
+    fun chat_queuesWhileCursorDisconnected() {
+        val (c, lines) = coordinator()
+        c.bindMeta(cursorConnected = false, debugChannelOpen = true, debugMode = "RPC", rhmiPhase = "OFF", lastEvent = null)
+        c.sendChat("Wartet auf Cursor")
+        assertEquals(1, c.buildUiSnapshot().chatMessages.size)
+        assertEquals(0, lines.size)
+        c.onHostConnected()
+        assertEquals(1, lines.size)
+        assertTrue(lines[0].contains("Wartet auf Cursor"))
     }
 
     @Test

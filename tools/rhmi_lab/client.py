@@ -51,15 +51,18 @@ class RhmiDebugClient:
         sock = socket.create_connection((self.host, self.port), timeout=self.connect_timeout_s)
         rfile = sock.makefile("rb")
         hello_line = rfile.readline()
+        token_required = True
         if hello_line:
             hello = json.loads(hello_line.decode())
             self.debug_session_id = str(hello.get("debugSessionId", ""))
+            token_required = bool(hello.get("tokenRequired", False))
         wfile = sock.makefile("wb")
         self._sock = sock
         self._wfile = wfile
-        auth = {"protocol": 1, "type": "debug_auth", "token": self.token}
-        wfile.write((json.dumps(auth) + "\n").encode())
-        wfile.flush()
+        if token_required:
+            auth = {"protocol": 1, "type": "debug_auth", "token": self.token}
+            wfile.write((json.dumps(auth) + "\n").encode())
+            wfile.flush()
         while True:
             line = rfile.readline()
             if not line:

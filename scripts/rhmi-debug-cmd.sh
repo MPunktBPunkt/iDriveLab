@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Send one RHMI debug RPC and print the matching debug_result (protocol v1).
 # Usage:
-#   rhmi-debug-cmd.sh <phone-ip> <token> <command> [key=value ...]
+#   rhmi-debug-cmd.sh <phone-ip> <token|-> <command> [key=value ...]
+#   Use "-" as token when the phone has token auth disabled (default in lab).
 #   rhmi-debug-cmd.sh 192.168.178.205 "$TOKEN" rhmi_diagnose
 #   rhmi-debug-cmd.sh 192.168.178.205 "$TOKEN" rhmi_shell_apply trackIndex=1
 #   rhmi-debug-cmd.sh 192.168.178.205 "$TOKEN" rhmi_shell_apply title='My Song' artist='My Artist'
 set -euo pipefail
 HOST="${1:?phone-ip}"
-TOKEN="${2:?token}"
+TOKEN="${2:--}"
 CMD="${3:?command}"
 shift 3
 PORT="${RHMI_DEBUG_PORT:-18765}"
@@ -42,7 +43,18 @@ PY
 )
 exec 3<>"/dev/tcp/${HOST}/${PORT}"
 read -r hello <&3 || true
-printf '%s\n' "{\"protocol\":1,\"type\":\"debug_auth\",\"token\":\"$TOKEN\"}" >&3
+echo "$hello"
+needs_token=1
+if [[ "$hello" == *'"tokenRequired":false'* ]]; then
+  needs_token=0
+fi
+if (( needs_token )); then
+  if [[ -z "$TOKEN" || "$TOKEN" == "-" ]]; then
+    echo "debug_auth token required (enable token on phone or pass token as arg 2)" >&2
+    exit 1
+  fi
+  printf '%s\n' "{\"protocol\":1,\"type\":\"debug_auth\",\"token\":\"$TOKEN\"}" >&3
+fi
 while read -r -t 10 line <&3; do
   echo "$line"
   if [[ "$line" == *'"type":"debug_auth_result"'* && "$line" == *'"ok":true'* ]]; then

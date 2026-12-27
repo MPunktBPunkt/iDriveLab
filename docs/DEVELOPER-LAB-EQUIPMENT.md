@@ -178,7 +178,7 @@ RHMI_DEBUG_PORT=18765 ./scripts/rhmi-debug-cmd.sh 127.0.0.1 "$TOKEN" rhmi_diagno
 
 `rhmi_diagnose` liefert **`rhmi_session_inactive`**, bis ein Menüprofil angemeldet ist (`rhmi/ready` in `ConnectionDiag`). Protokoll und RPC-Allowlist: [basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md](basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md).
 
-**UI-Automation:** Drawer **Einstellungen** zuverlässig vom Tab **Fahrt** (**Menü öffnen** ~119×186 → **Einstellungen**). Vom Tab **Menü** (Feldtest-Assistent) fehlen Hamburger/Einstellungen oft im UIAutomator-Dump — manuell navigieren oder zuerst **Fahrt** wählen.
+**UI-Automation:** Drawer **Einstellungen** zuverlässig vom Tab **Fahrt** (**Menü öffnen** ~119×186 → **Einstellungen**). Vom Tab **Menü** (Feldtest-Assistent) fehlen Hamburger/Einstellungen oft im UIAutomator-Dump — manuell navigieren oder zuerst **Fahrt** wählen. Shared Helfer: `idrivelab/scripts/lib/basic-ui-adb.sh`. **LAB Operator Akzeptanz (7T):** [basic/RHMI-LAB-OPERATOR-7T.md](basic/RHMI-LAB-OPERATOR-7T.md) · `rhmi-lab-operator-harness-7t.sh`.
 
 **Empfohlene Reihenfolge (Desk):** Agent stoppen → `adb reverse` 4004–4008 → Basic **AUTHENTICATED** → Menü **Menüeintrag anmelden** → `rhmi/ready` → Debugkanal **RPC+SSH** → Host-RPC.
 

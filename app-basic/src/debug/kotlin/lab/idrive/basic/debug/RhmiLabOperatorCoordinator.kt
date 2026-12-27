@@ -27,6 +27,8 @@ internal class RhmiLabOperatorCoordinator(
     @Volatile
     private var activeInstructionId: String? = null
 
+    private val pendingOutboundChat = ArrayDeque<String>()
+
     fun operatorSlot(): OperatorSlot = _operator.value
 
     /** Test hook: simulate host already advanced instruction. */
@@ -36,6 +38,7 @@ internal class RhmiLabOperatorCoordinator(
 
     fun bindMeta(
         cursorConnected: Boolean,
+        debugChannelOpen: Boolean,
         debugMode: String,
         rhmiPhase: String,
         lastEvent: String?,
@@ -43,6 +46,7 @@ internal class RhmiLabOperatorCoordinator(
         _meta.update {
             it.copy(
                 cursorConnected = cursorConnected,
+                debugChannelOpen = debugChannelOpen,
                 debugMode = debugMode,
                 rhmiPhase = rhmiPhase,
                 lastEvent = lastEvent,
@@ -53,6 +57,7 @@ internal class RhmiLabOperatorCoordinator(
 
     fun onHostConnected() {
         _meta.update { it.copy(cursorConnected = true) }
+        flushPendingChat()
         publishUi()
     }
 
@@ -146,14 +151,13 @@ internal class RhmiLabOperatorCoordinator(
     fun sendChat(text: String) {
         val trimmed = text.trim()
         if (trimmed.isEmpty() || trimmed.length > CHAT_MAX) return
-        if (!_meta.value.cursorConnected) return
+        if (!_meta.value.debugChannelOpen) return
         val msg = RhmiDebugChatMessage(
             messageId = UUID.randomUUID().toString(),
             timestamp = nowIso(),
             text = trimmed,
             author = "operator",
         )
-        sendWire(DomainJson.json.encodeToString(msg))
         appendChat(
             RhmiLabChatLine(
                 messageId = msg.messageId,
@@ -162,6 +166,12 @@ internal class RhmiLabOperatorCoordinator(
                 fromOperator = true,
             ),
         )
+        val wire = DomainJson.json.encodeToString(msg)
+        if (_meta.value.cursorConnected) {
+            sendWire(wire)
+        } else {
+            pendingOutboundChat.addLast(wire)
+        }
     }
 
     fun buildUiSnapshot(): RhmiLabUiSnapshot {
@@ -174,6 +184,7 @@ internal class RhmiLabOperatorCoordinator(
         }
         return RhmiLabUiSnapshot(
             cursorConnected = meta.cursorConnected,
+            debugChannelOpen = meta.debugChannelOpen,
             debugMode = meta.debugMode,
             rhmiPhase = meta.rhmiPhase,
             experimentId = op.experimentId,
@@ -218,6 +229,13 @@ internal class RhmiLabOperatorCoordinator(
         sendWire(DomainJson.json.encodeToString(wire))
     }
 
+    private fun flushPendingChat() {
+        if (!_meta.value.cursorConnected) return
+        while (pendingOutboundChat.isNotEmpty()) {
+            sendWire(pendingOutboundChat.removeFirst())
+        }
+    }
+
     private fun appendChat(line: RhmiLabChatLine) {
         val next = (_chat.value + line).takeLast(CHAT_HISTORY_MAX)
         _chat.value = next
@@ -244,6 +262,7 @@ internal class RhmiLabOperatorCoordinator(
 
     private data class MetaSlot(
         val cursorConnected: Boolean = false,
+        val debugChannelOpen: Boolean = false,
         val debugMode: String = "OFF",
         val rhmiPhase: String = "RHMI OFF",
         val lastEvent: String? = null,

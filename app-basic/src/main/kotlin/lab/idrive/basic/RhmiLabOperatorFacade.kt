@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.StateFlow
 /** Read-only snapshot for the LAB tab (release shows empty / tab hidden). */
 data class RhmiLabUiSnapshot(
     val cursorConnected: Boolean = false,
+    /** Debug server listening (RPC/TRACE); chat does not require car SAS auth. */
+    val debugChannelOpen: Boolean = false,
     val debugMode: String = "OFF",
     val rhmiPhase: String = "OFF",
     val experimentId: String = "",

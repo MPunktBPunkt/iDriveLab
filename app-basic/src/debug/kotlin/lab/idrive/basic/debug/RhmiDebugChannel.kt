@@ -74,6 +74,7 @@ internal class RhmiDebugChannel(private val context: Context) {
         val live = _live.value
         labOperatorCoordinator.bindMeta(
             cursorConnected = live.channelConnected,
+            debugChannelOpen = isRunning(),
             debugMode = store.channelMode.name,
             rhmiPhase = live.rhmiPhase,
             lastEvent = live.lastEvent,
@@ -87,11 +88,13 @@ internal class RhmiDebugChannel(private val context: Context) {
         if (mode == RhmiDebugChannelMode.OFF) return
         store.channelMode = mode
         store.transport = transport
-        val token = store.ensureToken()
+        val tokenAuth = store.tokenAuthEnabled
+        val token = if (tokenAuth) store.ensureToken() else ""
         val port = store.listenPort
         serverJob = scope.launch {
-            runLocalServer(mode, transport, token, port)
+            runLocalServer(mode, transport, token, tokenAuth, port)
         }
+        refreshLabMeta()
         if (transport == RhmiDebugTransport.SSH) {
             sshJob = scope.launch {
                 runSshReverseForward(localPort = port)
@@ -112,14 +115,19 @@ internal class RhmiDebugChannel(private val context: Context) {
             channelConnected = false,
             debugSessionId = "",
         )
+        refreshLabMeta()
     }
 
-    fun readTokenForUi(): String = store.readToken().ifEmpty { store.ensureToken() }
+    fun readTokenForUi(): String {
+        if (!store.tokenAuthEnabled) return ""
+        return store.readToken().ifEmpty { store.ensureToken() }
+    }
 
     private suspend fun runLocalServer(
         mode: RhmiDebugChannelMode,
         transport: RhmiDebugTransport,
         token: String,
+        tokenAuth: Boolean,
         port: Int,
     ) {
         withContext(Dispatchers.IO) {
@@ -131,8 +139,11 @@ internal class RhmiDebugChannel(private val context: Context) {
             val server = ServerSocket(port, 2, InetAddress.getByName(bindHost))
             localServer = server
             _live.value = _live.value.copy(hostReachable = true)
-            Log.i(TAG, "RHMI debug listening on $bindHost:$port mode=$mode transport=$transport")
-            Log.i(TAG, "RHMI debug lab token (logcat only, do not forward): $token")
+            refreshLabMeta()
+            Log.i(TAG, "RHMI debug listening on $bindHost:$port mode=$mode transport=$transport tokenAuth=$tokenAuth")
+            if (tokenAuth) {
+                Log.i(TAG, "RHMI debug lab token (logcat only, do not forward): $token")
+            }
             while (isActive) {
                 val socket = try {
                     server.accept()
@@ -151,6 +162,7 @@ internal class RhmiDebugChannel(private val context: Context) {
                 val session = RhmiDebugSession(
                     socket = socket,
                     expectedToken = token,
+                    tokenAuthRequired = tokenAuth,
                     mode = mode,
                     transport = transport,
                     rawEtchActive = { store.channelMode == RhmiDebugChannelMode.RAW_ETCH },

@@ -38,7 +38,7 @@ Ab **0.3.1:** `raw_etch_send` ist auch im Modus **RPC** erlaubt (Cursor entschei
 
 Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 
-**Handshake:** Server sendet `debug_hello` mit `debugSessionId`. Client antwortet mit `debug_auth` + Token (EncryptedPrefs auf dem Telefon).
+**Handshake:** Server sendet `debug_hello` mit `debugSessionId` und `tokenRequired` (Standard **false** im Lab). Bei `tokenRequired: true` antwortet der Client mit `debug_auth` + Token (EncryptedPrefs); bei **false** authentifiziert der Server sofort (`debug_auth_result` ohne Client-Token). Host: `rhmi-debug-cmd.sh <ip> - <cmd>` wenn kein Token.
 
 **Kommando:**
 
@@ -73,11 +73,11 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 
 **Stale:** Pro Antwort muss `instructionId` zur **aktuell aktiven** Anweisung passen. Verspätete Antworten sendet Basic mit `rejected: stale_instruction` (keine Zuordnung zum neuen Schritt).
 
-**Reconnect:** Nach Disconnect bleibt die letzte Anweisung sichtbar, Cursor-Status **getrennt**; Chat/Buttons deaktiviert. Alte `instructionId` wird **nicht** automatisch reaktiviert — Host sendet bei Bedarf erneut `debug_instruction`.
+**Reconnect:** Nach Disconnect bleibt die letzte Anweisung sichtbar, Cursor-Status **getrennt**; Operator-Buttons deaktiviert. **Chat** ist aktiv, sobald der **Debug-Kanal offen** ist (unabhängig von Auto-Anmeldung / RHMI); Nachrichten werden lokal angezeigt und bei fehlendem Host in die Warteschlange gestellt, bis Cursor per TCP authentifiziert ist. Alte `instructionId` wird **nicht** automatisch reaktiviert — Host sendet bei Bedarf erneut `debug_instruction`.
 
 **Limits:** Kommentar max. **2000** Zeichen, Chat max. **4000**; lokale Chat-Historie max. **120** Zeilen (Host ist führendes Log).
 
-**Harness:** `scripts/rhmi-lab-operator-harness.sh` (Kanal + Token). **Sicherheit:** Kein Token/Passwort in Chat oder Operator-Kommentaren.
+**Harness:** `scripts/rhmi-lab-operator-harness.sh` (Mensch am Phone) · **7T Desk:** [`RHMI-LAB-OPERATOR-7T.md`](RHMI-LAB-OPERATOR-7T.md) + `scripts/rhmi-lab-operator-harness-7t.sh` (Kanal + LAB + UIAutomator). Token-Datei optional (`-` wenn Auth aus): `~/idrive-lab/tmp/basic-debug-token.txt`. Optional Token in der App für geteiltes WLAN; kein Token/Passwort in Chat.
 
 **Provenance (E22):** RPC setzt `LOCAL`/`DEBUG_WIRE` mit `source=DEBUG_RPC`. Normaler Basic-ACK bleibt `source=BASIC` bzw. ohne Debug-Marker.
 

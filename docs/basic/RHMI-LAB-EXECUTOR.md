@@ -11,13 +11,29 @@ Kanal-Grundlagen: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL
 - Menü **RHMI READY**, Profil z. B. `id5-basic-lab`
 - Für IMAGEID-Wire: `./gradlew` + JDK (Export via `RhmiImageIdWireTest.exportImageIdFromEnv`)
 
-## Schnellstart
+## Operator (Human-in-the-loop)
+
+Experiment-RPCs laufen weiter über den Executor; **HU-Bedienung / Sicht** über den **LAB**-Tab und `debug_instruction` / `debug_user_response` / `debug_chat_message`. Siehe [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) § LAB Operator und [RHMI-LAB-OPERATOR-7T.md](RHMI-LAB-OPERATOR-7T.md).
+
+## State 23 vs. 24 (Icon-Tests)
+
+| State | XML-Typ | Sichtbar auf HU | Icon-Modelle (Beispiel) | Typischer Test |
+|-------|---------|-----------------|-------------------------|----------------|
+| **24** | `audioHmiState` | Spotify-Playback-Shell (`focus.json`: event **6**) | Toolbar **465–475** (Shuffle **473**, Repeat **475**) | `state24-imageid-473-159.json` oder Menü-Lab nach HU-Öffnen |
+| **23** | `toolbarHmiState` | Zweite Toolbar (nicht aus `focus.json`) | **616–621** (`imageIdModel`) | `state23-imageid 616 154` bzw. `state23-imageid-616-154.json` |
+
+Die Kotlin-Änderung an Dummy-Listen (**515**) betrifft nur Tabellen in State **24**; Felddoku: Zeilentext ja, Listen-Icon-Spalte oft **ohne** sichtbares Symbol. Für bewusst sichtbare Toolbar-Icons: State **24** + **`IMAGEID`** auf **473/475** (nicht JPEG auf 465–475).
+
+`state23-imageid` akzeptiert optionalen dritten Parameter **stateId** (Default **23**); Modell **616** gehört zur State-**23**-Toolbar, nicht zur Hauptleiste in State 24.
+
+## Schnellstart (Wire-Experimente)
 
 ```bash
 export RHMI_DEBUG_TOKEN='…'
 ./scripts/rhmi-probe state23-imageid 616 154
-# oder
 ./scripts/rhmi-experiment-run tools/rhmi_lab/examples/state23-imageid-616-154.json
+# State-24-Toolbar (Shuffle-Icon):
+./scripts/rhmi-experiment-run tools/rhmi_lab/examples/state24-imageid-473-159.json
 ```
 
 Ausgabe: `RESULT: PASS|FAIL`, optional `PHOTO_REQUIRED`, Pfad unter  

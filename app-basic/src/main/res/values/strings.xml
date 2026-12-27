@@ -290,10 +290,13 @@
     <string name="menu_rhmi_failed">RHMI abgebrochen: %1$s</string>
     <string name="menu_rhmi_press_hint">Erwartung am F20 ohne Whitelist: setResource failed. — danach Ladekreis wie bei Stufe 1.</string>
     <string name="rhmi_debug_title">RHMI Debug</string>
-    <string name="rhmi_debug_hint">Laborkanal: Cursor → Basic → HU. Token in der App; Verbindung nur im Heimnetz/VPN.</string>
+    <string name="rhmi_debug_hint">Laborkanal: Cursor → Basic → HU. Standard ohne Token (nur Heimnetz/VPN). Optional Token unten aktivieren.</string>
     <string name="rhmi_debug_mode">Debug-Kanal</string>
     <string name="rhmi_debug_transport">Transport</string>
     <string name="rhmi_debug_raw_warning">Raw Etch: experimentell — kann die HU-Sitzung stören. Nur für gezielte Wire-Tests.</string>
+    <string name="rhmi_debug_token_off">Ohne Token (Lab-Standard)</string>
+    <string name="rhmi_debug_token_on">Token verlangen</string>
+    <string name="rhmi_debug_token_disabled_hint">Host verbindet ohne Token — `rhmi-debug-cmd.sh` mit „-“ als zweites Argument.</string>
     <string name="rhmi_debug_token_hint">Token (Anfang): %1$s — vollständig nur auf dem Gerät.</string>
     <string name="rhmi_debug_start">Debug-Kanal öffnen</string>
     <string name="rhmi_debug_stop">Debug-Kanal schließen</string>

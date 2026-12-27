@@ -3,13 +3,22 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.5
+
+`versionCode` 81 (Dist nach LAB-Chat-Fix). **Debugkanal:** Token-Auth standardmäßig **aus** (Lab); optional „Token verlangen“ in Einstellungen · `debug_hello.tokenRequired` · Host `rhmi-debug-cmd.sh` mit `-` statt Token. **LAB-Tab:** Compose-Crash beim Öffnen behoben (`LazyColumn` in der bereits
+scrollbaren `BasicScreen` → normale `Column`; Chat scrollt mit dem Tab). **LAB-Chat:** nicht mehr
+an Cursor-TCP gebunden — aktiv bei offenem Debug-Kanal, ohne Auto-Anmeldung; Warteschlange bis Host
+verbunden. **`id5-basic-lab`:** Registrierung schaltet am Phone automatisch **`launch=F20`** (BASIC_LAB, kein `reference_unavailable` unter NORMAL).
+
 ## 0.3.4
 
 `versionCode` 79. **LAB-Tab** (vorletzter Drawer, Debug-APK): generische Operator-Console +
 Cursor-Chat über Debugkanal (`debug_instruction`, `debug_user_response`, `debug_chat_message`);
 stale-`instructionId`-Schutz; getrennter Operator-/Chat-State. Host: `tools/rhmi_lab/operator.py`,
-`scripts/rhmi-lab-operator-harness.sh`. Doku: [DEVELOPER-RHMI-DEBUG-CHANNEL](DEVELOPER-RHMI-DEBUG-CHANNEL.md)
-§ LAB Operator.
+`tools/rhmi_lab/harness_7t.py`, `scripts/rhmi-lab-operator-harness.sh`,
+`scripts/rhmi-lab-operator-harness-7t.sh` (Kanal + LAB + UIAutomator). Doku:
+[DEVELOPER-RHMI-DEBUG-CHANNEL](DEVELOPER-RHMI-DEBUG-CHANNEL.md) § LAB Operator,
+[RHMI-LAB-OPERATOR-7T](RHMI-LAB-OPERATOR-7T.md).
 
 ## 0.3.3
 

@@ -10,6 +10,20 @@ import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
 object RhmiId5MenuLab {
     const val DUMMY_ROW_COUNT = 10
 
+    /** Rotating IMAGEDB ids for lab list rows (field-visible variety, toolbar defaults 154–157). */
+    private val DUMMY_LIST_ICON_IDS = intArrayOf(
+        RhmiDataTable.Id5SpotifyImageId.SONG,
+        RhmiDataTable.Id5SpotifyImageId.SKIP_BACK,
+        RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
+        154,
+        155,
+        156,
+        157,
+    )
+
+    private fun dummyRowIconId(rowIndex: Int): Int =
+        DUMMY_LIST_ICON_IDS[(rowIndex - 1) % DUMMY_LIST_ICON_IDS.size]
+
     /** `hmiState` 11 — OEM zeigt bis zu fünf Listen nebeneinander. */
     val STATE_11_LIST_MODELS = listOf(515, 517, 519, 521, 523)
 
@@ -103,7 +117,7 @@ object RhmiId5MenuLab {
         return (1..count).map { index ->
             IconMenuRow(
                 label = "$prefix $index",
-                iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                iconImageId = dummyRowIconId(index),
             )
         }
     }
@@ -118,7 +132,7 @@ object RhmiId5MenuLab {
             (1..DUMMY_ROW_COUNT).map { index ->
                 IconMenuRow(
                     label = "App $index ($column)",
-                    iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                    iconImageId = dummyRowIconId(index),
                 )
             }
         }

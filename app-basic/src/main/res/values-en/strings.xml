@@ -106,10 +106,13 @@
     <string name="fullscreen_diag_credentials_hint">Diagnostics: configure SSH under Settings.</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
     <string name="rhmi_debug_title">RHMI Debug</string>
-    <string name="rhmi_debug_hint">Lab channel: Cursor → Basic → HU. Token on device; use home LAN/VPN only.</string>
+    <string name="rhmi_debug_hint">Lab channel: Cursor → Basic → HU. No token by default (home LAN/VPN). Optional token below.</string>
     <string name="rhmi_debug_mode">Debug channel</string>
     <string name="rhmi_debug_transport">Transport</string>
     <string name="rhmi_debug_raw_warning">Raw Etch: experimental — can disturb the HU session.</string>
+    <string name="rhmi_debug_token_off">No token (lab default)</string>
+    <string name="rhmi_debug_token_on">Require token</string>
+    <string name="rhmi_debug_token_disabled_hint">Host connects without a token — use \"-\" as the second argument to rhmi-debug-cmd.sh.</string>
     <string name="rhmi_debug_token_hint">Token prefix: %1$s — full token stays on the phone.</string>
     <string name="rhmi_debug_start">Open debug channel</string>
     <string name="rhmi_debug_stop">Close debug channel</string>

@@ -1,10 +1,23 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.protocol.etch.RhmiDataTable
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class RhmiId5MenuLabTest {
+    @Test
+    fun dummyRowsRotateListIconImageIds() {
+        val dest = RhmiId5MenuLab.DESTINATIONS.first()
+        val rows = RhmiId5MenuLab.dummyRows(dest, 4)
+        assertEquals(RhmiDataTable.Id5SpotifyImageId.SONG, rows[0].iconImageId)
+        assertEquals(RhmiDataTable.Id5SpotifyImageId.SKIP_BACK, rows[1].iconImageId)
+        assertEquals(RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT, rows[2].iconImageId)
+        assertEquals(154, rows[3].iconImageId)
+        assertNotEquals(rows[0].iconImageId, rows[1].iconImageId)
+    }
+
     @Test
     fun toolbarPressOpensDummyList() {
         val bindings = RhmiShellBindings(

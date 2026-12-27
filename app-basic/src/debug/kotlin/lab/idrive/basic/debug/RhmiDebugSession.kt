@@ -31,6 +31,7 @@ internal class RhmiDebugSession(
     private val socket: Socket,
     val debugSessionId: String = UUID.randomUUID().toString(),
     private val expectedToken: String,
+    private val tokenAuthRequired: Boolean,
     private val mode: RhmiDebugChannelMode,
     private val transport: RhmiDebugTransport,
     private val rawEtchActive: () -> Boolean,
@@ -76,11 +77,15 @@ internal class RhmiDebugSession(
                 DomainJson.json.encodeToString(
                     RhmiDebugHello(
                         debugSessionId = debugSessionId,
+                        tokenRequired = tokenAuthRequired,
                         mode = mode.name,
                         transport = transport.name,
                     ),
                 ),
             )
+            if (!tokenAuthRequired) {
+                grantAuthenticated(writer)
+            }
             while (!closed.get()) {
                 val line = reader.readLine() ?: break
                 handleLine(writer, line)
@@ -147,27 +152,42 @@ internal class RhmiDebugSession(
     }
 
     private suspend fun handleAuth(writer: BufferedWriter, line: String) {
+        if (authenticated.get()) return
         val msg = runCatching { DomainJson.json.decodeFromString<RhmiDebugAuth>(line) }.getOrNull()
-        val ok = msg != null && msg.protocol == RhmiDebugProtocol.VERSION && msg.token == expectedToken
+        val ok = msg != null && msg.protocol == RhmiDebugProtocol.VERSION &&
+            (!tokenAuthRequired || msg.token == expectedToken)
+        if (!ok) {
+            writeLine(
+                writer,
+                DomainJson.json.encodeToString(
+                    RhmiDebugAuthResult(
+                        ok = false,
+                        debugSessionId = debugSessionId,
+                        reason = "bad_token",
+                    ),
+                ),
+            )
+            closed.set(true)
+            socket.close()
+            return
+        }
+        grantAuthenticated(writer)
+    }
+
+    private suspend fun grantAuthenticated(writer: BufferedWriter) {
+        if (!authenticated.compareAndSet(false, true)) return
         writeLine(
             writer,
             DomainJson.json.encodeToString(
                 RhmiDebugAuthResult(
-                    ok = ok,
+                    ok = true,
                     debugSessionId = debugSessionId,
-                    reason = if (ok) null else "bad_token",
                 ),
             ),
         )
-        if (ok) {
-            authenticated.set(true)
-            labOperator?.onHostConnected()
-            _status.update { it.copy(channelConnected = true) }
-            writeStatus(writer)
-        } else {
-            closed.set(true)
-            socket.close()
-        }
+        labOperator?.onHostConnected()
+        _status.update { it.copy(channelConnected = true) }
+        writeStatus(writer)
     }
 
     private suspend fun handleCommand(writer: BufferedWriter, line: String) {

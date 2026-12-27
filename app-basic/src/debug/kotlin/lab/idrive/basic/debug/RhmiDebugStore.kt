@@ -43,6 +43,13 @@ internal class RhmiDebugStore(context: Context) {
             preferences.edit().putInt("port", value.coerceIn(1024, 65535)).apply()
         }
 
+    /** When false, debug clients connect without a shared secret (solo lab / trusted LAN). */
+    var tokenAuthEnabled: Boolean
+        get() = preferences.getBoolean("token_auth", false)
+        set(value) {
+            preferences.edit().putBoolean("token_auth", value).apply()
+        }
+
     fun ensureToken(): String {
         val existing = preferences.getString("token", null)
         if (!existing.isNullOrBlank()) return existing

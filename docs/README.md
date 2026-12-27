@@ -61,7 +61,7 @@ Geplantes Experiment-Framework (noch ohne Runner): [archive/EXPERIMENTS-PLANNED.
 ## iDrive Basic
 
 `:app-basic` und `:idrive-runtime` sind eigene Android-Module. **Lab-Debug 0.3.2 (78)** — Dist `~/idrive-lab/dist/iDriveBasic-debug.apk` (~20 MiB, SAS+ID5 im APK;
-**Einstellungen → Update holen** / **iDrive Basic holen**). [7T/iDriveSim 26.12.](lab-results/lab-results-20261226-basic-7t-idrivesim-032.md) · [Changelog](basic/CHANGELOG.md) · [Cursor Remote RHMI-Lab](basic/CURSOR-REMOTE-RHMI-LAB.md) · [RHMI Lab Executor](basic/RHMI-LAB-EXECUTOR.md) · [gebündelte Assets](basic/BUNDLED-LAB-ASSETS.md) ·
+**Einstellungen → Update holen** / **iDrive Basic holen**). [7T/iDriveSim 26.12.](lab-results/lab-results-20261226-basic-7t-idrivesim-032.md) · [Changelog](basic/CHANGELOG.md) · [Cursor Remote RHMI-Lab](basic/CURSOR-REMOTE-RHMI-LAB.md) · [RHMI Lab Executor](basic/RHMI-LAB-EXECUTOR.md) · [LAB Operator 7T](basic/RHMI-LAB-OPERATOR-7T.md) · [gebündelte Assets](basic/BUNDLED-LAB-ASSETS.md) ·
 [ID5-DESCRIPTION-Landkarte](basic/ID5-DESCRIPTION-MAP.md) ·
 [ID5-Menü-Profile](basic/DEVELOPER-MENU-RHMI.md#id5-spotify-profile-0268) ·
 [**RHMI-Gesamtbericht 24.12.**](lab-results/lab-results-20261224-rhmi-gesamtbericht.md) ·

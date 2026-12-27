@@ -243,6 +243,9 @@ class CarService : Service() {
         if (activeAttempt != attempts.value || state.value != ConnectionState.AUTHENTICATED) return
         if (menuLaunch == MenuLaunch.F20 && connectedSession !== session) return
         val profile = BasicRhmiCatalog.resolve(applicationContext, menuProfileId) ?: return
+        if (profile.referencePolicy == RhmiReferencePolicy.BASIC_LAB) {
+            app.ensurePhoneFieldForBasicLab()
+        }
         if (!canRegister(profile, confirmation) || session !== connection.session.value) return
         if (menuLaunch == MenuLaunch.F20) ticket.value = null
         menuJob?.cancel()

@@ -1,0 +1,33 @@
+{
+  "id": "EXP-STATE24-IMAGEID-473-159",
+  "profile": "id5-basic-lab",
+  "photo_required": "State 24 audio shell: Toolbar-Taste 5 (Shuffle) — Modell 473, IMAGEID 159 sichtbar?",
+  "auto_before_after": true,
+  "preconditions": [
+    {"field": "rhmiPhase", "eq": "READY"},
+    {"field": "menuProfileId", "eq": "id5-basic-lab"}
+  ],
+  "steps": [
+    {"command": "lab_rhmi_diagnose"},
+    {"command": "rhmi_diagnose"},
+    {"command": "rhmi_trigger_event", "handle": "$handle", "eventId": "6", "stateId": "24"},
+    {
+      "command": "wait",
+      "wait_until": {"kind": "trace_contains", "contains": "rhmi_triggerEvent", "timeout_s": 15}
+    },
+    {"command": "raw_etch_imageid", "modelId": 473, "imageId": 159},
+    {
+      "command": "wait",
+      "wait_until": {"kind": "last_command_ok", "timeout_s": 15}
+    },
+    {"command": "lab_logs_snapshot"}
+  ],
+  "assertions": [
+    {"last_command_ok": true},
+    {"menu_log_not_contains": "HU_EXCEPTION"}
+  ],
+  "classification": {
+    "MEASURED": ["State 24 opened (event 6); IMAGEID 159 on model 473"],
+    "UNKNOWN": ["HU toolbar icon visible"]
+  }
+}

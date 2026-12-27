@@ -3,11 +3,7 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 HOST="${1:-${RHMI_DEBUG_HOST:-127.0.0.1}}"
-TOKEN="${2:-${RHMI_DEBUG_TOKEN:-}}"
-if [[ -z "$TOKEN" ]]; then
-  echo "Set RHMI_DEBUG_TOKEN or pass token as arg 2" >&2
-  exit 1
-fi
+TOKEN="${2:-${RHMI_DEBUG_TOKEN:--}}"
 export PYTHONPATH="$ROOT"
 exec python3 - "$HOST" "$TOKEN" <<'PY'
 import sys
