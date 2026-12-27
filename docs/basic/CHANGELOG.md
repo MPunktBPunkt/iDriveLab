@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.4
+
+`versionCode` 79. **LAB-Tab** (vorletzter Drawer, Debug-APK): generische Operator-Console +
+Cursor-Chat über Debugkanal (`debug_instruction`, `debug_user_response`, `debug_chat_message`);
+stale-`instructionId`-Schutz; getrennter Operator-/Chat-State. Host: `tools/rhmi_lab/operator.py`,
+`scripts/rhmi-lab-operator-harness.sh`. Doku: [DEVELOPER-RHMI-DEBUG-CHANNEL](DEVELOPER-RHMI-DEBUG-CHANNEL.md)
+§ LAB Operator.
+
 ## 0.3.3
 
 **RHMI Lab Executor (Host):** `tools/rhmi_lab/` — `wait_until`, Assertions, Experiment-IDs,

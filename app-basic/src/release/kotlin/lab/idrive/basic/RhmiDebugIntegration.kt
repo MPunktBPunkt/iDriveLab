@@ -13,4 +13,6 @@ internal fun rhmiDebugBridge(app: BasicApplication): RhmiDebugBridge = object : 
     override fun createMenuDebugPort(): RhmiDebugPort? = null
 
     override fun rawEtchEnabled(): Boolean = false
+
+    override val labOperator: RhmiLabOperatorFacade = EmptyRhmiLabOperatorFacade
 }

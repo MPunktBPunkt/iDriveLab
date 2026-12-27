@@ -12,6 +12,9 @@ import lab.idrive.domain.RhmiDebugHello
 import lab.idrive.domain.RhmiDebugProtocol
 import lab.idrive.domain.RhmiDebugResult
 import lab.idrive.domain.RhmiDebugStatus
+import lab.idrive.domain.RhmiDebugChatMessage
+import lab.idrive.domain.RhmiDebugInstruction
+import lab.idrive.domain.RhmiDebugInstructionClear
 import lab.idrive.domain.RhmiDebugTraceEvent
 import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.domain.RhmiDebugAuth
@@ -33,6 +36,7 @@ internal class RhmiDebugSession(
     private val rawEtchActive: () -> Boolean,
     private val rhmiPhase: () -> String,
     private val debugPort: () -> RhmiDebugPort?,
+    private val labOperator: RhmiLabOperatorCoordinator? = null,
 ) {
     private val authenticated = AtomicBoolean(false)
     private val closed = AtomicBoolean(false)
@@ -85,6 +89,7 @@ internal class RhmiDebugSession(
             // disconnect
         } finally {
             closed.set(true)
+            labOperator?.onHostDisconnected()
             runCatching { socket.close() }
             refreshStatus(disconnected = true)
         }
@@ -98,8 +103,46 @@ internal class RhmiDebugSession(
         when (type) {
             "debug_auth" -> handleAuth(writer, line)
             "debug_command" -> handleCommand(writer, line)
+            "debug_instruction" -> handleInstruction(line)
+            "debug_instruction_clear" -> handleInstructionClear(line)
+            "debug_chat_message" -> handleChatFromHost(line)
             "debug_ping" -> writeLine(writer, """{"protocol":1,"type":"debug_pong","debugSessionId":"$debugSessionId"}""")
             "debug_status_request" -> writeStatus(writer)
+        }
+    }
+
+    private fun handleInstruction(line: String) {
+        if (!authenticated.get()) return
+        val msg = runCatching { DomainJson.json.decodeFromString<RhmiDebugInstruction>(line) }.getOrNull()
+            ?: return
+        if (msg.protocol != RhmiDebugProtocol.VERSION) return
+        labOperator?.onInstruction(msg)
+    }
+
+    private fun handleInstructionClear(line: String) {
+        if (!authenticated.get()) return
+        val msg = runCatching { DomainJson.json.decodeFromString<RhmiDebugInstructionClear>(line) }.getOrNull()
+            ?: return
+        if (msg.protocol != RhmiDebugProtocol.VERSION) return
+        labOperator?.onInstructionClear(msg)
+    }
+
+    private fun handleChatFromHost(line: String) {
+        if (!authenticated.get()) return
+        val msg = runCatching { DomainJson.json.decodeFromString<RhmiDebugChatMessage>(line) }.getOrNull()
+            ?: return
+        if (msg.protocol != RhmiDebugProtocol.VERSION) return
+        if (msg.author == "operator") return
+        labOperator?.onChatFromHost(msg)
+    }
+
+    fun sendLabWireLine(text: String) {
+        if (!authenticated.get()) return
+        val writer = liveWriter ?: return
+        synchronized(this) {
+            writer.write(text)
+            writer.newLine()
+            writer.flush()
         }
     }
 
@@ -118,6 +161,7 @@ internal class RhmiDebugSession(
         )
         if (ok) {
             authenticated.set(true)
+            labOperator?.onHostConnected()
             _status.update { it.copy(channelConnected = true) }
             writeStatus(writer)
         } else {

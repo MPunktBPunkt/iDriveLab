@@ -1,6 +1,6 @@
 # RHMI Lab Debug Channel (iDrive Basic)
 
-**Stand:** **0.3.2** · E22 + Lab-RPC + Cursor-Remote · 7T/Sim-Notiz [0.3.2](../lab-results/lab-results-20261226-basic-7t-idrivesim-032.md) · Release [0.3.1](../lab-results/lab-results-20261226-basic-031-release.md) · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · Tageslog [#35–#37](../lab-results/lab-results-20261225-f20-basic-0215-dec25-tagesauswertung.md) · [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md) · [Vollbild M1](ID5-VOLLBILD-UI-SPEC.md)
+**Stand:** **0.3.4** · LAB Operator + Chat · E22 + Lab-RPC · 7T/Sim-Notiz [0.3.2](../lab-results/lab-results-20261226-basic-7t-idrivesim-032.md) · Executor [RHMI-LAB-EXECUTOR](RHMI-LAB-EXECUTOR.md) · Referenz [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md) · [id5-basic-lab](ID5-BASIC-LAB-PROFILE.md)
 
 ## Architektur
 
@@ -56,6 +56,28 @@ Zeilenorientiertes JSON (eine Nachricht pro Zeile).
 **Ergebnis:** `debug_result` mit gleicher `id`.
 
 **Trace:** `rhmi_event` — Felder aus `BasicFieldEvent` plus `debugSessionId`, `rhmiPhase`, `transport`.
+
+### LAB Operator (0.3.4, Human-in-the-loop)
+
+Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State auf der HU. Er zeigt Anweisungen und Chat; Forschungslogik bleibt auf dem Host ([Executor](RHMI-LAB-EXECUTOR.md), Cursor).
+
+| Richtung | `type` | Zweck |
+|----------|--------|--------|
+| Host → Phone | `debug_instruction` | Aktuelle Operator-Anweisung (`instructionId`, `experimentId`, `stepId`, `text`, `responses[]`, optional `expectedHint`) |
+| Host → Phone | `debug_instruction_clear` | Anweisung zurücksetzen (optional `experimentId`) |
+| Host → Phone | `debug_chat_message` | Chat (`author`: `cursor`) — **führt keine RPC aus** |
+| Phone → Host | `debug_user_response` | Operator-Taste (`response`: `ERLEDIGT`/`JA`/`NEIN`/`KOMMENTAR`/`NÄCHSTES`/`ZURÜCK`/`BEENDEN`) + `comment?`, `timestamp`, optional `rejected: stale_instruction` |
+| Phone → Host | `debug_chat_message` | Chat (`author`: `operator`) |
+
+**Semantik:** `ERLEDIGT` = Operator behauptet, die **angewiesene Handlung** ausgeführt zu haben — **nicht** Wire-/HU-Erfolg. `debug_result.ok` bleibt unabhängig (nur Basic-interner RPC-Pfad).
+
+**Stale:** Pro Antwort muss `instructionId` zur **aktuell aktiven** Anweisung passen. Verspätete Antworten sendet Basic mit `rejected: stale_instruction` (keine Zuordnung zum neuen Schritt).
+
+**Reconnect:** Nach Disconnect bleibt die letzte Anweisung sichtbar, Cursor-Status **getrennt**; Chat/Buttons deaktiviert. Alte `instructionId` wird **nicht** automatisch reaktiviert — Host sendet bei Bedarf erneut `debug_instruction`.
+
+**Limits:** Kommentar max. **2000** Zeichen, Chat max. **4000**; lokale Chat-Historie max. **120** Zeilen (Host ist führendes Log).
+
+**Harness:** `scripts/rhmi-lab-operator-harness.sh` (Kanal + Token). **Sicherheit:** Kein Token/Passwort in Chat oder Operator-Kommentaren.
 
 **Provenance (E22):** RPC setzt `LOCAL`/`DEBUG_WIRE` mit `source=DEBUG_RPC`. Normaler Basic-ACK bleibt `source=BASIC` bzw. ohne Debug-Marker.
 

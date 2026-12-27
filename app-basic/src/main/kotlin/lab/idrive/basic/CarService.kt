@@ -89,7 +89,7 @@ class CarService : Service() {
         super.onCreate()
         if (BuildConfig.DEBUG) {
             SasProfileSync.ensureStartupProfile(applicationContext, BasicPrefs.menuProfileId(this))
-            app.rhmiDebug.bindRhmiPhase { menuDisplay.value.phase.name }
+            app.rhmiDebug.bindRhmiPhase { menuDisplay.value.rhmiPhase.name }
         }
         try {
             continuing.value = true

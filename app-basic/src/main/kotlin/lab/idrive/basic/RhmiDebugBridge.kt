@@ -14,4 +14,6 @@ internal interface RhmiDebugBridge {
     fun createMenuDebugPort(): RhmiDebugPort?
 
     fun rawEtchEnabled(): Boolean
+
+    val labOperator: RhmiLabOperatorFacade
 }

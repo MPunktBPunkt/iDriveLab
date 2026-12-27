@@ -42,6 +42,7 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 5. **Einzelkommandos:** `scripts/rhmi-debug-cmd.sh` nur wenn kein fertiger Experiment-Step existiert.
 6. **Artefakt:** `experiment-<id>/` oder `session-*.jsonl` unter `~/idrive-lab/inbox/basic-debug-probes/`.
 7. **HU-Sicht:** nie aus `ok:true` ableiten — `PHOTO_REQUIRED` + Klassifikation `UNKNOWN`.
+8. **Human-in-the-loop:** Für HU-Bedienung oder Sichtfragen `debug_instruction` auf dem offenen Kanal senden; Antworten als `debug_user_response` lesen. Spontanes: `debug_chat_message` (führt **keine** RPC aus). Telefon-UI: Drawer-Tab **LAB** (vorletzter Tab). Harness: `scripts/rhmi-lab-operator-harness.sh`; Python: `tools/rhmi_lab/operator.py`.
 
 ## Experiment-Playbook (Pflicht)
 

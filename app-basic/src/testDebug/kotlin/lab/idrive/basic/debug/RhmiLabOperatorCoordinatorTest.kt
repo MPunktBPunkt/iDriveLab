@@ -1,0 +1,92 @@
+package lab.idrive.basic.debug
+
+import lab.idrive.domain.RhmiDebugInstruction
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+import java.time.ZoneOffset
+
+class RhmiLabOperatorCoordinatorTest {
+    private fun coordinator(): Pair<RhmiLabOperatorCoordinator, MutableList<String>> {
+        val lines = mutableListOf<String>()
+        return RhmiLabOperatorCoordinator(
+            sendWire = { lines += it },
+            zoneId = ZoneOffset.of("+01:00"),
+        ) to lines
+    }
+
+    @Test
+    fun instruction_updatesUi() {
+        val (c, _) = coordinator()
+        c.onInstruction(
+            RhmiDebugInstruction(
+                instructionId = "i-1",
+                experimentId = "EXP-1",
+                stepId = "03",
+                stepIndex = 3,
+                stepCount = 7,
+                title = "T",
+                text = "Drücke Taste",
+                responses = listOf("ERLEDIGT", "BEENDEN"),
+            ),
+        )
+        val ui = c.buildUiSnapshot()
+        assertEquals("EXP-1", ui.experimentId)
+        assertEquals("Drücke Taste", ui.instructionText)
+        assertEquals(2, ui.activeResponses.size)
+    }
+
+    @Test
+    fun erledigt_emitsUserResponse() {
+        val (c, lines) = coordinator()
+        c.onInstruction(
+            RhmiDebugInstruction(instructionId = "i-1", experimentId = "E", stepId = "1", text = "x", responses = listOf("ERLEDIGT")),
+        )
+        c.submitOperatorResponse("ERLEDIGT", null)
+        assertEquals(1, lines.size)
+        assertTrue(lines[0].contains("\"response\":\"ERLEDIGT\""))
+        assertTrue(lines[0].contains("\"instructionId\":\"i-1\""))
+    }
+
+    @Test
+    fun staleInstruction_emitsRejected() {
+        val (c, lines) = coordinator()
+        c.onInstruction(
+            RhmiDebugInstruction(instructionId = "i-1", text = "x", responses = listOf("ERLEDIGT")),
+        )
+        c.setActiveInstructionIdForTest("i-2")
+        c.submitOperatorResponse("ERLEDIGT", null)
+        assertTrue(lines[0].contains("stale_instruction"))
+    }
+
+    @Test
+    fun comment_requiredForKommentar() {
+        val (c, lines) = coordinator()
+        c.onInstruction(
+            RhmiDebugInstruction(instructionId = "i-1", text = "x", responses = listOf("KOMMENTAR")),
+        )
+        c.submitOperatorResponse("KOMMENTAR", null)
+        assertEquals(0, lines.size)
+        assertEquals("comment_required", c.buildUiSnapshot().lastOperatorStatus)
+    }
+
+    @Test
+    fun chat_doesNotHitOperatorWireAsResponse() {
+        val (c, lines) = coordinator()
+        c.onHostConnected()
+        c.sendChat("Hallo Cursor")
+        assertEquals(1, lines.size)
+        assertTrue(lines[0].contains("debug_chat_message"))
+        assertTrue(lines[0].contains("operator"))
+    }
+
+    @Test
+    fun disconnect_keepsInstruction() {
+        val (c, _) = coordinator()
+        c.onInstruction(RhmiDebugInstruction(instructionId = "i-1", text = "stay", responses = emptyList()))
+        c.onHostDisconnected()
+        val ui = c.buildUiSnapshot()
+        assertEquals("stay", ui.instructionText)
+        assertEquals(false, ui.cursorConnected)
+    }
+}

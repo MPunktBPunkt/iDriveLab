@@ -30,6 +30,9 @@ import java.util.concurrent.atomic.AtomicReference
 internal class RhmiDebugChannel(private val context: Context) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val store = RhmiDebugStore(context)
+    val labOperatorCoordinator = RhmiLabOperatorCoordinator(
+        sendWire = { line -> activeClient.get()?.sendLabWireLine(line) },
+    )
     private val activeClient = AtomicReference<RhmiDebugSession?>(null)
     private val debugPort = AtomicReference<RhmiDebugPort?>(null)
     private var serverJob: Job? = null
@@ -64,6 +67,17 @@ internal class RhmiDebugChannel(private val context: Context) {
         val session = activeClient.get() ?: return
         session.onFieldEvent(event)
         _live.value = session.statusFlow.value
+        refreshLabMeta()
+    }
+
+    private fun refreshLabMeta() {
+        val live = _live.value
+        labOperatorCoordinator.bindMeta(
+            cursorConnected = live.channelConnected,
+            debugMode = store.channelMode.name,
+            rhmiPhase = live.rhmiPhase,
+            lastEvent = live.lastEvent,
+        )
     }
 
     fun isRunning(): Boolean = serverJob?.isActive == true
@@ -142,13 +156,16 @@ internal class RhmiDebugChannel(private val context: Context) {
                     rawEtchActive = { store.channelMode == RhmiDebugChannelMode.RAW_ETCH },
                     rhmiPhase = rhmiPhaseProvider,
                     debugPort = { debugPort.get() },
+                    labOperator = labOperatorCoordinator,
                 )
                 activeClient.set(session)
                 _live.value = session.statusFlow.value
+                refreshLabMeta()
                 scope.launch {
                     handleClient(session, socket)
                     activeClient.compareAndSet(session, null)
                     _live.value = _live.value.copy(channelConnected = false)
+                    refreshLabMeta()
                 }
             }
         }

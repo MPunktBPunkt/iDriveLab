@@ -35,6 +35,10 @@ class RhmiDebugClient:
     _cmd_seq: int = field(default=9000, init=False)
     debug_session_id: str = ""
 
+    def write_line(self, line: str) -> None:
+        """Send a raw JSON line (instructions/chat) after auth."""
+        self._write_line(line)
+
     def _write_line(self, line: str) -> None:
         assert self._wfile is not None
         with _WRITE_LOCK:

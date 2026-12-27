@@ -79,6 +79,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
     EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
     MENU(R.string.menu_tab, R.drawable.ic_hu_menu, emptySet()),
     FULLSCREEN(R.string.fullscreen_tab, R.drawable.ic_fullscreen, emptySet()),
+    LAB(R.string.lab_tab, R.drawable.ic_lab, emptySet()),
     SETTINGS(R.string.settings, R.drawable.ic_settings, emptySet()),
     ;
 
@@ -90,6 +91,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
             entries.filter { section ->
                 when (section) {
                     EXPERT -> expertMode
+                    LAB -> BuildConfig.DEBUG
                     else -> true
                 }
             }
@@ -230,6 +232,7 @@ private fun BasicMainScaffold(
                         )
                         ConnectionControls(state, retry, toggleBackground)
                     }
+                    BasicSection.LAB -> BasicLabTabHost()
                 }
             }
         }
