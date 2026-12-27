@@ -1,6 +1,6 @@
 # ID5-DESCRIPTION — Landkarte (Desk)
 
-**Stand:** 26.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
+**Stand:** 27.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
 (92 085 B, SHA-256 `8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76`).
 Inventar: [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json).
 **IMAGEDB-Icons (32 PNGs, referenziert vs. runtime):** normatives Inventar
@@ -115,6 +115,28 @@ Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.
 | 17, 18 | `hmiState` | Liste / Button |
 | 23 | `toolbarHmiState` | zweite Toolbar + Listen 624–626; `raImageModel` **615** |
 | 24 | `audioHmiState` | sichtbare ID5-Shell |
+
+### State-Erreichbarkeit (Desk vs. Feld)
+
+**MEASURED:** `rhmi_triggerEvent` mit `stateId=24` über `focus.json` (`focusEventId=6`) — F20/Lab [#34](../lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md).
+
+**FACT (XML):** Weitere `hmiState`-/`toolbarHmiState`-IDs existieren (z. B. **11**, **12**, **14**, **15**, **23**).
+
+**TEST PENDING:** Ob Browse-, Such- oder State-**23**-Toolbar direkt per `rhmi_triggerEvent(..., stateId=…)` am F20 erreichbar sind — nicht aus `focus.json` allein.
+
+**FACT (XML, Layout):** Alle geprüften `<condition>` in dieser DESCRIPTION sind `conditionType="LAYOUTBAG"` (responsives Layout), keine Button→State-Navigation in diesen Conditions.
+
+### Suche — `hmiState` 14 vs. 15 (Desk)
+
+**FACT:** State **15** enthält ein `<input>` mit `textModel=548` `action=298`, `suggestModel=546` `suggestAction=290`, `resultModel=549` `resultAction=294`.
+
+**FACT:** State **14** enthält `<input textModel=544 action=289 resultModel=545 resultAction=285>` — **ohne** `suggestModel` / `suggestAction`.
+
+**INFERENCE:** State **15** ist für Text + Vorschläge + Ergebnisliste angelegt; State **14** für Text + Ergebnis ohne Suggest-Pfad.
+
+**UNKNOWN:** Konkretes Wire-/Tipp-Verhalten am F20 (Tastendruck → Actions, Spotify-API, Latenz).
+
+Scope: diese `ui_description.xml` ist die **Spotify**-Plugin-RHMI-Oberfläche (Logo/TEXTDB), nicht der übergeordnete BMW-„Apps“-Hub — **INFERENCE** aus Ressourcen + AAIdrive-Architektur, Hub-Session hier nicht separat belegt.
 
 State 11 Listen: Modelle 515, 517, 519, 521, 523; Select-Aktionen 272–276.
 Zwei Plugin-Apps: Multimedia `basecore`, OnlineServices `basecoreLink0`.
