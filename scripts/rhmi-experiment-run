@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Run an experiment JSON/YAML spec via the RHMI Lab Executor.
+# Usage:
+#   export RHMI_DEBUG_TOKEN='…'
+#   ./scripts/rhmi-experiment-run tools/rhmi_lab/examples/state23-imageid-616-154.json
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+exec python3 -m tools.rhmi_lab.cli run "$@"

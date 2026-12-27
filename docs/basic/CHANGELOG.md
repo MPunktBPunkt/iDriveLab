@@ -3,6 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.3
+
+**RHMI Lab Executor (Host):** `tools/rhmi_lab/` — `wait_until`, Assertions, Experiment-IDs,
+Evidenzpakete (`experiment-<id>/`), Builtin-Probe `state23-imageid`, Vor/Nach-Diagnose,
+`recover_session`, Trace-Diff. Skripte: `scripts/rhmi-probe`, `scripts/rhmi-experiment-run`.
+Doku: [RHMI-LAB-EXECUTOR.md](RHMI-LAB-EXECUTOR.md); Playbook-Regeln in
+[CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md). Gradle-Helfer:
+`RhmiImageIdWireTest.exportImageIdFromEnv`. Keine neuen Android-Debug-RPCs.
+
 ## 0.3.2
 
 `versionCode` 78. **Debugkanal:** `lab_menu_register` wartet auf **RHMI READY**; Sim auto **E22-Ticket**;

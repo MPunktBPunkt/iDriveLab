@@ -1,0 +1,33 @@
+{
+  "id": "EXP-STATE23-IMAGEID-616-154",
+  "profile": "id5-basic-lab",
+  "photo_required": "Verify visible HU result for model 616 (IMAGEID 154).",
+  "auto_before_after": true,
+  "preconditions": [
+    {"field": "rhmiPhase", "eq": "READY"},
+    {"field": "menuProfileId", "eq": "id5-basic-lab"}
+  ],
+  "steps": [
+    {"command": "lab_rhmi_diagnose"},
+    {"command": "rhmi_diagnose"},
+    {"command": "rhmi_set_state", "handle": "$handle", "stateId": "23"},
+    {
+      "command": "wait",
+      "wait_until": {"kind": "last_command_ok", "timeout_s": 15}
+    },
+    {"command": "raw_etch_imageid", "modelId": 616, "imageId": 154},
+    {
+      "command": "wait",
+      "wait_until": {"kind": "trace_contains", "contains": "rhmi_setData", "timeout_s": 10}
+    },
+    {"command": "lab_logs_snapshot"}
+  ],
+  "assertions": [
+    {"last_command_ok": true},
+    {"menu_log_not_contains": "HU_EXCEPTION"}
+  ],
+  "classification": {
+    "MEASURED": ["Model 616 IMAGEID 154 wire attempt completed"],
+    "UNKNOWN": ["HU visible icon"]
+  }
+}

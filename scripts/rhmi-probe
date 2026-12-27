@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Built-in RHMI lab probe (requires open debug channel + token).
+# Usage:
+#   export RHMI_DEBUG_TOKEN='…'
+#   ./scripts/rhmi-probe state23-imageid 616 154
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+exec python3 -m tools.rhmi_lab.cli probe "$@"

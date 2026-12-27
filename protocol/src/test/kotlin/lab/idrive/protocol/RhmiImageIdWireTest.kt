@@ -27,6 +27,19 @@ class RhmiImageIdWireTest {
         }
     }
 
+    /**
+     * Host executor: `RHMI_HANDLE=21 RHMI_MODEL=616 RHMI_IMAGE_ID=154 ./gradlew :protocol:test
+     * --tests 'lab.idrive.protocol.RhmiImageIdWireTest.exportImageIdFromEnv' -q`
+     */
+    @Test
+    fun exportImageIdFromEnv() {
+        val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return
+        val modelId = System.getenv("RHMI_MODEL")?.toIntOrNull() ?: return
+        val imageId = System.getenv("RHMI_IMAGE_ID")?.toIntOrNull() ?: return
+        val frame = RhmiCalls.rhmiSetDataImageId(8200, handle, modelId, imageId, LinkEncoding.TCP_ETCH)
+        println("IMAGEID_B64\t$handle\t$modelId\t$imageId\t${Base64.getEncoder().encodeToString(frame)}")
+    }
+
     @Test
     fun exportPlaylistFrame() {
         val frame = RhmiDataTable.rhmiSetDataAudioPlaylist(

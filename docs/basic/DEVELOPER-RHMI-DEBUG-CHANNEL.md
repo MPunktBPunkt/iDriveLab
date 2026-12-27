@@ -152,7 +152,7 @@ Details: [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md). Toolbar-Semantik und 
 
 Wenn der Kanal offen ist, sollen Agents **proaktiv** RPCs fahren und Antworten loggen
 (Lab ohne sensible Kanal-Daten; Störungen durch Neustart/Kanal zu beheben).
-Playbook: [CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md) · Batch:
+Playbook: [CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md) · Executor (0.3.3): [RHMI-LAB-EXECUTOR.md](RHMI-LAB-EXECUTOR.md) · Batch:
 [`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh).
 
 ## Grenzen

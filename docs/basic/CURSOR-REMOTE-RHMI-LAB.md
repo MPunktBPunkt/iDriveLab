@@ -37,10 +37,22 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 
 1. **Erreichbarkeit:** `127.0.0.1:18765` (SSH-Forward) oder Telefon-IP (VPN/LAN); `lab.mobile.agent` beendet (Port-Konflikt).
 2. **Token:** aus Logcat (`lab-basic-rhmi-debug-channel.sh`) oder User aus Einstellungen.
-3. **Batch:** `scripts/rhmi-debug-remote-lab.sh` (Diagnose + dokumentierte Probes + optional M1-JPEG).
-4. **Einzelkommandos:** `scripts/rhmi-debug-cmd.sh` für Hypothesen (ein geändertes Argument).
-5. **Artefakt:** Ausgabe unter `~/idrive-lab/inbox/basic-debug-probes/` committen oder in `lab-results-*.md` zusammenfassen.
-6. **HU-Sicht:** erst wenn `setDataOk` / `debug_result.ok` true und Forschungsfrage Sichtbarkeit betrifft.
+3. **Experimente (0.3.3+):** [RHMI-LAB-EXECUTOR.md](RHMI-LAB-EXECUTOR.md) — `scripts/rhmi-probe` / `scripts/rhmi-experiment-run` mit Assertions und Evidenzpaket.
+4. **Batch:** `scripts/rhmi-debug-remote-lab.sh` (Diagnose + dokumentierte Probes + optional M1-JPEG).
+5. **Einzelkommandos:** `scripts/rhmi-debug-cmd.sh` nur wenn kein fertiger Experiment-Step existiert.
+6. **Artefakt:** `experiment-<id>/` oder `session-*.jsonl` unter `~/idrive-lab/inbox/basic-debug-probes/`.
+7. **HU-Sicht:** nie aus `ok:true` ableiten — `PHOTO_REQUIRED` + Klassifikation `UNKNOWN`.
+
+## Experiment-Playbook (Pflicht)
+
+| Regel | Inhalt |
+|-------|--------|
+| 1 — Erst Diagnose | Vor dem ersten Schreibzugriff: `lab_rhmi_diagnose` + `rhmi_diagnose` |
+| 2 — Assertion statt Augenmaß | Kein „schau mal State 23“ — `assert` / Executor-`preconditions` |
+| 3 — Ein Versuch = eine ID | z. B. `EXP-20261227-STATE23-IMAGEID-616-154` |
+| 4 — Minimaler Test | Eine Hypothese, eine geänderte Variable pro Schuss |
+| 5 — Klassifikation | Nach jedem Lauf: `FACT` / `MEASURED` / `INFERENCE` / `UNKNOWN` / `REJECTED` im Manifest |
+| 6 — Kein HU aus Wire-OK | `debug_result.ok` belegt Transport/RPC, nicht sichtbare Darstellung |
 
 ## Aggressive, aber sinnvolle Probes
 
@@ -74,6 +86,8 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 
 | Skript | Rolle |
 |--------|--------|
+| [`rhmi-probe`](../../scripts/rhmi-probe) | Builtin-Probe (z. B. `state23-imageid 616 154`) |
+| [`rhmi-experiment-run`](../../scripts/rhmi-experiment-run) | JSON/YAML-Experiment + Evidenzbundle |
 | [`rhmi-debug-remote-lab.sh`](../../scripts/rhmi-debug-remote-lab.sh) | Standard-Batch + JSONL-Log |
 | [`rhmi-debug-cmd.sh`](../../scripts/rhmi-debug-cmd.sh) | Ein RPC |
 | [`lab-basic-rhmi-debug-channel.sh`](../../scripts/lab-basic-rhmi-debug-channel.sh) | Kanal per UI + Auth-Smoke |
