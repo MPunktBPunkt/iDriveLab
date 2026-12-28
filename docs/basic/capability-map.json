@@ -196,7 +196,7 @@
           "observation": "Wire ok; operator NEIN — not visible on audio shell; use State 24 models 465–475"
         }
       ],
-      "notes": "Does not imply IMAGEID fails globally; State-24 toolbar MEASURED separately. DESCRIPTION (desk): State-23 toolbar buttons 616-621 each set property id=1 and id=2 to false (INFERENCE: hidden/disabled); visibility failure likely structural, not IMAGEID-dependent.\n"
+      "notes": "Scoped rendering observation only — not \"model 616 never shows images\". DESCRIPTION (desk): State-23 toolbar 616-621 property 1/2=false (ENABLED/SELECTABLE per A-2026-194). Runtime property override UNTESTED; see states.rhmi.state23.property_runtime_override. RHMI-LIST-MECHANICS.md.\n"
     },
     {
       "id": "rendering.state24.toolbar.imageid.runtime_visible",
@@ -244,12 +244,45 @@
       "category": "lists",
       "name": "Host can populate ID5 phone-menu list models 515/554/530/570 (3-column table)",
       "status": "MEASURED",
+      "scope": {
+        "note": "Wire sent after trigger_event 6→24; models map to hmiStates 11/12/16/18 per DESCRIPTION"
+      },
       "evidence": [
         {
           "artifact": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md",
           "observation": "raw_etch_phone_menu PASS; operator confirmed list/tooltip text"
+        },
+        {
+          "artifact": "~/idrive-lab/inbox/basic-debug-probes/experiment-EXP-STATE24-LIST-DESCRIPTIONS/rhmi-trace.jsonl",
+          "observation": "FOCUS componentId=24 during list setData; does not prove 570 visible @ state 24"
         }
-      ]
+      ],
+      "notes": "Epistemic caveat RHMI-LIST-MECHANICS.md §28.12; model 570 belongs to hmiState 18 not audioHmiState 24.\n"
+    },
+    {
+      "id": "lists.state18.column_layout",
+      "category": "lists",
+      "name": "LIST_COLUMNWIDTH runtime set (57,0,*) on list model 570 in hmiState 18",
+      "status": "UNKNOWN",
+      "scope": {
+        "state_id": "18",
+        "model_id": "570"
+      },
+      "notes": "CustomActions reference; requires state-18 navigation + rhmi_set_property RPC"
+    },
+    {
+      "id": "lists.state18.list_imagedata",
+      "category": "lists",
+      "name": "List 570 row column-0 IMAGEDATA 48x48 visible in hmiState 18",
+      "status": "UNKNOWN",
+      "scope": {
+        "state_id": "18",
+        "model_id": "570"
+      },
+      "mission_ids": [
+        "RHMI-LIST-IMAGEDATA-570-001"
+      ],
+      "notes": "Normative Test A; not state-24/570 pair"
     },
     {
       "id": "lists.state24.column_layout",
@@ -280,7 +313,15 @@
       "category": "interaction",
       "name": "List selection delivers correct row index to app callback",
       "status": "UNKNOWN",
-      "open_question_id": "RHMI-LIST-SELECT"
+      "open_question_id": "RHMI-LIST-SELECT",
+      "notes": "SOURCE-DOCUMENTATION-FACT ACTION_PARAM_LISTINDEX=1; F20 Basic path untested"
+    },
+    {
+      "id": "interaction.list.selection_abort",
+      "category": "interaction",
+      "name": "RHMIActionAbort after list action keeps list open (no navigate)",
+      "status": "UNKNOWN",
+      "notes": "SOURCE-CODE-FACT CustomActionsView CustomActionDwell; F20 UNKNOWN"
     },
     {
       "id": "interaction.list.selection_to_metadata",
@@ -305,7 +346,14 @@
       "category": "states",
       "name": "rhmi_setProperty on State-23 toolbar changes visible/enabled behavior",
       "status": "UNKNOWN",
-      "notes": "Property 1/2 semantics UNKNOWN; requires rhmi_set_property debug RPC"
+      "notes": "SOURCE-DOCUMENTATION-FACT properties 1=ENABLED 2=SELECTABLE 3=VISIBLE; DESCRIPTION 616-621 has 1/2 false; requires rhmi_set_property debug RPC\n"
+    },
+    {
+      "id": "interaction.combined_action.setdata_before_ack",
+      "category": "interaction",
+      "name": "Toolbar combinedAction state change after setData(targetModel)+ackActionEvent",
+      "status": "UNKNOWN",
+      "notes": "SOURCE-DOCUMENTATION-FACT rhmi-events.md; prior E22 ack-only tests methodically incomplete"
     },
     {
       "id": "rendering.model_616.imageid_1000.unreferenced",
@@ -371,7 +419,7 @@
       "name": "List row column 1 IMAGEDATA icons visible on F20 (PiDrive profile)",
       "status": "UNKNOWN",
       "open_question_id": "RHMI-PIDRIVE-STATE24",
-      "notes": "SOURCE-CODE-SUPPORTED (AAIdrive CustomActionsView); F20 FIELD UNKNOWN — lists.state24.list_imagedata"
+      "notes": "SOURCE-CODE-SUPPORTED (AAIdrive CustomActionsView); F20 FIELD UNKNOWN — lists.state18.list_imagedata"
     },
     {
       "id": "pidrive.source_switching",

@@ -31,6 +31,20 @@ Die HU-Fotos vom 25.12. zeigen diese Shell, nicht `toolbarHmiState` 10.
 | Playlist-Fokuszeile | 459 | `raIntModel` |
 | Playlist-Text | 449 | `raDataModel` |
 
+**Zeilenformat 458 (SOURCE-DOCUMENTATION-FACT):**  
+`[isAnimationEnabled, leftImage, firstText, firstRightImage, firstRightImageVisible, secondRightImage, secondRightImageVisible, secondText, secondTextVisible, isItemEnabled]` — siehe [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md).
+
+### Navigations-`hmiState`s (Listen außerhalb von 24)
+
+| hmiState | Titel-Modell | List-Modell | AAIdrive-Analog (Desk) |
+|----------|--------------|-------------|-------------------------|
+| **11** | 511 | **515** | AppSwitcher |
+| **16** | 550 | **554** | Browse / Suche |
+| **12** | 524 | **530** | Enqueued / Queue |
+| **18** | 569 | **570** | CustomActions (`action` **328**, `selectAction` **334**) |
+
+`audioHmiState` **24** zeigt die **Mitte** über **458**, nicht die Vollbild-Listen **515/554/530/570**.
+
 Shell-Bindings der App: [`multimedia-shell-bindings.json`](../../app-basic/src/main/assets/multimedia-shell-bindings.json)
 (`title=447`, `artist=445`, `albumArtBig=456`, `albumArtSmall=455`).
 
@@ -92,8 +106,7 @@ nicht zur Shuffle-Taste.
 (siehe [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md)): z. B. **AppSwitcherView** — Checkmark-**IMAGEID** / **IMAGEDATA** 48×48 / Text;
 **CustomActionsView** — **IMAGEDATA** / leer / Text plus **`LIST_COLUMNWIDTH "57,0,*"`**. Modell **570** ist **STRUKTURANALOG** zu Custom Actions, nicht im AAIdrive-Code hardcodiert.
 
-Jede Toolbar-`raAction` wird in `MusicApp.rhmi_onActionEvent` mit **`rhmi_ackActionEvent(..., confirmId=1, true)`**
-quittiert. Desk-Korrelation mit Basic #38/#39 und labdbg-Journal:
+Toolbar-`combinedAction`: Protokoll-Doku beschreibt **`rhmi_setData(targetModel, hmiStateId)` vor `rhmi_ackActionEvent`** für sichtbaren State-Wechsel ([RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md)). AAIdrive setzt `targetModel`-Ints in `PlaybackView` und quittiert in `MusicApp` mit **`rhmi_ackActionEvent(..., confirmId=1, true)`**. Desk-Korrelation mit Basic #38/#39 und labdbg-Journal:
 [lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md](../lab-results/lab-results-20261225-f20-e22-toolbar-aaidrive-basic-desk-correlation.md).
 
 Menü-Lab-Verhalten ab **0.2.20.0**: [Dummy-Listen](lab-results-20261226-idf5-menu-dummy-lists.md) ·

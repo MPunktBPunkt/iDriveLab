@@ -57,7 +57,8 @@ ausgelieferte MVP). Dist / Release **0.2.16**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [RUNTIME-API.md](RUNTIME-API.md) | `IdriveConnection`, `:feature-cds`, `:idrive-auth-sas` |
 | [BACKLOG.md](BACKLOG.md) | Priorisierte Produkt- und Baukasten-Maßnahmen |
 | [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) | States, Shell-Modelle, Toolbar-Action-IDs der akzeptierten DESCRIPTION |
-| [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; CustomActionsView-Referenz; Feldtest A/B |
+| [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) | BMWConnectedAnalysis (A-2026-194); ACK, LISTINDEX, Properties, State↔Modell |
+| [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; CustomActionsView; Test A @ State 18 / 570 |
 | [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) | Evidenz-IDs E1–E29 |
 | [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) | Nächste Feldläufe #38/#39 |
 | [ID5-BASIC-LAB-PROFILE.md](ID5-BASIC-LAB-PROFILE.md) | Profil `id5-basic-lab` (Demo/Monitor, getrennt von E22) |

@@ -52,6 +52,32 @@ Produkt-`rhmi_ackActionEvent` sendet **kein** `confirmId`. AAIdrive nutzt `confi
 **Desk, kein Einzeldruck-Beweis:** Taste 1 der `audioHmiState`-Toolbar ist Select **238** /
 Druck **198**. #34 sah **238** ~170 ms nach dem Öffnen — das kann der automatische Fokus sein.
 
+## Combined-action-Paradigma (BMWConnectedAnalysis, Desk)
+
+**SOURCE-DOCUMENTATION-FACT** ([RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md), Quelle
+[BimmerGestalt/BMWConnectedAnalysis `rhmi-events.md`](https://github.com/BimmerGestalt/BMWConnectedAnalysis/blob/main/docs/rhmi-events.md)):
+
+```text
+rhmi_onActionEvent(raActionId)
+  → rhmi_setData(hmiAction.targetModel, gewünschte hmiState-ID)
+  → rhmi_ackActionEvent(...)
+  → HU zeigt Ziel-hmiState
+```
+
+**Relevanz für bisherige E22-ACK-Versuche (#35 Debug-ACK auf **239/198**):** Wenn **kein** vorheriges
+`setData` auf das jeweilige `targetModel` der `combinedAction` erfolgte, war der Test **methodisch
+unvollständig** — nicht zwingend „ACK wirkungslos“.
+
+**SOURCE-CODE-FACT (AAIdrive):** `PlaybackView` befüllt Toolbar-`hmiAction`-`targetModel`s beim Init
+(Apps/Browse/Queue/Custom Actions). `MusicApp` ACKt trotzdem immer mit `confirmId=1`.
+
+**Nächster normativer E22-Feldlauf (P0 vor breitem Listen-Test):**
+
+1. Aus DESCRIPTION: `combinedAction` zu Druck/Select (**198/238**, …) → `hmiAction` → `targetModel` + Ziel-State.
+2. `rhmi_setData(targetModel, stateId)`.
+3. `rhmi_ackActionEvent(..., confirmId=1)`.
+4. Optional: `wait_until` `rhmi_onHmiEvent` **VISIBLE** (eventId **11**, param **23**) — **F20 FIELD UNKNOWN**.
+
 ## #38 — Toolbar-Sweep 25.12.2026 (FIELD, Einzeldruck)
 
 **Bericht:** [lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md](../lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md)
@@ -106,7 +132,7 @@ HU-Reaktion nach ACK zeigen.
 
 ### Danach (Phase C, nicht vor E22)
 
-Playlist **458** (10 Spalten) erst nach E22. Toolbar-Icons nur als **IMAGEID** auf
+Playlist **458** (10 Spalten, Reihenfolge SOURCE-DOCUMENTATION-FACT in [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md)) erst nach E22. Toolbar-Icons nur als **IMAGEID** auf
 `imageIdModel` 465–475. JPEG/`IMAGEDATA` auf diesen Modellen leerte die Toolbar (25.12.).
 
 ## Phase B — Live-RHMI-Debug (Infrastruktur)

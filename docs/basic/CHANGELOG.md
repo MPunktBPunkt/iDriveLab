@@ -8,7 +8,7 @@ Zeilen; vollständige Git-Historie auf `main`.
 `versionCode` 89. **PiDrive-Profil** `id5-pidrive-basic-rhmi` in Menü-Dropdown (Dist nach 0.3.12/88-PiDrive-Desk-Stand).
 Feldnachweis Selection/Metadaten weiter **UNKNOWN** — siehe PiDrive RHMI profile unten.
 
-**Doku:** [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) — Listen DATA/PROPERTY/ACTION; AAIdrive `CustomActionsView` als Referenz; Capability Map um `lists.state24.*` und Selection-Teilcapabilities erweitert. Debug-RPC `rhmi_set_property` weiterhin offen.
+**Doku (29.12. Nachzug):** [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) — BMWConnectedAnalysis-Audit (ACK-Kette, LISTINDEX, Property-IDs, `playListModel` 458); [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) korrigiert (**570 @ hmiState 18**, 28.12.-Epistemik); [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) § Combined-action; Capability Map `lists.state18.*`, `interaction.combined_action.setdata_before_ack`. Technology-Audit **A-2026-194**. Debug-RPC `rhmi_set_property` weiterhin offen.
 
 ## PiDrive RHMI profile (2026-12-28, Desk)
 

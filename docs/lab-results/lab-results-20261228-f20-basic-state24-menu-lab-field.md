@@ -192,9 +192,20 @@ Beim P0-Lauf führte **`set_state` 23** zeitweise in eine **FM-Radio-Ansicht**; 
 
 ## 11. Listen füllen und Selektion (AAIdrive-Referenz, Desk)
 
-**Normativ (28.12. Nachzug):** [RHMI-LIST-MECHANICS.md](../basic/RHMI-LIST-MECHANICS.md) — DATA/PROPERTY/ACTION; **570 ≠ CustomActionsView** als Source-Fact.
+**Normativ (29.12. Nachzug):** [RHMI-LIST-MECHANICS.md](../basic/RHMI-LIST-MECHANICS.md) · [RHMI-PROTOCOL-REFERENCES.md](../basic/RHMI-PROTOCOL-REFERENCES.md) — DATA/PROPERTY/ACTION; **570 ≠ CustomActionsView** als Source-Fact; Modell **570** = **`hmiState` 18** (nicht `audioHmiState` 24).
 
-**Referenz:** AndroidAutoIdrive (`CustomActionsView.kt`, `AppSwitcherView.kt`, `BrowseView.kt`). Screenshots **515 / 554 / 570** = dieselben List-Modelle wie im State-24-Lab. **CustomActionsView** erkennt States per `fits()` (eine List-Komponente), **ohne** Modellnummer **570** im Code.
+### 11.0 Epistemik 28.12.: `setData(570)` bei Session-Fokus 24
+
+Inbox `experiment-EXP-STATE24-LIST-DESCRIPTIONS`: nach `rhmi_trigger_event(6→24)` wurden **515/554/530/570** per `raw_etch_phone_menu` beschrieben. `rhmi-trace.jsonl` zeigt in dieser Phase `rhmi_onHmiEvent` **FOCUS** mit `componentId=24`, **kein** Nachweis `hmiState=18` beim Schreiben auf **570**.
+
+| Aussage | Klassifikation |
+|---------|----------------|
+| Wire akzeptiert List-`setData` auf **570** | **WIRE-MEASURED** |
+| Operator bestätigte Listentexte | **F20-MEASURED** (ohne State-Zeitstempel) |
+| Text beweist **570** sichtbar bei **aktivem State 24** | **OFFEN** — Navigation zu State **18** vs. lockere HU-Bindung |
+| Nächster IMAGEDATA-Test | **State 18** + `wait_until` / `VISIBLE` **11** (Protokoll-Doku) |
+
+**Referenz:** AndroidAutoIdrive (`CustomActionsView.kt`, `AppSwitcherView.kt`, `BrowseView.kt`). Modelle **515/554/530/570** gehören zu **`hmiState` 11/16/12/18** (Apps/Suche/Queue/Aktionen), nicht zur Mitte von **audioHmiState 24** (**458** = `playListModel`). **CustomActionsView** erkennt States per `fits()` (eine List-Komponente), **ohne** Modellnummer **570** im Code.
 
 ### 11.1 Drei Zellen pro Zeile (`rhmi_setData` auf List-Modell)
 
@@ -250,6 +261,6 @@ Damit ist die Kette **identisch zur AAIdrive-Architektur**, mit eigenem State st
 | 1 | **IMAGEDATA** oder **IMAGEID** — „30 ↶“ sitzt im **Bild**, nicht im String |
 | 2 | Text, z. B. `Skip Backward_morris_miniplay` |
 
-Unser Feldlauf mit nur Spalte 2 (`Punkt N – Beschreibung`) erklärt **Text sichtbar, Symbole fehlend**. Nächster gezielter Nachweis: **IMAGEDATA** in Spalte 1 auf **570** → Status **UNKNOWN** bis F20 (PiDrive-Profil / Executor).
+Unser Feldlauf mit Text in Spalte 3 und leeren Spalten 1–2 (`Punkt N – Beschreibung`, Basic-Encoder) erklärt **Text sichtbar, Symbole fehlend**. Nächster gezielter Nachweis: **State 18**, **`LIST_COLUMNWIDTH "57,0,*"`**, **IMAGEDATA** in Spalte **0** auf **570** (CustomActions-Referenz) → **UNKNOWN** bis F20.
 
 **Toolbar vs. Liste:** Toolbar **465–475** = **IMAGEID** / IMAGEDB (**MEASURED** @24). Listenzeilen = bevorzugt **IMAGEDATA** (AAIdrive), ohne freien IMAGEDB-Slot pro Aktion.
