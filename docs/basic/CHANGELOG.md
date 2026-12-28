@@ -3,6 +3,16 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## Research Session Engine (2026-12-28, host, neben APK 0.3.12)
+
+**Session Engine:** `tools/rhmi_lab/session_engine.py` — getrennte Zustände (Session / Mission /
+Connection), Event Journal, `DELIVERY_UNKNOWN` bei Reconnect, Operator-Stale-Schutz, Planner-Entscheid
+als JSON. CLI: `scripts/rhmi-research-session.sh` (`leg-los`, `--dry-run`, `status`, `missions`, …).
+`ResearchSession` delegiert an die Engine. Mission-Registry: `RHMI-IMG-616-1000`. Tests:
+`test_session_engine.py`. Doku: [RESEARCH-SESSION-ENGINE.md](RESEARCH-SESSION-ENGINE.md),
+[RESEARCH-STATE-MACHINE.md](RESEARCH-STATE-MACHINE.md), [RESEARCH-PLANNER.md](RESEARCH-PLANNER.md),
+[CAPABILITY-DISCOVERY.md](CAPABILITY-DISCOVERY.md).
+
 ## Research host (2026-12-28, neben 0.3.12)
 
 **Capability Map:** `docs/basic/capability-map.yaml` — granulare F20-ID5-Fähigkeiten mit Evidenz,

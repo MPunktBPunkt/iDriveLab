@@ -37,7 +37,7 @@ research-state.yaml  (facts, open_questions, completed_missions)
    Research Mission  (JSON: rpc + human_checkpoint steps)
          │
          ▼
-   ResearchSession   (eine TCP-Session auf Port 18765)
+   SessionEngine     (eine TCP-Session auf Port 18765; ResearchSession = Wrapper)
          │
     ┌────┴────┐
     ▼         ▼
@@ -61,7 +61,8 @@ research-state.yaml  (facts, open_questions, completed_missions)
 | Forschungsstand | [research-state.yaml](research-state.yaml) (+ [research-state.json](research-state.json) ohne PyYAML) |
 | Mission-Registry | `tools/rhmi_lab/missions/registry.json` |
 | Erste Mission | `tools/rhmi_lab/missions/RHMI-IMG-616-154.json` |
-| Session / CLI | `tools/rhmi_lab/research_session.py`, `research_cli.py` |
+| Session Engine | [RESEARCH-SESSION-ENGINE.md](RESEARCH-SESSION-ENGINE.md), `session_engine.py` |
+| Session / CLI | `scripts/rhmi-research-session.sh`, `research_cli.py` (Legacy `leglos`) |
 | Executor-RPCs (wiederverwendet) | `tools/rhmi_lab/runner.py` |
 
 ## Schnellstart (Feld / Desk)
@@ -74,7 +75,8 @@ research-state.yaml  (facts, open_questions, completed_missions)
 ```bash
 export RHMI_DEBUG_TOKEN='-'   # wenn Lab ohne Token
 ./scripts/rhmi-research-plan.sh
-./scripts/rhmi-research-leglos.sh
+./scripts/rhmi-research-session.sh leg-los    # empfohlen (Session + Journal)
+./scripts/rhmi-research-leglos.sh             # Legacy-Alias gleiche Engine
 # oder eine Mission direkt:
 ./scripts/rhmi-research-run.sh tools/rhmi_lab/missions/RHMI-IMG-616-154.json
 ```
@@ -94,9 +96,11 @@ Evidenz-Bundle pro Mission (`~/idrive-lab/inbox/basic-debug-probes/mission-<id>/
 **Review vor Wahrheit ändern** (Standard: nur Proposals schreiben):
 
 ```bash
-./scripts/rhmi-research-leglos.sh
+./scripts/rhmi-research-session.sh leg-los    # empfohlen (Session + Journal)
+./scripts/rhmi-research-leglos.sh             # Legacy-Alias gleiche Engine
 # nach Review:
-./scripts/rhmi-research-leglos.sh --apply-state --apply-capability-map
+./scripts/rhmi-research-session.sh leg-los    # empfohlen (Session + Journal)
+./scripts/rhmi-research-leglos.sh             # Legacy-Alias gleiche Engine --apply-state --apply-capability-map
 ```
 
 ## Capability Discovery
