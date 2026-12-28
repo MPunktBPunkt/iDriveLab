@@ -39,7 +39,8 @@ def main(argv: list[str] | None = None) -> int:
     p_run = sub.add_parser("run", help="Run one mission JSON/YAML file")
     p_run.add_argument("mission", type=Path)
 
-    sub.add_parser("leglos", help="Plan + run next mission from research-state.yaml")
+    p_leg = sub.add_parser("leglos", help="Plan + run next mission from research-state.yaml")
+    p_leg.add_argument("--dry-run", action="store_true")
 
     args = parser.parse_args(argv)
 
@@ -72,6 +73,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
 
     token = args.token if args.token is not None else ""
+    dry = bool(getattr(args, "dry_run", False))
     session = ResearchSession(
         args.host,
         args.port,
@@ -80,6 +82,7 @@ def main(argv: list[str] | None = None) -> int:
         out_root=args.out,
         apply_state=args.apply_state,
         apply_capability_map=args.apply_capability_map,
+        dry_run=dry,
     )
 
     if args.cmd == "run":

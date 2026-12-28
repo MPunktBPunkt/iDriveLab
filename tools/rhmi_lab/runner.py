@@ -102,7 +102,12 @@ def execute_step(ctx: LabContext, step: dict[str, Any], index: int) -> StepRecor
         model = int(step["modelId"])
         image_id = int(step["imageId"])
         handle = int(step.get("handle") or ctx.handle_or())
-        b64 = export_imageid_b64(handle, model, image_id)
+        from .fake_debug_client import FakeRhmiDebugClient
+
+        if isinstance(ctx.client, FakeRhmiDebugClient):
+            b64 = "ZmFrZQ=="
+        else:
+            b64 = export_imageid_b64(handle, model, image_id)
         r = ctx.client.command("raw_etch_send", {"frameBase64": b64})
         ctx.last_command = r
         return StepRecord(

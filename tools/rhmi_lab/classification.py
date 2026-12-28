@@ -60,6 +60,23 @@ def legacy_classification_label(outcome: str, evidence_status: str | None) -> st
     return "UNKNOWN"
 
 
+def interpret_operator_answer(response: str, *, expects_visibility: bool) -> str:
+    """Normalize operator button to observation class."""
+    r = response.strip().upper()
+    if r in ("JA", "NEIN", "KOMMENTAR", "BEENDEN", "NÄCHSTES", "NACHSTES", "ZURÜCK", "ZURUCK", "ERLEDIGT"):
+        return r.replace("NACHSTES", "NÄCHSTES").replace("ZURUCK", "ZURÜCK")
+    return "INCONCLUSIVE"
+
+
+def human_observation_for_checkpoint(response: str, comment: str) -> dict[str, Any]:
+    return {
+        "source": "human",
+        "answer": response,
+        "comment": comment,
+        "visibility_answer": response if response in ("JA", "NEIN") else None,
+    }
+
+
 def rule_must_not_promote_wire_only(rule: dict[str, Any], human: str) -> bool:
     """True if rule would incorrectly mark MEASURED without human JA."""
     when = rule.get("when") or {}

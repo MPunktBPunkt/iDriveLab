@@ -85,9 +85,10 @@ class OperatorSession:
         msg_type: str,
         timeout_s: float = 120,
         predicate: Callable[[dict[str, Any]], bool] | None = None,
+        since_index: int | None = None,
     ) -> dict[str, Any] | None:
         deadline = time.time() + timeout_s
-        mark = self.client.event_count()
+        mark = self.client.event_count() if since_index is None else since_index
         while time.time() < deadline:
             for msg in self.client.drain_events(mark):
                 if msg.get("type") != msg_type:

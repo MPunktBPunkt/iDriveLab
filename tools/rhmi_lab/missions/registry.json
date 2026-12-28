@@ -7,6 +7,13 @@
       "file": "RHMI-IMG-616-154.json",
       "priority": 90,
       "area": "images"
+    },
+    {
+      "openQuestionId": "RHMI-IMG-1000",
+      "missionId": "RHMI-IMG-616-1000",
+      "file": "RHMI-IMG-616-1000.json",
+      "priority": 70,
+      "area": "images"
     }
   ]
 }
