@@ -6,7 +6,7 @@
 #   export RHMI_DEBUG_TOKEN='-'
 #   ./scripts/rhmi-research-plan.sh          # dry-run
 #   ./scripts/rhmi-research-leglos.sh
-#   ./scripts/rhmi-research-leglos.sh --apply-state
+#   ./scripts/rhmi-research-leglos.sh --apply-state --apply-capability-map
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
