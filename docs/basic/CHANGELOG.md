@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## Research host (2026-12-28, neben 0.3.12)
+
+**Capability Map:** `docs/basic/capability-map.yaml` — granulare F20-ID5-Fähigkeiten mit Evidenz,
+Scope und UNKNOWN-Einträgen; Mission `RHMI-IMG-616-154` verknüpft. Outcomes
+`BOTH_CONFIRMED` / `HU_REJECTED` / …; Bundles inkl. `classification.json` und
+`capability-update-proposed.json`. `--apply-capability-map` nur nach Review.
+
 ## 0.3.12
 
 `versionCode` 88. **Research Mission Layer (Host):** `research-state.yaml`, Planner, `ResearchSession`

@@ -26,7 +26,9 @@ E22, Toolbar und ImageIDs sind **Teilbereiche**, nicht das Gesamtziel.
 ## Architektur
 
 ```text
-research-state.yaml (FACT / MEASURED / UNKNOWN / Capability Matrix)
+capability-map.yaml  ←── MEASURED / UNKNOWN / REJECTED + evidence + scope
+         ▲
+research-state.yaml  (facts, open_questions, completed_missions)
          │
          ▼
    Research Planner  ←── registry.json (open_question → mission file)
@@ -45,7 +47,8 @@ research-state.yaml (FACT / MEASURED / UNKNOWN / Capability Matrix)
    Mission Evidence  →  ~/idrive-lab/inbox/basic-debug-probes/mission-<id>/
          │
          ▼
-   state-update-proposed.json  (optional --apply-state → research-state.yaml)
+   capability-update-proposed.json  (optional --apply-capability-map)
+   state-update-proposed.json       (optional --apply-state)
 ```
 
 **LAB-Tab (Phone):** nur Anzeige, ERLEDIGT/JA/NEIN/KOMMENTAR, Chat — **keine** Forschungslogik. Siehe [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) § LAB Operator.
@@ -54,6 +57,7 @@ research-state.yaml (FACT / MEASURED / UNKNOWN / Capability Matrix)
 
 | Komponente | Pfad |
 |------------|------|
+| **Capability Map** | [capability-map.yaml](capability-map.yaml) (+ [capability-map.json](capability-map.json)) |
 | Forschungsstand | [research-state.yaml](research-state.yaml) (+ [research-state.json](research-state.json) ohne PyYAML) |
 | Mission-Registry | `tools/rhmi_lab/missions/registry.json` |
 | Erste Mission | `tools/rhmi_lab/missions/RHMI-IMG-616-154.json` |
@@ -75,13 +79,48 @@ export RHMI_DEBUG_TOKEN='-'   # wenn Lab ohne Token
 ./scripts/rhmi-research-run.sh tools/rhmi_lab/missions/RHMI-IMG-616-154.json
 ```
 
-Evidenz: `~/idrive-lab/inbox/basic-debug-probes/mission-<missionId>/` (`manifest.json`, `steps.jsonl`, `rhmi-trace.jsonl`, `state-update-proposed.json`).
+Evidenz-Bundle pro Mission (`~/idrive-lab/inbox/basic-debug-probes/mission-<id>/`):
 
-Optional Fortschreibung des Stands:
+| Datei | Inhalt |
+|--------|--------|
+| `mission.json` | Frage, Hypothesen, `capabilityIds` |
+| `commands.jsonl` | RPC-Schritte |
+| `responses.jsonl` / `operator-response.json` | Human Checkpoint |
+| `trace.jsonl` | Debug-Kanal-Events |
+| `classification.json` | `outcomeLabel`, `wireLayers`, Wire ≠ HU |
+| `capability-update-proposed.json` | Vorschlag für Map-Update |
+| `state-update-proposed.json` | abgeschlossene Mission |
+
+**Review vor Wahrheit ändern** (Standard: nur Proposals schreiben):
 
 ```bash
-./scripts/rhmi-research-leglos.sh --apply-state
+./scripts/rhmi-research-leglos.sh
+# nach Review:
+./scripts/rhmi-research-leglos.sh --apply-state --apply-capability-map
 ```
+
+## Capability Discovery
+
+Die **Capability Map** ist First-Class-Artefakt (nicht in iDrive Basic). Status: `FACT` · `MEASURED` · `INFERENCE` · `UNKNOWN` · `REJECTED`. Jeder Eintrag hat `id`, `category`, optional `scope`, `evidence[]`, `open_question_id`, `mission_ids`.
+
+**Regeln**
+
+- `debug_result.ok` → höchstens **WIRE_CONFIRMED**, nie automatisch HU-`MEASURED`.
+- **MEASURED** auf der Map nur bei Outcome **`BOTH_CONFIRMED`** (Wire ok + Operator **JA**).
+- Wire ok + **NEIN** → Outcome **`HU_REJECTED`**, Capability ggf. **`REJECTED`** (kombinationsspezifisch), nicht „images = supported“.
+- Audio: Control Plane (`av_requestConnection`) und A2DP-Mediapakete **getrennt** (siehe `audio.transport.*` in der Map).
+
+**Outcome-Labels:** `BOTH_CONFIRMED` · `HU_REJECTED` · `WIRE_CONFIRMED` · `WIRE_FAILED` · `INCONCLUSIVE` · `ABORTED`.
+
+## P0 — erster F20-Feldlauf (RHMI-IMG-616-154)
+
+1. Debug-Kanal an, `./scripts/rhmi-research-plan.sh` → `RHMI-IMG-616-154`.
+2. `./scripts/rhmi-research-run.sh tools/rhmi_lab/missions/RHMI-IMG-616-154.json`.
+3. Bundle prüfen: `wireLayers.state23`, `wireLayers.apply_imageid`, `classification.json`.
+4. Mission **zweimal** reproducieren; Abweichung dokumentieren.
+5. Erst nach Review: `--apply-state` / `--apply-capability-map`.
+
+Betroffene UNKNOWN-Capabilities vor dem Lauf: `states.rhmi.state_23.reachable`, `rendering.model_616.imageid_154.runtime_visible`.
 
 ## «Leg los» (Phase 1 — kontrolliert)
 
@@ -133,9 +172,9 @@ Schritte:
 
 ## Capability Matrix
 
-In `research-state.yaml` unter `capabilities:` — Bereiche u. a. `images`, `text`, `lists`, `interaction`, `states`, `streaming`, `audio`. **UNKNOWN** ist gültig.
+Normativ: [capability-map.yaml](capability-map.yaml). Kategorien u. a. `rendering`, `states`, `interaction`, `lists`, `media`, `audio_transport`, `vehicle_data`, `performance`. **UNKNOWN** ist erwünscht.
 
-Langfristig: Composition Discovery (Kombinationen) und Application Design **nach** belegter Matrix.
+Langfristig: Composition Discovery und eigenständige Apps (PiDrive, Navi, …) **nach** belegter Map — nicht in Basic integrieren.
 
 ## Sicherheit / Feld
 

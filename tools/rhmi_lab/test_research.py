@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 from tools.rhmi_lab.planner import select_next_mission
-from tools.rhmi_lab.research_session import _classify
+from tools.rhmi_lab.classification import OUTCOME_BOTH_CONFIRMED, derive_outcome
 from tools.rhmi_lab.research_state import apply_state_patch, completed_mission_ids
 
 
@@ -61,20 +61,17 @@ class ResearchPlannerTests(unittest.TestCase):
 
 class ClassificationTests(unittest.TestCase):
     def test_wire_ok_human_ja(self) -> None:
-        rules = [
-            {"when": {"wire_ok": True, "human": "JA"}, "result": "MEASURED", "updates_capability": "states.x"},
-        ]
-        r, note, caps = _classify(rules, True, "JA")
-        self.assertEqual(r, "MEASURED")
-        self.assertEqual(caps.get("states.x"), "MEASURED")
+        outcome, _ = derive_outcome(
+            wire_ok=True, human="JA", stop_reason=None, requires_human=True,
+        )
+        self.assertEqual(outcome, OUTCOME_BOTH_CONFIRMED)
 
     def test_wire_ok_human_nein(self) -> None:
-        rules = [
-            {"when": {"wire_ok": True, "human": "NEIN"}, "result": "UNKNOWN", "note": "wire-accepted-not-visible"},
-        ]
-        r, note, _ = _classify(rules, True, "NEIN")
-        self.assertEqual(r, "UNKNOWN")
-        self.assertIn("wire", note)
+        outcome, note = derive_outcome(
+            wire_ok=True, human="NEIN", stop_reason=None, requires_human=True,
+        )
+        self.assertEqual(outcome, "HU_REJECTED")
+        self.assertIn("no visible", note)
 
 
 if __name__ == "__main__":

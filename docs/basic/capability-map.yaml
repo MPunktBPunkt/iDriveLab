@@ -1,0 +1,185 @@
+# F20 ID5 RHMI capability map (host research layer). UNKNOWN is valid.
+schema: 1
+updated: "2026-12-28"
+vehicle: F20-NBT-Evo-ID5
+capability_map_ref: docs/basic/capability-map.yaml
+
+capabilities:
+  - id: platform.rhmi.lab_idrive_basic.session
+    category: platform
+    name: RHMI session under lab.idrive.basic on F20 tunnel
+    status: MEASURED
+    scope:
+      vehicle: F20
+      profile: id5-basic-lab / authorized bundles
+    evidence:
+      - run: field-2026-12
+        artifact: docs/lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md
+        observation: AUTHENTICATED tunnel + menu registration attempts documented
+
+  - id: platform.rhmi.id5_resources.install
+    category: platform
+    name: ID5 RHMI resource install path (initialize / setResource)
+    status: MEASURED
+    scope:
+      profile: signed-authorized
+    evidence:
+      - run: field
+        artifact: docs/lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md
+        observation: RHMI READY on lab profile in field sessions
+
+  - id: rendering.cover_model_456.runtime_image
+    category: rendering
+    name: Runtime image update on cover model 456
+    status: MEASURED
+    scope:
+      model_id: "456"
+    evidence:
+      - artifact: docs/basic/ID5-VOLLBILD-TAB-SPEC.md
+        observation: Basic fullscreen tab / setData image path
+
+  - id: rendering.text.dynamic_setdata
+    category: rendering
+    name: Dynamic text via rhmi_set_data on text models
+    status: MEASURED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261226-basic-031-release.md
+        observation: allowlisted setData RPC with debug_result
+
+  - id: rendering.imageid.wire_dispatch
+    category: rendering
+    name: IMAGEID payload reaches rhmi_setData on wire
+    status: MEASURED
+    scope:
+      note: "Desk/wire; HU visibility case-by-case"
+    evidence:
+      - artifact: tools/rhmi_lab/examples/state24-imageid-473-159.json
+        observation: Executor IMAGEID wire path
+
+  - id: states.rhmi.state_24.audio_toolbar
+    category: states
+    name: State 24 audio toolbar shell reachable on F20
+    status: MEASURED
+    scope:
+      run: "#35-#37"
+    evidence:
+      - run: "#34-ready"
+        artifact: docs/lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md
+        observation: State 24 / toolbar context in field runs
+
+  - id: interaction.action_events.observed
+    category: interaction
+    name: Action events 238–243 observed under lab conditions
+    status: MEASURED
+    scope:
+      run: "#35-#37"
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261225-f20-basic-0215-run38-e22-toolbar.md
+        observation: Action event IDs documented in field correlation
+
+  - id: interaction.toolbar.controls_run34
+    category: interaction
+    name: Toolbar controls workable in field run #34 configuration
+    status: MEASURED
+    scope:
+      run: "#34"
+    evidence:
+      - run: "#34"
+        artifact: docs/lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md
+        observation: CONTROLS_WORK / positive field narrative
+
+  - id: media.rhmi.track_artist_album_cover
+    category: media
+    name: Track/artist/album/cover metadata models updatable via RHMI lab
+    status: MEASURED
+    scope:
+      run: "#35-#37"
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261225-f20-id5-basic-lab-profile-0216.md
+        observation: Shell metadata fields in lab profile runs
+
+  - id: vehicle.cds.etch_read
+    category: vehicle_data
+    name: CDS values readable over Etch after authenticated session
+    status: MEASURED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261217-f20-idrive-basic-authenticated.md
+        observation: CDS subscribe/read in Basic field sessions
+
+  - id: states.rhmi.state_23.reachable
+    category: states
+    name: State 23 reachable and wire-acknowledged on F20
+    status: UNKNOWN
+    open_question_id: RHMI-IMG-616
+    mission_ids:
+      - RHMI-IMG-616-154
+    question: Is toolbar state 23 visibly active on HU when set via debug RPC?
+
+  - id: rendering.model_616.imageid_154.runtime_visible
+    category: rendering
+    name: Model 616 shows IMAGEDB image 154 on HU after runtime IMAGEID assignment
+    status: UNKNOWN
+    open_question_id: RHMI-IMG-616
+    mission_ids:
+      - RHMI-IMG-616-154
+    question: Wire accept vs HU-visible for 616+154 in state 23
+
+  - id: rendering.model_616.imageid_1000.unreferenced
+    category: rendering
+    name: Model 616 displays unreferenced IMAGEDB asset 1000 at runtime
+    status: UNKNOWN
+    open_question_id: RHMI-IMG-1000
+    mission_ids:
+      - RHMI-IMG-616-1000
+    question: Runtime assignment to non-DESCRIPTION-referenced asset
+
+  - id: rendering.runtime_image_switching
+    category: rendering
+    name: Same image model accepts sequential IMAGEID changes in one session
+    status: UNKNOWN
+    open_question_id: RHMI-IMG-SWITCH
+    question: Dynamic image swap without state reset
+
+  - id: interaction.action_semantics.f20_normative
+    category: interaction
+    name: Product vs debug ACK semantics on F20 toolbar
+    status: UNKNOWN
+    open_question_id: RHMI-ACK-DEBUG-PRODUCT
+
+  - id: interaction.e22.run34_reproducible
+    category: interaction
+    name: Field run #34 control-success conditions reproducible as Research Mission
+    status: UNKNOWN
+    open_question_id: RHMI-E22-RUN34-REPRO
+
+  - id: lists.dynamic_population
+    category: lists
+    name: Dynamic list population and scrolling on ID5
+    status: UNKNOWN
+    open_question_id: RHMI-LIST-POPULATE
+
+  - id: rendering.fullscreen.bounds
+    category: rendering
+    name: Full-screen or maximal image region via runtime assignment
+    status: UNKNOWN
+
+  - id: rendering.performance.image_refresh_rate
+    category: performance
+    name: Sustained image update rate on HU
+    status: UNKNOWN
+
+  - id: audio.transport.av_request_to_a2dp_media
+    category: audio_transport
+    name: av_requestConnection correlates with AVDTP/A2DP media packets
+    status: UNKNOWN
+    open_question_id: AUDIO-A2DP-ROUTING
+    evidence: []
+    notes: Do not infer from MediaSession control plane alone (A-2026-192)
+
+  - id: audio.transport.aaidrive_pcm_over_etch
+    category: audio_transport
+    name: Music PCM transported over custom Etch audio bulk
+    status: REJECTED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md
+        observation: AAIdrive uses MediaSession + A2DP; Etch av_* is control plane

@@ -3,6 +3,7 @@
 schema: 1
 updated: "2026-12-28"
 vehicle: F20-NBT-Evo-ID5
+capability_map_ref: docs/basic/capability-map.yaml
 
 facts:
   - id: FACT-RHMI-TRANSPORT-001
@@ -70,44 +71,4 @@ rejected: []
 
 completed_missions: []
 
-capabilities:
-  images:
-    runtime_image_assignment:
-      status: MEASURED
-      note: "Cover 456 / setData image path"
-    arbitrary_image_ids:
-      status: UNKNOWN
-    fullscreen:
-      status: UNKNOWN
-    runtime_refresh_rate:
-      status: UNKNOWN
-  text:
-    dynamic_text:
-      status: MEASURED
-  lists:
-    dynamic_population:
-      status: UNKNOWN
-    scrolling:
-      status: UNKNOWN
-    selection:
-      status: PARTIAL
-  interaction:
-    action_events:
-      status: MEASURED
-    debug_ack_void:
-      status: MEASURED
-    product_ack_normative:
-      status: UNKNOWN
-  states:
-    state_24_toolbar:
-      status: MEASURED
-    state_23_toolbar_models:
-      status: UNKNOWN
-    state_15_input:
-      status: UNKNOWN
-  streaming:
-    video:
-      status: UNKNOWN
-  audio:
-    a2dp_routing_from_av_request:
-      status: UNKNOWN
+# Normative capability statuses live in capability-map.yaml (not duplicated here).

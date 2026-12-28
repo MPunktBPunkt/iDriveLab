@@ -13,6 +13,8 @@ from .context import LabContext
 from .mission_evidence import MissionEvidence
 from .operator import OperatorSession
 from .planner import PlannedMission, select_next_mission
+from .capability_map import apply_capability_patch, load_capability_map, propose_capability_updates, save_capability_map
+from .classification import capability_status_for_outcome, derive_outcome, legacy_classification_label
 from .research_state import apply_state_patch, load_state, patch_from_mission_result, save_state, write_patch_json
 from .runner import execute_step
 
@@ -34,30 +36,6 @@ def load_mission_spec(path: Path) -> dict[str, Any]:
     if not isinstance(data, dict):
         raise ValueError("mission spec must be a JSON object")
     return data
-
-
-def _classify(
-    rules: list[dict[str, Any]],
-    wire_ok: bool,
-    human: str,
-) -> tuple[str, str, dict[str, str]]:
-    capability_updates: dict[str, str] = {}
-    for rule in rules:
-        when = rule.get("when") or {}
-        w_wire = when.get("wire_ok")
-        w_human = when.get("human")
-        if w_wire is not None and bool(w_wire) != wire_ok:
-            continue
-        if w_human is not None and str(w_human) != human:
-            continue
-        result = str(rule.get("result", "UNKNOWN"))
-        note = str(rule.get("note", ""))
-        cap = rule.get("updates_capability")
-        if cap:
-            status = "MEASURED" if result == "MEASURED" else "PARTIAL"
-            capability_updates[str(cap)] = status
-        return result, note, capability_updates
-    return "UNKNOWN", "no classification rule matched", capability_updates
 
 
 def _drain_chat_since(
@@ -83,6 +61,7 @@ class ResearchSession:
         human_timeout_s: float = 600,
         out_root: Path | None = None,
         apply_state: bool = False,
+        apply_capability_map: bool = False,
     ):
         self.host = host
         self.port = port
@@ -90,6 +69,7 @@ class ResearchSession:
         self.human_timeout_s = human_timeout_s
         self.out_root = out_root or default_inbox()
         self.apply_state = apply_state
+        self.apply_capability_map = apply_capability_map or apply_state
         self.client = RhmiDebugClient(host, port, token)
         self.operator = OperatorSession(self.client)
         self.ctx = LabContext(client=self.client)
@@ -132,6 +112,12 @@ class ResearchSession:
         profile = str(spec.get("profile", "id5-basic-lab"))
         self.ctx.vars["profile"] = profile
 
+        cap_ids = [str(x) for x in spec.get("capability_ids") or []]
+        class_cfg = spec.get("classification") or {}
+        requires_human = bool(class_cfg.get("requires_human")) or any(
+            (s.get("kind") == "human_checkpoint") for s in (spec.get("steps") or [])
+        )
+
         ev = MissionEvidence(
             mission_id=mission_id,
             open_question_id=open_q,
@@ -140,17 +126,20 @@ class ResearchSession:
             port=self.port,
             profile=profile,
             hypotheses=list(spec.get("hypotheses") or []),
+            capability_ids=cap_ids,
         )
         self.connect()
         ev.debug_session_id = self.client.debug_session_id
         trace_mark = self.client.event_count()
         chat_buf: list[dict[str, Any]] = []
         wire_ok = True
+        wire_layers: dict[str, bool] = {}
         last_human = ""
 
         try:
             if not self._check_preconditions(spec, ev):
-                ev.write_bundle(self.out_root, self.client.drain_events(trace_mark))
+                traces = self.client.drain_events(trace_mark)
+                ev.write_bundle(self.out_root, traces)
                 return ev
 
             steps = spec.get("steps") or []
@@ -232,49 +221,68 @@ class ResearchSession:
                     "rhmi_set_data_image",
                 ):
                     wire_ok = wire_ok and rec.ok
+                sid = str(step.get("id", rec.step.get("command", f"rpc-{rpc_index}")))
                 ev.add_step(
-                    step_id=str(step.get("id", rec.step.get("command", f"rpc-{rpc_index}"))),
+                    step_id=sid,
                     kind="rpc",
                     ok=rec.ok,
                     detail=rec.detail,
                     at_utc=rec.at_utc,
                     payload=rec.step,
                 )
+                wire_layers[sid] = rec.ok
                 if step.get("command") == "wait" and not rec.ok:
                     wire_ok = False
 
             ev.wire_ok = wire_ok
+            ev.wire_layers = dict(wire_layers)
             ev.chat_observations = chat_buf
             self.ctx.refresh_diagnose()
             ev.diagnose_after = snapshot_diagnose(self.ctx)
 
-            rules = (spec.get("classification") or {}).get("rules") or []
-            if not ev.stop_reason or ev.stop_reason not in ("preconditions_failed",):
-                result, note, cap_updates = _classify(rules, wire_ok, last_human or "")
-                ev.classification = result
-                ev.classification_note = note
-            else:
-                cap_updates = {}
+            outcome, note = derive_outcome(
+                wire_ok=wire_ok,
+                human=last_human or "",
+                stop_reason=ev.stop_reason,
+                requires_human=requires_human,
+            )
+            ev.outcome_label = outcome
+            ev.evidence_status = capability_status_for_outcome(outcome)
+            ev.classification_note = note
+            ev.classification = legacy_classification_label(outcome, ev.evidence_status)
 
-            bundle = ev.write_bundle(self.out_root, self.client.drain_events(trace_mark))
+            traces = self.client.drain_events(trace_mark)
+            bundle_rel = f"mission-{mission_id.replace('/', '-')}"
+            cap_patch = propose_capability_updates(
+                load_capability_map(),
+                mission_id=mission_id,
+                outcome=outcome,
+                bundle_rel=bundle_rel,
+                observation=note,
+                capability_ids=cap_ids or None,
+            )
+            bundle = ev.write_bundle(
+                self.out_root,
+                traces,
+                capability_patch=cap_patch,
+            )
             patch = patch_from_mission_result(
                 mission_id,
                 open_q,
                 ev.classification,
-                ev.classification_note,
-                cap_updates,
+                f"{outcome}: {note}",
+                {},
             )
             write_patch_json(patch, bundle)
 
-            if self.apply_state and ev.classification in ("MEASURED", "UNKNOWN", "FAIL", "ABORTED"):
+            if self.apply_state:
                 state = load_state()
-                new_state = apply_state_patch(state, patch)
-                if cap_updates:
-                    for k, v in cap_updates.items():
-                        from .research_state import set_capability_status
+                save_state(apply_state_patch(state, patch))
 
-                        set_capability_status(new_state, k, v)
-                save_state(new_state)
+            if self.apply_capability_map:
+                cmap = load_capability_map()
+                updated = apply_capability_patch(cmap, cap_patch)
+                save_capability_map(updated)
 
             return ev
         finally:
@@ -295,8 +303,9 @@ def format_leglos_summary(planned: PlannedMission, ev: MissionEvidence, bundle: 
     lines = [
         f"Mission: {ev.mission_id}",
         f"Question ({planned.open_question_id}): {planned.question}",
-        f"Classification: {ev.classification} — {ev.classification_note}",
-        f"Wire ok: {ev.wire_ok} · Human: {ev.human_response or '-'}",
+        f"Outcome: {ev.outcome_label} · Evidence: {ev.evidence_status} ({ev.classification})",
+        f"Wire layers: {ev.wire_layers}",
+        f"Human: {ev.human_response or '-'}",
         f"Bundle: {bundle}",
     ]
     if ev.classification == "MEASURED":

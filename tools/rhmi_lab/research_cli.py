@@ -5,6 +5,7 @@ import os
 import sys
 from pathlib import Path
 
+from .capability_map import load_capability_map, unknown_capabilities
 from .planner import list_skipped_reasons, select_next_mission
 from .research_session import ResearchSession, format_leglos_summary, load_mission_spec
 from .research_state import load_state
@@ -23,7 +24,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--apply-state",
         action="store_true",
-        help="Write state-update into docs/basic/research-state.yaml after mission",
+        help="Write research-state.json/yaml after mission (completed_missions only)",
+    )
+    parser.add_argument(
+        "--apply-capability-map",
+        action="store_true",
+        help="Apply capability-update-proposed to capability-map (default: propose only)",
     )
     parser.add_argument("--human-timeout", type=float, default=600.0)
     sub = parser.add_subparsers(dest="cmd", required=True)
@@ -57,6 +63,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  question: {planned.question}")
         print(f"  file: {planned.mission_path}")
         print(f"  reason: {planned.reason}")
+        try:
+            cmap = load_capability_map()
+            n_unk = len(unknown_capabilities(cmap))
+            print(f"  capability_map: {n_unk} UNKNOWN entries")
+        except OSError:
+            pass
         return 0
 
     token = args.token if args.token is not None else ""
@@ -67,6 +79,7 @@ def main(argv: list[str] | None = None) -> int:
         human_timeout_s=args.human_timeout,
         out_root=args.out,
         apply_state=args.apply_state,
+        apply_capability_map=args.apply_capability_map,
     )
 
     if args.cmd == "run":

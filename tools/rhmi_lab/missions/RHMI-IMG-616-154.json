@@ -1,6 +1,10 @@
 {
   "missionId": "RHMI-IMG-616-154",
   "openQuestionId": "RHMI-IMG-616",
+  "capability_ids": [
+    "states.rhmi.state_23.reachable",
+    "rendering.model_616.imageid_154.runtime_visible"
+  ],
   "question": "Kann Modell 616 (State-23-Toolbar) zur Laufzeit mit ImageID 154 befüllt werden und ist das auf der HU sichtbar?",
   "profile": "id5-basic-lab",
   "photo_required": "Verify visible HU result for model 616 (IMAGEID 154) in state 23.",
@@ -66,20 +70,6 @@
     }
   ],
   "classification": {
-    "rules": [
-      {"when": {"wire_ok": true, "human": "JA"}, "result": "MEASURED", "updates_capability": "states.state_23_toolbar_models"},
-      {"when": {"wire_ok": true, "human": "NEIN"}, "result": "UNKNOWN", "note": "wire-accepted-not-visible"},
-      {"when": {"wire_ok": false}, "result": "FAIL", "note": "wire-failed"},
-      {"when": {"human": "BEENDEN"}, "result": "ABORTED"}
-    ]
-  },
-  "state_effects": {
-    "on_measured": {
-      "open_questions_close": [],
-      "capability_set": {"states.state_23_toolbar_models": "MEASURED"}
-    },
-    "on_unknown_wire_ok_hu_no": {
-      "capability_set": {"states.state_23_toolbar_models": "PARTIAL"}
-    }
+    "requires_human": true
   }
 }
