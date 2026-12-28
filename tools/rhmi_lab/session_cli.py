@@ -59,6 +59,16 @@ def main(argv: list[str] | None = None) -> int:
     p_plan = sub.add_parser("dry-run-plan", help="Planner + step preview only")
     p_plan.add_argument("--json", action="store_true")
 
+    p_auto = sub.add_parser(
+        "automatisch-messen",
+        aliases=["auto-measure"],
+        help="Autonomous wire-only field measurement (skips human checkpoints)",
+    )
+    p_auto.add_argument("--dry-run", action="store_true")
+    p_auto.add_argument("--max-missions", type=int, default=24)
+    p_auto.add_argument("--max-commands", type=int, default=120)
+    p_auto.add_argument("--max-duration-min", type=float, default=90.0)
+
     args = parser.parse_args(argv)
 
     if args.cmd == "missions":
@@ -173,6 +183,26 @@ def main(argv: list[str] | None = None) -> int:
             return 4
         print(f"Resumed {sid} at {eng.doc.get('sessionState')}")
         return 0
+
+    if args.cmd in ("automatisch-messen", "auto-measure"):
+        from .autonomous_measure import AutonomousMeasurementRun, MeasurementBudget
+
+        if getattr(args, "dry_run", False):
+            eng.dry_run = True
+            eng.autonomous = True
+        budget = MeasurementBudget(
+            max_missions=args.max_missions,
+            max_commands=args.max_commands,
+            max_duration_s=args.max_duration_min * 60.0,
+        )
+        run = AutonomousMeasurementRun(eng, budget=budget)
+        try:
+            summary = run.run()
+        except (OSError, ConnectionError) as exc:
+            print(f"[AUTO] FAILED connect: {exc}", file=sys.stderr)
+            return 3
+        print(json.dumps(summary, indent=2))
+        return 0 if not summary.get("errors") else 1
 
     if args.cmd == "abort":
         sid = get_active_session_id()

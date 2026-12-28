@@ -23,7 +23,7 @@ def export_imageid_b64(handle: int, model_id: int, image_id: int) -> str:
             ":protocol:test",
             "--tests",
             "lab.idrive.protocol.RhmiImageIdWireTest.exportImageIdFromEnv",
-            "-q",
+            "--rerun-tasks",
         ],
         cwd=repo_root(),
         env=env,
@@ -34,6 +34,18 @@ def export_imageid_b64(handle: int, model_id: int, image_id: int) -> str:
     )
     text = (proc.stdout or "") + (proc.stderr or "")
     m = re.search(r"IMAGEID_B64\t\d+\t\d+\t\d+\t(\S+)", text)
+    if not m:
+        report = (
+            repo_root()
+            / "protocol"
+            / "build"
+            / "test-results"
+            / "test"
+            / "TEST-lab.idrive.protocol.RhmiImageIdWireTest.xml"
+        )
+        if report.is_file():
+            xml_text = report.read_text(encoding="utf-8", errors="replace")
+            m = re.search(r"IMAGEID_B64\t\d+\t\d+\t\d+\t(\S+)", xml_text)
     if not m:
         raise RuntimeError(f"IMAGEID export failed (exit {proc.returncode}): {text[-800:]}")
     return m.group(1)

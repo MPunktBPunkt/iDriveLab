@@ -10,7 +10,9 @@ from .assertions import evaluate_all
 from .capability_map import apply_capability_patch, load_capability_map, propose_capability_updates, save_capability_map
 from .capture import default_inbox, snapshot_diagnose
 from .classification import (
+    OUTCOME_HU_VISIBLE_UNKNOWN,
     capability_status_for_outcome,
+    derive_autonomous_outcome,
     derive_outcome,
     human_observation_for_checkpoint,
     interpret_operator_answer,
@@ -62,6 +64,7 @@ class SessionEngine:
         apply_state: bool = False,
         apply_capability_map: bool = False,
         client: RhmiDebugClient | None = None,
+        autonomous: bool = False,
     ):
         self.host = host
         self.port = port
@@ -71,6 +74,7 @@ class SessionEngine:
         self.out_root = out_root or default_inbox()
         self.apply_state = apply_state
         self.apply_capability_map = apply_capability_map or apply_state
+        self.autonomous = autonomous
 
         self.session_id = session_id or get_active_session_id() or new_session_id()
         self.doc = default_session_doc(self.session_id)
@@ -255,8 +259,13 @@ class SessionEngine:
 
         cap_ids = [str(x) for x in spec.get("capability_ids") or []]
         class_cfg = spec.get("classification") or {}
-        requires_human = bool(class_cfg.get("requires_human")) or any(
-            (s.get("kind") == "human_checkpoint") for s in (spec.get("steps") or [])
+        auto_run = bool(spec.get("autonomousRun")) or self.autonomous
+        requires_human = (
+            not auto_run
+            and (
+                bool(class_cfg.get("requires_human"))
+                or any((s.get("kind") == "human_checkpoint") for s in (spec.get("steps") or []))
+            )
         )
 
         ev = MissionEvidence(
@@ -269,6 +278,7 @@ class SessionEngine:
             hypotheses=list(spec.get("hypotheses") or []),
             capability_ids=cap_ids,
         )
+        ev.autonomous_run = auto_run
         if not self.dry_run and self.doc.get("connectionState") != ConnectionState.AUTHENTICATED.value:
             self.connect()
         elif self.dry_run:
@@ -313,6 +323,24 @@ class SessionEngine:
                 _drain_chat_since(self.client, trace_mark, chat_buf)
 
                 if kind == "human_checkpoint":
+                    if auto_run:
+                        step_id = str(step.get("id", "human"))
+                        ev.human_deferred = True
+                        ev.add_step(
+                            step_id=step_id,
+                            kind="human_deferred",
+                            ok=True,
+                            detail="HUMAN_REQUIRED",
+                            at_utc=_utc(),
+                            payload={"reason": "autonomous_run_visibility_not_observed"},
+                        )
+                        self.journal.append(
+                            EventType.CLASSIFICATION,
+                            mission_id=mission_id,
+                            step_id=step_id,
+                            payload={"outcome": "HUMAN_REQUIRED", "skipped": True},
+                        )
+                        continue
                     self._set_session(SessionState.WAITING_FOR_HU_OBSERVATION)
                     self._set_connection(ConnectionState.WAITING_OPERATOR)
                     self._set_mission_lifecycle(MissionLifecycle.WAITING_OBSERVATION, mission_id)
@@ -544,12 +572,25 @@ class SessionEngine:
 
         self._set_session(SessionState.CLASSIFYING)
         self._set_mission_lifecycle(MissionLifecycle.CLASSIFYING, mission_id)
-        outcome, note = derive_outcome(
-            wire_ok=wire_ok,
-            human=last_human or "",
-            stop_reason=ev.stop_reason,
-            requires_human=requires_human,
-        )
+        hu_event_seen = any(t.get("type") == "rhmi_event" for t in traces)
+        if ev.autonomous_run or ev.human_deferred:
+            outcome, note = derive_autonomous_outcome(
+                wire_ok=wire_ok,
+                human=last_human or "",
+                stop_reason=ev.stop_reason,
+                requires_human=requires_human or ev.human_deferred,
+                human_deferred=ev.human_deferred,
+                hu_event_seen=hu_event_seen,
+            )
+            if ev.human_deferred and wire_ok and outcome == OUTCOME_HU_VISIBLE_UNKNOWN:
+                note = "wire confirmed; HU visibility HUMAN_REQUIRED"
+        else:
+            outcome, note = derive_outcome(
+                wire_ok=wire_ok,
+                human=last_human or "",
+                stop_reason=ev.stop_reason,
+                requires_human=requires_human,
+            )
         ev.outcome_label = outcome
         ev.evidence_status = capability_status_for_outcome(outcome)
         ev.classification_note = note
@@ -613,3 +654,11 @@ class SessionEngine:
 
     def run_mission_file(self, path: Path) -> MissionEvidence:
         return self.execute_mission(load_mission_spec(path))
+
+    def execute_mission_autonomous(self, spec: dict[str, Any]) -> MissionEvidence:
+        prev = self.autonomous
+        self.autonomous = True
+        try:
+            return self.execute_mission(spec)
+        finally:
+            self.autonomous = prev

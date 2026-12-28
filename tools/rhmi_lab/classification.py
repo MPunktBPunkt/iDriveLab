@@ -10,6 +10,9 @@ OUTCOME_WIRE_CONFIRMED = "WIRE_CONFIRMED"
 OUTCOME_WIRE_FAILED = "WIRE_FAILED"
 OUTCOME_INCONCLUSIVE = "INCONCLUSIVE"
 OUTCOME_ABORTED = "ABORTED"
+OUTCOME_HUMAN_REQUIRED = "HUMAN_REQUIRED"
+OUTCOME_HU_VISIBLE_UNKNOWN = "HU_VISIBLE_UNKNOWN"
+OUTCOME_HU_EVENT_CONFIRMED = "HU_EVENT_CONFIRMED"
 
 
 def derive_outcome(
@@ -39,6 +42,41 @@ def derive_outcome(
     return OUTCOME_WIRE_CONFIRMED, "wire steps ok (no human checkpoint required)"
 
 
+def derive_autonomous_outcome(
+    *,
+    wire_ok: bool,
+    human: str,
+    stop_reason: str | None,
+    requires_human: bool,
+    human_deferred: bool,
+    hu_event_seen: bool = False,
+) -> tuple[str, str]:
+    """Autonomous field mode: never wait for operator; wire ≠ visible."""
+    if stop_reason in ("operator_abort",) or human == "BEENDEN":
+        return OUTCOME_ABORTED, "operator ended mission"
+    if stop_reason in ("preconditions_failed",):
+        return OUTCOME_WIRE_FAILED, stop_reason
+    if not wire_ok:
+        return OUTCOME_WIRE_FAILED, "one or more wire steps failed"
+    if hu_event_seen and wire_ok:
+        if human_deferred or (requires_human and not human):
+            return (
+                OUTCOME_HU_EVENT_CONFIRMED,
+                "wire ok with RHMI trace events; HU visibility not remotely observed",
+            )
+    if human_deferred or (requires_human and not human):
+        return (
+            OUTCOME_HU_VISIBLE_UNKNOWN,
+            "wire confirmed; actual HU rendering requires human observation (queued)",
+        )
+    return derive_outcome(
+        wire_ok=wire_ok,
+        human=human,
+        stop_reason=stop_reason,
+        requires_human=requires_human,
+    )
+
+
 def capability_status_for_outcome(outcome: str) -> str | None:
     """Evidence status for capability map updates. None = do not auto-update."""
     if outcome == OUTCOME_BOTH_CONFIRMED:
@@ -47,6 +85,10 @@ def capability_status_for_outcome(outcome: str) -> str | None:
         return "REJECTED"
     if outcome == OUTCOME_WIRE_FAILED:
         return "UNKNOWN"
+    if outcome in (OUTCOME_HU_VISIBLE_UNKNOWN, OUTCOME_HUMAN_REQUIRED):
+        return None
+    if outcome == OUTCOME_HU_EVENT_CONFIRMED:
+        return "INFERENCE"
     return None
 
 

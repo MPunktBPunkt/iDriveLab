@@ -62,6 +62,11 @@ export RHMI_DEBUG_TOKEN='-'
 ./scripts/rhmi-research-session.sh leg-los --dry-run   # Planner + Mission ohne HU
 ./scripts/rhmi-research-session.sh leg-los             # Feld: Kanal muss offen sein
 ./scripts/rhmi-research-session.sh pause|resume|abort|current
+
+# Autonomer Feldlauf (ohne JA/NEIN — Sichtprüfungen → Human Queue)
+./scripts/rhmi-research-session.sh automatisch-messen
+export RHMI_DEBUG_HOST=192.168.178.205   # VPN-Beispiel
+./scripts/rhmi-research-session.sh automatisch-messen --max-duration-min 90
 ```
 
 Legacy (einzelne Mission ohne Session-ID): `./scripts/rhmi-research-leglos.sh` — nutzt dieselbe Engine via `research_cli`.

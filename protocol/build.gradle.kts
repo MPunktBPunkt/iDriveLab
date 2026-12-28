@@ -23,4 +23,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    listOf("RHMI_HANDLE", "RHMI_MODEL", "RHMI_IMAGE_ID").forEach { key ->
+        System.getenv(key)?.let { environment(key, it) }
+    }
 }

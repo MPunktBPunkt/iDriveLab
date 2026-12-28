@@ -44,6 +44,8 @@ class MissionEvidence:
     diagnose_after: dict[str, Any] = field(default_factory=dict)
     trace_jsonl_path: str | None = None
     stop_reason: str | None = None
+    human_deferred: bool = False
+    autonomous_run: bool = False
     capability_patch: dict[str, Any] = field(default_factory=dict)
 
     def add_step(self, **kwargs: Any) -> None:
