@@ -84,7 +84,7 @@
       "priority": "medium",
       "area": "images",
       "status": "CLOSED",
-      "notes": "1000 MEASURED visible on 465@24; 616@23 visibility REJECTED."
+      "notes": "1000 MEASURED on 465@24; 616@23 toolbar visibility REJECTED (scoped). Desk: DESCRIPTION marks 616-621 buttons hidden/disabled (see lab report §9).\n"
     },
     {
       "id": "RHMI-STATE15-REACH",
@@ -112,7 +112,7 @@
   "rejected": [
     {
       "id": "REJ-RHMI-616-VIS-001",
-      "statement": "Model 616 runtime IMAGEID not visible on operator audio shell (State 23 axis); not a global IMAGEID failure.",
+      "statement": "State-23 toolbar models 616-621: runtime IMAGEID wire-accepted, not visible on operator audio shell; likely DESCRIPTION-hidden buttons (structural), not a global IMAGEID failure.\n",
       "source": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md"
     }
   ],

@@ -196,7 +196,7 @@
           "observation": "Wire ok; operator NEIN — not visible on audio shell; use State 24 models 465–475"
         }
       ],
-      "notes": "Does not imply IMAGEID fails globally; State-24 toolbar MEASURED separately."
+      "notes": "Does not imply IMAGEID fails globally; State-24 toolbar MEASURED separately. DESCRIPTION (desk): State-23 toolbar buttons 616-621 each set property id=1 and id=2 to false (INFERENCE: hidden/disabled); visibility failure likely structural, not IMAGEID-dependent.\n"
     },
     {
       "id": "rendering.state24.toolbar.imageid.runtime_visible",

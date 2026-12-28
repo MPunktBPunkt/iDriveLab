@@ -80,6 +80,8 @@ Pro Zeile **eine** String-Zelle: `Punkt N – Beschreibung` (kein separates Unte
 
 Planner-P0 **`RHMI-IMG-616-154`** sollte für **Sichtbarkeits-Claims** nicht vor State-24-Toolbar-Missionen priorisiert werden.
 
+**Desk-Ergänzung (DESCRIPTION-Querschnitt, siehe §9):** Die Negativ-Beobachtung zu **616** ist vermutlich **nicht IMAGEID-abhängig**, sondern **strukturell** — die State-23-Toolbar-Buttons **616–621** sind in der signierten DESCRIPTION mit Eigenschafts-Flags versehen, die **Sichtbarkeit/Bedienbarkeit auf `false`** setzen. Weitere IMAGEID-Sweeps auf diesen Modellen liefern voraussichtlich keine neue Erkenntnis.
+
 ---
 
 ## 5. Executor / Host-Fixes (dieser Push)
@@ -101,7 +103,8 @@ Planner-P0 **`RHMI-IMG-616-154`** sollte für **Sichtbarkeits-Claims** nicht vor
 2. **`rhmi_set_phone_menu`** oder Executor-Spec erneut ausführen (nach HU-Reset sind Laufzeit-Strings/Icons weg).
 3. **Punkt wählen** → Titel springt **ohne** manuelles `shell_apply` vom Host.
 4. Capability Map / `research-state.yaml` nach Review im Repo nachgezogen (616-Sicht **REJECTED**, State-24 **MEASURED**, P0 **RHMI-LIST-SELECT-STATE24**).
-5. Echte **App-Discovery** / zweizeilige Browse-Zellen = separates Produktthema (AAIdrive-Parität).
+5. Echte **App-Discovery** / zweizeilige Browse-Zellen = separates Produktthema (AAIdrive-Parität, Mechanismus **§11**).
+6. **State 23** erneut nur über **Inhaltsbereich** (Listen **624–626**, Bild **615**, Label **622**) — nicht über Toolbar **616–621**; vorher **§9.2** und FM-Radio-Risiko **§10** lesen.
 
 ---
 
@@ -122,3 +125,113 @@ Voraussetzung: `rhmiPhase=READY`, Profil `id5-spotify-basic-rhmi`, ein TCP-Clien
 - **technology-audit A-2026-191** / **C-ID5-POST-007** (Menü-Lab 0.2.18–0.2.21 ohne F20 `versionCode` ≥ 69): dieser Lauf (**0.3.12**, `versionCode` 88, Nachmittag 28.12.) liefert die fehlende **F20-Feld-Evidenz** für dynamische State-24-Beschreibung (Icons, Texte, Listen).
 - **Capability Map** (Commit nach `0b7506d`): **616/State-23-Sichtbarkeit → REJECTED** (scoped); **465–475 @ 24 → MEASURED**; **IMAGEID 1000** auf **465** MEASURED; **interaction.list.selection_to_metadata** bleibt UNKNOWN bis Dist-Feldtest.
 - **Planner-P0** wechselt von `RHMI-IMG-616-154` auf **`RHMI-LIST-SELECT-STATE24`** (Listenwahl → Titel ohne Host).
+
+---
+
+## 9. DESCRIPTION-Querschnitt: State-23-Toolbar vs. State 24 (Desk)
+
+**Quelle:** ID5 **DESCRIPTION** (Spotify-SAS, vorliegende F20-Referenz); Abgleich mit Feldtag 28.12. Keine Legende für Property-IDs in der Ressource — Semantik unten **INFERENCE**, keine FACT.
+
+### 9.1 Toolbar-Buttons: Properties nur bei State 23
+
+Vergleich der Toolbar-Button-Definitionen über `toolbarHmiState` / `audioHmiState`:
+
+| State | Buttons (Feld) | `<properties>` auf Buttons |
+|-------|----------------|----------------------------|
+| **10** | 8, **sichtbar** bestätigt | **keine** |
+| **24** | 6, **sichtbar** bestätigt (465–475) | **keine** |
+| **23** | Buttons **139–144**, Modelle **616–621** | **jeder** Button: `property id="1"` → **false**, `property id="2"` → **false** |
+
+**INFERENCE (übliche Komponentenschemata, hier nicht aus Legende bestätigt):** Property **1** = sichtbar, **2** = aktiv/bedienbar. Dann sind die sechs State-23-Toolbar-Buttons in der **signierten DESCRIPTION statisch als unsichtbar und deaktiviert** markiert — unabhängig von Laufzeit-`IMAGEID`.
+
+**Passt zur Feldbeobachtung:** `rhmi_setData` auf Modell **616** wurde **vom Draht akzeptiert**, auf der HU erschien **kein** Icon. Ihr habt vermutlich die **Bildquelle** eines Buttons beschrieben, der laut Ressource **nicht gerendert** werden soll — **nicht** primär ein IMAGEDB-/IMAGEID-Problem.
+
+**Capability-Einordnung:** `rendering.model_616.imageid_* .runtime_visible` bleibt **REJECTED** (scoped State **23** / Toolbar **616–621**). Nicht als „weitere IMAGEIDs testen“ (**UNKNOWN**) führen, sondern als **strukturell blockiert (DESCRIPTION)** dokumentieren. Das schließt **IMAGEID auf 465@24** (MEASURED) und andere Achsen nicht aus.
+
+### 9.2 State 23: Inhaltsbereich (bisher nicht als Lab-Ziel)
+
+Neben der blockierten Toolbar hat State **23** einen **eigenen Komponentenbereich** (Shelf-ähnlich, kompakter):
+
+| Komponente | id | Modell | Rolle (Desk) |
+|----------|-----|--------|----------------|
+| list | 133 | **624** | Liste |
+| list | 134 | **625** | Liste |
+| separator | 135 | — | Trenner |
+| label | 136 | **622** | Text |
+| image | 137 | **615** | Bild (`raImageModel` **615** im Berichtsjargon) |
+| list | 138 | **626** | Liste |
+
+Diese Elemente tragen **nicht** die `property 1/2 = false`-Kombination der Toolbar-Buttons **616–621**. **INFERENCE:** Laufzeit-**`setData`** / Listen auf **624–626** und **IMAGEID/IMAGEDATA** auf **615** sind **vielversprechender** als weitere Toolbar-IMAGEID-Versuche auf **616** — entspricht der ursprünglichen Suche nach **Menüebene mit Text+Bild**, nur über den **Hauptbereich** von State **23**, nicht über die Leiste.
+
+**Status:** **UNKNOWN** / kein F20-Nachweis in diesem Lauf; optional eigene Mission nach Abschluss **Listen-Selection @ 24**.
+
+---
+
+## 10. Methodik und State-23-Risiken
+
+### 10.1 Toolbar-Icons: atomar setzen
+
+Die **„zweite Lupe“** beim **Teiltausch** der sechs Toolbar-Icons ist sehr wahrscheinlich ein **Rendering-Timing-Artefakt**: Icons **nacheinander** → HU zeigt **inkonsistenten Zwischenstand**.
+
+**Methodik (ab nächstem Icon-Test):** alle **sechs** `IMAGEID`s setzen, **danach erst** Operator-Foto / **JA/NEIN** — keine Bewertung von Zwischenständen.
+
+### 10.2 `set_state` 23 → FM-Radio / Session-Destabilisierung
+
+Beim P0-Lauf führte **`set_state` 23** zeitweise in eine **FM-Radio-Ansicht**; Recovery über **E22/Basic-Profil** war nötig.
+
+**Interpretation (INFERENCE):** Wechsel nach State **23** aus der laufenden Spotify-Shell kann die **App-Bindung** kurzzeitig verlieren und die HU auf eine **native Quelle** fallen lassen.
+
+**Offen:** Ursache (State-23-Inhalt vs. Transition vs. Handler) **ungeklärt**. Vor erneuten State-23-Experimenten (**§9.2**): **stehend**, Recovery-Schritte bereit, nicht parallel mit kritischen State-24-Läufen.
+
+| Punkt | Status |
+|-------|--------|
+| State 23 per RPC erreichbar | **MEASURED** (Wire) |
+| State 23 ohne native FM-Detour | **UNKNOWN** |
+
+---
+
+## 11. Listen füllen und Selektion (AAIdrive-Referenz, Desk)
+
+**Referenz:** AndroidAutoIdrive upstream **cc81d8e** (`AppSwitcherView.kt`, `BrowseView.kt`). Die Screenshots **Apps (515)**, **Durchsuchen (554)**, **Aktionen (570)** sind dieselben List-Modelle wie im State-24-Lab.
+
+### 11.1 Drei Zellen pro Zeile (`rhmi_setData` auf List-Modell)
+
+AAIdrive setzt pro Liste einen **`RHMIListAdapter`**; das Kit serialisiert **`rhmi_setData`** auf dem **List-Modell**. Jede Zeile hat **drei Zellen**:
+
+1. **Checkbox-Spalte:** `IMAGEID` des Häkchens (aktive App) oder Leerstring  
+2. **Icon-Spalte:** `RHMIResourceData(IMAGEDATA, …)` — App-Icon **PNG 48×48**, **roh am Draht**, **kein** IMAGEDB-Slot nötig  
+3. **Text-Spalte:** App-Name / Titel  
+
+**Bezug zum Feldlauf:** Format **`Punkt N – Beschreibung`** nutzt dieselbe **3-Spalten-Tabelle**, mit Text in Spalte **3** und leeren Spalten **1–2** — deshalb waren Listentexte **sichtbar**. **Icons in Listen** für Basic: Spalte **2** mit **IMAGEDATA** füllen (Toolbar weiterhin IMAGEDB-**IMAGEID**, dort u. a. **1000/1007** MEASURED).
+
+### 11.2 Inhaltsquellen (Produktlogik, nicht HU)
+
+| Liste | Modell (ID5) | AAIdrive-Quelle |
+|-------|----------------|-----------------|
+| **Apps** | **515** | `MusicAppDiscovery` — installierte Medien-Apps (+ Bluetooth-Pseudo-Eintrag); bei Fokus **redraw** |
+| **Aktionen** | **570** | Vom Controller gemeldete **CustomAction**s, wieder 3-Spalten + IMAGEDATA |
+| **Durchsuchen** | **554** | **BrowseState**-Stack, `MusicBrowser.subscribe`; **getNextState()** rotiert Browse-States |
+
+**iDriveLab-Feldlauf:** Demo-Zeilen per Host (`raw_etch_phone_menu` / `rhmi_set_phone_menu`), **kein** MediaBrowser — belegt **Host → sichtbare Liste**, nicht App-Discovery.
+
+### 11.3 Selektion (fehlte auf alter APK, Ziel der neuen Dist)
+
+AAIdrive registriert **zwei** getrennte Actions pro Liste:
+
+```kotlin
+listApps.getSelectAction()?.asRAAction()?.rhmiActionCallback = RHMIActionListCallback { onClick(it) }
+listApps.getAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value = playbackView.state.id
+```
+
+- **SelectAction → `rhmiActionCallback`:** Zeilenindex zurück ans Telefon → Metadaten / Logik (entspricht Basic **272/278/315/334** → `setMetadata` / `rhmi_shell_apply` auf **447/445**).  
+- **HMIAction:** Ziel-**State** (Navigation).  
+
+**Fokus / Häkchen:** AAIdrive setzt den Cursor nicht nur per `setData`, sondern per **FocusEvent**: `triggerEvent(mapOf(0 to listApps.id, 41 to rowIndex))` — Komponenten-ID **Arg 0**, Zeilenindex **Arg 41**. Für Basic relevant: **Event-Typ 6→24** kannte das Lab bereits; **Arg 41 auf Liste** ist dieselbe Familie, andere Semantik (**UNKNOWN** am F20 für Basic-eigene Nutzung).
+
+### 11.4 Übertrag auf iDrive Basic (nächste Dist / Feldfahrt)
+
+1. Zeilen wie AAIdrive: **3 Spalten**, optional **IMAGEDATA** in Spalte 2.  
+2. **`rhmiActionCallback`** auf **SelectAction** der Listen **515 / 554 / 570 / 530** (Basic: Overrides + Action-IDs aus DESCRIPTION).  
+3. Aus Index **Shell-Zeile** lesen → **`rhmi_shell_apply`** auf **447/445** (ohne Host manuell — Ziel **`RHMI-LIST-SELECT-STATE24`**).  
+
+Damit ist die Kette **identisch zur AAIdrive-Architektur**, mit eigenem State statt MediaBrowser-Stack.
