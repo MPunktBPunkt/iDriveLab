@@ -14,7 +14,6 @@ def probe_state23_imageid(model_id: int, image_id: int, state_id: int = 23) -> d
         "trace_diff": False,
         "preconditions": [
             {"field": "rhmiPhase", "eq": "READY"},
-            {"field": "menuProfileId", "eq": "id5-basic-lab"},
         ],
         "steps": [
             {"command": "capture_diagnose", "label": "before"},

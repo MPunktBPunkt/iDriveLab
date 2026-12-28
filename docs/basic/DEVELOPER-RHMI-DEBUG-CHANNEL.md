@@ -92,6 +92,7 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 | `rhmi_set_data_image` | `rhmi_setData` (JPEG, `imageBase64`) |
 | `rhmi_shell_apply` | Demo-Playlist (`trackIndex`) oder `title`+`artist` (+ optional `imageBase64`) → ID5-String/Image-Modelle |
 | `rhmi_shell_publish` | aktuellen Shell-Snapshot erneut an die HU senden |
+| `rhmi_set_phone_menu` | `modelId` + pipe-getrennte `labels` → Listenzeilen (Shell + Wire) |
 | `rhmi_reregister_handlers` | `rhmi_addHmiEventHandler` + `rhmi_addActionEventHandler` |
 | `rhmi_diagnose` | Session-Metadaten (kein Wire) |
 | `raw_etch_send` | Base64-Etch-Frame (`session.send`); Modus **RPC** oder **RAW_ETCH** |
@@ -116,6 +117,7 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 | `rhmi_set_data_image` | `handle`, `modelId`, `imageBase64` | — |
 | `rhmi_shell_apply` | — | `trackIndex`, `title`, `artist`, `imageBase64` |
 | `rhmi_shell_publish` | — | — |
+| `rhmi_set_phone_menu` | `handle`, `modelId`, `labels` (pipe-separated) | Shell + wire list rows on `raListModel` |
 | `rhmi_reregister_handlers` | `handle`, `eventIdent`/`ident` | `actionId` |
 | `rhmi_diagnose` | — | — → `data`: `rhmiHandle`, `rhmiReady`, Model-IDs, … |
 | `raw_etch_send` | `frameBase64` | — |

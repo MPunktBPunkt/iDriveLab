@@ -15,6 +15,7 @@ internal object RhmiDebugCommandRouter {
         "rhmi_set_data_image",
         "rhmi_shell_apply",
         "rhmi_shell_publish",
+        "rhmi_set_phone_menu",
         "rhmi_reregister_handlers",
         "rhmi_diagnose",
     )
@@ -109,6 +110,21 @@ internal object RhmiDebugCommandRouter {
                 )
             }
             "rhmi_shell_publish" -> sink.execute(RhmiDebugOp.ShellPublish(message.source))
+            "rhmi_set_phone_menu" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val modelId = message.args.int("modelId") ?: return missing("modelId")
+                val raw = message.args["labels"] ?: message.args["text"] ?: return missing("labels")
+                val labels = raw.split('|').map { it.trim() }.filter { it.isNotEmpty() }
+                if (labels.isEmpty()) return RhmiDebugOpResult(false, "playlist_empty")
+                sink.execute(
+                    RhmiDebugOp.SetPhonePlaylist(
+                        handle = handle,
+                        listModelId = modelId,
+                        rowLabels = labels,
+                        provenance = message.source,
+                    ),
+                )
+            }
             "rhmi_reregister_handlers" -> {
                 val handle = message.args.int("handle") ?: return missing("handle")
                 val ident = message.args["eventIdent"] ?: message.args["ident"] ?: return missing("eventIdent")

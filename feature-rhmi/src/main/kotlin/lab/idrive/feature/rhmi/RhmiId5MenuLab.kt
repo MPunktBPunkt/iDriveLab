@@ -165,6 +165,28 @@ object RhmiId5MenuLab {
         381, 397,
     )
 
+    /** `selectAction` on list models — row commit (AAIdrive: e.g. 272 → App switch). */
+    val LIST_SELECT_ACTION_TO_MODEL: Map<Int, Int> = mapOf(
+        272 to 515,
+        273 to 517,
+        274 to 519,
+        275 to 521,
+        276 to 523,
+        278 to 530,
+        315 to 554,
+        316 to 556,
+        317 to 558,
+        318 to 560,
+        319 to 562,
+        334 to 570,
+    )
+
+    /** List focus movement (no commit) — lab rotates highlighted row index. */
+    val LIST_SCROLL_ACTION_IDS: Set<Int> = setOf(
+        256, 257, 260, 263, 266, 269, 277,
+        299, 303, 306, 309, 312, 324, 328,
+    )
+
     fun allAckActionIds(): Set<Int> = toolbarAckActionIds()
 
     fun usesConfirmId(actionId: Int): Boolean =

@@ -579,17 +579,22 @@ class AmMenuClient(
             }
             is RhmiDebugOp.ShellPublish -> publishShellSnapshot(op.provenance, handle)
             is RhmiDebugOp.SetPhonePlaylist -> {
-                val modelId = multimediaShell?.bindings?.playListModelId ?: 458
+                val shell = multimediaShell
+                    ?: return RhmiDebugOpResult(false, "shell_inactive")
+                val modelId = op.listModelId ?: shell.bindings.playListModelId ?: 458
                 val handle = installation?.handle
                     ?: return RhmiDebugOpResult(false, "handle_unavailable")
                 if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
                 if (op.rowLabels.isEmpty()) return RhmiDebugOpResult(false, "playlist_empty")
                 val rows = op.rowLabels.map { label -> RhmiDataTable.IconMenuRow(label) }
+                shell.setPhoneMenuRows(modelId, rows)
                 val frame = session.phoneMenuFrame(op.handle, modelId, rows, encoding)
-                return sendDebugRuntime(
+                val wire = sendDebugRuntime(
                     frame.copy(fields = frame.fields + ("source" to op.provenance)),
                     op.provenance,
                 )
+                if (!wire.ok) return wire
+                return publishShellSnapshot(op.provenance, handle)
             }
             is RhmiDebugOp.ReregisterHandlers -> {
                 if (handle == null || handle != op.handle) {

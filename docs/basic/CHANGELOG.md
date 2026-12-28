@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## F20 State-24 Menü-Lab (2026-12-28, Feld)
+
+**Auswertung:** [lab-results-20261228-f20-basic-state24-menu-lab-field.md](../lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md).
+**MEASURED:** State-24-Toolbar **IMAGEID** (465–475), Tooltips **`rhmi_set_data`**, **`rhmi_shell_apply`** sichtbar.
+**HU_REJECTED:** Modell **616** / State 23 (P0). **Executor:** `raw_etch_phone_menu`, `rhmi_set_phone_menu`; Shell reagiert auf
+Listen-**selectAction** (272/278/315/334) in frisch gebauter Dist (gleiches `versionCode` 88).
+
 ## Research Session Engine (2026-12-28, host, neben APK 0.3.12)
 
 **Session Engine:** `tools/rhmi_lab/session_engine.py` — getrennte Zustände (Session / Mission /

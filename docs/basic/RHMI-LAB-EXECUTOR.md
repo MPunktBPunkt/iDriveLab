@@ -106,6 +106,7 @@ Nur **bekannte** Debug-RPCs in `steps` — kein generischer Makro-Interpreter.
 |-----------|--------|
 | `capture_diagnose` | Snapshot unter `label` |
 | `raw_etch_imageid` | Gradle IMAGEID-Frame + `raw_etch_send` |
+| `raw_etch_phone_menu` | Gradle `PHONE_MENU_B64` oder `PLAYLIST_B64` (`kind`: `audio_playlist`, `labels`, `modelId`) |
 | `recover_session` | `lab_profile_select` + `lab_menu_register` → READY |
 | `assert` | Assertions ohne Abbruch des Plans (optional) |
 

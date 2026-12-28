@@ -41,6 +41,39 @@ class RhmiImageIdWireTest {
     }
 
     @Test
+    fun exportPhoneMenuFromEnv() {
+        val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return
+        val modelId = System.getenv("RHMI_MODEL")?.toIntOrNull() ?: return
+        val labels = System.getenv("RHMI_LABELS") ?: return
+        val rows = labels.split('|').filter { it.isNotEmpty() }.map { RhmiDataTable.IconMenuRow(it) }
+        val frame = RhmiDataTable.rhmiSetDataPhoneMenu(8300, handle, modelId, rows, LinkEncoding.TCP_ETCH)
+        println(
+            "PHONE_MENU_B64\t$handle\t$modelId\t${Base64.getEncoder().encodeToString(frame)}",
+        )
+    }
+
+    @Test
+    fun exportAudioPlaylistFromEnv() {
+        val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return
+        val modelId = System.getenv("RHMI_MODEL")?.toIntOrNull() ?: 458
+        val center = System.getenv("RHMI_CENTER_TITLE") ?: "Lab Titel"
+        val back = System.getenv("RHMI_SKIP_BACK") ?: "Zurück"
+        val next = System.getenv("RHMI_SKIP_NEXT") ?: "Weiter"
+        val frame = RhmiDataTable.rhmiSetDataAudioPlaylist(
+            8400,
+            handle,
+            modelId,
+            RhmiDataTable.AudioPlaylistOptions(
+                centerTitle = center,
+                skipBackLabel = back,
+                skipNextLabel = next,
+            ),
+            LinkEncoding.TCP_ETCH,
+        )
+        println("PLAYLIST_B64\t$handle\t$modelId\t${Base64.getEncoder().encodeToString(frame)}")
+    }
+
+    @Test
     fun exportPlaylistFrame() {
         val frame = RhmiDataTable.rhmiSetDataAudioPlaylist(
             8100,

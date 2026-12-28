@@ -25,6 +25,8 @@ class RhmiMultimediaShell(
     private var id5MenuDestination: RhmiId5MenuLab.Destination? = null
     private var id5ShuffleOn = false
     private var id5RepeatMode = RhmiId5MenuLab.RepeatMode.OFF
+    private val id5ListRowOverrides: MutableMap<Int, List<RhmiDataTable.IconMenuRow>> = mutableMapOf()
+    private var id5ListFocusIndex = 0
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -66,7 +68,19 @@ class RhmiMultimediaShell(
             }
             RhmiId5MenuLab.destinationFor(actionId)?.let { destination ->
                 id5MenuDestination = destination
+                id5ListFocusIndex = 0
                 publish()
+                return true
+            }
+            if (actionId in RhmiId5MenuLab.LIST_SCROLL_ACTION_IDS) {
+                id5ListFocusIndex++
+                publish()
+                return true
+            }
+            RhmiId5MenuLab.LIST_SELECT_ACTION_TO_MODEL[actionId]?.let { listModelId ->
+                if (applyId5ListSelection(listModelId)) {
+                    publish()
+                }
                 return true
             }
             if (actionId in RhmiId5MenuLab.allAckActionIds()) return true
@@ -114,6 +128,31 @@ class RhmiMultimediaShell(
         publish()
     }
 
+    /** Host/Lab: replace list rows (wire + snapshot) for one `raListModel`. */
+    fun setPhoneMenuRows(modelId: Int, rows: List<RhmiDataTable.IconMenuRow>) {
+        if (rows.isEmpty()) return
+        id5ListRowOverrides[modelId] = rows
+        id5ListFocusIndex = 0
+        publish()
+    }
+
+    private fun applyId5ListSelection(listModelId: Int): Boolean {
+        val rows = phoneMenuRows(listModelId) ?: return false
+        if (rows.isEmpty()) return false
+        val index = id5ListFocusIndex.coerceIn(0, rows.lastIndex)
+        val label = rows[index].label
+        val cover = metadataOverride?.coverJpeg ?: currentTrack().coverJpeg
+        setMetadata(label, "Ausgewählt · Liste $listModelId", cover, albumOverride)
+        return true
+    }
+
+    private fun phoneMenuRows(listModelId: Int): List<RhmiDataTable.IconMenuRow>? {
+        id5ListRowOverrides[listModelId]?.let { return it }
+        val destination = id5MenuDestination ?: return null
+        val payloads = RhmiId5MenuLab.allListPayloads(destination)
+        return payloads[listModelId]
+    }
+
     fun publish() {
         snapshot.tryEmit(buildSnapshot())
     }
@@ -151,7 +190,8 @@ class RhmiMultimediaShell(
         }
         val phoneMenusData = if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
-            val menus = RhmiId5MenuLab.allListPayloads(destination)
+            val menus = RhmiId5MenuLab.allListPayloads(destination).toMutableMap()
+            id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
             val tables = bindings.playListModelId?.let { playListId ->
                 val skip = RhmiId5MenuLab.playlistSkipFlags(destination)
                 mapOf(

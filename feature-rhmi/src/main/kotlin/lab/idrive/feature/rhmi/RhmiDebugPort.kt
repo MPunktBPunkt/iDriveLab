@@ -82,6 +82,7 @@ sealed class RhmiDebugOp {
     data class SetPhonePlaylist(
         val handle: Int,
         val rowLabels: List<String>,
+        val listModelId: Int? = null,
         override val provenance: String = "ID5_LAB",
     ) : RhmiDebugOp()
 

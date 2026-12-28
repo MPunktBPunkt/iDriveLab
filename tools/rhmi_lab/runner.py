@@ -28,6 +28,7 @@ KNOWN_COMMANDS = frozenset(
         "rhmi_set_data_image",
         "rhmi_shell_apply",
         "rhmi_shell_publish",
+        "rhmi_set_phone_menu",
         "rhmi_reregister_handlers",
         "rhmi_diagnose",
         "lab_profile_list",
@@ -118,6 +119,39 @@ def execute_step(ctx: LabContext, step: dict[str, Any], index: int) -> StepRecor
             at,
         )
 
+    if step.get("command") == "raw_etch_phone_menu":
+        from .fake_debug_client import FakeRhmiDebugClient
+        from .wire import export_audio_playlist_b64, export_phone_menu_b64
+
+        handle = int(step.get("handle") or ctx.handle_or())
+        model = int(step["modelId"])
+        labels = step.get("labels") or []
+        if isinstance(labels, str):
+            labels = [labels]
+        if step.get("kind") == "audio_playlist":
+            center = str(step.get("centerTitle") or labels[0] if labels else "Lab")
+            b64 = (
+                "ZmFrZQ=="
+                if isinstance(ctx.client, FakeRhmiDebugClient)
+                else export_audio_playlist_b64(
+                    handle,
+                    model,
+                    center_title=center,
+                    skip_back=str(step.get("skipBack") or "Zurück LAB"),
+                    skip_next=str(step.get("skipNext") or "Weiter LAB"),
+                )
+            )
+        else:
+            b64 = (
+                "ZmFrZQ=="
+                if isinstance(ctx.client, FakeRhmiDebugClient)
+                else export_phone_menu_b64(handle, model, [str(x) for x in labels])
+            )
+        r = ctx.client.command("raw_etch_send", {"frameBase64": b64})
+        ctx.last_command = r
+        detail = f"phone_menu model {model} ({len(labels)} rows)" if labels else f"playlist model {model}"
+        return StepRecord(index, step, r.ok, r.error or detail, at)
+
     cmd = step.get("command") or step.get("rpc")
     if not cmd:
         return StepRecord(index, step, False, "missing command", at)
@@ -138,8 +172,10 @@ def execute_step(ctx: LabContext, step: dict[str, Any], index: int) -> StepRecor
         "timeout_s",
         "timeout",
         "sleep_s",
-        "modelId",
-        "imageId",
+        "labels",
+        "centerTitle",
+        "skipBack",
+        "skipNext",
     }
     args = _substitute_args(step.get("args") or {k: v for k, v in step.items() if k not in skip}, ctx)
     r = ctx.client.command(cmd, args, source=str(step.get("source", "RHMI_LAB_EXECUTOR")))
