@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.12
+
+`versionCode` 88. **Research Mission Layer (Host):** `research-state.yaml`, Planner, `ResearchSession`
+(eine TCP-Session für RPC + LAB-Operator), erste Mission `RHMI-IMG-616-154`, Skripte
+`rhmi-research-leglos.sh` / `rhmi-research-run.sh`. Doku: [RESEARCH-MISSION.md](RESEARCH-MISSION.md).
+Keine APK-LAB-Änderung — Dist-Version für Feldparität.
+
 ## 0.3.11
 
 `versionCode` 87. **LAB Cursor stabil:** Debug-TCP ohne Read-Timeout (kein Idle-Disconnect nach ~2 min);

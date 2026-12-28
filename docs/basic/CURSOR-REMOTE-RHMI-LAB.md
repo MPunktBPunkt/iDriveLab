@@ -35,9 +35,13 @@ Release-Notiz mit RPC-Tabelle und Fehlercodes:
 
 ## Ablauf pro Session (Cursor / Agent)
 
-### Modus A — Direkt-RPC (Standard für Mess-Schleifen)
+### Modus C — Research Mission (Feld: «Leg los», eine Session)
 
-Für **Wire-Experimente, Probes und Executor-Läufe** immer Modus A: kurze TCP-Verbindungen pro RPC (`rhmi-debug-cmd.sh`, `rhmi-probe`, `rhmi-experiment-run`). **Kein** laufendes `rhmi-lab-chat-bridge.sh`.
+Für **Capability Discovery mit Human Checkpoints** bevorzugt: [RESEARCH-MISSION.md](RESEARCH-MISSION.md) — `scripts/rhmi-research-leglos.sh` / `rhmi-research-run.sh`. **Eine** TCP-Session für RPC, Trace, `debug_instruction` und Chat-Drain. Nicht parallel zu Modus A oder alter Chat-Bridge.
+
+### Modus A — Direkt-RPC (kurze Einzelschüsze)
+
+Für **ad-hoc Wire-Probes** ohne LAB-Operator: kurze Verbindungen (`rhmi-debug-cmd.sh`, `rhmi-probe`, `rhmi-experiment-run`). **Nicht** parallel zu Modus C oder `rhmi-lab-chat-bridge.sh`.
 
 | Umgebung | Beispiel |
 |----------|----------|
@@ -76,7 +80,7 @@ Technik: Eine TCP-Session muss **dauerhaft** offen bleiben (`cursorConnected` in
 
 **OnePlus 12 (VPN, Lab ohne Token):** `RHMI_DEBUG_HOST=192.168.178.205 RHMI_DEBUG_TOKEN=- ./scripts/rhmi-lab-chat-bridge.sh` — nicht über ADB am 7T.
 
-**Ein Client pro Kanal:** Parallel `rhmi-debug-cmd.sh` / Executor schlägt mit `duplicate_client` fehl. Für Messungen Bridge stoppen und Modus A nutzen.
+**Ein Client pro Kanal:** Parallel `rhmi-debug-cmd.sh` / Executor / zweite Bridge schlägt mit `duplicate_client` fehl. Feld-Missionen: Modus C; schnelle Desk-RPCs: Modus A nach Beenden der Mission-Session.
 
 **0.3.11+ (APK ≥ 87):** kein Socket-Read-Timeout bei Idle; Disconnect eines alten Clients löscht einen neuen Host nicht; Chat nutzt authentifizierte Wire (`isWireReady`); Bridge sendet optional `debug_ping` alle 45 s.
 

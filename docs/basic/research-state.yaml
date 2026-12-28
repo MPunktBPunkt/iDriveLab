@@ -1,0 +1,113 @@
+# Machine-readable F20 ID5 capability research stand (host-side).
+# Sources: lab-results, TA claims — no invented FACTs. Patch via mission bundles.
+schema: 1
+updated: "2026-12-28"
+vehicle: F20-NBT-Evo-ID5
+
+facts:
+  - id: FACT-RHMI-TRANSPORT-001
+    statement: "Debug RPC over single TCP session (port 18765) accepts allowlisted commands when channel is open."
+    source: "docs/basic/DEVELOPER-RHMI-DEBUG-CHANNEL.md"
+    status: FACT
+
+measured:
+  - id: MEAS-RHMI-SETDATA-001
+    statement: "rhmi_set_data / rhmi_set_data_image RPCs return debug_result on active RHMI session when READY."
+    source: "docs/lab-results/lab-results-20261226-basic-031-release.md"
+    status: MEASURED
+  - id: MEAS-RHMI-STATE24-001
+    statement: "Toolbar state 24 reachable on F20 with action events in 238–243 range observed in field runs."
+    source: "docs/lab-results/lab-results-20261224-f20-basic-0212-run34-ready.md"
+    status: MEASURED
+  - id: MEAS-RHMI-COVER-456-001
+    statement: "Model 456 accepts runtime image updates (cover path) on Basic lab profile in desk/field sessions."
+    source: "docs/basic/ID5-VOLLBILD-TAB-SPEC.md"
+    status: MEASURED
+
+open_questions:
+  - id: RHMI-IMG-616
+    question: "Is runtime IMAGEID assignment to model 616 (state 23 toolbar) visible on the HU?"
+    priority: high
+    area: images
+    status: OPEN
+    mission_template: RHMI-IMG-616-154
+    notes: "Discriminates wire-accept vs HU-visible for unreferenced toolbar models."
+  - id: RHMI-E22-RUN34-REPRO
+    question: "What conditions reproduce field run #34 toolbar control success vs #35/#37?"
+    priority: high
+    area: interaction
+    status: OPEN
+    mission_template: null
+    notes: "Requires structured repro mission — not auto-selected until template exists."
+  - id: RHMI-ACK-DEBUG-PRODUCT
+    question: "Does product rhmi_ackActionEvent behavior differ from debug RPC ack path on F20?"
+    priority: medium
+    area: interaction
+    status: OPEN
+  - id: RHMI-IMG-1000
+    question: "Do custom ImageIDs 1000–1015 work for runtime assignment on lab models?"
+    priority: medium
+    area: images
+    status: OPEN
+  - id: RHMI-STATE15-REACH
+    question: "Are state 15 input/suggestion/result paths reachable and interactive on F20?"
+    priority: medium
+    area: states
+    status: OPEN
+  - id: AUDIO-A2DP-ROUTING
+    question: "Does av_requestConnection(ENTERTAINMENT) correlate with A2DP media routing on F20?"
+    priority: medium
+    area: audio
+    status: OPEN
+    source: "docs/lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md"
+  - id: RHMI-LIST-POPULATE
+    question: "Can ID5 list models be dynamically populated and scrolled at runtime?"
+    priority: high
+    area: lists
+    status: OPEN
+
+rejected: []
+
+completed_missions: []
+
+capabilities:
+  images:
+    runtime_image_assignment:
+      status: MEASURED
+      note: "Cover 456 / setData image path"
+    arbitrary_image_ids:
+      status: UNKNOWN
+    fullscreen:
+      status: UNKNOWN
+    runtime_refresh_rate:
+      status: UNKNOWN
+  text:
+    dynamic_text:
+      status: MEASURED
+  lists:
+    dynamic_population:
+      status: UNKNOWN
+    scrolling:
+      status: UNKNOWN
+    selection:
+      status: PARTIAL
+  interaction:
+    action_events:
+      status: MEASURED
+    debug_ack_void:
+      status: MEASURED
+    product_ack_normative:
+      status: UNKNOWN
+  states:
+    state_24_toolbar:
+      status: MEASURED
+    state_23_toolbar_models:
+      status: UNKNOWN
+    state_15_input:
+      status: UNKNOWN
+  streaming:
+    video:
+      status: UNKNOWN
+  audio:
+    a2dp_routing_from_av_request:
+      status: UNKNOWN

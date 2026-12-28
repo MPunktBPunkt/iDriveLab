@@ -14,7 +14,7 @@ Kanal-Grundlagen: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL
 
 ## Operator (Human-in-the-loop)
 
-Experiment-RPCs laufen weiter über den Executor; **HU-Bedienung / Sicht** über den **LAB**-Tab und `debug_instruction` / `debug_user_response` / `debug_chat_message`. Siehe [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) § LAB Operator und [RHMI-LAB-OPERATOR-7T.md](RHMI-LAB-OPERATOR-7T.md).
+Experiment-RPCs laufen weiter über den Executor; **HU-Bedienung / Sicht** über den **LAB**-Tab und `debug_instruction` / `debug_user_response` / `debug_chat_message`. Für **Missionen** (RPC + Human in **einer** Session): [RESEARCH-MISSION.md](RESEARCH-MISSION.md). Siehe [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL.md) § LAB Operator und [RHMI-LAB-OPERATOR-7T.md](RHMI-LAB-OPERATOR-7T.md).
 
 ## State 23 vs. 24 (Icon-Tests)
 

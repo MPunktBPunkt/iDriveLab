@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Legacy: LAB chat only. Prefer ./scripts/rhmi-research-run.sh (one session: RPC + operator).
 # Keep one operator session for LAB tab chat. Start after the debug channel is open.
 #
 # OnePlus 12 (VPN, no token), from research host:

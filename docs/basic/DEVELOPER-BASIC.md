@@ -5,6 +5,12 @@ Basic ist eine zweite Android-Anwendung im selben Gradle-Projekt. Die Paket-ID
 eine parallele Installation, überträgt aber weder Daten noch Freigaben von Lab.
 Zum Testen immer nur einen Fahrzeugclient gleichzeitig betreiben.
 
+**Lab-Konsole (nicht Endprodukt):** iDrive Basic ersetzt iDriveLab als **mobile Field-/Lab-Konsole**
+— Verbindung, Debug-Kanal, Operator-Instructions, Chat, thematisch gekapselte Tabs (Fahrt, Fahrzeug,
+Menü/RHMI, LAB, …). Forschungsstand, Capability Map, Missions und Orchestrierung liegen **host-seitig**
+([RESEARCH-MISSION.md](RESEARCH-MISSION.md)). Spätere Fahrzeug-Apps entstehen aus der Capability Map
+und sind **eigenständig**, nicht als Monolith in Basic.
+
 **Funktionsgrenze:** Basic erkennt die installierte myBMW-App und prüft den lokalen
 Tunnel. Eine grüne Anzeige verlangt eine bestätigte Anmeldung. Für die neue App-ID
 liegt kein freigegebener Anmeldeclient im Quellbaum. Die App versucht trotzdem dieselbe

@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "missions": [
+    {
+      "openQuestionId": "RHMI-IMG-616",
+      "missionId": "RHMI-IMG-616-154",
+      "file": "RHMI-IMG-616-154.json",
+      "priority": 90,
+      "area": "images"
+    }
+  ]
+}

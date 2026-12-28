@@ -77,7 +77,7 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 
 **Limits:** Kommentar max. **2000** Zeichen, Chat max. **4000**; lokale Chat-Historie max. **120** Zeilen (Host ist führendes Log).
 
-**Harness:** `scripts/rhmi-lab-operator-harness.sh` (Mensch am Phone) · **7T Desk:** [`RHMI-LAB-OPERATOR-7T.md`](RHMI-LAB-OPERATOR-7T.md) + `scripts/rhmi-lab-operator-harness-7t.sh` (Kanal + LAB + UIAutomator). Token-Datei optional (`-` wenn Auth aus): `~/idrive-lab/tmp/basic-debug-token.txt`. Optional Token in der App für geteiltes WLAN; kein Token/Passwort in Chat.
+**Harness:** `scripts/rhmi-lab-operator-harness.sh` (Mensch am Phone) · **7T Desk:** [`RHMI-LAB-OPERATOR-7T.md`](RHMI-LAB-OPERATOR-7T.md) + `scripts/rhmi-lab-operator-harness-7t.sh` (Kanal + LAB + UIAutomator). **Feld-Capability:** [`RESEARCH-MISSION.md`](RESEARCH-MISSION.md) + `scripts/rhmi-research-leglos.sh` (eine TCP-Session). Token-Datei optional (`-` wenn Auth aus): `~/idrive-lab/tmp/basic-debug-token.txt`. Optional Token in der App für geteiltes WLAN; kein Token/Passwort in Chat.
 
 **Provenance (E22):** RPC setzt `LOCAL`/`DEBUG_WIRE` mit `source=DEBUG_RPC`. Normaler Basic-ACK bleibt `source=BASIC` bzw. ohne Debug-Marker.
 

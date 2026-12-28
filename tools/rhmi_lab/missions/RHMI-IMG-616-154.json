@@ -1,0 +1,85 @@
+{
+  "missionId": "RHMI-IMG-616-154",
+  "openQuestionId": "RHMI-IMG-616",
+  "question": "Kann Modell 616 (State-23-Toolbar) zur Laufzeit mit ImageID 154 befüllt werden und ist das auf der HU sichtbar?",
+  "profile": "id5-basic-lab",
+  "photo_required": "Verify visible HU result for model 616 (IMAGEID 154) in state 23.",
+  "hypotheses": [
+    {"id": "H1", "claim": "Wire accepts IMAGEID; HU shows new icon."},
+    {"id": "H2", "claim": "Wire accepts; HU shows no visible change."},
+    {"id": "H3", "claim": "Wire rejects or session inactive."}
+  ],
+  "preconditions": [
+    {"field": "rhmiPhase", "eq": "READY"}
+  ],
+  "steps": [
+    {
+      "id": "diagnose_lab",
+      "kind": "rpc",
+      "command": "lab_rhmi_diagnose"
+    },
+    {
+      "id": "diagnose_rhmi",
+      "kind": "rpc",
+      "command": "rhmi_diagnose"
+    },
+    {
+      "id": "state23",
+      "kind": "rpc",
+      "command": "rhmi_set_state",
+      "handle": "$handle",
+      "stateId": "23"
+    },
+    {
+      "id": "wait_state",
+      "kind": "rpc",
+      "command": "wait",
+      "wait_until": {"kind": "last_command_ok", "timeout_s": 15}
+    },
+    {
+      "id": "apply_imageid",
+      "kind": "rpc",
+      "command": "raw_etch_imageid",
+      "modelId": 616,
+      "imageId": 154
+    },
+    {
+      "id": "wait_trace",
+      "kind": "rpc",
+      "command": "wait",
+      "wait_until": {"kind": "trace_contains", "contains": "rhmi_setData", "timeout_s": 12}
+    },
+    {
+      "id": "observe_hu",
+      "kind": "human_checkpoint",
+      "step_index": 1,
+      "step_count": 1,
+      "title": "RHMI-IMG-616-154",
+      "text": "Schau auf die HU (State-23-Toolbar-Bereich). Erscheint ein neues Symbol oder eine sichtbare Änderung am Toolbar-Icon?",
+      "expected_hint": "JA = sichtbar geändert · NEIN = unverändert · KOMMENTAR = anderes Verhalten",
+      "responses": ["JA", "NEIN", "KOMMENTAR", "BEENDEN"]
+    },
+    {
+      "id": "logs",
+      "kind": "rpc",
+      "command": "lab_logs_snapshot"
+    }
+  ],
+  "classification": {
+    "rules": [
+      {"when": {"wire_ok": true, "human": "JA"}, "result": "MEASURED", "updates_capability": "states.state_23_toolbar_models"},
+      {"when": {"wire_ok": true, "human": "NEIN"}, "result": "UNKNOWN", "note": "wire-accepted-not-visible"},
+      {"when": {"wire_ok": false}, "result": "FAIL", "note": "wire-failed"},
+      {"when": {"human": "BEENDEN"}, "result": "ABORTED"}
+    ]
+  },
+  "state_effects": {
+    "on_measured": {
+      "open_questions_close": [],
+      "capability_set": {"states.state_23_toolbar_models": "MEASURED"}
+    },
+    "on_unknown_wire_ok_hu_no": {
+      "capability_set": {"states.state_23_toolbar_models": "PARTIAL"}
+    }
+  }
+}
