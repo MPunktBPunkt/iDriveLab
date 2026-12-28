@@ -54,6 +54,15 @@
       "notes": "2026-12-28 F20 HU_REJECTED for visibility; wire ok. Visible axis = State 24 / 465–475."
     },
     {
+      "id": "RHMI-PIDRIVE-STATE24",
+      "question": "Does PiDrive profile id5-pidrive-basic-rhmi show custom sources/media/actions and selection on F20 State 24?",
+      "priority": "high",
+      "area": "product",
+      "status": "OPEN",
+      "mission_template": "RHMI-PIDRIVE-STATE24-001",
+      "notes": "Desk RhmiPidriveLab; depends on list selection APK on phone."
+    },
+    {
       "id": "RHMI-LIST-SELECT",
       "question": "Does list row selection (selectAction) update shell title without host shell_apply?",
       "priority": "high",

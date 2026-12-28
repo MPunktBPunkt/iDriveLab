@@ -3,6 +3,12 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## PiDrive RHMI profile (2026-12-28, Desk)
+
+**Profil `id5-pidrive-basic-rhmi`:** `RhmiPidriveLab`, Demo-Quellen/Medien/Aktionen auf State-24-Shell;
+`multimedia-shell-bindings-pidrive.json`; Doku [PIDRIVE-RHMI-PROFILE.md](PIDRIVE-RHMI-PROFILE.md);
+Mission `RHMI-PIDRIVE-STATE24-001`, Executor `pidrive-state24-toolbar.json`. **F20: UNKNOWN.**
+
 ## F20 State-24 Menü-Lab (2026-12-28, Feld)
 
 **Auswertung:** [lab-results-20261228-f20-basic-state24-menu-lab-field.md](../lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md).

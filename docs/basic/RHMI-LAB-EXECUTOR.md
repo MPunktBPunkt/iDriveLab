@@ -9,7 +9,7 @@ Kanal-Grundlagen: [DEVELOPER-RHMI-DEBUG-CHANNEL.md](DEVELOPER-RHMI-DEBUG-CHANNEL
 - Offener Debugkanal (Modus **RPC**), Token in `RHMI_DEBUG_TOKEN` (Lab oft `-`)
 - Erreichbarkeit: `127.0.0.1:18765` (ADB-Forward / SSH) oder Telefon-IP (z. B. OnePlus-VPN)
 - **Modus A (Standard):** Executor/`rhmi-probe` über kurze Verbindungen — **kein** paralleles `rhmi-lab-chat-bridge.sh` (ein TCP-Client; siehe [CURSOR-REMOTE-RHMI-LAB.md](CURSOR-REMOTE-RHMI-LAB.md))
-- Menü **RHMI READY**, Profil z. B. `id5-basic-lab` (ohne READY: `rhmi_session_inactive` bei Bild-RPCs erwartbar)
+- Menü **RHMI READY**, Profil z. B. `id5-basic-lab` oder **`id5-pidrive-basic-rhmi`** ([PIDRIVE-RHMI-PROFILE.md](PIDRIVE-RHMI-PROFILE.md)) (ohne READY: `rhmi_session_inactive` bei Bild-RPCs erwartbar)
 - Für IMAGEID-Wire: `./gradlew` + JDK (Export via `RhmiImageIdWireTest.exportImageIdFromEnv`)
 
 ## Operator (Human-in-the-loop)

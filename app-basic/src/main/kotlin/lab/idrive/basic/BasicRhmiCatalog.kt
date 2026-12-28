@@ -28,6 +28,8 @@ object BasicRhmiCatalog {
     const val E22_FIELD_PROFILE_ID = PROFILE_ID5_SPOTIFY_BASIC
     /** ID5 shell lab console — same RHMI bytes as E22, separate field/E22 runs. */
     const val PROFILE_ID5_BASIC_LAB = "id5-basic-lab"
+    /** PiDrive UI lab — same ID5 SAS as E22, custom shell (`RhmiPidriveLab`). */
+    const val PROFILE_ID5_PIDRIVE_BASIC_RHMI = "id5-pidrive-basic-rhmi"
     /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
     private const val PROFILE_ID5_SPOTIFY_LEGACY = "id5-spotify"
     private const val PROFILE_ID5_SMARTTHINGS_LEGACY = "id5-smartthings-control"
@@ -44,6 +46,7 @@ object BasicRhmiCatalog {
         PROFILE_REFERENCE,
         PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_BASIC_LAB,
+        PROFILE_ID5_PIDRIVE_BASIC_RHMI,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SPOTIFY_LEGACY,
         PROFILE_ID5_SMARTTHINGS_LEGACY,
@@ -59,6 +62,7 @@ object BasicRhmiCatalog {
         PROFILE_VEHICLE,
         E22_FIELD_PROFILE_ID,
         PROFILE_ID5_BASIC_LAB,
+        PROFILE_ID5_PIDRIVE_BASIC_RHMI,
     )
 
     const val MAX_RESOURCE_BYTES = 512 * 1024
@@ -71,7 +75,11 @@ object BasicRhmiCatalog {
         if (!BuildConfig.DEBUG) return all
         return when (launch) {
             MenuLaunch.SIMULATOR -> all
-            MenuLaunch.F20 -> all.filter { it.id == E22_FIELD_PROFILE_ID || it.id == PROFILE_ID5_BASIC_LAB }
+            MenuLaunch.F20 -> all.filter {
+                it.id == E22_FIELD_PROFILE_ID ||
+                    it.id == PROFILE_ID5_BASIC_LAB ||
+                    it.id == PROFILE_ID5_PIDRIVE_BASIC_RHMI
+            }
             else -> all.filter { profile ->
                 profile.id in MENU_TAB_PRIMARY_IDS || profile.source == RhmiMenuProfileSource.SFTP
             }
@@ -104,7 +112,8 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB -> resolvePackage(profile) ?: profile
+            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB, PROFILE_ID5_PIDRIVE_BASIC_RHMI ->
+                resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
                 sha256Hex = emptyMap(),
@@ -218,6 +227,17 @@ object BasicRhmiCatalog {
                 rhmiMeta = RhmiMeta.BASIC,
                 vehicleFieldRun = false,
                 shellBindings = true,
+            )?.let { add(it) }
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+                text(R.string.menu_id5_pidrive_basic_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.BASIC,
+                vehicleFieldRun = false,
+                shellBindings = true,
+                shellBindingsAsset = "multimedia-shell-bindings-pidrive.json",
             )?.let { add(it) }
         }
     }

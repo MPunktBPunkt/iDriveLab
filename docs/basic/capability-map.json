@@ -300,6 +300,55 @@
       ]
     },
     {
+      "id": "pidrive.state24.ui",
+      "category": "product",
+      "name": "PiDrive profile id5-pidrive-basic-rhmi renders custom State-24 UI on F20",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-PIDRIVE-STATE24",
+      "mission_ids": [
+        "RHMI-PIDRIVE-STATE24-001"
+      ],
+      "notes": "Desk implementation RhmiPidriveLab; not field-verified"
+    },
+    {
+      "id": "pidrive.list.dynamic_content",
+      "category": "lists",
+      "name": "PiDrive demo sources/media populate lists 515/554/570 from shell state",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-PIDRIVE-STATE24",
+      "mission_ids": [
+        "RHMI-PIDRIVE-STATE24-001"
+      ]
+    },
+    {
+      "id": "pidrive.list.image_data",
+      "category": "lists",
+      "name": "List row column 1 IMAGEDATA icons visible on F20 (PiDrive profile)",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-PIDRIVE-STATE24",
+      "notes": "Text-only list cells MEASURED on E22; IMAGEDATA per AAIdrive desk ref only"
+    },
+    {
+      "id": "pidrive.source_switching",
+      "category": "interaction",
+      "name": "PiDrive source selection rebuilds media/actions lists on HU",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-PIDRIVE-STATE24",
+      "mission_ids": [
+        "RHMI-PIDRIVE-STATE24-001"
+      ]
+    },
+    {
+      "id": "pidrive.list.selection",
+      "category": "interaction",
+      "name": "PiDrive list selection updates now-playing metadata models 447/445",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-PIDRIVE-STATE24",
+      "mission_ids": [
+        "RHMI-PIDRIVE-STATE24-001"
+      ]
+    },
+    {
       "id": "rendering.runtime_image_switching",
       "category": "rendering",
       "name": "Same image model accepts sequential IMAGEID changes in one session",

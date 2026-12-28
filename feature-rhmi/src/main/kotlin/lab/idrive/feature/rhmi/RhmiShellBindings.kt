@@ -21,6 +21,7 @@ data class RhmiShellBindings(
     val entryActionId: Int = BasicRhmiMinimal.ENTRY_ACTION_ID,
     val searchEventIds: Set<Int> = emptySet(),
     val id5MenuLab: Boolean = false,
+    val pidriveMenu: Boolean = false,
 ) {
     fun trackedActionIds(): Set<Int> = buildSet {
         add(entryActionId)
@@ -30,6 +31,7 @@ data class RhmiShellBindings(
         add(searchActionId)
         add(appSwitcherActionId)
         if (id5MenuLab) addAll(RhmiId5MenuLab.allAckActionIds())
+        if (pidriveMenu) addAll(RhmiPidriveLab.allAckActionIds())
     }
 
     companion object {
@@ -40,6 +42,7 @@ data class RhmiShellBindings(
             val patterns = json.optJSONObject("modelPatterns")
             val explicit = json.optJSONObject("models")
             val id5MenuLab = json.optBoolean("id5MenuLab", false)
+            val pidriveMenu = json.optBoolean("pidriveMenu", false)
             return RhmiShellBindings(
                 titleModelId = resolveModel(xml, explicit, patterns, "title"),
                 artistModelId = resolveModel(xml, explicit, patterns, "artist"),
@@ -59,6 +62,7 @@ data class RhmiShellBindings(
                     }
                 }.orEmpty(),
                 id5MenuLab = id5MenuLab,
+                pidriveMenu = pidriveMenu,
             )
         }
 

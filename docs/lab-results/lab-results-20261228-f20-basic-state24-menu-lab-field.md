@@ -235,3 +235,19 @@ listApps.getAction()?.asHMIAction()?.getTargetModel()?.asRaIntModel()?.value = p
 3. Aus Index **Shell-Zeile** lesen → **`rhmi_shell_apply`** auf **447/445** (ohne Host manuell — Ziel **`RHMI-LIST-SELECT-STATE24`**).  
 
 Damit ist die Kette **identisch zur AAIdrive-Architektur**, mit eigenem State statt MediaBrowser-Stack.
+
+---
+
+## 12. Listenzeile: Icon-Zelle vs. Text (Aktionen / Modell 570)
+
+**Bezug:** OEM-Screenshot „Aktionen“ (Skip Backward mit „30 ↶“ links vom Text) — **INFERENCE** aus Operator-Foto + Desk-Schema, kein neuer F20-Wire-Lauf.
+
+| Spalte | Inhalt |
+|--------|--------|
+| 0 | optional leer |
+| 1 | **IMAGEDATA** oder **IMAGEID** — „30 ↶“ sitzt im **Bild**, nicht im String |
+| 2 | Text, z. B. `Skip Backward_morris_miniplay` |
+
+Unser Feldlauf mit nur Spalte 2 (`Punkt N – Beschreibung`) erklärt **Text sichtbar, Symbole fehlend**. Nächster gezielter Nachweis: **IMAGEDATA** in Spalte 1 auf **570** → Status **UNKNOWN** bis F20 (PiDrive-Profil / Executor).
+
+**Toolbar vs. Liste:** Toolbar **465–475** = **IMAGEID** / IMAGEDB (**MEASURED** @24). Listenzeilen = bevorzugt **IMAGEDATA** (AAIdrive), ohne freien IMAGEDB-Slot pro Aktion.

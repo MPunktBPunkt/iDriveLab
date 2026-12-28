@@ -1,5 +1,6 @@
 <resources>
     <string name="menu_id5_basic_lab_title">ID5 RHMI Lab · Demo + Monitor (nicht E22)</string>
+    <string name="menu_id5_pidrive_basic_title">PiDrive · ID5 RHMI Lab (State 24, DEMO-Inhalte)</string>
     <string name="id5_lab_title">F20 RHMI Lab</string>
     <string name="id5_lab_hint">Gleiche ID5-Shell wie E22. Nur belegte Modelle 447/445/446/456/455/458. Kein E22-ACK-Lauf.</string>
     <string name="id5_lab_track">Track</string>

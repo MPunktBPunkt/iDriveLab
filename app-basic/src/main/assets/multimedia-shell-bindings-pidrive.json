@@ -1,0 +1,28 @@
+{
+  "enabled": true,
+  "id5MenuLab": false,
+  "pidriveMenu": true,
+  "actions": {
+    "entry": 100,
+    "prev": 272,
+    "next": 334,
+    "playPause": 315,
+    "search": 298,
+    "appSwitcher": 336
+  },
+  "searchEventIds": [298],
+  "modelPatterns": {
+    "title": ["title", "track", "song", "metadata"],
+    "artist": ["artist", "subtitle", "albumartist"],
+    "albumArtBig": ["albumartbig", "coverbig", "artbig", "playbackcover"],
+    "albumArtSmall": ["albumartsmall", "coversmall", "artsmall", "sidebarcover"]
+  },
+  "models": {
+    "title": 447,
+    "artist": 445,
+    "album": 446,
+    "albumArtBig": 456,
+    "albumArtSmall": 455,
+    "playList": 458
+  }
+}

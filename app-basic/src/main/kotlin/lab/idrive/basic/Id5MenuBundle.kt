@@ -24,6 +24,7 @@ internal fun loadId5MenuBundle(
     rhmiMeta: RhmiMeta,
     vehicleFieldRun: Boolean,
     shellBindings: Boolean,
+    shellBindingsAsset: String = "multimedia-shell-bindings.json",
 ): RhmiMenuProfile? = runCatching {
     val inventory = context.assets.open("$ID5_ASSET_ROOT/inventory.json").bufferedReader().use {
         JSONObject(it.readText())
@@ -53,7 +54,7 @@ internal fun loadId5MenuBundle(
     val description = resources.getValue(RhmiResourceType.DESCRIPTION)
     val shell = if (shellBindings && BuildConfig.DEBUG) {
         runCatching {
-            context.assets.open("multimedia-shell-bindings.json").bufferedReader().use {
+            context.assets.open(shellBindingsAsset).bufferedReader().use {
                 RhmiShellBindings.fromJson(description, JSONObject(it.readText()))
             }
         }.getOrNull()
@@ -62,7 +63,8 @@ internal fun loadId5MenuBundle(
     }
     val referencePolicy = when {
         vehicleFieldRun -> RhmiReferencePolicy.E22_FIELD
-        id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB -> RhmiReferencePolicy.BASIC_LAB
+        id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB ||
+            id == BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI -> RhmiReferencePolicy.BASIC_LAB
         else -> RhmiReferencePolicy.DEFAULT
     }
     RhmiMenuProfile(

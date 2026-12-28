@@ -1,0 +1,22 @@
+{
+  "experimentId": "EXP-PIDRIVE-STATE24-TOOLBAR",
+  "profile": "id5-pidrive-basic-rhmi",
+  "description": "PiDrive toolbar IMAGEIDs on State 24 (465–475)",
+  "preconditions": [{"field": "rhmiPhase", "eq": "READY"}],
+  "steps": [
+    {"id": "diag", "command": "lab_rhmi_diagnose"},
+    {"id": "to24", "command": "rhmi_trigger_event", "handle": "$handle", "eventId": "6", "stateId": "24"},
+    {"id": "t465", "command": "rhmi_set_data", "handle": "$handle", "modelId": "465", "imageId": "1000"},
+    {"id": "t467", "command": "rhmi_set_data", "handle": "$handle", "modelId": "467", "imageId": "153"},
+    {"id": "t469", "command": "rhmi_set_data", "handle": "$handle", "modelId": "469", "imageId": "152"},
+    {"id": "t471", "command": "rhmi_set_data", "handle": "$handle", "modelId": "471", "imageId": "161"},
+    {"id": "t473", "command": "rhmi_set_data", "handle": "$handle", "modelId": "473", "imageId": "159"},
+    {"id": "t475", "command": "rhmi_set_data", "handle": "$handle", "modelId": "475", "imageId": "1007"},
+    {"id": "tip464", "command": "rhmi_set_data", "handle": "$handle", "modelId": "464", "text": "LAB: Quellen"},
+    {"id": "tip466", "command": "rhmi_set_data", "handle": "$handle", "modelId": "466", "text": "LAB: Medien"},
+    {"id": "tip468", "command": "rhmi_set_data", "handle": "$handle", "modelId": "468", "text": "LAB: Aktionen"},
+    {"id": "tip470", "command": "rhmi_set_data", "handle": "$handle", "modelId": "470", "text": "LAB: Wiedergabe"},
+    {"id": "tip472", "command": "rhmi_set_data", "handle": "$handle", "modelId": "472", "text": "LAB: Diagnose"},
+    {"id": "tip474", "command": "rhmi_set_data", "handle": "$handle", "modelId": "474", "text": "LAB: PiDrive"}
+  ]
+}

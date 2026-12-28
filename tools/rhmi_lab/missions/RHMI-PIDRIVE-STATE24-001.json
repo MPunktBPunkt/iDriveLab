@@ -1,0 +1,56 @@
+{
+  "missionId": "RHMI-PIDRIVE-STATE24-001",
+  "openQuestionId": "RHMI-PIDRIVE-STATE24",
+  "capability_ids": [
+    "pidrive.state24.ui",
+    "pidrive.list.selection",
+    "pidrive.source_switching"
+  ],
+  "question": "Zeigt das Profil id5-pidrive-basic-rhmi auf State 24 Quellen/Medien/Aktionen mit Selection und Metadaten-Update?",
+  "profile": "id5-pidrive-basic-rhmi",
+  "photo_required": "Toolbar PiDrive-Labels; FM→Medien→Sender 2; Titel/Artist auf 447/445",
+  "hypotheses": [
+    {"id": "H1", "claim": "PiDrive toolbar + lists visible; source/media selection updates metadata."},
+    {"id": "H2", "claim": "Wire ok but HU layout unchanged vs Spotify shell."}
+  ],
+  "preconditions": [
+    {"field": "rhmiPhase", "eq": "READY"},
+    {"field": "menuProfileId", "eq": "id5-pidrive-basic-rhmi"}
+  ],
+  "steps": [
+    {"id": "diagnose_lab", "kind": "rpc", "command": "lab_rhmi_diagnose"},
+    {"id": "open24", "kind": "rpc", "command": "rhmi_trigger_event", "handle": "$handle", "eventId": "6", "stateId": "24"},
+    {"id": "toolbar_labels", "kind": "rpc", "command": "rhmi_shell_apply", "handle": "$handle", "title": "PiDrive Lab", "artist": "FM · DEMO"},
+    {
+      "id": "observe_toolbar",
+      "kind": "human_checkpoint",
+      "step_index": 1,
+      "step_count": 3,
+      "title": "PIDRIVE-TOOLBAR",
+      "text": "Toolbar zeigt PiDrive-Bereiche (Quellen, Medien, Aktionen, …) und erreichbare Tooltips?",
+      "expected_hint": "JA = erkennbar als PiDrive-Layout",
+      "responses": ["JA", "NEIN", "KOMMENTAR", "BEENDEN"]
+    },
+    {
+      "id": "observe_selection",
+      "kind": "human_checkpoint",
+      "step_index": 2,
+      "step_count": 3,
+      "title": "PIDRIVE-SELECTION",
+      "text": "Quellen → DAB → Medien Zeile 1 wählen: ändert sich Titel/Quelle auf der Audio-Shell ohne Host-RPC?",
+      "expected_hint": "JA = Selection-Kette · NEIN = nur ACK",
+      "responses": ["JA", "NEIN", "KOMMENTAR", "BEENDEN"]
+    },
+    {
+      "id": "observe_actions",
+      "kind": "human_checkpoint",
+      "step_index": 3,
+      "step_count": 3,
+      "title": "PIDRIVE-ACTIONS-LIST",
+      "text": "Aktionen-Liste: Icon-Spalte + Text-Spalte sichtbar (IMAGEDATA/IMAGEID noch optional)?",
+      "expected_hint": "Text JA; Icons UNKNOWN bis IMAGEDATA-Feldtest",
+      "responses": ["JA", "NEIN", "KOMMENTAR", "BEENDEN"]
+    },
+    {"id": "logs", "kind": "rpc", "command": "lab_logs_snapshot"}
+  ]
+}

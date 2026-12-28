@@ -9,6 +9,13 @@
       "area": "lists"
     },
     {
+      "openQuestionId": "RHMI-PIDRIVE-STATE24",
+      "missionId": "RHMI-PIDRIVE-STATE24-001",
+      "file": "RHMI-PIDRIVE-STATE24-001.json",
+      "priority": 85,
+      "area": "product"
+    },
+    {
       "openQuestionId": "RHMI-IMG-616",
       "missionId": "RHMI-IMG-616-154",
       "file": "RHMI-IMG-616-154.json",

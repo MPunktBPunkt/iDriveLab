@@ -27,6 +27,7 @@ class RhmiMultimediaShell(
     private var id5RepeatMode = RhmiId5MenuLab.RepeatMode.OFF
     private val id5ListRowOverrides: MutableMap<Int, List<RhmiDataTable.IconMenuRow>> = mutableMapOf()
     private var id5ListFocusIndex = 0
+    private val pidriveSession = RhmiPidriveLab.SessionState()
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
     val snapshots: SharedFlow<RhmiMultimediaSnapshot> = snapshot.asSharedFlow()
@@ -34,6 +35,11 @@ class RhmiMultimediaShell(
     init {
         if (bindings.id5MenuLab) {
             id5MenuDestination = RhmiId5MenuLab.defaultDestination()
+        }
+        if (bindings.pidriveMenu) {
+            pidriveSession.activeScreen = RhmiPidriveLab.defaultScreen()
+            pidriveSession.selectedMediaId =
+                RhmiPidriveLab.mediaFor(pidriveSession.selectedSource).firstOrNull()?.id
         }
         snapshot.tryEmit(buildSnapshot())
     }
@@ -84,6 +90,27 @@ class RhmiMultimediaShell(
                 return true
             }
             if (actionId in RhmiId5MenuLab.allAckActionIds()) return true
+        }
+        if (bindings.pidriveMenu) {
+            RhmiPidriveLab.screenFor(actionId)?.let { screen ->
+                pidriveSession.activeScreen = screen
+                pidriveSession.listFocusIndex = 0
+                publish()
+                return true
+            }
+            if (actionId in RhmiPidriveLab.LIST_SCROLL_ACTION_IDS) {
+                pidriveSession.listFocusIndex++
+                publish()
+                return true
+            }
+            RhmiPidriveLab.LIST_SELECT_ACTION_TO_MODEL[actionId]?.let { listModelId ->
+                if (RhmiPidriveLab.handleListSelection(pidriveSession, listModelId)) {
+                    syncPidriveMetadataOverride()
+                    publish()
+                }
+                return true
+            }
+            if (actionId in RhmiPidriveLab.allAckActionIds()) return true
         }
         return when (actionId) {
             bindings.prevActionId -> {
@@ -136,6 +163,24 @@ class RhmiMultimediaShell(
         publish()
     }
 
+    fun pidriveState(): RhmiPidriveLab.SessionState = pidriveSession
+
+    private fun syncPidriveMetadataOverride() {
+        val playback = RhmiPidriveLab.playbackState(pidriveSession)
+        val media = playback.media
+        val cover = media?.coverJpeg ?: currentTrack().coverJpeg
+        metadataOverride = RhmiMultimediaTrack(
+            title = media?.title ?: pidriveSession.activeScreen.title,
+            artist = buildString {
+                append(playback.sourceId.displayTitle)
+                media?.artist?.takeIf { it.isNotEmpty() }?.let { append(" · ").append(it) }
+                append(" · ").append(playback.statusLabel)
+            },
+            coverJpeg = cover,
+        )
+        albumOverride = media?.album?.takeIf { it.isNotEmpty() }
+    }
+
     private fun applyId5ListSelection(listModelId: Int): Boolean {
         val rows = phoneMenuRows(listModelId) ?: return false
         if (rows.isEmpty()) return false
@@ -183,12 +228,41 @@ class RhmiMultimediaShell(
                     put(destination.titleModelId, destination.title)
                 }
             }
+            if (bindings.pidriveMenu) {
+                putAll(RhmiPidriveLab.TOOLBAR_TOOLTIPS)
+                putAll(RhmiPidriveLab.metadataStrings(pidriveSession))
+            }
         }
         val images = buildMap {
-            bindings.albumArtBigModelId?.let { put(it, track.coverJpeg) }
-            bindings.albumArtSmallModelId?.let { put(it, track.coverJpeg) }
+            if (bindings.pidriveMenu) {
+                val cover = RhmiPidriveLab.playbackState(pidriveSession).media?.coverJpeg ?: track.coverJpeg
+                bindings.albumArtBigModelId?.let { put(it, cover) }
+                bindings.albumArtSmallModelId?.let { put(it, cover) }
+            } else {
+                bindings.albumArtBigModelId?.let { put(it, track.coverJpeg) }
+                bindings.albumArtSmallModelId?.let { put(it, track.coverJpeg) }
+            }
         }
-        val phoneMenusData = if (bindings.id5MenuLab) {
+        val phoneMenusData = if (bindings.pidriveMenu) {
+            val menus = RhmiPidriveLab.listPayloads(pidriveSession).toMutableMap()
+            id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
+            val playback = RhmiPidriveLab.playbackState(pidriveSession)
+            val tables = bindings.playListModelId?.let { playListId ->
+                mapOf(
+                    playListId to RhmiDataTable.encodeAudioHmiPlaylist(
+                        RhmiDataTable.AudioPlaylistOptions(
+                            centerTitle = playback.media?.title ?: "PiDrive",
+                            skipBackLabel = "Zurück",
+                            skipNextLabel = "Weiter",
+                            centerIconImageId = playback.media?.iconImageId
+                                ?: RhmiDataTable.Id5SpotifyImageId.SONG,
+                            centerIconJpeg = playback.media?.coverJpeg,
+                        ),
+                    ),
+                )
+            }.orEmpty()
+            Triple(menus, tables, RhmiPidriveLab.toolbarImageIds())
+        } else if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
             val menus = RhmiId5MenuLab.allListPayloads(destination).toMutableMap()
             id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
