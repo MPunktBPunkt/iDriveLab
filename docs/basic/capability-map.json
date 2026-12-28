@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-28T17:30:00+01:00",
+  "updated": "2026-12-28",
   "vehicle": "F20-NBT-Evo-ID5",
   "capability_map_ref": "docs/basic/capability-map.yaml",
   "capabilities": [
@@ -252,6 +252,37 @@
       ]
     },
     {
+      "id": "lists.state24.column_layout",
+      "category": "lists",
+      "name": "LIST_COLUMNWIDTH runtime set (e.g. 57,0,*) visible on F20 list models",
+      "status": "UNKNOWN",
+      "notes": "SOURCE-CODE-FACT in AAIdrive CustomActionsView; Basic lacks rhmi_set_property RPC — RHMI-LIST-MECHANICS.md"
+    },
+    {
+      "id": "lists.state24.list_imagedata",
+      "category": "lists",
+      "name": "List row icon column accepts IMAGEDATA (48×48 JPEG) visibly on F20",
+      "status": "UNKNOWN",
+      "notes": "AAIdrive SOURCE-CODE-FACT; F20 text-only rows MEASURED 28.12.; test 570 + 57,0,*"
+    },
+    {
+      "id": "interaction.list.selection",
+      "category": "interaction",
+      "name": "HU list selectAction reaches Basic handler",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-LIST-SELECT",
+      "mission_ids": [
+        "RHMI-LIST-SELECT-STATE24"
+      ]
+    },
+    {
+      "id": "interaction.list.selection.index",
+      "category": "interaction",
+      "name": "List selection delivers correct row index to app callback",
+      "status": "UNKNOWN",
+      "open_question_id": "RHMI-LIST-SELECT"
+    },
+    {
       "id": "interaction.list.selection_to_metadata",
       "category": "interaction",
       "name": "List row selectAction updates shell metadata without host shell_apply",
@@ -261,6 +292,20 @@
         "RHMI-LIST-SELECT-STATE24"
       ],
       "question": "HU selection (272/278/315/334) → Basic → visible title change"
+    },
+    {
+      "id": "interaction.list.selection_to_state",
+      "category": "interaction",
+      "name": "List selection triggers FocusEvent / target state change (AAIdrive pattern)",
+      "status": "UNKNOWN",
+      "notes": "Arg 0 = state id in CustomActionsView SOURCE-CODE-FACT; Basic F20 UNKNOWN"
+    },
+    {
+      "id": "states.rhmi.state23.property_runtime_override",
+      "category": "states",
+      "name": "rhmi_setProperty on State-23 toolbar changes visible/enabled behavior",
+      "status": "UNKNOWN",
+      "notes": "Property 1/2 semantics UNKNOWN; requires rhmi_set_property debug RPC"
     },
     {
       "id": "rendering.model_616.imageid_1000.unreferenced",
@@ -326,7 +371,7 @@
       "name": "List row column 1 IMAGEDATA icons visible on F20 (PiDrive profile)",
       "status": "UNKNOWN",
       "open_question_id": "RHMI-PIDRIVE-STATE24",
-      "notes": "Text-only list cells MEASURED on E22; IMAGEDATA per AAIdrive desk ref only"
+      "notes": "SOURCE-CODE-SUPPORTED (AAIdrive CustomActionsView); F20 FIELD UNKNOWN — lists.state24.list_imagedata"
     },
     {
       "id": "pidrive.source_switching",

@@ -192,7 +192,9 @@ Beim P0-Lauf führte **`set_state` 23** zeitweise in eine **FM-Radio-Ansicht**; 
 
 ## 11. Listen füllen und Selektion (AAIdrive-Referenz, Desk)
 
-**Referenz:** AndroidAutoIdrive upstream **cc81d8e** (`AppSwitcherView.kt`, `BrowseView.kt`). Die Screenshots **Apps (515)**, **Durchsuchen (554)**, **Aktionen (570)** sind dieselben List-Modelle wie im State-24-Lab.
+**Normativ (28.12. Nachzug):** [RHMI-LIST-MECHANICS.md](../basic/RHMI-LIST-MECHANICS.md) — DATA/PROPERTY/ACTION; **570 ≠ CustomActionsView** als Source-Fact.
+
+**Referenz:** AndroidAutoIdrive (`CustomActionsView.kt`, `AppSwitcherView.kt`, `BrowseView.kt`). Screenshots **515 / 554 / 570** = dieselben List-Modelle wie im State-24-Lab. **CustomActionsView** erkennt States per `fits()` (eine List-Komponente), **ohne** Modellnummer **570** im Code.
 
 ### 11.1 Drei Zellen pro Zeile (`rhmi_setData` auf List-Modell)
 

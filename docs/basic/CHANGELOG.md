@@ -3,6 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.13
+
+`versionCode` 89. **PiDrive-Profil** `id5-pidrive-basic-rhmi` in Menü-Dropdown (Dist nach 0.3.12/88-PiDrive-Desk-Stand).
+Feldnachweis Selection/Metadaten weiter **UNKNOWN** — siehe PiDrive RHMI profile unten.
+
+**Doku:** [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) — Listen DATA/PROPERTY/ACTION; AAIdrive `CustomActionsView` als Referenz; Capability Map um `lists.state24.*` und Selection-Teilcapabilities erweitert. Debug-RPC `rhmi_set_property` weiterhin offen.
+
 ## PiDrive RHMI profile (2026-12-28, Desk)
 
 **Profil `id5-pidrive-basic-rhmi`:** `RhmiPidriveLab`, Demo-Quellen/Medien/Aktionen auf State-24-Shell;

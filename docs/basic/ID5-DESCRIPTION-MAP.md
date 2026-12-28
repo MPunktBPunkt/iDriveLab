@@ -88,9 +88,9 @@ die HU **nicht** den Custom-Actions-**Listen**-Screen (**570**) öffnet. Wenn au
 sichtbar ist, gehört sie fast immer zu **Apps (515)**, **Browse (554)**, **Queue (530)** oder **Custom Actions (570)** —
 nicht zur Shuffle-Taste.
 
-**Listen mit Symbolen** sind dagegen **`raListModel`**-Tabellen (**515**, **554**, …): pro Zeile festes Spaltenlayout
-(AAIdrive App-Switcher: **3 Spalten** — optional Checkmark-**IMAGEID**, **IMAGEDATA**-Icon, Text). Inhalt und Icons
-sind **beliebig wählbar**, solange Zeilenbreite und Zelltypen zur DESCRIPTION passen.
+**Listen mit Symbolen** sind **`raListModel`**-Tabellen (**515**, **554**, **570**, …). Spaltenbedeutung ist **view-spezifisch**
+(siehe [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md)): z. B. **AppSwitcherView** — Checkmark-**IMAGEID** / **IMAGEDATA** 48×48 / Text;
+**CustomActionsView** — **IMAGEDATA** / leer / Text plus **`LIST_COLUMNWIDTH "57,0,*"`**. Modell **570** ist **STRUKTURANALOG** zu Custom Actions, nicht im AAIdrive-Code hardcodiert.
 
 Jede Toolbar-`raAction` wird in `MusicApp.rhmi_onActionEvent` mit **`rhmi_ackActionEvent(..., confirmId=1, true)`**
 quittiert. Desk-Korrelation mit Basic #38/#39 und labdbg-Journal:

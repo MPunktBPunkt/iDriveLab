@@ -78,15 +78,17 @@ Tooltips **464 / 466 / 468 / 470 / 472 / 474** werden aus `RhmiPidriveLab.TOOLBA
 
 Quellenwahl (Liste **515**) setzt `selectedSource` und wechselt in **Medien** (**554**).
 
-## 8. Listen: drei Spalten
+## 8. Listen: DATA · PROPERTIES · ACTIONS
 
-Wie AAIdrive / Feldbetrieb §11:
+Normativ: [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md).
 
-1. Spalte 0 — optional / leer  
-2. Spalte 1 — **IMAGEID** (Demo) oder **IMAGEDATA** (geplant, F20 **UNKNOWN**)  
-3. Spalte 2 — Text  
+**AAIdrive `CustomActionsView` (SOURCE-CODE-FACT, keine feste Modell-ID):** 3 Zellen — **IMAGEDATA** 48×48 (ggf. `isDark`-Invert), leer, Text; **`LIST_COLUMNWIDTH = "57,0,*"`**; Selection → Index → Callback; Dwell → `RHMIActionAbort`.
 
-Aktionen-Screenshot (Modell **570**): Icon-Zelle und Text-Zelle sind **getrennt** — „30 ↶“ gehört zur Bildzelle, nicht zum String.
+**F20 Modell 570:** Listentext **MEASURED** (28.12.); **570 = CustomActionsView** nur **STRUKTURANALOGIE**, nicht Source-Fact.
+
+**Basic `IconMenuRow`:** unterstützt `iconJpeg` (**IMAGEDATA**) und `iconImageId`; Feldnachweis List-Icons + COLUMNWIDTH noch **UNKNOWN**.
+
+Aktionen-Screenshot (Modell **570**): Symbol „30 ↶“ in der **Icon-Zelle**, nicht im String.
 
 ## 9. Selection
 
