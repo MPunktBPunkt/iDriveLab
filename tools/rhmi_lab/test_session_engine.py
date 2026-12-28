@@ -60,10 +60,14 @@ class PlannerPriorityTests(unittest.TestCase):
             "completed_missions": [],
         }
         reg = json.loads((Path(__file__).parent / "missions" / "registry.json").read_text())
+        state["open_questions"] = [
+            {"id": "RHMI-LIST-SELECT", "status": "OPEN", "priority": "high", "question": "q"},
+            {"id": "RHMI-IMG-616", "status": "OPEN", "priority": "high", "question": "q0"},
+        ]
         decision = plan_next(state, reg)
         self.assertIsNotNone(decision)
         assert decision is not None
-        self.assertEqual(decision.selected.mission_id, "RHMI-IMG-616-154")
+        self.assertEqual(decision.selected.mission_id, "RHMI-LIST-SELECT-STATE24")
 
 
 class ClassificationExtendedTests(unittest.TestCase):
@@ -85,14 +89,14 @@ class SessionEngineDryRunTests(unittest.TestCase):
         self._tmpdir.cleanup()
         os.environ.pop("RESEARCH_SESSION_DIR", None)
 
-    def test_leg_los_616_154_dry_run(self) -> None:
+    def test_list_select_state24_dry_run(self) -> None:
         state = {
             "open_questions": [
-                {"id": "RHMI-IMG-616", "status": "OPEN", "priority": "high", "question": "visible?"},
+                {"id": "RHMI-LIST-SELECT", "status": "OPEN", "priority": "high", "question": "list select?"},
             ],
             "completed_missions": [],
         }
-        mission_path = Path(__file__).parent / "missions" / "RHMI-IMG-616-154.json"
+        mission_path = Path(__file__).parent / "missions" / "RHMI-LIST-SELECT-STATE24.json"
         eng = SessionEngine("127.0.0.1", 18765, "-", dry_run=True)
         decision = plan_next(
             state,
@@ -104,12 +108,12 @@ class SessionEngineDryRunTests(unittest.TestCase):
         self.assertIsNotNone(decision)
         assert decision is not None
         spec = json.loads(mission_path.read_text())
-        with patch("tools.rhmi_lab.runner.export_imageid_b64", return_value="ZmFrZQ=="):
+        with patch("tools.rhmi_lab.wire.export_phone_menu_b64", return_value="ZmFrZQ=="):
             ev = eng.execute_mission(spec, planner_decision=decision)
-        self.assertEqual(ev.mission_id, "RHMI-IMG-616-154")
+        self.assertEqual(ev.mission_id, "RHMI-LIST-SELECT-STATE24")
         self.assertEqual(ev.outcome_label, OUTCOME_BOTH_CONFIRMED)
         self.assertTrue(ev.wire_ok)
-        bundle = eng.out_root / "mission-RHMI-IMG-616-154"
+        bundle = eng.out_root / "mission-RHMI-LIST-SELECT-STATE24"
         self.assertTrue((bundle / "events.jsonl").is_file())
         self.assertTrue((bundle / "session.json").is_file())
 

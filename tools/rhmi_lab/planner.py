@@ -12,7 +12,7 @@ MISSIONS_DIR = Path(__file__).resolve().parent / "missions"
 REGISTRY_PATH = MISSIONS_DIR / "registry.json"
 
 PRIORITY_SCORE = {"high": 100, "medium": 50, "low": 10}
-P0_MISSIONS = frozenset({"RHMI-IMG-616-154"})
+P0_MISSIONS = frozenset({"RHMI-LIST-SELECT-STATE24"})
 
 
 @dataclass
@@ -135,6 +135,13 @@ def plan_next(
             continue
         if _linked_capabilities_measured(cmap, mission_id):
             skipped.append(f"{mission_id}: capabilities MEASURED")
+            continue
+        caps_linked = find_by_mission(cmap, mission_id)
+        by_id = capabilities_by_id(cmap)
+        if caps_linked and any(
+            by_id.get(str(c.get("id")), {}).get("status") == "REJECTED" for c in caps_linked
+        ):
+            skipped.append(f"{mission_id}: capability REJECTED")
             continue
 
         scored = _score_candidate(entry, q, done=done, cmap=cmap)

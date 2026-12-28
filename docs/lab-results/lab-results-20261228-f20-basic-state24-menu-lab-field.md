@@ -100,7 +100,7 @@ Planner-P0 **`RHMI-IMG-616-154`** sollte für **Sichtbarkeits-Claims** nicht vor
 1. **Dist installieren:** `~/idrive-lab/dist/iDriveBasic-debug.apk` (Build 28.12. ~16:30, enthält Listenwahl-Logik).
 2. **`rhmi_set_phone_menu`** oder Executor-Spec erneut ausführen (nach HU-Reset sind Laufzeit-Strings/Icons weg).
 3. **Punkt wählen** → Titel springt **ohne** manuelles `shell_apply` vom Host.
-4. Optional: Capability-Map-Einträge für **State-24-Toolbar** und **`rhmi_set_data` Tooltips** (nur nach Review, `--apply-capability-map`).
+4. Capability Map / `research-state.yaml` nach Review im Repo nachgezogen (616-Sicht **REJECTED**, State-24 **MEASURED**, P0 **RHMI-LIST-SELECT-STATE24**).
 5. Echte **App-Discovery** / zweizeilige Browse-Zellen = separates Produktthema (AAIdrive-Parität).
 
 ---
@@ -114,3 +114,11 @@ PYTHONPATH=. python3 -m tools.rhmi_lab.cli run tools/rhmi_lab/examples/state24-l
 ```
 
 Voraussetzung: `rhmiPhase=READY`, Profil `id5-spotify-basic-rhmi`, ein TCP-Client (kein paralleler `leg-los` während Executor-Läufe).
+
+---
+
+## 8. Audit- und Planner-Einordnung (Nachzug)
+
+- **technology-audit A-2026-191** / **C-ID5-POST-007** (Menü-Lab 0.2.18–0.2.21 ohne F20 `versionCode` ≥ 69): dieser Lauf (**0.3.12**, `versionCode` 88, Nachmittag 28.12.) liefert die fehlende **F20-Feld-Evidenz** für dynamische State-24-Beschreibung (Icons, Texte, Listen).
+- **Capability Map** (Commit nach `0b7506d`): **616/State-23-Sichtbarkeit → REJECTED** (scoped); **465–475 @ 24 → MEASURED**; **IMAGEID 1000** auf **465** MEASURED; **interaction.list.selection_to_metadata** bleibt UNKNOWN bis Dist-Feldtest.
+- **Planner-P0** wechselt von `RHMI-IMG-616-154` auf **`RHMI-LIST-SELECT-STATE24`** (Listenwahl → Titel ohne Host).

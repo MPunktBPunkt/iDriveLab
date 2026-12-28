@@ -17,6 +17,7 @@ class FakeRhmiDebugClient(RhmiDebugClient):
         self.fail_commands: set[str] = set()
         self.operator_queue: list[dict[str, Any]] = []
         self._sim_disconnect_after: int | None = None
+        self.menu_profile_id: str = "id5-basic-lab"
 
     def connect(self) -> None:
         self.debug_session_id = "FAKE-RS-DEBUG"
@@ -37,8 +38,11 @@ class FakeRhmiDebugClient(RhmiDebugClient):
             raise ConnectionError("simulated disconnect")
         ok = name not in self.fail_commands
         data: dict[str, str] = {}
+        if name == "lab_profile_select":
+            if args and args.get("profileId"):
+                self.menu_profile_id = str(args["profileId"])
         if name == "lab_rhmi_diagnose":
-            data = {"rhmiPhase": "READY", "menuProfileId": "id5-basic-lab"}
+            data = {"rhmiPhase": "READY", "menuProfileId": self.menu_profile_id}
         elif name == "rhmi_diagnose":
             data = {"rhmiHandle": "21", "rhmiPhase": "READY"}
         elif name == "lab_logs_snapshot":

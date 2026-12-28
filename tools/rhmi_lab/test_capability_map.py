@@ -27,7 +27,7 @@ class CapabilityMapSchemaTests(unittest.TestCase):
         data = load_capability_map()
         unknown = [c for c in data.get("capabilities") or [] if c.get("status") == "UNKNOWN"]
         ids = {c["id"] for c in unknown}
-        self.assertIn("rendering.model_616.imageid_154.runtime_visible", ids)
+        self.assertIn("interaction.list.selection_to_metadata", ids)
 
 
 class ClassificationWireHumanTests(unittest.TestCase):

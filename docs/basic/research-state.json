@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-28",
+  "updated": "2026-12-28T17:30:00+01:00",
   "vehicle": "F20-NBT-Evo-ID5",
   "capability_map_ref": "docs/basic/capability-map.yaml",
   "facts": [
@@ -25,6 +25,18 @@
       "status": "MEASURED"
     },
     {
+      "id": "MEAS-RHMI-STATE24-TOOLBAR-IMG-001",
+      "statement": "Runtime IMAGEID on models 465–475 visible on HU in State 24 (incl. unreferenced 1000 on 465).",
+      "source": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md",
+      "status": "MEASURED"
+    },
+    {
+      "id": "MEAS-RHMI-STATE24-LISTS-001",
+      "statement": "Host-populated phone-menu lists and rhmi_set_data tooltips visible in State 24 shell.",
+      "source": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md",
+      "status": "MEASURED"
+    },
+    {
       "id": "MEAS-RHMI-COVER-456-001",
       "statement": "Model 456 accepts runtime image updates (cover path) on Basic lab profile in desk/field sessions.",
       "source": "docs/basic/ID5-VOLLBILD-TAB-SPEC.md",
@@ -35,11 +47,20 @@
     {
       "id": "RHMI-IMG-616",
       "question": "Is runtime IMAGEID assignment to model 616 (state 23 toolbar) visible on the HU?",
-      "priority": "high",
+      "priority": "low",
       "area": "images",
-      "status": "OPEN",
+      "status": "CLOSED",
       "mission_template": "RHMI-IMG-616-154",
-      "notes": "Discriminates wire-accept vs HU-visible for unreferenced toolbar models."
+      "notes": "2026-12-28 F20 HU_REJECTED for visibility; wire ok. Visible axis = State 24 / 465–475."
+    },
+    {
+      "id": "RHMI-LIST-SELECT",
+      "question": "Does list row selection (selectAction) update shell title without host shell_apply?",
+      "priority": "high",
+      "area": "lists",
+      "status": "OPEN",
+      "mission_template": "RHMI-LIST-SELECT-STATE24",
+      "notes": "Requires debug APK with RhmiMultimediaShell list-select handler (dist 28.12.)."
     },
     {
       "id": "RHMI-E22-RUN34-REPRO",
@@ -62,7 +83,8 @@
       "question": "Do custom ImageIDs 1000–1015 work for runtime assignment on lab models?",
       "priority": "medium",
       "area": "images",
-      "status": "OPEN"
+      "status": "CLOSED",
+      "notes": "1000 MEASURED visible on 465@24; 616@23 visibility REJECTED."
     },
     {
       "id": "RHMI-STATE15-REACH",
@@ -87,6 +109,12 @@
       "status": "OPEN"
     }
   ],
-  "rejected": [],
+  "rejected": [
+    {
+      "id": "REJ-RHMI-616-VIS-001",
+      "statement": "Model 616 runtime IMAGEID not visible on operator audio shell (State 23 axis); not a global IMAGEID failure.",
+      "source": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md"
+    }
+  ],
   "completed_missions": []
 }

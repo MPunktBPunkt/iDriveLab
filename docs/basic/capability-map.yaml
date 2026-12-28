@@ -1,6 +1,6 @@
 # F20 ID5 RHMI capability map (host research layer). UNKNOWN is valid.
 schema: 1
-updated: "2026-12-28"
+updated: "2026-12-28T17:30:00+01:00"
 vehicle: F20-NBT-Evo-ID5
 capability_map_ref: docs/basic/capability-map.yaml
 
@@ -108,30 +108,107 @@ capabilities:
 
   - id: states.rhmi.state_23.reachable
     category: states
-    name: State 23 reachable and wire-acknowledged on F20
-    status: UNKNOWN
+    name: State 23 reachable via debug RPC on F20
+    status: MEASURED
+    scope:
+      note: "Wire/state change only; not the visible audio shell (#34 photos)"
     open_question_id: RHMI-IMG-616
     mission_ids:
       - RHMI-IMG-616-154
-    question: Is toolbar state 23 visibly active on HU when set via debug RPC?
+    evidence:
+      - run: RS-2026-12-28-001
+        artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: set_state 23 accepted; FM-radio detour; orthogonal to State 24 visibility
 
   - id: rendering.model_616.imageid_154.runtime_visible
     category: rendering
-    name: Model 616 shows IMAGEDB image 154 on HU after runtime IMAGEID assignment
-    status: UNKNOWN
+    name: Model 616 shows IMAGEDB image 154 on HU after runtime IMAGEID assignment (State 23 axis)
+    status: REJECTED
+    scope:
+      vehicle: F20
+      profile: id5-spotify-basic-rhmi
+      state_id: "23"
+      model_id: "616"
+      image_id: "154"
     open_question_id: RHMI-IMG-616
     mission_ids:
       - RHMI-IMG-616-154
-    question: Wire accept vs HU-visible for 616+154 in state 23
+    evidence:
+      - run: RS-2026-12-28-001
+        artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: "Wire ok; operator NEIN — not visible on audio shell; use State 24 models 465–475"
+    notes: "Does not imply IMAGEID fails globally; State-24 toolbar MEASURED separately."
+
+  - id: rendering.state24.toolbar.imageid.runtime_visible
+    category: rendering
+    name: Runtime IMAGEID on audio toolbar imageIdModels 465–475 visible on HU (State 24)
+    status: MEASURED
+    scope:
+      state_id: "24"
+      model_ids: "465-475"
+    evidence:
+      - run: EXP-STATE24-TOOLBAR-ALL-NEW-ICONS
+        artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: Operator JA all six icons swapped; includes IMAGEID 1000 on 465
+
+  - id: rendering.state24.tooltips.setdata
+    category: rendering
+    name: Toolbar tooltips 464–474 updatable via rhmi_set_data at runtime
+    status: MEASURED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: LAB strings confirmed on HU
+
+  - id: media.state24.shell_metadata.apply
+    category: media
+    name: Title/artist models 447/445 update visibly via rhmi_shell_apply
+    status: MEASURED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: Punkt 1 heading visible after shell_apply
+
+  - id: lists.state24.phone_menu.host_populate
+    category: lists
+    name: Host can populate ID5 phone-menu list models 515/554/530/570 (3-column table)
+    status: MEASURED
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: raw_etch_phone_menu PASS; operator confirmed list/tooltip text
+
+  - id: interaction.list.selection_to_metadata
+    category: interaction
+    name: List row selectAction updates shell metadata without host shell_apply
+    status: UNKNOWN
+    open_question_id: RHMI-LIST-SELECT
+    mission_ids:
+      - RHMI-LIST-SELECT-STATE24
+    question: "HU selection (272/278/315/334) → Basic → visible title change"
 
   - id: rendering.model_616.imageid_1000.unreferenced
     category: rendering
-    name: Model 616 displays unreferenced IMAGEDB asset 1000 at runtime
-    status: UNKNOWN
+    name: Model 616 displays unreferenced IMAGEDB asset 1000 at runtime on HU
+    status: REJECTED
+    scope:
+      model_id: "616"
+      state_id: "23"
     open_question_id: RHMI-IMG-1000
     mission_ids:
       - RHMI-IMG-616-1000
-    question: Runtime assignment to non-DESCRIPTION-referenced asset
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: "616/23 visibility rejected; IMAGEID 1000 MEASURED on 465@24 instead"
+    notes: "Unreferenced ID 1000 on visible toolbar — see rendering.state24.toolbar.*"
+
+  - id: rendering.state24.toolbar.imageid_1000.visible
+    category: rendering
+    name: Unreferenced IMAGEID 1000 visible on toolbar model 465 in State 24
+    status: MEASURED
+    scope:
+      model_id: "465"
+      image_id: "1000"
+    evidence:
+      - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
+        observation: Part of six-icon swap experiment
 
   - id: rendering.runtime_image_switching
     category: rendering

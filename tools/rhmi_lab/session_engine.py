@@ -285,6 +285,8 @@ class SessionEngine:
             self.client.connect()
 
         ev.debug_session_id = getattr(self.client, "debug_session_id", "")
+        if self.dry_run and isinstance(self.client, FakeRhmiDebugClient):
+            self.client.menu_profile_id = profile
         trace_mark = self.client.event_count()
         chat_buf: list[dict[str, Any]] = []
         wire_ok = True

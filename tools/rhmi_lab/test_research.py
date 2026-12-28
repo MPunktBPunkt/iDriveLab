@@ -33,10 +33,10 @@ class ResearchPlannerTests(unittest.TestCase):
         state = {
             "open_questions": [
                 {
-                    "id": "RHMI-IMG-616",
+                    "id": "RHMI-LIST-SELECT",
                     "status": "OPEN",
                     "priority": "high",
-                    "question": "visible?",
+                    "question": "list select updates title?",
                 }
             ],
             "completed_missions": [],
@@ -47,7 +47,7 @@ class ResearchPlannerTests(unittest.TestCase):
         planned = select_next_mission(state, reg)
         self.assertIsNotNone(planned)
         assert planned is not None
-        self.assertEqual(planned.mission_id, "RHMI-IMG-616-154")
+        self.assertEqual(planned.mission_id, "RHMI-LIST-SELECT-STATE24")
 
     def test_apply_state_patch_marks_completed(self) -> None:
         state = {"completed_missions": [], "capabilities": {"images": {}}}

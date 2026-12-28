@@ -1,0 +1,39 @@
+{
+  "missionId": "RHMI-LIST-SELECT-STATE24",
+  "openQuestionId": "RHMI-LIST-SELECT",
+  "capability_ids": ["interaction.list.selection_to_metadata"],
+  "question": "Aktualisiert die HU nach Listenzeilenwahl (Apps Punkt 1) den sichtbaren Titel ohne Host-shell_apply?",
+  "profile": "id5-spotify-basic-rhmi",
+  "photo_required": "Nach Wahl von Punkt 1 in Apps-Liste: Titel zeigt Zeilentext ohne manuelles Host-Kommando?",
+  "hypotheses": [
+    {"id": "H1", "claim": "APK list-select handler: title/artist match selected row."},
+    {"id": "H2", "claim": "ACK only; title unchanged until host shell_apply."}
+  ],
+  "preconditions": [
+    {"field": "rhmiPhase", "eq": "READY"},
+    {"field": "menuProfileId", "eq": "id5-spotify-basic-rhmi"}
+  ],
+  "steps": [
+    {"id": "diagnose_lab", "kind": "rpc", "command": "lab_rhmi_diagnose"},
+    {"id": "open24", "kind": "rpc", "command": "rhmi_trigger_event", "handle": "$handle", "eventId": "6", "stateId": "24"},
+    {
+      "id": "seed_list",
+      "kind": "rpc",
+      "command": "rhmi_set_phone_menu",
+      "handle": "$handle",
+      "modelId": "515",
+      "labels": "Punkt 1 – Suche in Bibliothek|Punkt 2 – Playlists|Punkt 3 – Künstler"
+    },
+    {
+      "id": "observe_hu",
+      "kind": "human_checkpoint",
+      "step_index": 1,
+      "step_count": 1,
+      "title": "RHMI-LIST-SELECT-STATE24",
+      "text": "Toolbar Taste 1 (Apps) → ersten Punkt wählen. Ändert sich der große Titel auf der Audio-Shell auf „Punkt 1 – Suche in Bibliothek“ ohne dass der Host noch eingreift?",
+      "expected_hint": "JA = automatische Reaktion · NEIN = nur ACK / unverändert",
+      "responses": ["JA", "NEIN", "KOMMENTAR", "BEENDEN"]
+    },
+    {"id": "logs", "kind": "rpc", "command": "lab_logs_snapshot"}
+  ]
+}
