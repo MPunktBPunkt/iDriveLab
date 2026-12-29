@@ -1,0 +1,167 @@
+# F20 · iDrive Basic **0.4.2** — E22 + PiDrive, Debug-RPC, Popup & Apps (29.12.2026)
+
+**Datum:** 29.12.2026 (Nachmittag, Europe/Berlin)  
+**Fahrzeug:** BMW F20 (Connected)  
+**Telefon:** OnePlus 12 (`CPH2581`, SDK 36)  
+**APK:** **0.4.2** (`versionCode` **97**) · `lab.idrive.basic`  
+**Launch:** `F20`  
+**Verbindung:** myBMW / Tunnel **AUTHENTICATED** während der Fahrt (Status-Snapshots Inbox)  
+**Debug-Kanal:** VPN **`192.168.178.205:18765`**, Token `-`, Modus **RPC** (Cursor/Research-Host)
+
+**Normativ / Querschnitt:** [ID5-DESCRIPTION-MAP](../basic/ID5-DESCRIPTION-MAP.md) · [E22-ACTION-RESEARCH](../basic/E22-ACTION-RESEARCH.md) · [RHMI-PROTOCOL-REFERENCES](../basic/RHMI-PROTOCOL-REFERENCES.md) · [PIDRIVE-CAPABILITY-LAB](../basic/PIDRIVE-CAPABILITY-LAB.md) · [lab-results-20261228-f20-basic-state24-menu-lab-field.md](lab-results-20261228-f20-basic-state24-menu-lab-field.md) (Path A State 24 — **nicht downgraden**)
+
+---
+
+## 1. Kernaussage
+
+| Thema | Wire (Inbox / Debug) | HU (Operator) | Klassifikation |
+|--------|----------------------|---------------|----------------|
+| **Menü-Registrierung** E22 `id5-spotify-basic-rhmi` | `rhmi=READY`, Handle **22**, Ressourcen **CACHED** | Menü öffnet, Shell sichtbar | **WIRE-MEASURED** |
+| **Menü-Registrierung** PiDrive `id5-pidrive-basic-rhmi` | `READY` Handle **22** (Lauf **54**); Lauf **53** `am_create` **MALFORMED** | View/Spinner/Controls (Lauf **54**) | **WIRE-MEASURED** / ein fehlgeschlagener Open |
+| **Popup A** (`popupEvent` **1** → Overlay **13**) | `rhmi_triggerEvent` + `rhmi_setData` **531** OK | Titel **„Grafik im Popup“**; Listen leer; **Pfeil links** → zurück | Titel + Dismiss **F20-OPERATOR**; Listen **UNKNOWN** |
+| **Popup-Listen** (**532**) mit IMAGEDATA (Host-Raw-Frame) | `raw_etch_send` / `set_phone_menu` **ok** | keine sichtbaren Zeilen/Icons | **WIRE ohne HU-Liste** |
+| **Apps** Toolbar / **State 11** | Massen-`setData` + `focusEvent` **6→11**; viele `_result_rhmi_setData` | **„Apps“** + **Pfeil links** (Shelf/Overlay), **keine** 5-Spalten-Listen | Titel-Chrome **OPERATOR**; App-Switcher **UNKNOWN** |
+| **Apps-Tap** (ohne `targetModel` **168**) | `rhmi_onActionEvent` (**198/238**-Klasse) in AM-Log; **kein** `setData(168,11)` im Tap-Kontext | kein sichtbarer Wechsel vor Host-Füllung | **Lücke bestätigt** (s. §5) |
+| **PiDrive Toolbar-Taps** | viele `onActionEvent` ↔ `rhmi_ackActionEvent` in Menü-Export **54** | verzögert/partielle Metadaten (**FM Sender 1**), Quellen oft **ohne** Listensicht | **WIRE-MEASURED** ACK-Kette; **HU PARTIAL** |
+| **Path A State 24** (Toolbar IMAGEID, Cover, Tooltips) | unverändert gültig seit 28.12. | in dieser Session nicht neu kalibriert | **F20-MEASURED** (scoped 28.12., §8) |
+
+**Fazit:** **0.4.2** ist am F20 **betriebsstabil** (READY, Debug-RPC, PiDrive/E22-Profile). Sichtbare **Shelf-/Popup-Chrome** (Titel + Zurück) reagiert auf **String-`setData`** und **Focus/Popup-Events**. Die **OEM-Mehrspalten-Flächen** (Apps **11**, Popup-Listen **13**) und **Toolbar→State-Wechsel** per **Combined Action** sind **methodisch unvollständig** in der App und **am HU nicht als gefüllte Listen** beobachtet.
+
+---
+
+## 2. Ablauf (Operator + Host)
+
+1. **PiDrive** (`id5-pidrive-basic-rhmi`): Menü registriert, Debug-Kanal offen, Handle **22**.
+2. **Toolbar / Quellen / Medien:** Taps erzeugen Wire (Actions, teils ACK); Operator: oft **keine** sofortige UI-Änderung, später **blaue Cover-Fläche + „FM Sender 1“** (Path-A-Metadaten **verzögert**), **Quellen** ohne sichtbare Liste.
+3. Profilwechsel auf **E22** (`id5-spotify-basic-rhmi`) als Referenz; gleicher Handle-Typ, Bootstrap `setData` + `triggerEvent` **6→24**.
+4. **Ad-hoc Debug-RPC** (Research-Host über VPN):
+   - **Popup A:** `rhmi_trigger_event eventId=1 popup=true` → leeres Overlay + Chrome; später Titel **531** + Listen-**532**-Frame + erneutes Popup → **Titel ja, Listen nein**.
+   - **Apps-Füllung:** Titel/Spalten **511–514**, `rhmi_set_phone_menu` auf **515,517,519,521,523**, `setData` **168=11**, `focusEvent` **6→11** → Operator: **„Apps“ + Pfeil links** (keine Spalten).
+5. Session-Ende: **Senden** / Inbox auf Research-Host; Fahrt beendet (~16:23 Ortszeit letzter Status).
+
+---
+
+## 3. Evidenz (Inbox, nicht in Git)
+
+Basis: `~/idrive-lab/inbox/`
+
+| Artefakt | Inhalt |
+|----------|--------|
+| `basic-status/status-20261229-145318Z.json` (und Folge) | **0.4.2**, **AUTHENTICATED**, OnePlus 12 |
+| `basic-status/status-20261229-152303Z.json` | nach Ausstieg **WAITING_CAR** / Tunnel `no_port` |
+| `basic-menu/run-1798556031207-53-…` | PiDrive **53**: `am_create` **MALFORMED**, RHMI **OFF** |
+| `basic-menu/run-1798556229839-54-…` (und Duplikate **54**) | PiDrive **READY** **22**, `VIEW_OPENED` / `SPINNER` / `CONTROLS_WORK`, intensive **ack**-Kette |
+| `basic-menu/run-1798556786364-55-…` … `run-1798557778800-55-…` | E22 **55**, **READY** **22**, Debug-`setData`/`triggerEvent`-Steps im Export (Popup/Apps-RPC) |
+| Chat / AM-Zwischenexporte (29.12.) | Korrelation **16:06** Menü-open, **16:08–16:13** Popup, **16:16** Apps-Batch, **16:16:57** Dismiss |
+
+**Handle:** durchgehend **22** in der Hauptsession (E22-Lauf **55**).
+
+**Open-Verhalten (Profil):** `focus.json` → `focusEventId=6`, `stateId=24` (Shell), nicht **11**.
+
+---
+
+## 4. Popup Overlay State **13**
+
+| Schritt | Mechanismus | Operator |
+|---------|-------------|----------|
+| Öffnen | `popupEvent` **1**, `arg0=true` | Overlay mit **Pfeil links** |
+| Titel | `rhmi_setData` Modell **531** | **„Grafik im Popup“** über leerem Bereich |
+| Listen | `raListModel` **532/533** (DESCRIPTION) | **leer** (auch nach Host-`phone_menu` + optional IMAGEDATA-Export) |
+| Schließen | HU **Pfeil links** | zurück ins **Menü** / Shell |
+
+**DESCRIPTION-FACT:** `popupHmiState` **13** hat **kein** `raImageModel`-Widget; „Grafik im Popup“ ≠ Cover **456**. Große Bilder gehören zur **audioHmiState 24**-Shell (historisch **MEASURED** mit Cover-Tests).
+
+**Epistemik:** Overlay-**Chrome** + **Titel-String** am F20 **beobachtet**; **Popup-Listen** und **IMAGEDATA in Zellen** **F20 FIELD UNKNOWN**.
+
+---
+
+## 5. Apps · `hmiState` **11**
+
+**DESCRIPTION-FACT (Toolbar Apps):**
+
+- `raAction` **198** / Select **238** → `hmiAction` → `targetModel` **168** (`raIntModel`).
+- Normative Kette ([E22-ACTION-RESEARCH](../basic/E22-ACTION-RESEARCH.md)):  
+  `setData(168 → 11)` → `rhmi_ackActionEvent(..., confirmId=1)` → HU zeigt **App-Switcher**.
+
+**Was Basic 0.4.2 tut:** Bei Toolbar-Taps `RhmiId5MenuLab.destinationFor` + **ACK** + `RhmiMultimediaPublisher` (Listen **515…523** im Snapshot), **ohne** zuverlässiges **`setData` auf 168/172/176/180** vor ACK.
+
+**Was der Host-Feldversuch tat:** Listen/Titel befüllt + `setData(168,"11")` + `focusEvent 6→11`.
+
+**Operator:** **„Apps“**-Überschrift mit **Zurück-Pfeil** — analog Popup-Chrome, **nicht** die fünf OEM-Listen nebeneinander.
+
+**Epistemik:** **Viel `setData` WIRE-MEASURED** (~70 TX um **16:16:31–35**); **HU App-Switcher-Inhalt UNKNOWN/REJECTED** für diesen Methodenmix.
+
+---
+
+## 6. PiDrive vs. E22 (diese Fahrt)
+
+| Aspekt | PiDrive `id5-pidrive-basic-rhmi` | E22 `id5-spotify-basic-rhmi` |
+|--------|----------------------------------|------------------------------|
+| Registrierung | **READY** (nach Retry) | **READY** |
+| ACK bei Toolbar | Menü-Export **54**: **viele** `rhmi_ackActionEvent` | AM-Kurzlog: viele `onActionEvent`, **ACK nicht** in Steps-Liste (Timeline ggf. unvollständig im Export) |
+| Operator Shell | verzögerte **FM-/Cover**-Anzeige; Quellen/Medien schwach sichtbar | Referenzprofil; Popup/Apps-Versuche |
+| Capability-Lab-Missionen | **SETSTATE-VERIFY**, E22-ACK-Vergleich, Diagnose-Missionen **nicht** abgeschlossen | gleich |
+
+PiDrive **Executor / Journal** (0.4.2) war **nicht** Gegenstand der Operator-Checkliste an diesem Nachmittag; Bewertung stützt sich auf **Menü-Export + Debug-RPC + Operator-Meldungen**.
+
+---
+
+## 7. Debug-RPC & Host (Cursor)
+
+| RPC | Ergebnis |
+|-----|----------|
+| `rhmi_trigger_event` Popup **1** | `ok`, `rhmiPhase=READY` |
+| `rhmi_set_data` **531** | Titel am HU sichtbar |
+| `rhmi_set_phone_menu` **532** + Raw-Frame mit Icon | `ok`, **keine** HU-Liste |
+| Apps-Batch **511–523**, **168**, `focusEvent` **6→11** | `ok`, Operator nur Titel-Chrome |
+| Nebenwirkung | `set_phone_menu` triggert **Shell-Republish** (viele **447/445/464…** TX) — erwartbar |
+
+**Hinweis Desk:** Für Popup-Listen-IMAGEDATA wurde am Research-Host kurz `RHMI_ICON_B64` im Gradle-Export `exportPhoneMenuFromEnv` ergänzt (Wire-Hilfe, **kein** neues HU-MEASURED).
+
+---
+
+## 8. Abgrenzung zu 28.12.2026 (Path A)
+
+Die folgenden Claims bleiben durch [lab-results-20261228-…](lab-results-20261228-f20-basic-state24-menu-lab-field.md) **F20-MEASURED** (scoped):
+
+- Toolbar **IMAGEID** **465–475** @ **State 24**
+- Tooltips **464–474**, Shell-Strings **447/445/446**, Cover **456**
+- Listen-**Text** auf **515** o. ä. **wenn** Operator Listen sah (28.12.); **29.12.** Apps/Popup-Listen **nicht** gleichwertig bestätigt
+
+**29.12.** ergänzt: **Popup-/Apps-Chrome** und **Combined-Action-Lücke** — kein Widerspruch zu State-24-Toolbar.
+
+---
+
+## 9. Software-Befunde (0.4.2 → Backlog)
+
+| Priorität | Änderung |
+|-----------|----------|
+| **P0** | Bei `RhmiId5MenuLab`-Toolbar: vor ACK `setData(targetModel, stateId)` — **168→11**, **172→16**, **176→12**, **180→18** ([ui_description.xml](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml) `combinedAction` **197** ff.) |
+| **P0** | Optional gleicher Pfad für Debug `rhmi_ack_action` dokumentieren (bereits `targetModelId`/`targetStateId` in `RhmiDebugOp.AckActionEvent`) |
+| **P1** | PiDrive: expliziter **Focus** auf Beschreibungs-`hmiState` bei Screen-Wechsel (Quellen **11** / Medien **16**), falls Feld weiter **LIST_NOT_VISIBLE** |
+| **P1** | Popup-Missionen: getrennte Evidenz **Titel (531)** vs. **Listen (532/533)**; ggf. `LIST_COLUMNWIDTH` / Encoder **57,100,\*** |
+| **P2** | AM-Menü-Export: `rhmi_ackActionEvent` konsistent in **steps** für E22-Läufe (Transparenz) |
+| **P2** | Feldmissions **SETSTATE-VERIFY**, **FS-0** Mirror, **E22-ACK-001** nach P0 |
+
+---
+
+## 10. Nächste Schritte (Desk / nächste Fahrt)
+
+1. **Implementieren & Dist 0.4.3:** Combined-Action-`targetModel` vor ACK (E22 + PiDrive-Bindings prüfen).
+2. **7T/Sim:** Regression `RhmiId5MenuLabTest` + ACK-Integrationstest.
+3. **F20:** Ein Tap **Apps** mit neuer APK — Operator: **5 Spalten** ja/nein; ein Tap **Quellen** PiDrive mit Journal.
+4. Inbox-Bundle **`basic-menu/run-1798557778800-55-…`** als Referenz für Debug-Korrelation behalten.
+
+---
+
+## 11. Klassifikations-Legende (dieser Bericht)
+
+- **F20-MEASURED:** scoped HU-Beobachtung mit klarer Repro (oder Verweis auf prior lab-results).
+- **F20-OPERATOR:** mündlich/chat in dieser Session, nicht formal fotografiert.
+- **WIRE-MEASURED:** TX/RX/Inbox ohne HU-Sicht.
+- **UNKNOWN:** bewusst offen.
+- **REJECTED:** erwarteter Effekt ausblieb trotz Wire.
+
+---
+
+*Bericht erstellt aus Inbox-Artefakten, AM-Exports und Operator-Chat 29.12.2026; keine PKCS#7-/SAS-Rohdaten.*

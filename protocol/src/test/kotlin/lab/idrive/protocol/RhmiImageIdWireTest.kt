@@ -45,7 +45,10 @@ class RhmiImageIdWireTest {
         val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return
         val modelId = System.getenv("RHMI_MODEL")?.toIntOrNull() ?: return
         val labels = System.getenv("RHMI_LABELS") ?: return
-        val rows = labels.split('|').filter { it.isNotEmpty() }.map { RhmiDataTable.IconMenuRow(it) }
+        val iconJpeg = System.getenv("RHMI_ICON_B64")?.let { Base64.getDecoder().decode(it) }
+        val rows = labels.split('|').filter { it.isNotEmpty() }.map { label ->
+            RhmiDataTable.IconMenuRow(label, iconJpeg = iconJpeg)
+        }
         val frame = RhmiDataTable.rhmiSetDataPhoneMenu(8300, handle, modelId, rows, LinkEncoding.TCP_ETCH)
         println(
             "PHONE_MENU_B64\t$handle\t$modelId\t${Base64.getEncoder().encodeToString(frame)}",
