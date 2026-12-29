@@ -24,6 +24,7 @@ import lab.idrive.protocol.etch.menuReplyOutcome
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
+import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
 import lab.idrive.feature.rhmi.pidrive.PidriveExecutionContext
@@ -56,6 +57,7 @@ class AmMenuClient(
     onTrace: ((BasicFieldEvent) -> Unit)? = null,
     private val debugPort: RhmiDebugPort? = null,
     private val rawEtchEnabled: () -> Boolean = { false },
+    private val observationRouting: RhmiObservationRouting = RhmiObservationRouting.PRIMARY,
 ) {
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
@@ -195,7 +197,7 @@ class AmMenuClient(
         }
         if (item.name.startsWith("rhmi_")) {
             logIncoming(item)
-            RhmiObservedSession.ingestStreamItem(item)
+            observationRouting.ingestStreamItem(item)
             multimediaShell?.takeIf { it.bindings.pidriveMenu }?.pidriveState()?.let { session ->
                 PidriveCapabilityLabExecutor.ingestWireItem(session, item)
             }
@@ -591,7 +593,7 @@ class AmMenuClient(
                     )
                 }
                 val sent = sendActionAck(op.handle, op.actionId, op.confirmId, op.provenance)
-                RhmiObservedSession.noteAckLifecycle(
+                observationRouting.noteAckLifecycle(
                     op.actionId,
                     op.targetModelId,
                     op.targetStateId,
@@ -603,7 +605,7 @@ class AmMenuClient(
             is RhmiDebugOp.SetProperty -> {
                 if (installation?.ready != true) return RhmiDebugOpResult(false, "rhmi_not_ready")
                 if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
-                RhmiObservedSession.noteDebugSetPropertyRequest(op.componentId, op.propertyId, op.value)
+                observationRouting.noteDebugSetPropertyRequest(op.componentId, op.propertyId, op.value)
                 val id = session.nextId()
                 sendDebugRuntime(
                     RhmiNamedFrame(
@@ -649,7 +651,7 @@ class AmMenuClient(
                 )
             }
             is RhmiDebugOp.SetState -> {
-                RhmiObservedSession.noteDebugSetStateRequest(op.stateId)
+                observationRouting.noteDebugSetStateRequest(op.stateId)
                 val id = session.nextId()
                 sendDebugRuntime(
                     RhmiNamedFrame(

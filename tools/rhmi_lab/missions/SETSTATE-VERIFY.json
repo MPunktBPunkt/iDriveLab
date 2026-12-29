@@ -1,0 +1,15 @@
+{
+  "id": "SETSTATE-VERIFY",
+  "title": "rhmi_setState vs triggerEvent(6) A/B",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P0",
+  "reference_path": [
+    "State 24 → triggerEvent(6,{0:10}) → operator observe",
+    "triggerEvent(6,{0:24}) → operator observe"
+  ],
+  "test_path": [
+    "rhmi_setState(10) → operator observe (wire secondary)",
+    "rhmi_setState(24) → operator observe"
+  ],
+  "evidence": "rhmi_setState SOURCE-CODE-FACT; F20 semantics UNKNOWN"
+}

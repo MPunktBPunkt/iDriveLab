@@ -129,6 +129,20 @@ class RhmiObservedStateStore(
                 } else {
                     interaction = RhmiInteractionObservation.ACTION_RECEIVED
                 }
+                journalTransition(
+                    timestampMs,
+                    RhmiObservationSource.RHMI_EVENT,
+                    "ACTION_RECEIVED",
+                    huState.stateId,
+                    huState.stateId,
+                    visibility,
+                    RhmiObservationConfidence.WIRE_OBSERVED,
+                    actionId = actionId,
+                    detail = buildString {
+                        append("actionId=$actionId")
+                        listIndex?.let { append(" listIndex=$it") }
+                    },
+                )
             }
             "rhmi_onHmiEvent" -> {
                 semantic["eventId"]?.toIntOrNull()?.let { eventId ->
@@ -244,7 +258,17 @@ class RhmiObservedStateStore(
     fun noteDebugSetStateRequest(stateId: Int, timestampMs: Long = System.currentTimeMillis()) {
         requestedState = RhmiRequestedState(stateId, timestampMs, RhmiObservationSource.DEBUG_RPC)
         interaction = RhmiInteractionObservation.TARGET_STATE_PENDING
-        // Do not set observed HU state
+        journalTransition(
+            timestampMs,
+            RhmiObservationSource.DEBUG_RPC,
+            "SETSTATE_REQUEST",
+            huState.stateId,
+            huState.stateId,
+            visibility,
+            RhmiObservationConfidence.APP_SENT,
+            targetStateId = stateId,
+            detail = "requestedState=$stateId observed unchanged",
+        )
     }
 
     fun noteDebugSetPropertyRequest(
@@ -273,6 +297,35 @@ class RhmiObservedStateStore(
         ackSent: Boolean,
         timestampMs: Long = System.currentTimeMillis(),
     ) {
+        if (targetModelId != null && targetStateId != null) {
+            journalTransition(
+                timestampMs,
+                RhmiObservationSource.DEBUG_RPC,
+                "TARGET_RESOLVED",
+                huState.stateId,
+                huState.stateId,
+                visibility,
+                RhmiObservationConfidence.APP_SENT,
+                actionId = actionId,
+                targetModelId = targetModelId,
+                targetStateId = targetStateId,
+            )
+        }
+        if (targetDataSet) {
+            journalTransition(
+                timestampMs,
+                RhmiObservationSource.DEBUG_RPC,
+                "TARGET_DATA_SENT",
+                huState.stateId,
+                huState.stateId,
+                visibility,
+                RhmiObservationConfidence.APP_SENT,
+                actionId = actionId,
+                targetModelId = targetModelId,
+                targetStateId = targetStateId,
+            )
+            interaction = RhmiInteractionObservation.TARGET_DATA_SET
+        }
         lastAck = RhmiAckRecord(
             timestampMs = timestampMs,
             actionId = actionId,
@@ -282,13 +335,32 @@ class RhmiObservedStateStore(
             ackSent = ackSent,
             confidence = if (ackSent) RhmiObservationConfidence.APP_SENT else RhmiObservationConfidence.UNKNOWN,
         )
-        interaction = when {
-            ackSent && targetDataSet -> RhmiInteractionObservation.ACK_SENT
-            ackSent -> RhmiInteractionObservation.ACK_SENT
-            else -> RhmiInteractionObservation.WAITING_FOR_ACK
+        if (ackSent) {
+            journalTransition(
+                timestampMs,
+                RhmiObservationSource.DEBUG_RPC,
+                "ACK_SENT",
+                huState.stateId,
+                huState.stateId,
+                visibility,
+                RhmiObservationConfidence.APP_SENT,
+                actionId = actionId,
+            )
+            journalTransition(
+                timestampMs,
+                RhmiObservationSource.DEBUG_RPC,
+                "ACK_ACCEPTED_UNKNOWN",
+                huState.stateId,
+                huState.stateId,
+                visibility,
+                RhmiObservationConfidence.UNKNOWN,
+                actionId = actionId,
+                detail = "TARGET_VISIBLE_UNKNOWN",
+            )
+            interaction = RhmiInteractionObservation.ACK_SENT
+        } else {
+            interaction = RhmiInteractionObservation.WAITING_FOR_ACK
         }
-        if (targetDataSet) interaction = RhmiInteractionObservation.TARGET_DATA_SET
-        if (ackSent) interaction = RhmiInteractionObservation.ACK_SENT
     }
 
     fun noteIcPathA(timestampMs: Long = System.currentTimeMillis()) {

@@ -44,11 +44,30 @@ object PidriveCapabilityLabExecutor {
       val needsState18 = plan.technique == ResearchTechnique.LIST_CUSTOM_ACTIONS ||
           plan.opId.contains("570", ignoreCase = true)
       if (needsState18) {
-          val r = wire(
-              RhmiDebugOp.SetState(context.handle, PidriveDescriptionIds.hmiStateForListModel(570) ?: 18, context.provenance),
+          val state18 = PidriveDescriptionIds.hmiStateForListModel(570) ?: 18
+          session.observation = session.observation.copy(requestedHmiStateId = state18)
+          PidriveResearchJournal.stateTransition(
+              missionId = plan.missionId,
+              kind = "REQUEST_STATE_18",
+              requestedState = state18.toString(),
+              observedBefore = session.observation.observedHmiStateId?.toString(),
+              observedAfter = session.observation.observedHmiStateId?.toString(),
           )
-          PidriveResearchJournal.wireTx(plan.missionId, "rhmi_setState", r.ok, mapOf("stateId" to "18"))
-          if (!r.ok) return PidriveExecutionResult(false, steps, r.error ?: "set_state_18")
+          val r = wire(
+              RhmiDebugOp.TriggerEvent(
+                  handle = context.handle,
+                  eventId = PidriveDescriptionIds.Events.FOCUS,
+                  args = mapOf(0 to RhmiTriggerArg.State(state18)),
+                  provenance = context.provenance,
+              ),
+          )
+          PidriveResearchJournal.wireTx(
+              plan.missionId,
+              "rhmi_triggerEvent",
+              r.ok,
+              mapOf("eventId" to "6", "args" to "{0:$state18}", "path" to "FOCUS_MEASURED_FALLBACK"),
+          )
+          if (!r.ok) return PidriveExecutionResult(false, steps, r.error ?: "focus_state_18")
           steps++
       }
       if (plan.technique == ResearchTechnique.LIST_CUSTOM_ACTIONS) {
@@ -62,6 +81,20 @@ object PidriveCapabilityLabExecutor {
               ),
           )
           PidriveResearchJournal.wireTx(plan.missionId, "rhmi_setProperty", r.ok, mapOf("property" to "LIST_COLUMNWIDTH"))
+          if (!r.ok) return PidriveExecutionResult(false, steps, r.error)
+          steps++
+      }
+      for (stateId in plan.setStates) {
+          session.observation = session.observation.copy(requestedHmiStateId = stateId)
+          PidriveResearchJournal.stateTransition(
+              missionId = plan.missionId,
+              kind = "SETSTATE_REQUEST",
+              requestedState = stateId.toString(),
+              observedBefore = session.observation.observedHmiStateId?.toString(),
+              observedAfter = session.observation.observedHmiStateId?.toString(),
+          )
+          val r = wire(RhmiDebugOp.SetState(context.handle, stateId, context.provenance))
+          PidriveResearchJournal.wireTx(plan.missionId, "rhmi_setState", r.ok, mapOf("stateId" to stateId.toString()))
           if (!r.ok) return PidriveExecutionResult(false, steps, r.error)
           steps++
       }
@@ -92,6 +125,12 @@ object PidriveCapabilityLabExecutor {
           steps++
       }
       plan.ackStep?.let { ack ->
+          PidriveResearchJournal.ackPhase(
+              PidriveAckPhase.TARGET_RESOLVED,
+              plan.missionId,
+              ack.actionId,
+              "model=${ack.targetModelId} state=${ack.targetStateId}",
+          )
           val forceAck = plan.opId == "diag_ack"
           val huMatches = context.huActionId == null || context.huActionId == ack.actionId
           if (!huMatches && !forceAck) {
@@ -104,6 +143,13 @@ object PidriveCapabilityLabExecutor {
               return@let
           }
           val actionId = context.huActionId ?: ack.actionId
+          if (ack.targetModelId != null) {
+              PidriveResearchJournal.ackPhase(
+                  PidriveAckPhase.TARGET_DATA_SENT,
+                  plan.missionId,
+                  actionId,
+              )
+          }
           val r = wire(
               RhmiDebugOp.AckActionEvent(
                   handle = context.handle,
@@ -124,6 +170,13 @@ object PidriveCapabilityLabExecutor {
               ),
           )
           if (!r.ok) return PidriveExecutionResult(false, steps, r.error)
+          PidriveResearchJournal.ackPhase(PidriveAckPhase.ACK_SENT, plan.missionId, actionId)
+          PidriveResearchJournal.ackPhase(
+              PidriveAckPhase.ACK_ACCEPTED_UNKNOWN,
+              plan.missionId,
+              actionId,
+              "TARGET_VISIBLE_UNKNOWN",
+          )
           steps++
       }
       if (plan.technique == ResearchTechnique.LISTINDEX && context.listIndex != null) {
@@ -173,6 +226,14 @@ object PidriveCapabilityLabExecutor {
           "diag_ic_b" -> PidriveResearchOperations.icMultimediaPlan()
           "diag_focus" -> focusPlan(entry)
           "diag_ack" -> PidriveResearchOperations.planForAction(ActionResearchMode.ACK_TARGET_STATE, "ACK")!!
+          "diag_setstate" -> PidriveResearchWirePlan(
+              opId = entry.id,
+              missionId = PidriveResearchConfig.MISSION_SETSTATE_VERIFY,
+              technique = ResearchTechnique.EVENT_EXPLORER,
+              evidenceTier = PidriveEvidenceTier.UNKNOWN,
+              setStates = listOf(10, 24),
+              notes = "A/B: compare to triggerEvent(6,{0:state}); operator primary evidence",
+          )
           else -> PidriveResearchOperations.planForDiagnostic(entry)
       }
 
@@ -227,6 +288,11 @@ object PidriveCapabilityLabExecutor {
       actionId: Int,
       semantic: Map<String, String>,
   ) {
+      PidriveResearchJournal.ackPhase(
+          PidriveAckPhase.ACTION_RECEIVED,
+          session.observation.lastMissionId,
+          actionId,
+      )
       val listIndex = semantic["listIndex"]?.toIntOrNull()
           ?: semantic["param1"]?.toIntOrNull()
       if (listIndex != null) {

@@ -33,6 +33,8 @@ import lab.idrive.feature.rhmi.RhmiMultimediaShell
 import lab.idrive.feature.rhmi.RhmiReferencePolicy
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiDebugPort
+import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
+import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchJournal
@@ -371,6 +373,7 @@ class CarService : Service() {
         val attempt = attempts.value
         mirrorJob = scope.launch {
             mirrorDisplay.update { HuMenuState().withProfile(profile) }
+            if (BuildConfig.DEBUG) RhmiMirrorObservedSession.reset(profile.id)
             val spec = profile.basicAmSpec(applicationContext)
             val referenceConfirmed = !session.simulatorOnly
             val debugPort = app.rhmiDebug.createMenuDebugPort()
@@ -384,10 +387,12 @@ class CarService : Service() {
                 f20ReferenceConfirmed = referenceConfirmed,
                 debugPort = debugPort,
                 rawEtchEnabled = { app.rhmiDebug.rawEtchEnabled() },
+                observationRouting = RhmiObservationRouting.MIRROR,
             )
             try {
                 client.register().collect { event ->
                     mirrorDisplay.update { state -> state.withEvent(event) }
+                    if (BuildConfig.DEBUG) RhmiMirrorObservedSession.ingestMenuEvent(event)
                 }
             } finally {
                 val close = session.closeInfo

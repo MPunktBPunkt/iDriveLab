@@ -31,7 +31,7 @@ RHMI (Listen)
 
 Ein **korrektes `setData` auf das List-Modell** reicht nicht, wenn **Spaltenbreiten** oder **Action-Handler** fehlen — das erklärt teils frühere „Wire ok, HU anders“-Beobachtungen.
 
-**Basic heute:** `rhmi_set_data` / `rhmi_set_data_image` / Shell-Listen über `RhmiDataTable.IconMenuRow` (**DATA**). **`rhmi_set_property` am Debug-RPC fehlt** (siehe §Debug-RPC). Selection-Handler in `RhmiMultimediaShell` (**ACTION**, Desk → F20 UNKNOWN bis Dist-Test).
+**Basic heute:** `rhmi_set_data` / `rhmi_set_data_image` / Shell-Listen über `RhmiDataTable.IconMenuRow` (**DATA**). **`rhmi_set_property`** über Debug-RPC (seit 0.3.15/0.4.1 allowlist + PiDrive-Executor); **F20-Wirkung UNKNOWN**. Model **570** ↔ CustomActionsView = **STRUCTURAL ANALOGY**, nicht feste ID-FACT (AAIdrive).
 
 ---
 
@@ -176,7 +176,7 @@ DESCRIPTION setzt auf Toolbar-Buttons **616–621** Property **1** und **2** = `
 
 Protokoll: `rhmi_setProperty` in `protocol/etch/Etch.kt` bekannt.
 
-**Nicht** im Basic-Debug-Kanal (Stand 0.3.13): `rhmi_set_property(handle, componentId, propertyId, value)`.
+**Debug-RPC (0.4.x):** `rhmi_set_property` mit `componentId`/`modelId`, `propertyId` **1/2/3/6**, `value` — Journal + ObservedSession; **F20-MEASURED** fehlt noch.
 
 Geplant für kontrollierte Experimente:
 

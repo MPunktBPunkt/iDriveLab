@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.4.2
+
+`versionCode` 97. **Analyse-Nachzug (29.12.):** Mirror-Events → `RhmiMirrorObservedSession`; ACK-Journal-Phasen (ACTION_RECEIVED … ACK_ACCEPTED_UNKNOWN); SETSTATE-Journal; State-18/570 via **triggerEvent(6)**; Diagnose **SETSTATE-VERIFY**; Missionen **SETSTATE-VERIFY**, **FS-0**; Doku LIST-MECHANICS/capability-map (set_property implementiert, 570 STRUCTURAL ANALOGY).
+
 ## 0.4.1
 
 `versionCode` 96. **PiDrive Capability Lab — Execution Layer:** `PidriveCapabilityLabExecutor` führt Wire-Pläne über `AmMenuClient`/Debug-RPC aus (`setData`, `setProperty`, `triggerEvent` mit Args, ACK+setData); `PidriveResearchJournal`; Diagnose/Event-Explorer ausführbar; `rhmi_trigger_event` RPC-Args; Mission-IDs vereinheitlicht (`E22-VISIBLE-001`, …). F20-Capabilities weiterhin UNKNOWN außer Path-A-MEASURED. Doku: [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md).

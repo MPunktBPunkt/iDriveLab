@@ -2,6 +2,15 @@ package lab.idrive.feature.rhmi.pidrive
 
 import lab.idrive.protocol.stream.StreamItem
 
+enum class PidriveAckPhase {
+    ACTION_RECEIVED,
+    TARGET_RESOLVED,
+    TARGET_DATA_SENT,
+    ACK_SENT,
+    ACK_ACCEPTED_UNKNOWN,
+    TARGET_VISIBLE_UNKNOWN,
+}
+
 enum class PidriveJournalKind {
     COMMAND_REQUESTED,
     WIRE_TX,
@@ -106,6 +115,46 @@ object PidriveResearchJournal {
             result = observation.name,
             arguments = if (comment.isNullOrBlank()) emptyMap() else mapOf("comment" to comment.take(500)),
             evidenceTier = PidriveEvidenceTier.UNKNOWN,
+        ),
+    )
+
+    fun ackPhase(
+        phase: PidriveAckPhase,
+        missionId: String?,
+        actionId: Int? = null,
+        detail: String? = null,
+    ) = record(
+        PidriveJournalEntry(
+            kind = PidriveJournalKind.OBSERVATION,
+            missionId = missionId,
+            command = phase.name,
+            ackStatus = phase.name,
+            actionId = actionId,
+            result = detail,
+        ),
+    )
+
+    fun stateTransition(
+        missionId: String?,
+        kind: String,
+        requestedState: String?,
+        observedBefore: String?,
+        observedAfter: String?,
+        visibility: String? = null,
+        confidence: String = "APP_SENT",
+    ) = record(
+        PidriveJournalEntry(
+            kind = PidriveJournalKind.OBSERVATION,
+            missionId = missionId,
+            command = kind,
+            requestedState = requestedState,
+            arguments = buildMap {
+                put("observed_before", observedBefore ?: PidriveHuUnknown.SENTINEL)
+                put("observed_after", observedAfter ?: PidriveHuUnknown.SENTINEL)
+                put("confidence", confidence)
+            },
+            observedState = observedAfter,
+            visibility = visibility,
         ),
     )
 

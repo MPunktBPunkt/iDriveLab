@@ -21,6 +21,8 @@ object PidriveResearchConfig {
     const val MISSION_FS_IMAGE_001 = "FS-IMAGE-001"
     const val MISSION_FS_FRAME_001 = "FS-FRAME-001"
     const val MISSION_FS_STREAM_001 = "FS-STREAM-001"
+    const val MISSION_FS_0 = "FS-0"
+    const val MISSION_SETSTATE_VERIFY = "SETSTATE-VERIFY"
     const val MISSION_MAP = "MAP-001"
 
     /** BCA / Spotify DESCRIPTION example on list 570 region — desk only. */
@@ -114,6 +116,12 @@ object PidriveResearchConfig {
 
     val diagnosticEntries: List<DiagnosticLabEntry> = listOf(
         DiagnosticLabEntry("diag_ready", "RHMI READY / State", ResearchTechnique.EVENT_EXPLORER, null),
+        DiagnosticLabEntry(
+            "diag_setstate",
+            "SETSTATE A/B (vs Focus 6)",
+            ResearchTechnique.EVENT_EXPLORER,
+            MISSION_SETSTATE_VERIFY,
+        ),
         DiagnosticLabEntry("diag_visible", "VISIBLE (Event 11)", ResearchTechnique.VISIBLE, MISSION_VISIBLE),
         DiagnosticLabEntry("diag_listindex", "LISTINDEX", ResearchTechnique.LISTINDEX, MISSION_LISTINDEX),
         DiagnosticLabEntry("diag_ack", "Selection / ACK", ResearchTechnique.ACK_TARGET_STATE, MISSION_ACK_TARGET),
@@ -207,6 +215,7 @@ data class PidriveResearchWirePlan(
     val technique: ResearchTechnique,
     val evidenceTier: PidriveEvidenceTier,
     val setData: List<Pair<Int, String>> = emptyList(),
+    val setStates: List<Int> = emptyList(),
     val triggerEvents: List<PidriveTriggerEventWire> = emptyList(),
     val ackStep: PidriveCombinedActionStep? = null,
     val notes: String = "",

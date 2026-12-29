@@ -1,0 +1,13 @@
+{
+  "id": "FS-0",
+  "title": "Mirror second AM/RHMI session (no image)",
+  "profileId": "id5-mirror-lab",
+  "priority": "P0",
+  "steps": [
+    "A: am_registerApp outcome (error/new handle/same handle?)",
+    "B: mirrorMenu phase READY",
+    "C: primary session still READY + State 24 setData works?",
+    "No JPEG until FS-1"
+  ],
+  "evidence": "FS-0 UNKNOWN — mirror ObservedSession wired in 0.4.2"
+}

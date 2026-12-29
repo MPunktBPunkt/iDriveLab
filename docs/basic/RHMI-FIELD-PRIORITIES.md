@@ -60,7 +60,7 @@ Beobachtung: **Kombiinstrument**, Center Display, `onHmiEvent`, Wire — nicht n
 |---|--------|--------|
 | 10 | **playListModel** **458** (10 Felder) | SOURCE-DOCUMENTATION-FACT; Wire **MEASURED** 28.12.; Spaltenrender **FIELD UNKNOWN** |
 | 11 | Browse-/Queue-/Shelf-States **11/12/16/…** | Landkarte **DESCRIPTION-FACT**; Übergänge **FIELD UNKNOWN** |
-| 12 | Properties **1/2/3/6** Runtime | Doku **FACT**; State-23 **616–621** DESCRIPTION **1/2=false**; Override braucht `rhmi_set_property` RPC (**offen**) |
+| 12 | Properties **1/2/3/6** Runtime | Doku **FACT**; `rhmi_set_property` RPC **implementiert** (0.4.1+); F20-Wirkung **UNKNOWN** |
 
 ## P3 — Strukturell vorhanden, F20 / Sicherheit
 

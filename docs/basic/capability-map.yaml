@@ -337,7 +337,21 @@ capabilities:
   category: platform
   name: Debug RPC rhmi_set_property (ENABLED/SELECTABLE/VISIBLE/LIST_COLUMNWIDTH)
   status: UNKNOWN
-  notes: Wire encoder + allowlist in Basic 0.3.15; property semantics SOURCE-DOCUMENTATION-FACT; F20 UNTESTED
+  notes: Allowlist + PiDrive executor 0.4.1; property IDs SOURCE-DOCUMENTATION-FACT; F20 behavior UNTESTED
+- id: debug.rhmi_set_state.rpc
+  category: platform
+  name: Debug RPC rhmi_setState (SOURCE-CODE-FACT method exists)
+  status: UNKNOWN
+  mission_ids:
+  - SETSTATE-VERIFY
+  notes: No F20 proof; A/B vs triggerEvent(6) per SETSTATE-VERIFY mission
+- id: rhmi.mirror.observed_session
+  category: platform
+  name: Mirror session feeds RhmiMirrorObservedSession
+  status: UNKNOWN
+  mission_ids:
+  - FS-0
+  notes: Wired 0.4.2; FS-0 field registers handle/READY without image
 - id: rhmi.observation.state_machine
   category: interaction
   name: E22 observed RHMI state machine (connection/HU/visibility/interaction journal)
