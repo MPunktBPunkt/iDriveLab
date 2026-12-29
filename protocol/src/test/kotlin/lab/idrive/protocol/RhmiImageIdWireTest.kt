@@ -55,6 +55,38 @@ class RhmiImageIdWireTest {
         )
     }
 
+    /**
+     * Browse / Custom-Actions list models (**554**, **570**): 3-column table (icon · spacer · text).
+     * Host: `RHMI_LABELS='A|B|C' ./gradlew :protocol:test --tests '…exportCustomActionsListFromEnv' -q`
+     */
+    @Test
+    fun exportCustomActionsListFromEnv() {
+        val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return
+        val modelId = System.getenv("RHMI_MODEL")?.toIntOrNull() ?: return
+        val labels = System.getenv("RHMI_LABELS") ?: return
+        val iconIds = intArrayOf(
+            RhmiDataTable.Id5SpotifyImageId.SONG,
+            RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
+            RhmiDataTable.Id5SpotifyImageId.SKIP_BACK,
+            154,
+            155,
+            156,
+        )
+        val rows = labels.split('|').filter { it.isNotEmpty() }.mapIndexed { index, label ->
+            RhmiDataTable.StructuredListRow(
+                label = label,
+                iconImageId = iconIds[index % iconIds.size],
+            )
+        }
+        val payload = RhmiDataTable.encodeCustomActionsRows(rows)
+        val frame = RhmiCalls.rhmiSetDataValue(8315, handle, modelId, payload, LinkEncoding.TCP_ETCH)
+        val b64 = Base64.getEncoder().encodeToString(frame)
+        System.getenv("RHMI_OUT_FILE")?.let { path ->
+            java.io.File(path).writeText(b64)
+        }
+        println("LIST_TABLE_B64\t$handle\t$modelId\t$b64")
+    }
+
     @Test
     fun exportAudioPlaylistFromEnv() {
         val handle = System.getenv("RHMI_HANDLE")?.toIntOrNull() ?: return

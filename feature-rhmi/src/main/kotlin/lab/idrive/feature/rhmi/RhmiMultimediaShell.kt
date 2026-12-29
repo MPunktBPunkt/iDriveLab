@@ -58,7 +58,11 @@ class RhmiMultimediaShell(
         publish()
     }
 
-    fun onAction(actionId: Int): Boolean {
+    fun onAction(actionId: Int, listIndex: Int? = null): Boolean {
+        listIndex?.let { index ->
+            if (bindings.id5MenuLab) id5ListFocusIndex = index
+            if (bindings.pidriveMenu) pidriveSession.listFocusIndex = index
+        }
         if (bindings.id5MenuLab) {
             if (actionId in RhmiId5MenuLab.SHUFFLE_ACTIONS) {
                 id5ShuffleOn = !id5ShuffleOn
@@ -230,6 +234,10 @@ class RhmiMultimediaShell(
                 put(RhmiId5MenuLab.TOOLTIP_REPEAT_MODEL, RhmiId5MenuLab.repeatTooltip(id5RepeatMode))
                 id5MenuDestination?.let { destination ->
                     put(destination.titleModelId, destination.title)
+                    if (destination.title == "Apps") {
+                        put(513, "Aktionspunkt")
+                        put(514, "Beschreibung")
+                    }
                 }
             }
             if (bindings.pidriveMenu) {
@@ -250,7 +258,7 @@ class RhmiMultimediaShell(
         }
         val phoneMenusData = if (bindings.pidriveMenu) {
             val encodedLists = RhmiPidriveLab.listEncodedPayloads(pidriveSession).toMutableMap()
-            val menus = RhmiPidriveLab.listPayloads(pidriveSession).toMutableMap()
+            val menus = RhmiPidriveLab.allListCatalog(pidriveSession).toMutableMap()
             id5ListRowOverrides.forEach { (modelId, rows) ->
                 menus[modelId] = rows
                 val layout = RhmiPidriveLab.Screen.entries.find { it.listModelId == modelId }?.listLayout
@@ -279,23 +287,31 @@ class RhmiMultimediaShell(
             Triple(menus, tables, RhmiPidriveLab.toolbarImageIds())
         } else if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
-            val menus = RhmiId5MenuLab.allListPayloads(destination).toMutableMap()
+            val menus = RhmiId5MenuLab.entireLabCatalog().toMutableMap()
+            menus.putAll(RhmiId5MenuLab.allListPayloads(destination))
             id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
-            val tables = bindings.playListModelId?.let { playListId ->
-                val skip = RhmiId5MenuLab.playlistSkipFlags(destination)
-                mapOf(
-                    playListId to RhmiDataTable.encodeAudioHmiPlaylist(
-                        RhmiDataTable.AudioPlaylistOptions(
-                            centerTitle = track.title,
-                            skipBackLabel = "Zurück",
-                            skipNextLabel = "Nächster",
-                            skipBackEnabled = skip.first,
-                            skipNextEnabled = skip.second,
-                            centerIconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+            val listTables = menus.mapValues { (modelId, rows) ->
+                Id5ListWire.encodeRows(modelId, rows)
+            }
+            val tables = buildMap {
+                bindings.playListModelId?.let { playListId ->
+                    val skip = RhmiId5MenuLab.playlistSkipFlags(destination)
+                    put(
+                        playListId,
+                        RhmiDataTable.encodeAudioHmiPlaylist(
+                            RhmiDataTable.AudioPlaylistOptions(
+                                centerTitle = track.title,
+                                skipBackLabel = "Zurück",
+                                skipNextLabel = "Nächster",
+                                skipBackEnabled = skip.first,
+                                skipNextEnabled = skip.second,
+                                centerIconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                            ),
                         ),
-                    ),
-                )
-            }.orEmpty()
+                    )
+                }
+                putAll(listTables)
+            }
             val imageIds = mapOf(
                 RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL to RhmiId5MenuLab.shuffleImageId(id5ShuffleOn),
                 RhmiId5MenuLab.ToolbarImage.REPEAT_MODEL to RhmiId5MenuLab.repeatImageId(id5RepeatMode),

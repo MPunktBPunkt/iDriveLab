@@ -389,10 +389,18 @@ class AmMenuClient(
         val handle = installation.handle ?: return
         val target = item.semantic["handle"]
         val ident = item.semantic["ident"]
-        if (target == null && ident == null) return
-        if (target != null && target.toIntOrNull() != handle) return
-        if (ident != null && ident != rhmiMeta.eventIdent) return
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
+        if (ident != null && ident != rhmiMeta.eventIdent) return
+        if (target != null && target.toIntOrNull() != handle) return
+        if (target == null && ident == null) {
+            when (menuProfile?.mode) {
+                RhmiMenuMode.RHMI_REFERENCE -> {
+                    val shell = multimediaShell ?: return
+                    if (actionId !in shell.bindings.trackedActionIds()) return
+                }
+                else -> return
+            }
+        }
         when (menuProfile?.mode) {
             null, RhmiMenuMode.RHMI_MINIMAL -> {
                 val refresh = actionId == 101 && actionId == liveModels?.refreshActionId && liveJob?.isActive == true
@@ -407,7 +415,16 @@ class AmMenuClient(
                 val shell = multimediaShell ?: return
                 if (actionId !in shell.bindings.trackedActionIds()) return
                 val pidrive = shell.bindings.pidriveMenu
-                shell.onAction(actionId)
+                val navigationTarget = when {
+                    shell.bindings.id5MenuLab -> RhmiId5MenuLab.navigationTargetFor(actionId)
+                    shell.bindings.pidriveMenu -> RhmiPidriveLab.navigationTargetFor(actionId)
+                    else -> null
+                }
+                navigationTarget?.let { nav ->
+                    if (!sendCombinedActionTarget(handle, actionId, nav)) return
+                }
+                val listIndex = item.semantic["listIndex"]?.toIntOrNull()
+                shell.onAction(actionId, listIndex)
                 val ackDeferred = pidrive &&
                     shell.pidriveState().lastWirePlan?.ackStep?.actionId == actionId
                 if (pidrive) {
@@ -424,6 +441,26 @@ class AmMenuClient(
             }
             else -> return
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendCombinedActionTarget(
+        handle: Int,
+        actionId: Int,
+        nav: RhmiId5MenuLab.NavigationTarget,
+    ): Boolean {
+        val id = session.nextId()
+        val frame = session.dataFrame(handle, nav.targetModelId, nav.stateId.toString(), encoding)
+        trace?.transmit("rhmi_setData", id, mapOf("handle" to "$handle", "modelId" to "${nav.targetModelId}"))
+        if (!sendRuntime(frame)) return false
+        send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
+        observationRouting.noteAckLifecycle(
+            actionId,
+            nav.targetModelId,
+            nav.stateId,
+            targetDataSet = true,
+            ackSent = false,
+        )
+        return true
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.sendActionAck(

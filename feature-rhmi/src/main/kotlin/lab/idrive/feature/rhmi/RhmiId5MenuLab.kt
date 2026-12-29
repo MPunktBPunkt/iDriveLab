@@ -35,6 +35,21 @@ object RhmiId5MenuLab {
         val rowPrefix: String = "Action",
     )
 
+    /** OEM `hmiAction` → `raIntModel` + Ziel-`hmiState` (combinedAction in ui_description.xml). */
+    data class NavigationTarget(val targetModelId: Int, val stateId: Int)
+
+    private val navigationByTitle: Map<String, NavigationTarget> = mapOf(
+        "Apps" to NavigationTarget(168, 11),
+        "Durchsuchen" to NavigationTarget(172, 16),
+        "Warteschlange" to NavigationTarget(176, 12),
+        "Aktionen" to NavigationTarget(180, 18),
+    )
+
+    fun navigationTarget(destination: Destination): NavigationTarget? = navigationByTitle[destination.title]
+
+    fun navigationTargetFor(actionId: Int): NavigationTarget? =
+        destinationFor(actionId)?.let { navigationTarget(it) }
+
     /** Toolbar tooltips on `audioHmiState` 24 (PlaybackView.initWidgetsLater in AAIdrive). */
     val TOOLBAR_TOOLTIPS: Map<Int, String> = mapOf(
         464 to "Apps",
@@ -135,6 +150,13 @@ object RhmiId5MenuLab {
                     iconImageId = dummyRowIconId(index),
                 )
             }
+        }
+    }
+
+    /** Alle Toolbar-Ziele mit wählbaren Demo-Zeilen (Wire-Katalog für jeden Listen-Screen). */
+    fun entireLabCatalog(): Map<Int, List<IconMenuRow>> = buildMap {
+        DESTINATIONS.forEach { destination ->
+            putAll(allListPayloads(destination))
         }
     }
 

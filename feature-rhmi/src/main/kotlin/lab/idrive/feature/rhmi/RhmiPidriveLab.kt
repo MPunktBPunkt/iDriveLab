@@ -109,8 +109,8 @@ object RhmiPidriveLab {
             550,
             554,
             16,
-            PidriveListLayout.PHONE_MENU_ICON_MID,
-            "Browse/list state 16 — encoder is phone-menu shape until field proves otherwise",
+            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
+            "Browse/list state 16 — CustomActions-style encoder (57,0,* / IMAGEDATA)",
             setOf(201, 239, 298),
             466,
             467,
@@ -133,8 +133,8 @@ object RhmiPidriveLab {
             524,
             530,
             12,
-            PidriveListLayout.PHONE_MENU_ICON_MID,
-            "Queue state 12 / list 530",
+            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
+            "Queue state 12 / list 530 — Enqueued-style table encoder",
             setOf(204, 240),
             470,
             471,
@@ -179,6 +179,18 @@ object RhmiPidriveLab {
     }
 
     fun screenFor(actionId: Int): Screen? = byAction[actionId]
+
+    /** OEM `combinedAction` → `raIntModel` + Ziel-`hmiState` (wie E22 / ui_description.xml). */
+    fun navigationTargetFor(actionId: Int): RhmiId5MenuLab.NavigationTarget? =
+        when (screenFor(actionId)) {
+            Screen.SOURCES -> RhmiId5MenuLab.NavigationTarget(168, 11)
+            Screen.MEDIA -> RhmiId5MenuLab.NavigationTarget(172, 16)
+            Screen.NOW_PLAYING -> RhmiId5MenuLab.NavigationTarget(176, 12)
+            Screen.ACTIONS -> RhmiId5MenuLab.NavigationTarget(180, 18)
+            Screen.DIAGNOSTICS -> RhmiId5MenuLab.NavigationTarget(184, 11)
+            Screen.SETTINGS -> RhmiId5MenuLab.NavigationTarget(188, 11)
+            null -> null
+        }
 
     fun defaultScreen(): Screen = Screen.SOURCES
 
@@ -248,43 +260,58 @@ object RhmiPidriveLab {
         )
     }
 
-    fun listPayloads(session: SessionState): Map<Int, List<IconMenuRow>> = when (session.activeScreen) {
-        Screen.SOURCES -> mapOf(Screen.SOURCES.listModelId to sourceRows())
-        Screen.MEDIA -> mapOf(Screen.MEDIA.listModelId to mediaRows(session.selectedSource))
-        Screen.ACTIONS -> mapOf(Screen.ACTIONS.listModelId to actionRows(session.selectedSource))
-        Screen.NOW_PLAYING -> mapOf(
-            Screen.NOW_PLAYING.listModelId to nowPlayingPlaylistRows(playbackState(session)),
-        )
-        Screen.DIAGNOSTICS -> mapOf(Screen.DIAGNOSTICS.listModelId to diagnosticsRows())
-        Screen.SETTINGS -> mapOf(Screen.SETTINGS.listModelId to settingsRows())
+    fun listPayloads(session: SessionState): Map<Int, List<IconMenuRow>> =
+        allListCatalog(session).filterKeys { modelId ->
+            Screen.entries.any { it.listModelId == modelId && it == session.activeScreen }
+        }
+
+    /** Demo-Inhalte für alle PiDrive-Listen (jede Toolbar-Seite wählbar). */
+    fun allListCatalog(session: SessionState): Map<Int, List<IconMenuRow>> = buildMap {
+        put(Screen.SOURCES.listModelId, sourceRows())
+        put(Screen.MEDIA.listModelId, mediaRows(session.selectedSource))
+        put(Screen.ACTIONS.listModelId, actionRows(session.selectedSource))
+        put(Screen.NOW_PLAYING.listModelId, nowPlayingPlaylistRows(playbackState(session)))
+        put(Screen.DIAGNOSTICS.listModelId, diagnosticsRows())
+        put(Screen.SETTINGS.listModelId, settingsRows())
     }
 
     /** Wire-shaped list bytes per model, respecting per-screen [PidriveListLayout]. */
     fun listEncodedPayloads(session: SessionState): Map<Int, ByteArray> {
-        val payloads = listPayloads(session)
-        val screenByModel = Screen.entries.associateBy { it.listModelId }
+        val payloads = allListCatalog(session)
+        val selectedSourceIndex = sources().indexOf(session.selectedSource).coerceAtLeast(0)
         return payloads.mapValues { (modelId, rows) ->
-            val layout = screenByModel[modelId]?.listLayout ?: PidriveListLayout.PHONE_MENU_ICON_MID
-            if (layout == PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT) {
-                val structured = sources().mapIndexed { index, source ->
-                    PidriveListRow(
-                        label = source.displayTitle,
-                        iconImageId = sourceIconImageId(source),
-                        selected = index == session.listFocusIndex.coerceIn(0, sources().lastIndex),
-                    )
+            when (modelId) {
+                Screen.SOURCES.listModelId -> {
+                    val structured = sources().mapIndexed { index, source ->
+                        PidriveListRow(
+                            label = source.displayTitle,
+                            iconImageId = sourceIconImageId(source),
+                            selected = index == selectedSourceIndex,
+                        )
+                    }
+                    PidriveListEncoder.encode(PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT, structured)
                 }
-                PidriveListEncoder.encode(layout, structured)
-            } else if (layout == PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST) {
-                val structured = actionsFor(session.selectedSource).map { action ->
-                    PidriveListRow(
-                        label = action.title,
-                        iconJpeg = actionIconPlaceholder(),
-                        iconImageId = null,
-                    )
+                Screen.ACTIONS.listModelId -> {
+                    val structured = actionsFor(session.selectedSource).map { action ->
+                        PidriveListRow(
+                            label = action.title,
+                            iconJpeg = actionIconPlaceholder(),
+                            iconImageId = null,
+                        )
+                    }
+                    PidriveListEncoder.encode(PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST, structured)
                 }
-                PidriveListEncoder.encode(layout, structured)
-            } else {
-                PidriveListEncoder.fromIconMenuRows(layout, rows)
+                Screen.MEDIA.listModelId -> {
+                    val structured = mediaFor(session.selectedSource).map { item ->
+                        PidriveListRow(
+                            label = item.title,
+                            iconJpeg = item.coverJpeg ?: actionIconPlaceholder(),
+                            iconImageId = if (item.coverJpeg == null) item.iconImageId else null,
+                        )
+                    }
+                    PidriveListEncoder.encode(PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST, structured)
+                }
+                else -> Id5ListWire.encodeRows(modelId, rows)
             }
         }
     }
@@ -362,7 +389,7 @@ object RhmiPidriveLab {
     fun toolbarImageIds(): Map<Int, Int> = Screen.entries.associate { it.toolbarImageModel to it.defaultToolbarImageId }
 
     fun handleListSelection(session: SessionState, listModelId: Int): Boolean {
-        val rows = listPayloads(session)[listModelId] ?: return false
+        val rows = allListCatalog(session)[listModelId] ?: return false
         if (rows.isEmpty()) return false
         val index = session.listFocusIndex.coerceIn(0, rows.lastIndex)
         session.lastListSelection = PidriveListSelection(
@@ -439,6 +466,20 @@ object RhmiPidriveLab {
                     screen = session.activeScreen.name,
                     stateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
                 )
+                true
+            }
+            Screen.NOW_PLAYING.listModelId -> {
+                val items = mediaFor(session.selectedSource)
+                if (items.isEmpty()) return false
+                val currentIdx = session.selectedMediaId?.let { id ->
+                    items.indexOfFirst { it.id == id }
+                }?.takeIf { it >= 0 } ?: 0
+                val newIdx = when (index) {
+                    0 -> (currentIdx - 1).coerceAtLeast(0)
+                    2 -> (currentIdx + 1).coerceAtMost(items.lastIndex)
+                    else -> currentIdx
+                }
+                session.selectedMediaId = items[newIdx].id
                 true
             }
             else -> false

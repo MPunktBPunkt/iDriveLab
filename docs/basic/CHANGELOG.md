@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.4.3
+
+`versionCode` 98. **ID5 Shell-Inhalte (E22 + PiDrive):** Toolbar-`combinedAction` (`rhmi_setData` auf **168/172/176/180** bzw. PiDrive **184/188**) vor **`rhmi_ackActionEvent(confirmId=1)`**; Listen als **`dataTables`** über **`Id5ListWire`** (App-Switcher **515…523**, Custom-Actions **554/530/570**); voller Demo-Katalog im Snapshot (**E22:** `entireLabCatalog`; **PiDrive:** `allListCatalog`); Zeilenwahl mit **`listIndex`** aus `rhmi_onActionEvent`. Siehe Feldbrief §13 in [lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md](../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md). Dist: `./gradlew :app-basic:publishBasicDist`.
+
 ## 0.4.2
 
 `versionCode` 97. **Analyse-Nachzug (29.12.):** Mirror-Events → `RhmiMirrorObservedSession`; ACK-Journal-Phasen (ACTION_RECEIVED … ACK_ACCEPTED_UNKNOWN); SETSTATE-Journal; State-18/570 via **triggerEvent(6)**; Diagnose **SETSTATE-VERIFY**; Missionen **SETSTATE-VERIFY**, **FS-0**; Doku LIST-MECHANICS/capability-map (set_property implementiert, 570 STRUCTURAL ANALOGY).

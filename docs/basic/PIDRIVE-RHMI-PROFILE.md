@@ -103,7 +103,7 @@ Normativ: [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md).
 
 **F20 Modell 570:** Listentext unter State-24-Fokus **epistemisch mehrdeutig** (28.12. Trace); **570 ∈ hmiState 18** (DESCRIPTION-FACT). **CustomActionsView** nur **STRUKTURANALOGIE**.
 
-**Encoder 0.3.14:** `PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST` für **570** (`RhmiDataTable.encodeCustomActionsRows`); Quellen **515** mit `APP_SWITCHER_CHECKMARK_ICON_TEXT`; andere Screens `PHONE_MENU_ICON_MID` bis Feldnachweis. **`LIST_COLUMNWIDTH`** weiter Debug-RPC **offen**.
+**Encoder ab 0.4.3:** `Id5ListWire` / `PidriveListEncoder` — **515** App-Switcher, **554/530/570** Custom-Actions-Tabelle, **517/519** App-Switcher-Spaltenlayout; Snapshot enthält **`allListCatalog`** (alle Toolbar-Seiten). **`LIST_COLUMNWIDTH`** am Produktpfad weiter ohne `rhmi_set_property` — **F20 UNKNOWN**.
 
 Aktionen-Screenshot (Modell **570**): Symbol „30 ↶“ in der **Icon-Zelle**, nicht im String.
 

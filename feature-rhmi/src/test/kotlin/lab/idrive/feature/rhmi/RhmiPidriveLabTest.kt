@@ -14,6 +14,28 @@ import org.junit.jupiter.api.Test
 
 class RhmiPidriveLabTest {
     @Test
+    fun combinedActionNavigationTargets() {
+        val media = RhmiPidriveLab.navigationTargetFor(239)
+        assertEquals(172, media?.targetModelId)
+        assertEquals(16, media?.stateId)
+        val diag = RhmiPidriveLab.navigationTargetFor(210)
+        assertEquals(184, diag?.targetModelId)
+        assertEquals(11, diag?.stateId)
+    }
+
+    @Test
+    fun allListCatalogFillsEveryToolbarScreen() {
+        val session = RhmiPidriveLab.SessionState()
+        val catalog = RhmiPidriveLab.allListCatalog(session)
+        assertTrue(catalog[RhmiPidriveLab.Screen.SOURCES.listModelId]!!.size >= 6)
+        assertTrue(catalog[RhmiPidriveLab.Screen.MEDIA.listModelId]!!.isNotEmpty())
+        assertTrue(catalog[RhmiPidriveLab.Screen.ACTIONS.listModelId]!!.isNotEmpty())
+        assertTrue(catalog[RhmiPidriveLab.Screen.NOW_PLAYING.listModelId]!!.size >= 3)
+        assertTrue(catalog[RhmiPidriveLab.Screen.DIAGNOSTICS.listModelId]!!.isNotEmpty())
+        assertTrue(catalog[RhmiPidriveLab.Screen.SETTINGS.listModelId]!!.isNotEmpty())
+    }
+
+    @Test
     fun mediaFilteredBySource() {
         val fm = RhmiPidriveLab.mediaFor(RhmiPidriveLab.SourceId.FM)
         val dab = RhmiPidriveLab.mediaFor(RhmiPidriveLab.SourceId.DAB)
