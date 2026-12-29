@@ -35,6 +35,16 @@ sealed class RhmiDebugOp {
         val actionId: Int,
         val success: Boolean = true,
         val confirmId: Int? = null,
+        val targetModelId: Int? = null,
+        val targetStateId: Int? = null,
+        override val provenance: String = "DEBUG_RPC",
+    ) : RhmiDebugOp()
+
+    data class SetProperty(
+        val handle: Int,
+        val componentId: Int,
+        val propertyId: Int,
+        val value: String,
         override val provenance: String = "DEBUG_RPC",
     ) : RhmiDebugOp()
 

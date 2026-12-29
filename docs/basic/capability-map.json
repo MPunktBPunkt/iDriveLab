@@ -468,7 +468,28 @@
       "mission_ids": [
         "RHMI-PIDRIVE-STATE24-001"
       ],
-      "notes": "Desk implementation RhmiPidriveLab; not field-verified"
+      "notes": "RhmiPidriveLab 0.3.14 arch; shell State 24 MEASURED parts reused; full PiDrive UI F20 UNKNOWN"
+    },
+    {
+      "id": "pidrive.arch.list_layout_custom_actions",
+      "category": "lists",
+      "name": "PiDrive encodes model 570 with CustomActions-style IMAGEDATA-first rows (desk)",
+      "status": "UNKNOWN",
+      "notes": "SOURCE-CODE-FACT encoder; hmiState 18 DESCRIPTION-FACT; F20 visibility UNKNOWN"
+    },
+    {
+      "id": "pidrive.arch.selection_listindex",
+      "category": "interaction",
+      "name": "PiDrive session records LISTINDEX on list selection (protocol param 1)",
+      "status": "UNKNOWN",
+      "notes": "Implemented in Basic handler; F20 wire/HU UNKNOWN"
+    },
+    {
+      "id": "pidrive.arch.experimental_outputs",
+      "category": "rendering",
+      "name": "PiDrive optional statusbar/multimediaInfo/IC paths (feature flags off by default)",
+      "status": "UNKNOWN",
+      "notes": "DESCRIPTION-FACT model IDs; productEnabled=false until field; see PidriveRhmiPrimitives"
     },
     {
       "id": "pidrive.list.dynamic_content",

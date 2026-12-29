@@ -1,11 +1,22 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.feature.rhmi.pidrive.ACTION_PARAM_LISTINDEX
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
+import lab.idrive.feature.rhmi.pidrive.PidriveDiagnosticsView
+import lab.idrive.feature.rhmi.pidrive.PidriveEvidenceTier
+import lab.idrive.feature.rhmi.pidrive.PidriveExperimentalFlags
+import lab.idrive.feature.rhmi.pidrive.PidriveExperimentalWire
+import lab.idrive.feature.rhmi.pidrive.PidriveListEncoder
+import lab.idrive.feature.rhmi.pidrive.PidriveListLayout
+import lab.idrive.feature.rhmi.pidrive.PidriveListRow
+import lab.idrive.feature.rhmi.pidrive.PidriveListSelection
+import lab.idrive.feature.rhmi.pidrive.PidriveRhmiPrimitives
 import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
 
 /**
- * PiDrive RHMI lab UI on the proven ID5 State-24 shell (same DESCRIPTION as E22).
- * Demo content only — UI rendering ≠ audio/source capability (see docs/basic/PIDRIVE-RHMI-PROFILE.md).
+ * PiDrive RHMI lab UI on the proven ID5 State-24 **shell** (same DESCRIPTION as E22).
+ * List models may belong to other `hmiState`s — see [Screen.descriptionHmiStateId].
  */
 object RhmiPidriveLab {
     enum class SourceId(val wireLabel: String, val displayTitle: String) {
@@ -51,12 +62,17 @@ object RhmiPidriveLab {
         var selectedMediaId: String? = null,
         var lastActionId: String? = null,
         var listFocusIndex: Int = 0,
+        var lastListSelection: PidriveListSelection? = null,
+        var experimentalFlags: PidriveExperimentalFlags = PidriveExperimentalFlags(),
     )
 
     enum class Screen(
         val title: String,
         val titleModelId: Int,
         val listModelId: Int,
+        val descriptionHmiStateId: Int,
+        val listLayout: PidriveListLayout,
+        val structuralAnalogNote: String,
         val actionIds: Set<Int>,
         val toolbarTooltipModel: Int,
         val toolbarImageModel: Int,
@@ -66,6 +82,9 @@ object RhmiPidriveLab {
             "Quellen",
             511,
             515,
+            11,
+            PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT,
+            "Structurally similar to AppSwitcherView — F20 binding DESCRIPTION-FACT only",
             setOf(198, 238, 336),
             464,
             465,
@@ -75,6 +94,9 @@ object RhmiPidriveLab {
             "Medien",
             550,
             554,
+            16,
+            PidriveListLayout.PHONE_MENU_ICON_MID,
+            "Browse/list state 16 — encoder is phone-menu shape until field proves otherwise",
             setOf(201, 239, 298),
             466,
             467,
@@ -84,6 +106,9 @@ object RhmiPidriveLab {
             "Aktionen",
             569,
             570,
+            18,
+            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
+            "Structurally similar to CustomActionsView — not proven 1:1 on F20",
             setOf(207, 241),
             468,
             469,
@@ -93,6 +118,9 @@ object RhmiPidriveLab {
             "Aktuelle Wiedergabe",
             524,
             530,
+            12,
+            PidriveListLayout.PHONE_MENU_ICON_MID,
+            "Queue state 12 / list 530",
             setOf(204, 240),
             470,
             471,
@@ -102,6 +130,9 @@ object RhmiPidriveLab {
             "Diagnose",
             511,
             517,
+            11,
+            PidriveListLayout.PHONE_MENU_ICON_MID,
+            "Secondary list on state 11",
             setOf(210, 242),
             472,
             473,
@@ -111,6 +142,9 @@ object RhmiPidriveLab {
             "PiDrive",
             550,
             519,
+            11,
+            PidriveListLayout.PHONE_MENU_ICON_MID,
+            "Settings list on state 11",
             setOf(213, 243),
             474,
             475,
@@ -136,7 +170,7 @@ object RhmiPidriveLab {
 
     fun sources(): List<SourceId> = SourceId.entries
 
-    fun sourceRows(): List<IconMenuRow> = sources().map { source ->
+    fun sourceRows(): List<IconMenuRow> = sources().mapIndexed { index, source ->
         IconMenuRow(
             label = source.displayTitle,
             iconImageId = sourceIconImageId(source),
@@ -159,15 +193,19 @@ object RhmiPidriveLab {
 
     fun actionRows(source: SourceId): List<IconMenuRow> =
         actionsFor(source).map { action ->
-            IconMenuRow(label = action.title, iconImageId = action.iconImageId)
+            IconMenuRow(
+                label = action.title,
+                iconImageId = action.iconImageId,
+                iconJpeg = actionIconPlaceholder(),
+            )
         }
 
     fun diagnosticsRows(): List<IconMenuRow> = listOf(
         IconMenuRow("Diagnose starten", iconImageId = 159),
-        IconMenuRow("Verbindung", iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG),
-        IconMenuRow("RHMI-Status", iconImageId = 154),
-        IconMenuRow("Quelle", iconImageId = 155),
-        IconMenuRow("Audio-Status (DEMO)", iconImageId = 156),
+        IconMenuRow("RHMI READY / State", iconImageId = 154),
+        IconMenuRow("LISTINDEX (proto)", iconImageId = 155),
+        IconMenuRow("Selection / ACK", iconImageId = 156),
+        IconMenuRow("Experimental IC/status", iconImageId = 157),
     )
 
     fun settingsRows(): List<IconMenuRow> = listOf(
@@ -201,6 +239,36 @@ object RhmiPidriveLab {
         Screen.SETTINGS -> mapOf(Screen.SETTINGS.listModelId to settingsRows())
     }
 
+    /** Wire-shaped list bytes per model, respecting per-screen [PidriveListLayout]. */
+    fun listEncodedPayloads(session: SessionState): Map<Int, ByteArray> {
+        val payloads = listPayloads(session)
+        val screenByModel = Screen.entries.associateBy { it.listModelId }
+        return payloads.mapValues { (modelId, rows) ->
+            val layout = screenByModel[modelId]?.listLayout ?: PidriveListLayout.PHONE_MENU_ICON_MID
+            if (layout == PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT) {
+                val structured = sources().mapIndexed { index, source ->
+                    PidriveListRow(
+                        label = source.displayTitle,
+                        iconImageId = sourceIconImageId(source),
+                        selected = index == session.listFocusIndex.coerceIn(0, sources().lastIndex),
+                    )
+                }
+                PidriveListEncoder.encode(layout, structured)
+            } else if (layout == PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST) {
+                val structured = actionsFor(session.selectedSource).map { action ->
+                    PidriveListRow(
+                        label = action.title,
+                        iconJpeg = actionIconPlaceholder(),
+                        iconImageId = null,
+                    )
+                }
+                PidriveListEncoder.encode(layout, structured)
+            } else {
+                PidriveListEncoder.fromIconMenuRows(layout, rows)
+            }
+        }
+    }
+
     fun playbackState(session: SessionState): PlaybackState {
         val media = session.selectedMediaId?.let { id ->
             mediaFor(session.selectedSource).firstOrNull { it.id == id }
@@ -214,6 +282,7 @@ object RhmiPidriveLab {
         return PlaybackState(session.selectedSource, media, status)
     }
 
+    /** Path A — MEASURED on F20 for shell models. */
     fun metadataStrings(session: SessionState): Map<Int, String> {
         val playback = playbackState(session)
         val media = playback.media
@@ -226,12 +295,48 @@ object RhmiPidriveLab {
             session.lastActionId?.let { append(" · action=").append(it) }
         }
         val album = media?.album?.takeIf { it.isNotEmpty() } ?: "PiDrive Lab · DEMO"
-        return mapOf(
-            447 to title,
-            445 to artist,
-            446 to album,
-            session.activeScreen.titleModelId to session.activeScreen.title,
+        return buildMap {
+            put(PidriveDescriptionIds.ShellNowPlaying.TRACK, title)
+            put(PidriveDescriptionIds.ShellNowPlaying.ARTIST, artist)
+            put(PidriveDescriptionIds.ShellNowPlaying.ALBUM, album)
+            put(session.activeScreen.titleModelId, session.activeScreen.title)
+        }
+    }
+
+    /** Paths B/C and statusbar — only when [SessionState.experimentalFlags] enabled (F20 UNKNOWN). */
+    fun experimentalWire(session: SessionState): PidriveExperimentalWire {
+        val playback = playbackState(session)
+        val media = playback.media
+        val title = media?.title ?: session.activeScreen.title
+        val artist = media?.artist?.takeIf { it.isNotEmpty() }
+            ?: "${playback.sourceId.displayTitle} · ${playback.statusLabel}"
+        val flags = session.experimentalFlags
+        return PidriveExperimentalWire(
+            statusbarText = if (flags.statusbar) "PiDrive · $title" else null,
+            multimediaTitle = if (flags.multimediaInfo) title else null,
+            multimediaArtist = if (flags.multimediaInfo) artist else null,
+            icDirectTitle = if (flags.icPathA) "IC-A $title" else null,
+            icDirectArtist = if (flags.icPathA) artist else null,
+            icMultimediaTitle = if (flags.icPathB) "IC-B $title" else null,
+            icMultimediaArtist = if (flags.icPathB) artist else null,
         )
+    }
+
+    fun experimentalStrings(session: SessionState): Map<Int, String> {
+        val wire = experimentalWire(session)
+        return buildMap {
+            wire.statusbarText?.let { put(PidriveDescriptionIds.StatusbarPath.TEXT, it) }
+            wire.multimediaTitle?.let { put(PidriveDescriptionIds.MultimediaInfoPath.TEXT1, it) }
+            wire.multimediaArtist?.let { put(PidriveDescriptionIds.MultimediaInfoPath.TEXT2, it) }
+            wire.icDirectTitle?.let { put(PidriveDescriptionIds.InstrumentCluster.TEXT, it) }
+            wire.icDirectArtist?.let { put(PidriveDescriptionIds.InstrumentCluster.ADDITIONAL_TEXT, it) }
+            if (wire.icMultimediaTitle != null) {
+                put(PidriveDescriptionIds.MultimediaInfoPath.TEXT1, wire.icMultimediaTitle!!)
+            }
+            if (wire.icMultimediaArtist != null) {
+                put(PidriveDescriptionIds.MultimediaInfoPath.TEXT2, wire.icMultimediaArtist!!)
+            }
+        }
     }
 
     fun toolbarImageIds(): Map<Int, Int> = Screen.entries.associate { it.toolbarImageModel to it.defaultToolbarImageId }
@@ -240,7 +345,13 @@ object RhmiPidriveLab {
         val rows = listPayloads(session)[listModelId] ?: return false
         if (rows.isEmpty()) return false
         val index = session.listFocusIndex.coerceIn(0, rows.lastIndex)
-        return when (listModelId) {
+        session.lastListSelection = PidriveListSelection(
+            listModelId = listModelId,
+            rowIndex = index,
+            descriptionHmiStateId = PidriveDescriptionIds.hmiStateForListModel(listModelId),
+            listIndexParam = ACTION_PARAM_LISTINDEX,
+        )
+        val ok = when (listModelId) {
             Screen.SOURCES.listModelId -> {
                 val source = sources().getOrNull(index) ?: return false
                 session.selectedSource = source
@@ -270,7 +381,30 @@ object RhmiPidriveLab {
             }
             else -> false
         }
+        return ok
     }
+
+    fun diagnosticsView(session: SessionState): PidriveDiagnosticsView = PidriveDiagnosticsView(
+        activeLogicalScreen = session.activeScreen.name,
+        descriptionHmiStateForList = session.activeScreen.descriptionHmiStateId,
+        lastListSelection = session.lastListSelection,
+        lastActionId = session.lastActionId,
+        experimentalFlags = session.experimentalFlags,
+        capabilitySummary = capabilitySummary(),
+    )
+
+    fun capabilitySummary(): Map<String, PidriveEvidenceTier> = mapOf(
+        "state24.toolbar.imageid" to PidriveEvidenceTier.MEASURED,
+        "state24.tooltips" to PidriveEvidenceTier.MEASURED,
+        "state24.shell.track_artist" to PidriveEvidenceTier.MEASURED,
+        "state18.list570.imagedata" to PidriveEvidenceTier.UNKNOWN,
+        "list.selection.f20" to PidriveEvidenceTier.UNKNOWN,
+        "combined_action.ack.f20" to PidriveEvidenceTier.UNKNOWN,
+        "statusbar.event8" to PidriveEvidenceTier.UNKNOWN,
+        "multimediaInfo.event7" to PidriveEvidenceTier.UNKNOWN,
+        "instrumentCluster" to PidriveEvidenceTier.UNKNOWN,
+        "linkAction.navigate" to PidriveEvidenceTier.STRUCTURAL_ONLY,
+    )
 
     fun allAckActionIds(): Set<Int> = buildSet {
         Screen.entries.forEach { addAll(it.actionIds) }
@@ -282,6 +416,8 @@ object RhmiPidriveLab {
         actionId in byAction.keys ||
             actionId in LIST_SCROLL_ACTION_IDS ||
             actionId in LIST_SELECT_ACTION_TO_MODEL.keys
+
+    private fun actionIconPlaceholder(): ByteArray = RhmiPidriveCovers.COVER_01
 
     private fun sourceIconImageId(source: SourceId): Int = when (source) {
         SourceId.FM -> 160

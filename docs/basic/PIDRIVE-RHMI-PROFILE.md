@@ -1,6 +1,8 @@
 # PiDrive RHMI profile (`id5-pidrive-basic-rhmi`)
 
-**Stand:** Repo-Implementierung (Desk). **F20-Feldstatus:** überwiegend **UNKNOWN** bis Mission `RHMI-PIDRIVE-STATE24-001`.
+**Stand:** 0.3.14 Architektur-Update (Desk). **F20-Feldstatus:** Shell-24-Teile **MEASURED** (siehe unten); PiDrive-Gesamtflow **UNKNOWN**.
+
+Querverweise: [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md), Audits **A-2026-194/195/191**.
 
 ## 1. Ziel
 
@@ -29,7 +31,22 @@ F20 ID5 (lab.idrive.basic.rhmi)
 | Profil-Registry | `BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI` |
 | SAS-Bundle | `loadId5MenuBundle` — gleiche `rhmi/id5/*` Assets wie E22 |
 | Shell-Bindings | `multimedia-shell-bindings-pidrive.json` (`pidriveMenu: true`) |
-| Logik | `RhmiPidriveLab.kt`, `RhmiPidriveDemoCatalog` |
+| Logik | `RhmiPidriveLab.kt`, `feature-rhmi/pidrive/*`, `RhmiPidriveDemoCatalog` |
+
+### RHMI-Primitive (modelliert, nicht alle F20-fähig)
+
+| Primitive | Desk-Status | Produkt `productEnabled` |
+|-----------|-------------|--------------------------|
+| State-24-Shell + Toolbar | MEASURED (F20) | ja (bestehend) |
+| Listen mit layout-spezifischem Encoder | IMPLEMENTED | ja (Wire) |
+| LISTINDEX in Session | IMPLEMENTED | unbekannt am F20 |
+| CombinedAction setData+ACK (Debug) | IMPLEMENTED | F20 UNKNOWN |
+| VISIBLE event 11 | dokumentiert | nein |
+| Statusbar 8 / 638 | dokumentiert | nein (Flag) |
+| MultimediaInfo 7 / 636–637 | dokumentiert | nein (Flag) |
+| IC 540/539 vs 636/637 | getrennt | nein (Flags) |
+| Popup 1/5 | dokumentiert | nein |
+| linkAction 2/3 | STRUCTURAL_ONLY | nein |
 
 ## 3. Profil
 
@@ -66,7 +83,7 @@ Tooltips **464 / 466 / 468 / 470 / 472 / 474** werden aus `RhmiPidriveLab.TOOLBA
 |--------|--------------|---------------|--------------------------------------|
 | Quellen | 511 | **515** | 198, 238, 336 |
 | Medien | 550 | **554** | 201, 239, 298 |
-| Aktionen | 569 | **570** | 207, 241 |
+| Aktionen | 569 | **570** (`hmiState` **18**) | 207, 241 |
 | Aktuelle Wiedergabe | 524 | **530** | 204, 240 |
 | Diagnose | 511 | **517** | 210, 242 |
 | PiDrive | 550 | **519** | 213, 243 |
@@ -84,9 +101,9 @@ Normativ: [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md).
 
 **AAIdrive `CustomActionsView` (SOURCE-CODE-FACT, keine feste Modell-ID):** 3 Zellen — **IMAGEDATA** 48×48 (ggf. `isDark`-Invert), leer, Text; **`LIST_COLUMNWIDTH = "57,0,*"`**; Selection → Index → Callback; Dwell → `RHMIActionAbort`.
 
-**F20 Modell 570:** Listentext **MEASURED** (28.12.); **570 = CustomActionsView** nur **STRUKTURANALOGIE**, nicht Source-Fact.
+**F20 Modell 570:** Listentext unter State-24-Fokus **epistemisch mehrdeutig** (28.12. Trace); **570 ∈ hmiState 18** (DESCRIPTION-FACT). **CustomActionsView** nur **STRUKTURANALOGIE**.
 
-**Basic `IconMenuRow`:** unterstützt `iconJpeg` (**IMAGEDATA**) und `iconImageId`; Feldnachweis List-Icons + COLUMNWIDTH noch **UNKNOWN**.
+**Encoder 0.3.14:** `PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST` für **570** (`RhmiDataTable.encodeCustomActionsRows`); Quellen **515** mit `APP_SWITCHER_CHECKMARK_ICON_TEXT`; andere Screens `PHONE_MENU_ICON_MID` bis Feldnachweis. **`LIST_COLUMNWIDTH`** weiter Debug-RPC **offen**.
 
 Aktionen-Screenshot (Modell **570**): Symbol „30 ↶“ in der **Icon-Zelle**, nicht im String.
 

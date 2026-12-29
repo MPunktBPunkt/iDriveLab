@@ -65,6 +65,7 @@ internal class RhmiMultimediaPublisher(
                 }
             }
             for ((id, rows) in changedMenus) {
+                if (changedTables.containsKey(id)) continue
                 if (!sendFrame(session.phoneMenuFrame(handle, id, rows, encoding))) {
                     onFailure(id)
                     return@takeWhile false

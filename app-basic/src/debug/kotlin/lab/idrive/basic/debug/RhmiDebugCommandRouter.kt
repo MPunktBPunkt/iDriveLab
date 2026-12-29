@@ -60,11 +60,13 @@ internal object RhmiDebugCommandRouter {
                 val confirmId = message.args.int("confirmId")
                 sink.execute(
                     RhmiDebugOp.AckActionEvent(
-                        handle,
-                        actionId,
-                        success,
-                        confirmId,
-                        message.source,
+                        handle = handle,
+                        actionId = actionId,
+                        success = success,
+                        confirmId = confirmId,
+                        targetModelId = message.args.int("targetModelId"),
+                        targetStateId = message.args.int("targetStateId"),
+                        provenance = message.source,
                     ),
                 )
             }

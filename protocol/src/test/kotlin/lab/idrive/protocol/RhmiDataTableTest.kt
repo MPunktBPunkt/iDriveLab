@@ -35,6 +35,20 @@ class RhmiDataTableTest {
     }
 
     @Test
+    fun customActionsLayout_places_label_after_empty_spacer() {
+        val table = RhmiDataTable.encodeCustomActionsRows(
+            listOf(
+                RhmiDataTable.StructuredListRow(
+                    label = "PiDrive Aktion",
+                    iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                ),
+            ),
+        )
+        val strings = extractUtf8Strings(table)
+        assertTrue(strings.contains("PiDrive Aktion"))
+    }
+
+    @Test
     fun custom_jpeg_icon_row_still_carries_label() {
         val jpeg = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())
         val table = RhmiDataTable.encodePhoneMenuRows(

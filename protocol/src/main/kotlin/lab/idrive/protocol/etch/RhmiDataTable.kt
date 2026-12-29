@@ -29,6 +29,15 @@ object RhmiDataTable {
         val iconImageId: Int? = null,
     )
 
+    /** Layout-aware list row (column mapping chosen by encoder). */
+    data class StructuredListRow(
+        val label: String,
+        val iconJpeg: ByteArray? = null,
+        val iconImageId: Int? = null,
+        val leadingImageId: Int? = null,
+        val selected: Boolean = false,
+    )
+
     data class AudioPlaylistOptions(
         val centerTitle: String,
         val skipBackLabel: String = "Zurück",
@@ -43,6 +52,14 @@ object RhmiDataTable {
     /** Phone-source menu (`Zurück` + Zeilen) — 3 columns per row. */
     fun encodePhoneMenuRows(rows: List<IconMenuRow>): ByteArray =
         encodeTable(rows.map { encodePhoneMenuRow(it) })
+
+    /** CustomActionsView-style row (AAIdrive reference): [IMAGEDATA, empty, text]. */
+    fun encodeCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
+        encodeTable(rows.map { encodeCustomActionsRow(it) })
+
+    /** AppSwitcherView-style row (AAIdrive reference): [IMAGEID check, icon, text]. */
+    fun encodeAppSwitcherRows(rows: List<StructuredListRow>): ByteArray =
+        encodeTable(rows.map { encodeAppSwitcherRow(it) })
 
     fun encodePhoneMenuTextRows(labels: List<String>): ByteArray =
         encodePhoneMenuRows(labels.map { IconMenuRow(it) })
@@ -145,6 +162,39 @@ object RhmiDataTable {
                 EtchNested.encodeBool(isEnabled),
             ),
         )
+
+    private fun encodeCustomActionsRow(row: StructuredListRow): ByteArray {
+        val iconCell = when {
+            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
+            else -> phoneMenuPlaceholderIcon()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                iconCell,
+                EtchStrings.encode(""),
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
+
+    private fun encodeAppSwitcherRow(row: StructuredListRow): ByteArray {
+        val checkId = row.leadingImageId ?: if (row.selected) Id5SpotifyImageId.SONG else 0
+        val iconCell = when {
+            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
+            else -> phoneMenuPlaceholderIcon()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                if (checkId != 0) RhmiResourceWire.encodeImageId(checkId) else phoneMenuPlaceholderIcon(),
+                iconCell,
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
 
     private fun encodePhoneMenuRow(row: IconMenuRow): ByteArray {
         val iconCell = when {

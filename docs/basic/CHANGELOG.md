@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.14
+
+`versionCode` 90. **PiDrive-Architektur:** `feature-rhmi/pidrive/*` (DESCRIPTION-IDs, List-Layouts, RHMI-Primitive/Feature-Gates, LISTINDEX-Session, getrennte Playback-Pfade A/B/C); **570→hmiState 18**; CustomActions-/AppSwitcher-Wire-Encoder; Debug-ACK optional `targetModelId`+`targetStateId` vor `rhmi_ack_action`; Capability Map `pidrive.arch.*`. F20-Status unverändert UNKNOWN außer bestehende State-24-MEASURED-Teile.
+
 ## 0.3.13
 
 `versionCode` 89. **PiDrive-Profil** `id5-pidrive-basic-rhmi` in Menü-Dropdown (Dist nach 0.3.12/88-PiDrive-Desk-Stand).

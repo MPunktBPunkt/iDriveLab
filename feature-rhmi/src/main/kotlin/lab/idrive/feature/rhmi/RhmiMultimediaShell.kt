@@ -5,6 +5,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
+import lab.idrive.feature.rhmi.pidrive.PidriveListEncoder
+import lab.idrive.feature.rhmi.pidrive.PidriveListLayout
 import lab.idrive.protocol.etch.RhmiDataTable
 
 /** Local demo queue for the ID5 reference shell — metadata only, no AV session. */
@@ -165,6 +167,8 @@ class RhmiMultimediaShell(
 
     fun pidriveState(): RhmiPidriveLab.SessionState = pidriveSession
 
+    fun pidriveDiagnostics() = RhmiPidriveLab.diagnosticsView(pidriveSession)
+
     private fun syncPidriveMetadataOverride() {
         val playback = RhmiPidriveLab.playbackState(pidriveSession)
         val media = playback.media
@@ -231,6 +235,7 @@ class RhmiMultimediaShell(
             if (bindings.pidriveMenu) {
                 putAll(RhmiPidriveLab.TOOLBAR_TOOLTIPS)
                 putAll(RhmiPidriveLab.metadataStrings(pidriveSession))
+                putAll(RhmiPidriveLab.experimentalStrings(pidriveSession))
             }
         }
         val images = buildMap {
@@ -244,23 +249,33 @@ class RhmiMultimediaShell(
             }
         }
         val phoneMenusData = if (bindings.pidriveMenu) {
+            val encodedLists = RhmiPidriveLab.listEncodedPayloads(pidriveSession).toMutableMap()
             val menus = RhmiPidriveLab.listPayloads(pidriveSession).toMutableMap()
-            id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
+            id5ListRowOverrides.forEach { (modelId, rows) ->
+                menus[modelId] = rows
+                val layout = RhmiPidriveLab.Screen.entries.find { it.listModelId == modelId }?.listLayout
+                    ?: PidriveListLayout.PHONE_MENU_ICON_MID
+                encodedLists[modelId] = PidriveListEncoder.fromIconMenuRows(layout, rows)
+            }
             val playback = RhmiPidriveLab.playbackState(pidriveSession)
-            val tables = bindings.playListModelId?.let { playListId ->
-                mapOf(
-                    playListId to RhmiDataTable.encodeAudioHmiPlaylist(
-                        RhmiDataTable.AudioPlaylistOptions(
-                            centerTitle = playback.media?.title ?: "PiDrive",
-                            skipBackLabel = "Zurück",
-                            skipNextLabel = "Weiter",
-                            centerIconImageId = playback.media?.iconImageId
-                                ?: RhmiDataTable.Id5SpotifyImageId.SONG,
-                            centerIconJpeg = playback.media?.coverJpeg,
+            val tables = buildMap {
+                bindings.playListModelId?.let { playListId ->
+                    put(
+                        playListId,
+                        RhmiDataTable.encodeAudioHmiPlaylist(
+                            RhmiDataTable.AudioPlaylistOptions(
+                                centerTitle = playback.media?.title ?: "PiDrive",
+                                skipBackLabel = "Zurück",
+                                skipNextLabel = "Weiter",
+                                centerIconImageId = playback.media?.iconImageId
+                                    ?: RhmiDataTable.Id5SpotifyImageId.SONG,
+                                centerIconJpeg = playback.media?.coverJpeg,
+                            ),
                         ),
-                    ),
-                )
-            }.orEmpty()
+                    )
+                }
+                putAll(encodedLists)
+            }
             Triple(menus, tables, RhmiPidriveLab.toolbarImageIds())
         } else if (bindings.id5MenuLab) {
             val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()

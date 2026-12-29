@@ -517,9 +517,22 @@ class AmMenuClient(
             is RhmiDebugOp.AckActionEvent -> {
                 if (installation?.ready != true) return RhmiDebugOpResult(false, "rhmi_not_ready")
                 if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
+                if (op.targetModelId != null && op.targetStateId != null) {
+                    val setFrame = session.dataFrame(
+                        op.handle,
+                        op.targetModelId,
+                        op.targetStateId.toString(),
+                        encoding,
+                    )
+                    sendDebugRuntime(
+                        setFrame.copy(fields = setFrame.fields + ("source" to op.provenance)),
+                        op.provenance,
+                    )
+                }
                 val sent = sendActionAck(op.handle, op.actionId, op.confirmId, op.provenance)
                 RhmiDebugOpResult(ok = sent, wireRequestId = null, error = if (sent) null else "not_sent")
             }
+            is RhmiDebugOp.SetProperty -> RhmiDebugOpResult(false, "rhmi_set_property_not_wired")
             is RhmiDebugOp.TriggerEvent -> {
                 val id = session.nextId()
                 sendDebugRuntime(
