@@ -25,6 +25,10 @@ import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
+import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
+import lab.idrive.feature.rhmi.pidrive.PidriveExecutionContext
+import lab.idrive.feature.rhmi.pidrive.PidriveResearchConfig
+import lab.idrive.feature.rhmi.pidrive.PidriveResearchJournal
 import lab.idrive.protocol.etch.RhmiPropertyId
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.EtchSession
@@ -192,6 +196,9 @@ class AmMenuClient(
         if (item.name.startsWith("rhmi_")) {
             logIncoming(item)
             RhmiObservedSession.ingestStreamItem(item)
+            multimediaShell?.takeIf { it.bindings.pidriveMenu }?.pidriveState()?.let { session ->
+                PidriveCapabilityLabExecutor.ingestWireItem(session, item)
+            }
             when (item.name) {
                 "rhmi_onActionEvent" -> ackAction(item)
                 "rhmi_onHmiEvent" -> handleHmiEvent(item)
@@ -324,6 +331,43 @@ class AmMenuClient(
         }
     }
 
+    private suspend fun ProducerScope<HuMenuEvent>.runPidriveResearchPlan(
+        handle: Int,
+        actionId: Int,
+        semantic: Map<String, String>,
+    ) {
+        val shell = multimediaShell ?: return
+        if (!shell.bindings.pidriveMenu) return
+        if (menuProfile?.id != PidriveCapabilityLabExecutor.PROFILE_ID) return
+        val session = shell.pidriveState()
+        val base = session.lastWirePlan ?: return
+        PidriveCapabilityLabExecutor.ingestActionEvent(session, actionId, semantic)
+        val plan = when (session.activeScreen) {
+            RhmiPidriveLab.Screen.DIAGNOSTICS -> {
+                val entry = PidriveResearchConfig.diagnosticEntries.find { it.id == session.lastActionId }
+                entry?.let { PidriveCapabilityLabExecutor.enrichDiagnosticPlan(it) } ?: base
+            }
+            else -> base
+        }
+        val selection = session.lastListSelection
+        val result = PidriveCapabilityLabExecutor.execute(
+            session,
+            plan,
+            PidriveExecutionContext(
+                handle = handle,
+                huActionId = actionId,
+                listIndex = selection?.rowIndex,
+                listModelId = selection?.listModelId,
+            ),
+        ) { op -> executeDebug(op) }
+        PidriveResearchJournal.traceLines().takeLast(5).forEach { line ->
+            send(HuMenuEvent.Incoming(clock(), "LOCAL", "PIDRIVE_LAB $line", null))
+        }
+        if (!result.ok) {
+            ConnectionDiagLog.event("rhmi", "pidrive_lab_failed", mapOf("error" to (result.error ?: "unknown")))
+        }
+    }
+
     private suspend fun ProducerScope<HuMenuEvent>.handleHmiEvent(item: StreamItem) {
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
@@ -360,13 +404,19 @@ class AmMenuClient(
             RhmiMenuMode.RHMI_REFERENCE -> {
                 val shell = multimediaShell ?: return
                 if (actionId !in shell.bindings.trackedActionIds()) return
+                val pidrive = shell.bindings.pidriveMenu
                 shell.onAction(actionId)
+                val ackDeferred = pidrive &&
+                    shell.pidriveState().lastWirePlan?.ackStep?.actionId == actionId
+                if (pidrive) {
+                    runPidriveResearchPlan(handle, actionId, item.semantic)
+                }
                 val confirmId = when {
-                    shell.bindings.pidriveMenu && RhmiPidriveLab.usesConfirmId(actionId) -> 1
+                    pidrive && RhmiPidriveLab.usesConfirmId(actionId) -> 1
                     shell.bindings.id5MenuLab && RhmiId5MenuLab.usesConfirmId(actionId) -> 1
                     else -> null
                 }
-                if (!sendActionAck(handle, actionId, confirmId)) return
+                if (!ackDeferred && !sendActionAck(handle, actionId, confirmId)) return
                 liveJob?.cancelAndJoin()
                 startMultimediaShell(handle)
             }
@@ -580,17 +630,20 @@ class AmMenuClient(
             }
             is RhmiDebugOp.TriggerEvent -> {
                 val id = session.nextId()
+                val argMap = op.args?.takeIf { it.isNotEmpty() }
+                    ?: mapOf(0 to lab.idrive.protocol.etch.RhmiTriggerArg.State(op.targetStateId))
                 sendDebugRuntime(
                     RhmiNamedFrame(
                         "rhmi_triggerEvent",
-                        RhmiCalls.rhmiTriggerEvent(id, op.handle, op.eventId, op.targetStateId, encoding),
+                        RhmiCalls.rhmiTriggerEventArgs(id, op.handle, op.eventId, argMap, encoding),
                         id,
-                        mapOf(
-                            "handle" to "${op.handle}",
-                            "eventId" to "${op.eventId}",
-                            "state" to "${op.targetStateId}",
-                            "source" to op.provenance,
-                        ),
+                        buildMap {
+                            put("handle", "${op.handle}")
+                            put("eventId", "${op.eventId}")
+                            put("state", "${op.targetStateId}")
+                            put("source", op.provenance)
+                            argMap.forEach { (k, v) -> put("arg$k", v::class.simpleName.orEmpty()) }
+                        },
                     ),
                     op.provenance,
                 )
@@ -702,8 +755,17 @@ class AmMenuClient(
                     put("amAppId", spec.appId)
                     put("profile", menuProfile?.id ?: "legacy")
                     put("rawEtch", rawEtchEnabled().toString())
-                    if (RhmiObservedSession.isE22ObservationProfile(menuProfile?.id)) {
+                    if (RhmiObservedSession.isLabObservationProfile(menuProfile?.id)) {
                         putAll(RhmiObservedSession.detailMap())
+                    }
+                    if (menuProfile?.id == PidriveCapabilityLabExecutor.PROFILE_ID) {
+                        multimediaShell?.pidriveDiagnostics()?.let { diag ->
+                            put("pidrive_requested", diag.observation.requestedLogicalScreen ?: "-")
+                            put("pidrive_observed", diag.observation.observedLogicalScreen ?: "-")
+                            put("pidrive_wire_phase", diag.observation.lastWirePhase.name)
+                            put("pidrive_mission", diag.observation.lastMissionId ?: "-")
+                            put("pidrive_journal", PidriveResearchJournal.traceLines().takeLast(8).joinToString("\n"))
+                        }
                     }
                     multimediaShell?.bindings?.let { bindings ->
                         bindings.titleModelId?.let { put("titleModelId", it.toString()) }

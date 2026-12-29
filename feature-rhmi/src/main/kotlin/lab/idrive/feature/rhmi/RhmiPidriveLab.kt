@@ -13,6 +13,7 @@ import lab.idrive.feature.rhmi.pidrive.PidriveListSelection
 import lab.idrive.feature.rhmi.pidrive.ActionResearchMode
 import lab.idrive.feature.rhmi.pidrive.MediaRowPresentation
 import lab.idrive.feature.rhmi.pidrive.PidriveHuObservation
+import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchConfig
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchOperations
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchWirePlan
@@ -395,7 +396,7 @@ object RhmiPidriveLab {
                     missionId = session.lastWirePlan?.missionId,
                     screen = session.activeScreen.name,
                     stateId = session.activeScreen.descriptionHmiStateId,
-                ).markWireSent()
+                )
                 true
             }
             Screen.DIAGNOSTICS.listModelId -> {
@@ -408,7 +409,7 @@ object RhmiPidriveLab {
                     missionId = entry.missionId,
                     screen = session.activeScreen.name,
                     stateId = session.activeScreen.descriptionHmiStateId,
-                ).markWireSent()
+                )
                 true
             }
             Screen.SETTINGS.listModelId -> {
@@ -437,7 +438,7 @@ object RhmiPidriveLab {
                     missionId = entry.missionId,
                     screen = session.activeScreen.name,
                     stateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
-                ).markWireSent()
+                )
                 true
             }
             else -> false
@@ -490,7 +491,7 @@ object RhmiPidriveLab {
     }
 
     fun onReconnect(session: SessionState) {
-        session.observation = session.observation.resetObserved()
+        PidriveCapabilityLabExecutor.onReconnect(session)
         session.lastWirePhaseClear()
     }
 

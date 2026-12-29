@@ -1,0 +1,11 @@
+{
+  "id": "E22-POPUP-001",
+  "title": "Popup event 1 → state 13",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "triggerEvent 1 arg0=true",
+    "STATE_BEFORE / WIRE_TX / RHMI_EVENT / OBSERVED_STATE / HUMAN_OBSERVATION / RECOVERY"
+  ],
+  "evidence": "F20 UNKNOWN"
+}

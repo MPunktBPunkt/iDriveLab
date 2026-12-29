@@ -1,0 +1,13 @@
+{
+  "id": "E22-VISIBLE-001",
+  "title": "VISIBLE event 11 (param 23)",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "PiDrive Diagnose: VISIBLE (Event 11) or Aktionen visible_probe",
+    "observe wire rhmi_triggerEvent eventId=11 args 23=true",
+    "observe rhmi_onHmiEvent eventId=11",
+    "operator: VISIBLE / NOT_VISIBLE / UNKNOWN"
+  ],
+  "evidence": "F20 UNKNOWN until field"
+}

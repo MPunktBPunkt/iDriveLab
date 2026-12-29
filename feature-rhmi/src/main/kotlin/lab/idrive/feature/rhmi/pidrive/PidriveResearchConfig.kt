@@ -7,18 +7,19 @@ import lab.idrive.feature.rhmi.RhmiPidriveLab
  */
 object PidriveResearchConfig {
     const val MISSION_ACK_TARGET = "E22-ACK-TARGET-STATE"
-    const val MISSION_VISIBLE = "E22-VISIBLE-011"
-    const val MISSION_LISTINDEX = "LISTINDEX-001"
-    const val MISSION_FOCUS = "FOCUS-001"
-    const val MISSION_POPUP_13 = "POPUP-001"
-    const val MISSION_POPUP_19 = "POPUP-005"
-    const val MISSION_STATUSBAR = "STATUSBAR-008"
-    const val MISSION_MULTIMEDIA = "MULTIMEDIA-007"
-    const val MISSION_IC_A = "IC-A"
-    const val MISSION_IC_B = "IC-B"
-    const val MISSION_LIST_570 = "570-IMAGEDATA-001"
+    const val MISSION_VISIBLE = "E22-VISIBLE-001"
+    const val MISSION_LISTINDEX = "RHMI-LISTINDEX-001"
+    const val MISSION_FOCUS = "RHMI-FOCUS-001"
+    const val MISSION_POPUP_13 = "E22-POPUP-001"
+    const val MISSION_POPUP_19 = "E22-POPUP-002"
+    const val MISSION_STATUSBAR = "E22-STATUSBAR-001"
+    const val MISSION_MULTIMEDIA = "E22-MULTIMEDIA-001"
+    const val MISSION_IC_A = "E22-IC-A-001"
+    const val MISSION_IC_B = "E22-IC-B-001"
+    const val MISSION_IC_ENT = "E22-IC-ENT-001"
+    const val MISSION_LIST_570 = "RHMI-LIST-570-001"
     const val MISSION_FS_IMAGE_001 = "FS-IMAGE-001"
-    const val MISSION_FS_IMAGE_002 = "FS-IMAGE-002"
+    const val MISSION_FS_FRAME_001 = "FS-FRAME-001"
     const val MISSION_FS_STREAM_001 = "FS-STREAM-001"
     const val MISSION_MAP = "MAP-001"
 
@@ -162,7 +163,7 @@ object PidriveResearchConfig {
 
     val advancedLabEntries: List<AdvancedLabEntry> = listOf(
         AdvancedLabEntry("adv_fs1", "Fullscreen Image", ResearchTechnique.FULLSCREEN_IMAGE, MISSION_FS_IMAGE_001),
-        AdvancedLabEntry("adv_fs2", "Fullscreen Frame Update", ResearchTechnique.FRAME_UPDATE, MISSION_FS_IMAGE_002),
+        AdvancedLabEntry("adv_fs2", "Fullscreen Frame Update", ResearchTechnique.FRAME_UPDATE, MISSION_FS_FRAME_001),
         AdvancedLabEntry("adv_stream", "Stream Test", ResearchTechnique.STREAM, MISSION_FS_STREAM_001),
         AdvancedLabEntry("adv_ic", "Instrument Cluster", ResearchTechnique.INSTRUMENT_CLUSTER_DIRECT, MISSION_IC_A),
         AdvancedLabEntry("adv_map", "Map", ResearchTechnique.MAP, MISSION_MAP),
@@ -171,18 +172,13 @@ object PidriveResearchConfig {
 
     fun popupWire(eventId: Int, show: Boolean): PidriveTriggerEventWire = PidriveTriggerEventWire(
         eventId = eventId,
-        argsSummary = if (eventId == PidriveDescriptionIds.Events.POPUP_STATE_13 ||
-            eventId == PidriveDescriptionIds.Events.POPUP_STATE_19
-        ) {
-            "{0:${show}}"
-        } else {
-            "{0:null}"
-        },
+        argsSummary = "{0:$show}",
         targetStateId = when (eventId) {
             PidriveDescriptionIds.Events.POPUP_STATE_13 -> 13
             PidriveDescriptionIds.Events.POPUP_STATE_19 -> 19
             else -> null
         },
+        args = mapOf(0 to PidriveWireArg.Bool(show)),
     )
 
     fun modelsAreDistinct(): Map<String, Boolean> = mapOf(
@@ -201,6 +197,7 @@ data class PidriveTriggerEventWire(
     val eventId: Int,
     val argsSummary: String,
     val targetStateId: Int? = null,
+    val args: Map<Int, PidriveWireArg>? = null,
 )
 
 /** Planned wire steps for research — IMPLEMENTED/WIRE CAPABLE ≠ F20 MEASURED. */
@@ -236,6 +233,13 @@ object PidriveResearchOperations {
             missionId = PidriveResearchConfig.MISSION_VISIBLE,
             technique = ResearchTechnique.VISIBLE,
             evidenceTier = PidriveEvidenceTier.UNKNOWN,
+            triggerEvents = listOf(
+                PidriveTriggerEventWire(
+                    PidriveDescriptionIds.Events.HMI_VISIBLE,
+                    "{23:true}",
+                    args = mapOf(23 to PidriveWireArg.Bool(true)),
+                ),
+            ),
             notes = "Observe rhmi_onHmiEvent id 11 param 23",
         )
         ActionResearchMode.STATUSBAR -> statusbarPlan()
@@ -273,7 +277,7 @@ object PidriveResearchOperations {
             notes = entry.userLabel,
         )
 
-    private fun popupPlan(mission: String, eventId: Int, stateId: Int) = PidriveResearchWirePlan(
+    internal fun popupPlan(mission: String, eventId: Int, stateId: Int) = PidriveResearchWirePlan(
         opId = "popup_$stateId",
         missionId = mission,
         technique = ResearchTechnique.POPUP,
@@ -282,19 +286,23 @@ object PidriveResearchOperations {
         notes = "Overlay state $stateId — not mirror fullscreen",
     )
 
-    private fun statusbarPlan() = PidriveResearchWirePlan(
+    internal fun statusbarPlan() = PidriveResearchWirePlan(
         opId = "statusbar_8",
         missionId = PidriveResearchConfig.MISSION_STATUSBAR,
         technique = ResearchTechnique.STATUSBAR,
         evidenceTier = PidriveEvidenceTier.UNKNOWN,
         setData = listOf(PidriveDescriptionIds.StatusbarPath.TEXT to "PiDrive statusbar probe"),
         triggerEvents = listOf(
-            PidriveTriggerEventWire(PidriveDescriptionIds.Events.STATUSBAR, "{0:null}"),
+            PidriveTriggerEventWire(
+                PidriveDescriptionIds.Events.STATUSBAR,
+                "{0:null}",
+                args = mapOf(0 to PidriveWireArg.Null),
+            ),
         ),
         notes = "638 ≠ 461 shell status image",
     )
 
-    private fun multimediaPlan() = PidriveResearchWirePlan(
+    internal fun multimediaPlan() = PidriveResearchWirePlan(
         opId = "multimedia_7",
         missionId = PidriveResearchConfig.MISSION_MULTIMEDIA,
         technique = ResearchTechnique.MULTIMEDIA_INFO,
@@ -304,12 +312,16 @@ object PidriveResearchOperations {
             PidriveDescriptionIds.MultimediaInfoPath.TEXT2 to "PiDrive artist",
         ),
         triggerEvents = listOf(
-            PidriveTriggerEventWire(PidriveDescriptionIds.Events.MULTIMEDIA_INFO, "{0:null}"),
+            PidriveTriggerEventWire(
+                PidriveDescriptionIds.Events.MULTIMEDIA_INFO,
+                "{0:null}",
+                args = mapOf(0 to PidriveWireArg.Null),
+            ),
         ),
         notes = "636/637 ≠ 447/445 Path A",
     )
 
-    private fun icDirectPlan() = PidriveResearchWirePlan(
+    internal fun icDirectPlan() = PidriveResearchWirePlan(
         opId = "ic_direct",
         missionId = PidriveResearchConfig.MISSION_IC_A,
         technique = ResearchTechnique.INSTRUMENT_CLUSTER_DIRECT,
@@ -321,7 +333,7 @@ object PidriveResearchOperations {
         notes = "No event — 540/539 path",
     )
 
-    private fun icMultimediaPlan() = PidriveResearchWirePlan(
+    internal fun icMultimediaPlan() = PidriveResearchWirePlan(
         opId = "ic_multimedia",
         missionId = PidriveResearchConfig.MISSION_IC_B,
         technique = ResearchTechnique.INSTRUMENT_CLUSTER_MULTIMEDIA,
@@ -331,7 +343,11 @@ object PidriveResearchOperations {
             PidriveDescriptionIds.MultimediaInfoPath.TEXT2 to "IC-B artist",
         ),
         triggerEvents = listOf(
-            PidriveTriggerEventWire(PidriveDescriptionIds.Events.MULTIMEDIA_INFO, "{0:null}"),
+            PidriveTriggerEventWire(
+                PidriveDescriptionIds.Events.MULTIMEDIA_INFO,
+                "{0:null}",
+                args = mapOf(0 to PidriveWireArg.Null),
+            ),
         ),
         notes = "IC-B uses event 7 — not IC-A",
     )

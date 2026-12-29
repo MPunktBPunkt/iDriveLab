@@ -22,25 +22,25 @@ object RhmiObservedSession {
     }
 
     fun ingestMenuEvent(event: HuMenuEvent) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.ingestMenuEvent(event)
         publish()
     }
 
     fun ingestStreamItem(item: StreamItem) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.ingestStreamItem(item)
         publish()
     }
 
     fun noteDebugSetStateRequest(stateId: Int) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.noteDebugSetStateRequest(stateId)
         publish()
     }
 
     fun noteDebugSetPropertyRequest(componentId: Int, propertyId: Int, value: String) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.noteDebugSetPropertyRequest(componentId, propertyId, value)
         publish()
     }
@@ -52,13 +52,13 @@ object RhmiObservedSession {
         targetDataSet: Boolean,
         ackSent: Boolean,
     ) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.noteAckLifecycle(actionId, targetModelId, targetStateId, targetDataSet, ackSent)
         publish()
     }
 
     fun recordHumanObservation(answer: String, question: String? = null, missionId: String? = null) {
-        if (!isE22ObservationProfile(activeProfileId)) return
+        if (!isLabObservationProfile(activeProfileId)) return
         store.recordHumanObservation(answer, question, missionId)
         publish()
     }
@@ -89,7 +89,10 @@ object RhmiObservedSession {
         _snapshot.value = store.snapshot()
     }
 
-    /** Primary E22 field profile; PiDrive keeps its own product diagnostics. */
-    fun isE22ObservationProfile(profileId: String?): Boolean =
-        profileId == "id5-spotify-basic-rhmi"
+    /** E22 reference + PiDrive capability lab wire observation (not HU simulation). */
+    fun isLabObservationProfile(profileId: String?): Boolean =
+        profileId == "id5-spotify-basic-rhmi" || profileId == "id5-pidrive-basic-rhmi"
+
+    @Deprecated("Use isLabObservationProfile", ReplaceWith("isLabObservationProfile(profileId)"))
+    fun isE22ObservationProfile(profileId: String?): Boolean = isLabObservationProfile(profileId)
 }

@@ -1,0 +1,13 @@
+{
+  "id": "RHMI-LIST-570-001",
+  "title": "State 18 + list 570 CustomActions IMAGEDATA",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P1",
+  "steps": [
+    "request state 18 → observe state 18",
+    "LIST_COLUMNWIDTH 57,0,* on model 570",
+    "CustomActions columns: IMAGEDATA / empty / TEXT",
+    "do not mix AppSwitcher column order"
+  ],
+  "evidence": "F20 UNKNOWN"
+}

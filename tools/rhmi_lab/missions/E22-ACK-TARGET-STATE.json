@@ -1,0 +1,12 @@
+{
+  "id": "E22-ACK-TARGET-STATE",
+  "title": "Combined action ACK + setData target state",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "ACTION_RECEIVED → resolve combinedAction → targetModel 384 targetState 16",
+    "rhmi_set_data(384,16) then rhmi_ackActionEvent",
+    "classify ACK_SENT / ACK_ACCEPTED / TARGET_STATE_OBSERVED / VISIBLE separately"
+  ],
+  "evidence": "F20 UNKNOWN"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "E22-POPUP-002",
+  "title": "Popup event 5 → state 19",
+  "profileId": "id5-pidrive-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "triggerEvent 5 arg0=true",
+    "separate from POPUP-001 — no mixing state 13/19"
+  ],
+  "evidence": "F20 UNKNOWN"
+}

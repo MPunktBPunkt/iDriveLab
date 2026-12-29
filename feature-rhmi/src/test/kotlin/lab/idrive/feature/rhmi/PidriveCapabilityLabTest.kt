@@ -52,7 +52,7 @@ class PidriveCapabilityLabTest {
         val session = RhmiPidriveLab.SessionState(activeScreen = RhmiPidriveLab.Screen.ACTIONS)
         session.listFocusIndex = 0
         RhmiPidriveLab.handleListSelection(session, RhmiPidriveLab.Screen.ACTIONS.listModelId)
-        assertEquals(PidriveWirePhase.WIRE_SENT, session.observation.lastWirePhase)
+        assertEquals(PidriveWirePhase.REQUESTED, session.observation.lastWirePhase)
         assertEquals(PidriveHuUnknown.SENTINEL, session.observation.observedLogicalScreen)
     }
 

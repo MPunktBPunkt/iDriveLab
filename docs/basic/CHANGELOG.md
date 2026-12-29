@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.4.1
+
+`versionCode` 96. **PiDrive Capability Lab — Execution Layer:** `PidriveCapabilityLabExecutor` führt Wire-Pläne über `AmMenuClient`/Debug-RPC aus (`setData`, `setProperty`, `triggerEvent` mit Args, ACK+setData); `PidriveResearchJournal`; Diagnose/Event-Explorer ausführbar; `rhmi_trigger_event` RPC-Args; Mission-IDs vereinheitlicht (`E22-VISIBLE-001`, …). F20-Capabilities weiterhin UNKNOWN außer Path-A-MEASURED. Doku: [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md).
+
 ## 0.4.0
 
 `versionCode` 95. **PiDrive Capability Lab:** Profil `id5-pidrive-basic-rhmi` mit `ResearchTechnique`/`ActionResearchMode`, Event-Explorer-Diagnose, erweiterter Capability Summary (defaults UNKNOWN), `requestedState` vs. `observedState`, Mission-Mapping zu **A-2026-196**. Path-A State-24 unverändert MEASURED. Doku: [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md).

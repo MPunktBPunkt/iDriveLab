@@ -51,7 +51,8 @@ sealed class RhmiDebugOp {
     data class TriggerEvent(
         val handle: Int,
         val eventId: Int,
-        val targetStateId: Int,
+        val targetStateId: Int = 0,
+        val args: Map<Int, lab.idrive.protocol.etch.RhmiTriggerArg>? = null,
         override val provenance: String = "DEBUG_RPC",
     ) : RhmiDebugOp()
 

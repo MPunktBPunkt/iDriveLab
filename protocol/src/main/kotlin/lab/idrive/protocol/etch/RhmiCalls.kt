@@ -147,10 +147,22 @@ object RhmiCalls {
         eventId: Int,
         targetStateId: Int,
         encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = rhmiTriggerEventArgs(
+        messageId,
+        rhmiHandle,
+        eventId,
+        mapOf(0 to RhmiTriggerArg.State(targetStateId)),
+        encoding,
+    )
+
+    fun rhmiTriggerEventArgs(
+        messageId: Long,
+        rhmiHandle: Int,
+        eventId: Int,
+        args: Map<Int, RhmiTriggerArg>,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
     ): ByteArray {
-        val args = EtchNested.encodeIntKeyedMap(
-            mapOf(0 to EtchInts.encode(targetStateId.toLong())),
-        )
+        val encoded = EtchNested.encodeIntKeyedMap(args.mapValues { (_, v) -> v.encode() })
         return etchData(
             EtchStruct.encodeTop(
                 EtchSdbm.bmwRemoting("rhmi_triggerEvent"),
@@ -158,7 +170,7 @@ object RhmiCalls {
                     EtchFields.messageId to EtchInts.encodeMessageId(messageId),
                     EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
                     EtchFields.eventId to EtchInts.encode(eventId.toLong()),
-                    field("args") to args,
+                    field("args") to encoded,
                 ),
             ),
             encoding,

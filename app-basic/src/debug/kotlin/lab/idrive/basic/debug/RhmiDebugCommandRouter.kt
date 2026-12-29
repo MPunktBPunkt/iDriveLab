@@ -4,6 +4,7 @@ import lab.idrive.domain.RhmiDebugCommand
 import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.RhmiDebugPort
+import lab.idrive.protocol.etch.RhmiTriggerArg
 
 /** Allowlisted RPC mapping — no generic Etch proxy (use raw mode for that). */
 internal object RhmiDebugCommandRouter {
@@ -74,9 +75,17 @@ internal object RhmiDebugCommandRouter {
             "rhmi_trigger_event" -> {
                 val handle = message.args.int("handle") ?: return missing("handle")
                 val eventId = message.args.int("eventId") ?: return missing("eventId")
-                val stateId = message.args.int("targetStateId") ?: message.args.int("stateId") ?: return missing("stateId")
+                val stateId = message.args.int("targetStateId") ?: message.args.int("stateId")
+                val args = parseTriggerArgs(message.args)
+                if (args == null && stateId == null) return missing("stateId")
                 sink.execute(
-                    RhmiDebugOp.TriggerEvent(handle, eventId, stateId, message.source),
+                    RhmiDebugOp.TriggerEvent(
+                        handle = handle,
+                        eventId = eventId,
+                        targetStateId = stateId ?: 0,
+                        args = args,
+                        provenance = message.source,
+                    ),
                 )
             }
             "rhmi_set_state" -> {
@@ -189,4 +198,32 @@ internal object RhmiDebugCommandRouter {
 
     private fun decodeBase64(raw: String): ByteArray? =
         runCatching { java.util.Base64.getDecoder().decode(raw.trim()) }.getOrNull()
+
+    private fun parseTriggerArgs(args: Map<String, String>): Map<Int, RhmiTriggerArg>? {
+        val explicit = args.filterKeys { it.startsWith("param") || it.startsWith("arg") }
+            .mapNotNull { (key, raw) ->
+                val index = key.removePrefix("param").removePrefix("arg").toIntOrNull() ?: return@mapNotNull null
+                index to parseTriggerValue(raw)
+            }.toMap()
+        if (explicit.isNotEmpty()) return explicit
+        if (args["param0"] != null || args["arg0"] != null) return explicit
+        val visible = args["param23"] ?: args["visible"]
+        if (visible != null) {
+            return mapOf(23 to RhmiTriggerArg.BoolValue(visible.toBooleanStrictOrNull() ?: true))
+        }
+        if (args["param0"] == "null") return mapOf(0 to RhmiTriggerArg.NullArg)
+        if (args["popup"] != null) {
+            val show = args.boolean("popup") ?: true
+            return mapOf(0 to RhmiTriggerArg.BoolValue(show))
+        }
+        return null
+    }
+
+    private fun parseTriggerValue(raw: String): RhmiTriggerArg = when {
+        raw.equals("null", ignoreCase = true) -> RhmiTriggerArg.NullArg
+        raw.equals("true", ignoreCase = true) -> RhmiTriggerArg.BoolValue(true)
+        raw.equals("false", ignoreCase = true) -> RhmiTriggerArg.BoolValue(false)
+        raw.toIntOrNull() != null -> RhmiTriggerArg.Index(raw.toInt())
+        else -> RhmiTriggerArg.State(0)
+    }
 }
