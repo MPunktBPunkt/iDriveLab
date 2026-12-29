@@ -1,0 +1,41 @@
+{
+  "schema": "idrive-lab-desk-rpc-probe",
+  "version": 2,
+  "createdAt": "2026-12-29T18:52:00+01:00",
+  "profile": "id5-pidrive-basic-rhmi",
+  "rhmiHandle": 21,
+  "marker": "HU-Test 18:52",
+  "paths": {
+    "A_quellen_11": {
+      "focus": "6->11",
+      "title511": "TEST Quellen HU-Test 18:52",
+      "list515": "FM|DAB|WEBRADIO|MP3"
+    },
+    "B_medien_16": {
+      "nav172": "16",
+      "focus": "6->16",
+      "title550": "TEST Medien HU-Test 18:52",
+      "list554": "FM Sender 1|FM Sender 2|FM Sender 3|PiDrive Rock"
+    },
+    "C_aktionen_18": {
+      "nav180": "18",
+      "focus": "6->18",
+      "title569": "TEST Aktionen HU-Test 18:52",
+      "list570": "Aktion Alpha|Aktion Beta|Aktion Gamma"
+    },
+    "D_shell_24": {
+      "focus": "6->24",
+      "title447": "SICHTBAR Sender 2",
+      "artist445": "SICHTBAR Desk 18:52",
+      "album446": "ALBUM-Zeile HU-Test 18:52",
+      "playlist458": "Playlist A|Playlist B|Playlist C"
+    }
+  },
+  "wireNotes": "Some _result_rhmi_setData resultKind=MISSING when shell models sent while HU in nav state; all RPC ok=true",
+  "operatorChecklist": [
+    "Siehst du TEST Quellen / TEST Medien / TEST Aktionen als Shelf-Titel?",
+    "Siehst du FM|DAB oder FM Sender 1|2 als Liste?",
+    "Siehst du SICHTBAR Sender 2 und SICHTBAR Desk 18:52 in der Mitte?",
+    "Siehst du ALBUM-Zeile HU-Test 18:52?"
+  ]
+}

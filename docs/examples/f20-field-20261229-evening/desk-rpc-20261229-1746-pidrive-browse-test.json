@@ -1,0 +1,29 @@
+{
+  "schema": "idrive-lab-desk-rpc-probe",
+  "version": 1,
+  "createdAt": "2026-12-29T17:46:00+01:00",
+  "app": "lab.idrive.basic",
+  "appVersion": "0.4.3",
+  "profile": "id5-pidrive-basic-rhmi",
+  "rhmiHandle": 21,
+  "transport": "VPN",
+  "debugHost": "192.168.178.205:18765",
+  "relatedFieldRun": 58,
+  "operatorQuestion": "Medien/Browse 554 sichtbar nach Desk-Batch?",
+  "rpcSequence": [
+    {"cmd": "rhmi_set_data", "modelId": 172, "text": "16", "note": "navigation target state 16"},
+    {"cmd": "rhmi_trigger_event", "eventId": 6, "stateId": 16},
+    {"cmd": "rhmi_set_data", "modelId": 550, "text": "Medien · Desk-Test 29.12."},
+    {"cmd": "rhmi_set_phone_menu", "modelId": 554, "labels": "FM Sender 1|FM Sender 2|FM Sender 3|PiDrive Rock"},
+    {"cmd": "rhmi_trigger_event", "eventId": 6, "stateId": 24},
+    {"cmd": "rhmi_shell_apply", "title": "FM Sender 2", "artist": "Desk-Test 18:46"},
+    {"cmd": "rhmi_set_data", "modelId": 447, "text": "FM Sender 2"},
+    {"cmd": "rhmi_set_data", "modelId": 445, "text": "Desk-Test 18:46"}
+  ],
+  "wireOutcome": "all debug_result ok; focus 6→16 and 6→24 produced rhmi_onHmiEvent",
+  "huOutcome": "UNKNOWN — Operator soll bestätigen: Browse-Liste 554 ja/nein; Cover/Zeile FM Sender 2 ja/nein",
+  "classification": {
+    "browse554": "F20 FIELD UNKNOWN",
+    "shell447445": "F20 FIELD UNKNOWN until operator"
+  }
+}

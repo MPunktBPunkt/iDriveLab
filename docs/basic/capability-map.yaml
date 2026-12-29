@@ -1,5 +1,5 @@
 schema: 1
-updated: '2026-12-29T02:30:00'
+updated: '2026-12-29T18:55:00'
 vehicle: F20-NBT-Evo-ID5
 capability_map_ref: docs/basic/capability-map.yaml
 capabilities:
@@ -158,6 +158,8 @@ capabilities:
   evidence:
   - artifact: docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md
     observation: Punkt 1 heading visible after shell_apply
+  - artifact: docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md
+    observation: PiDrive 0.4.3 desk shell_apply; FM Sender 2 + PiDrive Lab DEMO on HU
 - id: lists.state24.phone_menu.host_populate
   category: lists
   name: Host can populate ID5 phone-menu list models 515/554/530/570 (3-column table)
@@ -175,6 +177,17 @@ capabilities:
     18 not audioHmiState 24.
 
     '
+- id: lists.nav_state.phone_menu.hu_visible
+  category: lists
+  name: Phone-menu list rows visible in hmiStates 11/16/18 (PiDrive toolbar path, 0.4.3)
+  status: REJECTED
+  scope:
+    profile: id5-pidrive-basic-rhmi
+  evidence:
+  - artifact: docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md
+    observation: Wire set_phone_menu 515/554/570 + navigationTarget; operator no Medien browse
+      list for FM Sender 2; shell setData MISSING in nav states
+  notes: Does not revoke 28.12 lab-path MEASURED; PiDrive ACK + startMultimediaShell context
 - id: lists.state18.column_layout
   category: lists
   name: LIST_COLUMNWIDTH runtime set (57,0,*) on list model 570 in hmiState 18
@@ -385,10 +398,13 @@ capabilities:
 - id: pidrive.list.dynamic_content
   category: lists
   name: PiDrive demo sources/media populate lists 515/554/570 from shell state
-  status: UNKNOWN
+  status: REJECTED
   open_question_id: RHMI-PIDRIVE-STATE24
   mission_ids:
   - RHMI-PIDRIVE-STATE24-001
+  evidence:
+  - artifact: docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md
+    observation: Publisher/dataTables on wire; HU nav lists not visible — see lists.nav_state.phone_menu.hu_visible
 - id: pidrive.list.image_data
   category: lists
   name: List row column 1 IMAGEDATA icons visible on F20 (PiDrive profile)

@@ -31,7 +31,8 @@ F20-Live (18.12.2026, **0.1.16** Build): [Tank/Reichweite](screenshots/f20-field
 F20-HU (29.12.2026, **0.4.2**): [PiDrive Lab · DEMO](screenshots/f20-field-20261229-hu-1556-pidrive-lab-demo.jpg),
 [FM Sender 1](screenshots/f20-field-20261229-hu-1556-fm-sender-1-cover.jpg),
 [Aktionen](screenshots/f20-field-20261229-hu-1652-aktionen.jpg)
-([Feldbericht](../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md)).
+([Feldbericht 0.4.2](../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md),
+[Abend 0.4.3 PiDrive](../lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md)).
 F20-HU (25.12.2026, **0.2.15**): [Lab Static Shell](screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg),
 [hello world + Cover](screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg),
 [Lab Shell](screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg),
