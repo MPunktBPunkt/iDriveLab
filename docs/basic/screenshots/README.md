@@ -16,12 +16,13 @@ Uhrzeiten sind die HU-Anzeige.
 | [f20-field-20261225-hu-1453-playlist-icons.jpg](f20-field-20261225-hu-1453-playlist-icons.jpg) | 14:53 | Liste links: Basic-Icon + `iDrive Basic`, Cover + `hello world`, dritte Zeile ohne Icon |
 | [f20-field-20261225-hu-1453-search-focus.jpg](f20-field-20261225-hu-1453-search-focus.jpg) | 14:53 | Native HU-Suchzeile fokussiert, Toolbar links |
 
-## F20 · 29.12.2026 · Basic 0.4.2 · PiDrive
+## F20 · 29.12.2026 · Basic 0.4.2
 
 HU-Fotos zum [Feldbericht 29.12.](../../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md).
-Uhrzeit ist die HU-Anzeige. Beide Aufnahmen zeigen die Audio-Shell, nicht das Popup-Overlay und nicht den Apps-Switcher.
+Uhrzeit ist die HU-Anzeige. Die Aufnahmen um 15:56 zeigen die PiDrive-Audio-Shell. Die Aufnahme um 16:52 zeigt die Überschrift `Aktionen` und eine leere Fläche.
 
 | Datei | HU | Sichtbar |
 |-------|----|----------|
 | [f20-field-20261229-hu-1556-pidrive-lab-demo.jpg](f20-field-20261229-hu-1556-pidrive-lab-demo.jpg) | 15:56 | Kopfzeile `FM · FM · DEMO · 91.0 MHz`, Zeile `PiDrive Lab · DEMO` mit kleinem blauen Quadrat, roter Pfeil links |
 | [f20-field-20261229-hu-1556-fm-sender-1-cover.jpg](f20-field-20261229-hu-1556-fm-sender-1-cover.jpg) | 15:56 | Großes blaues Cover, Titel `FM Sender 1`, roter Pfeil links |
+| [f20-field-20261229-hu-1652-aktionen.jpg](f20-field-20261229-hu-1652-aktionen.jpg) | 16:52 | Überschrift `Aktionen`, roter Pfeil links, leere Fläche |
