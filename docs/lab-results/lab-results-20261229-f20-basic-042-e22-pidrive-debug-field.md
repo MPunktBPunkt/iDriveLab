@@ -32,12 +32,27 @@
 ## 2. Ablauf (Operator + Host)
 
 1. **PiDrive** (`id5-pidrive-basic-rhmi`): Menü registriert, Debug-Kanal offen, Handle **22**.
-2. **Toolbar / Quellen / Medien:** Taps erzeugen Wire (Actions, teils ACK); Operator: oft **keine** sofortige UI-Änderung, später **blaue Cover-Fläche + „FM Sender 1“** (Path-A-Metadaten **verzögert**), **Quellen** ohne sichtbare Liste.
+2. **Toolbar / Quellen / Medien:** Taps erzeugen Wire (Actions, teils ACK); Operator: oft **keine** sofortige UI-Änderung, später **blaue Cover-Fläche + „FM Sender 1“** (Path-A-Metadaten **verzögert**), **Quellen** ohne sichtbare Liste. HU-Fotos **15:56** unten.
 3. Profilwechsel auf **E22** (`id5-spotify-basic-rhmi`) als Referenz; gleicher Handle-Typ, Bootstrap `setData` + `triggerEvent` **6→24**.
 4. **Ad-hoc Debug-RPC** (Research-Host über VPN):
    - **Popup A:** `rhmi_trigger_event eventId=1 popup=true` → leeres Overlay + Chrome; später Titel **531** + Listen-**532**-Frame + erneutes Popup → **Titel ja, Listen nein**.
    - **Apps-Füllung:** Titel/Spalten **511–514**, `rhmi_set_phone_menu` auf **515,517,519,521,523**, `setData` **168=11**, `focusEvent` **6→11** → Operator: **„Apps“ + Pfeil links** (keine Spalten).
 5. Session-Ende: **Senden** / Inbox auf Research-Host; Fahrt beendet (~16:23 Ortszeit letzter Status).
+
+### 2.1 HU-Fotos (15:56)
+
+Beide Aufnahmen zeigen die **Audio-Shell** von PiDrive, nicht das Popup-Overlay (§4) und nicht den Apps-Switcher (§5). Der rote Pfeil links sitzt in der Inhaltsfläche; die linke Leiste ist die HU-Toolbar.
+
+| HU | Datei | Sichtbar |
+|----|--------|----------|
+| 15:56 | [PiDrive Lab · DEMO](../basic/screenshots/f20-field-20261229-hu-1556-pidrive-lab-demo.jpg) | Kopfzeile `FM · FM · DEMO · 91.0 MHz`, Zeile `PiDrive Lab · DEMO` mit kleinem blauen Quadrat |
+| 15:56 | [FM Sender 1](../basic/screenshots/f20-field-20261229-hu-1556-fm-sender-1-cover.jpg) | Großes blaues Cover, Beschriftung `FM Sender 1` |
+
+![15:56 PiDrive Lab DEMO](../basic/screenshots/f20-field-20261229-hu-1556-pidrive-lab-demo.jpg)
+
+![15:56 FM Sender 1 Cover](../basic/screenshots/f20-field-20261229-hu-1556-fm-sender-1-cover.jpg)
+
+Die Cover-Aufnahme belegt die im Ablauf genannte **verzögerte** Metadaten-/Cover-Anzeige. Sie belegt keine gefüllte Quellenliste und kein Popup.
 
 ---
 
@@ -157,7 +172,7 @@ Die folgenden Claims bleiben durch [lab-results-20261228-…](lab-results-202612
 ## 11. Klassifikations-Legende (dieser Bericht)
 
 - **F20-MEASURED:** scoped HU-Beobachtung mit klarer Repro (oder Verweis auf prior lab-results).
-- **F20-OPERATOR:** mündlich/chat in dieser Session, nicht formal fotografiert.
+- **F20-OPERATOR:** mündlich/chat in dieser Session. Popup-Titel und Apps-Chrome sind nicht fotografiert. Die PiDrive-Shell um **15:56** ist in §2.1 fotografiert.
 - **WIRE-MEASURED:** TX/RX/Inbox ohne HU-Sicht.
 - **UNKNOWN:** bewusst offen.
 - **REJECTED:** erwarteter Effekt ausblieb trotz Wire.
