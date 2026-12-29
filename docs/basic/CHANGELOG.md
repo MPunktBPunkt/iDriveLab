@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.4.0
+
+`versionCode` 95. **PiDrive Capability Lab:** Profil `id5-pidrive-basic-rhmi` mit `ResearchTechnique`/`ActionResearchMode`, Event-Explorer-Diagnose, erweiterter Capability Summary (defaults UNKNOWN), `requestedState` vs. `observedState`, Mission-Mapping zu **A-2026-196**. Path-A State-24 unverändert MEASURED. Doku: [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md).
+
 ## 0.3.18
 
 `versionCode` 94. **Vollbild:** **Beenden · Menü-Tab** beendet die Mirror-Registrierung und wechselt in die App direkt zum Tab **Menü**. **Doku:** Technology-Audit **A-2026-196** (BMWConnectedAnalysis Command Inventory) in [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md).

@@ -34,4 +34,8 @@ data class PidriveDiagnosticsView(
     val lastActionId: String?,
     val experimentalFlags: PidriveExperimentalFlags,
     val capabilitySummary: Map<String, PidriveEvidenceTier>,
+    val observation: PidriveHuObservation = PidriveHuObservation(),
+    val lastWirePlan: PidriveResearchWirePlan? = null,
+    val lastActionResearchMode: ActionResearchMode? = null,
+    val primaryTechnique: ResearchTechnique? = null,
 )

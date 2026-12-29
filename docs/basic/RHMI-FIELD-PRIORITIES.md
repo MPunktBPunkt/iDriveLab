@@ -90,4 +90,5 @@ Beobachtung: **Kombiinstrument**, Center Display, `onHmiEvent`, Wire — nicht n
 | **A-2026-194 wiederholen** | Nein | Geschlossen; gleiche Protokoll-FACTs. |
 | **A-2026-195** (ID5 events + EntIC + B3) | **Erledigt (29.12.)** | Desk closed; siehe [technology-audit](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12). |
 | **A-2026-196** (BCA full coverage) | **Erledigt (29.12.)** | [Command inventory](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-analysis-coverage-2026-12), [RESEARCH-MISSIONS](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/bmw-connected-analysis-coverage-2026-12/RESEARCH-MISSIONS.md). |
+| **PiDrive Capability Lab (0.4.0)** | **Desk IMPLEMENTED** | [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) — Operator-Menü → Mission; F20 weiter mission-by-mission. |
 | **Feld-Audit erst nach IC-A/B oder E22-P0** | Ja | TA-Policy: offene **F20-MEASURED**-Claims, nicht erneut volle SAS-Kampagnen. |

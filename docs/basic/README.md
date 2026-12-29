@@ -58,6 +58,7 @@ ausgelieferte MVP). Dist / Release **0.2.16**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [BACKLOG.md](BACKLOG.md) | Priorisierte Produkt- und Baukasten-Maßnahmen |
 | [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) | States, Shell-Modelle, Toolbar-Action-IDs der akzeptierten DESCRIPTION |
 | [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) | BMWConnectedAnalysis (**A-2026-196** Inventory + A-2026-194/195); ACK, LISTINDEX, Properties |
+| [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) | PiDrive 0.4.0: Technik pro Menü, Missionen, Evidenz |
 | [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; CustomActionsView; Test A @ State 18 / 570 |
 | [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) | Evidenz-IDs E1–E29 |
 | [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) | Nächste Feldläufe #38/#39 |

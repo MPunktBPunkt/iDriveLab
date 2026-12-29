@@ -29,6 +29,7 @@ Technology-Audit:
 | **[A-2026-196](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-analysis-coverage-2026-12)** | Vollständiger Desk-Index: 16 BCA-Seiten, **68** Etch-Kommandos (`command-inventory.yaml`), Events/Properties/Models, Coverage-Matrix, F20-Evidenz, Missionen |
 | [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) | RHMI-Protokollsemantik (Teilmenge, geschlossen) |
 | [A-2026-195](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12) | ID5 Events + Instrument Cluster |
+| PiDrive 0.4.0 Capability Lab | [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) — Operator-Mapping zu Missions aus A-2026-196 |
 
 ---
 

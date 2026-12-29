@@ -103,4 +103,11 @@ data class PidriveExperimentalFlags(
     val multimediaInfo: Boolean = false,
     val icPathA: Boolean = false,
     val icPathB: Boolean = false,
+    val popupA: Boolean = false,
+    val popupB: Boolean = false,
+    val focusProgrammatic: Boolean = false,
+    val fullscreenImageLab: Boolean = false,
+    val frameUpdateLab: Boolean = false,
+    val streamLab: Boolean = false,
+    val mapLab: Boolean = false,
 )

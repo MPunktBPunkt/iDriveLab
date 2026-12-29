@@ -10,7 +10,15 @@ import lab.idrive.feature.rhmi.pidrive.PidriveListEncoder
 import lab.idrive.feature.rhmi.pidrive.PidriveListLayout
 import lab.idrive.feature.rhmi.pidrive.PidriveListRow
 import lab.idrive.feature.rhmi.pidrive.PidriveListSelection
+import lab.idrive.feature.rhmi.pidrive.ActionResearchMode
+import lab.idrive.feature.rhmi.pidrive.MediaRowPresentation
+import lab.idrive.feature.rhmi.pidrive.PidriveHuObservation
+import lab.idrive.feature.rhmi.pidrive.PidriveResearchConfig
+import lab.idrive.feature.rhmi.pidrive.PidriveResearchOperations
+import lab.idrive.feature.rhmi.pidrive.PidriveResearchWirePlan
 import lab.idrive.feature.rhmi.pidrive.PidriveRhmiPrimitives
+import lab.idrive.feature.rhmi.pidrive.PidriveWirePhase
+import lab.idrive.feature.rhmi.pidrive.ResearchTechnique
 import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
 
@@ -40,6 +48,7 @@ object RhmiPidriveLab {
         val frequency: String = "",
         val iconImageId: Int = RhmiDataTable.Id5SpotifyImageId.SONG,
         val coverJpeg: ByteArray? = null,
+        val presentation: MediaRowPresentation = MediaRowPresentation.IMAGEID_TEXT,
     )
 
     data class ActionItem(
@@ -48,6 +57,7 @@ object RhmiPidriveLab {
         val title: String,
         val implementation: ImplementationState = ImplementationState.DEMO,
         val iconImageId: Int = RhmiDataTable.Id5SpotifyImageId.SKIP_BACK,
+        val researchMode: ActionResearchMode = ActionResearchMode.DEMO_ONLY,
     )
 
     data class PlaybackState(
@@ -64,6 +74,9 @@ object RhmiPidriveLab {
         var listFocusIndex: Int = 0,
         var lastListSelection: PidriveListSelection? = null,
         var experimentalFlags: PidriveExperimentalFlags = PidriveExperimentalFlags(),
+        var observation: PidriveHuObservation = PidriveHuObservation(),
+        var lastWirePlan: PidriveResearchWirePlan? = null,
+        var lastActionResearchMode: ActionResearchMode? = null,
     )
 
     enum class Screen(
@@ -168,6 +181,12 @@ object RhmiPidriveLab {
 
     fun defaultScreen(): Screen = Screen.SOURCES
 
+    fun primaryTechnique(screen: Screen): ResearchTechnique =
+        PidriveResearchConfig.screenPrimaryTechnique[screen] ?: ResearchTechnique.DEMO_ONLY
+
+    fun techniquesFor(screen: Screen): List<ResearchTechnique> =
+        PidriveResearchConfig.screenTechniques[screen].orEmpty()
+
     fun sources(): List<SourceId> = SourceId.entries
 
     fun sourceRows(): List<IconMenuRow> = sources().mapIndexed { index, source ->
@@ -184,11 +203,18 @@ object RhmiPidriveLab {
 
     fun mediaRows(source: SourceId): List<IconMenuRow> =
         mediaFor(source).map { item ->
-            IconMenuRow(
-                label = item.title,
-                iconImageId = item.iconImageId,
-                iconJpeg = item.coverJpeg,
-            )
+            when (item.presentation) {
+                MediaRowPresentation.IMAGEID_TEXT -> IconMenuRow(
+                    label = item.title,
+                    iconImageId = item.iconImageId,
+                    iconJpeg = null,
+                )
+                MediaRowPresentation.IMAGEDATA_TEXT -> IconMenuRow(
+                    label = item.title,
+                    iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
+                    iconJpeg = item.coverJpeg ?: RhmiPidriveCovers.COVER_01,
+                )
+            }
         }
 
     fun actionRows(source: SourceId): List<IconMenuRow> =
@@ -200,20 +226,13 @@ object RhmiPidriveLab {
             )
         }
 
-    fun diagnosticsRows(): List<IconMenuRow> = listOf(
-        IconMenuRow("Diagnose starten", iconImageId = 159),
-        IconMenuRow("RHMI READY / State", iconImageId = 154),
-        IconMenuRow("LISTINDEX (proto)", iconImageId = 155),
-        IconMenuRow("Selection / ACK", iconImageId = 156),
-        IconMenuRow("Experimental IC/status", iconImageId = 157),
-    )
+    fun diagnosticsRows(): List<IconMenuRow> =
+        PidriveResearchConfig.diagnosticEntries.mapIndexed { index, entry ->
+            IconMenuRow(entry.userLabel, iconImageId = 154 + (index % 4))
+        }
 
-    fun settingsRows(): List<IconMenuRow> = listOf(
-        IconMenuRow("PiDrive Status"),
-        IconMenuRow("Einstellungen"),
-        IconMenuRow("Favoriten"),
-        IconMenuRow("Über PiDrive"),
-    )
+    fun settingsRows(): List<IconMenuRow> =
+        PidriveResearchConfig.advancedLabEntries.map { IconMenuRow(it.userLabel) }
 
     fun nowPlayingPlaylistRows(playback: PlaybackState): List<IconMenuRow> {
         val media = playback.media
@@ -369,14 +388,56 @@ object RhmiPidriveLab {
             Screen.ACTIONS.listModelId -> {
                 val action = actionsFor(session.selectedSource).getOrNull(index) ?: return false
                 session.lastActionId = action.id
+                session.lastActionResearchMode = action.researchMode
+                session.lastWirePlan = PidriveResearchOperations.planForAction(action.researchMode, action.title)
+                session.observation = session.observation.markRequested(
+                    opId = action.id,
+                    missionId = session.lastWirePlan?.missionId,
+                    screen = session.activeScreen.name,
+                    stateId = session.activeScreen.descriptionHmiStateId,
+                ).markWireSent()
                 true
             }
             Screen.DIAGNOSTICS.listModelId -> {
-                session.lastActionId = "diag_$index"
+                val entry = PidriveResearchConfig.diagnosticEntries.getOrNull(index) ?: return false
+                session.lastActionId = entry.id
+                entry.toggles?.let { toggle -> session.experimentalFlags = toggle(session.experimentalFlags) }
+                session.lastWirePlan = PidriveResearchOperations.planForDiagnostic(entry)
+                session.observation = session.observation.markRequested(
+                    opId = entry.id,
+                    missionId = entry.missionId,
+                    screen = session.activeScreen.name,
+                    stateId = session.activeScreen.descriptionHmiStateId,
+                ).markWireSent()
                 true
             }
             Screen.SETTINGS.listModelId -> {
-                session.lastActionId = "settings_$index"
+                val entry = PidriveResearchConfig.advancedLabEntries.getOrNull(index) ?: return false
+                session.lastActionId = entry.id
+                when (entry.technique) {
+                    ResearchTechnique.FULLSCREEN_IMAGE ->
+                        session.experimentalFlags = session.experimentalFlags.copy(fullscreenImageLab = true)
+                    ResearchTechnique.FRAME_UPDATE ->
+                        session.experimentalFlags = session.experimentalFlags.copy(frameUpdateLab = true)
+                    ResearchTechnique.STREAM ->
+                        session.experimentalFlags = session.experimentalFlags.copy(streamLab = true)
+                    ResearchTechnique.MAP ->
+                        session.experimentalFlags = session.experimentalFlags.copy(mapLab = true)
+                    else -> {}
+                }
+                session.lastWirePlan = PidriveResearchWirePlan(
+                    opId = entry.id,
+                    missionId = entry.missionId,
+                    technique = entry.technique,
+                    evidenceTier = entry.evidenceDefault,
+                    notes = entry.userLabel,
+                )
+                session.observation = session.observation.markRequested(
+                    opId = entry.id,
+                    missionId = entry.missionId,
+                    screen = session.activeScreen.name,
+                    stateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
+                ).markWireSent()
                 true
             }
             else -> false
@@ -391,6 +452,10 @@ object RhmiPidriveLab {
         lastActionId = session.lastActionId,
         experimentalFlags = session.experimentalFlags,
         capabilitySummary = capabilitySummary(),
+        observation = session.observation,
+        lastWirePlan = session.lastWirePlan,
+        lastActionResearchMode = session.lastActionResearchMode,
+        primaryTechnique = primaryTechnique(session.activeScreen),
     )
 
     fun capabilitySummary(): Map<String, PidriveEvidenceTier> = mapOf(
@@ -399,12 +464,39 @@ object RhmiPidriveLab {
         "state24.shell.track_artist" to PidriveEvidenceTier.MEASURED,
         "state18.list570.imagedata" to PidriveEvidenceTier.UNKNOWN,
         "list.selection.f20" to PidriveEvidenceTier.UNKNOWN,
+        "listindex.f20" to PidriveEvidenceTier.UNKNOWN,
+        "focus.f20" to PidriveEvidenceTier.UNKNOWN,
         "combined_action.ack.f20" to PidriveEvidenceTier.UNKNOWN,
-        "statusbar.event8" to PidriveEvidenceTier.UNKNOWN,
-        "multimediaInfo.event7" to PidriveEvidenceTier.UNKNOWN,
-        "instrumentCluster" to PidriveEvidenceTier.UNKNOWN,
+        "popup.event1.f20" to PidriveEvidenceTier.UNKNOWN,
+        "popup.event5.f20" to PidriveEvidenceTier.UNKNOWN,
+        "visible.event11.f20" to PidriveEvidenceTier.UNKNOWN,
+        "statusbar.event8.f20" to PidriveEvidenceTier.UNKNOWN,
+        "multimediaInfo.event7.f20" to PidriveEvidenceTier.UNKNOWN,
+        "instrumentCluster.direct.f20" to PidriveEvidenceTier.UNKNOWN,
+        "instrumentCluster.multimedia.f20" to PidriveEvidenceTier.UNKNOWN,
+        "fullscreen.image.f20" to PidriveEvidenceTier.UNKNOWN,
+        "fullscreen.frame_update.f20" to PidriveEvidenceTier.UNKNOWN,
+        "fullscreen.stream.f20" to PidriveEvidenceTier.UNKNOWN,
+        "map.f20" to PidriveEvidenceTier.UNKNOWN,
         "linkAction.navigate" to PidriveEvidenceTier.STRUCTURAL_ONLY,
     )
+
+    fun markHuObserved(session: SessionState, screen: Screen, visible: Boolean?) {
+        session.observation = session.observation.withObserved(
+            screen = screen.name,
+            stateId = screen.descriptionHmiStateId,
+            visible = visible,
+        )
+    }
+
+    fun onReconnect(session: SessionState) {
+        session.observation = session.observation.resetObserved()
+        session.lastWirePhaseClear()
+    }
+
+    private fun SessionState.lastWirePhaseClear() {
+        observation = observation.copy(lastWirePhase = PidriveWirePhase.IDLE)
+    }
 
     fun allAckActionIds(): Set<Int> = buildSet {
         Screen.entries.forEach { addAll(it.actionIds) }
@@ -438,13 +530,76 @@ object RhmiPidriveDemoCatalog {
     }
 
     val actions: List<RhmiPidriveLab.ActionItem> = buildList {
-        add(RhmiPidriveLab.ActionItem("fm_scan", RhmiPidriveLab.SourceId.FM, "FM Suchlauf"))
+        add(
+            RhmiPidriveLab.ActionItem(
+                "fm_scan",
+                RhmiPidriveLab.SourceId.FM,
+                "FM Suchlauf",
+                researchMode = ActionResearchMode.ACK_TARGET_STATE,
+            ),
+        )
         add(RhmiPidriveLab.ActionItem("dab_scan", RhmiPidriveLab.SourceId.DAB, "DAB Suchlauf"))
         add(RhmiPidriveLab.ActionItem("web_genre", RhmiPidriveLab.SourceId.WEBRADIO, "Webradio Genre"))
         add(RhmiPidriveLab.ActionItem("mp3_shuffle", RhmiPidriveLab.SourceId.MP3, "Shuffle"))
-        add(RhmiPidriveLab.ActionItem("airband_search", RhmiPidriveLab.SourceId.AIRBAND, "Kanal suchen"))
-        add(RhmiPidriveLab.ActionItem("scanner_start", RhmiPidriveLab.SourceId.SCANNER, "Scan starten"))
+        add(
+            RhmiPidriveLab.ActionItem(
+                "airband_search",
+                RhmiPidriveLab.SourceId.AIRBAND,
+                "Kanal suchen",
+                researchMode = ActionResearchMode.FOCUS,
+            ),
+        )
+        add(
+            RhmiPidriveLab.ActionItem(
+                "scanner_start",
+                RhmiPidriveLab.SourceId.SCANNER,
+                "Scan starten",
+                researchMode = ActionResearchMode.LISTINDEX,
+            ),
+        )
         add(RhmiPidriveLab.ActionItem("scanner_stop", RhmiPidriveLab.SourceId.SCANNER, "Scan stoppen"))
+        add(RhmiPidriveLab.ActionItem("popup_a", null, "Popup testen", researchMode = ActionResearchMode.POPUP_A))
+        add(RhmiPidriveLab.ActionItem("popup_b", null, "Popup Overlay", researchMode = ActionResearchMode.POPUP_B))
+        add(
+            RhmiPidriveLab.ActionItem(
+                "visible_probe",
+                null,
+                "Sichtbarkeit testen",
+                researchMode = ActionResearchMode.VISIBLE,
+            ),
+        )
+        add(
+            RhmiPidriveLab.ActionItem(
+                "statusbar_probe",
+                null,
+                "Statusleiste testen",
+                researchMode = ActionResearchMode.STATUSBAR,
+            ),
+        )
+        add(
+            RhmiPidriveLab.ActionItem(
+                "mm_info_probe",
+                null,
+                "MultimediaInfo testen",
+                researchMode = ActionResearchMode.MULTIMEDIA_INFO,
+            ),
+        )
+        add(
+            RhmiPidriveLab.ActionItem(
+                "ic_a_probe",
+                null,
+                "Instrument Cluster A",
+                researchMode = ActionResearchMode.INSTRUMENT_CLUSTER_A,
+            ),
+        )
+        add(
+            RhmiPidriveLab.ActionItem(
+                "ic_b_probe",
+                null,
+                "Instrument Cluster B",
+                researchMode = ActionResearchMode.INSTRUMENT_CLUSTER_B,
+            ),
+        )
     }
 
     private fun demoMedia(source: RhmiPidriveLab.SourceId): List<RhmiPidriveLab.MediaItem> = when (source) {
@@ -483,6 +638,7 @@ object RhmiPidriveDemoCatalog {
                 subtitle = "MP3 · DEMO",
                 iconImageId = RhmiDataTable.Id5SpotifyImageId.SONG,
                 coverJpeg = RhmiPidriveCovers.COVER_01,
+                presentation = MediaRowPresentation.IMAGEDATA_TEXT,
             ),
             RhmiPidriveLab.MediaItem(
                 "mp3_2",
@@ -492,6 +648,7 @@ object RhmiPidriveDemoCatalog {
                 album = "Lab Collection",
                 subtitle = "MP3 · DEMO",
                 coverJpeg = RhmiPidriveCovers.COVER_02,
+                presentation = MediaRowPresentation.IMAGEDATA_TEXT,
             ),
             RhmiPidriveLab.MediaItem(
                 "mp3_3",
@@ -500,6 +657,7 @@ object RhmiPidriveDemoCatalog {
                 artist = "PiDrive Demo",
                 album = "Lab Collection",
                 coverJpeg = RhmiPidriveCovers.COVER_03,
+                presentation = MediaRowPresentation.IMAGEDATA_TEXT,
             ),
         )
         RhmiPidriveLab.SourceId.AIRBAND -> listOf(

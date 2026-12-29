@@ -1,8 +1,8 @@
 # PiDrive RHMI profile (`id5-pidrive-basic-rhmi`)
 
-**Stand:** 0.3.14 Architektur-Update (Desk). **F20-Feldstatus:** Shell-24-Teile **MEASURED** (siehe unten); PiDrive-Gesamtflow **UNKNOWN**.
+**Stand:** 0.4.0 Capability Lab. **F20:** Path A **MEASURED**; experimentelle Pfade **UNKNOWN** bis Einzelmission.
 
-Querverweise: [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md), Audits **A-2026-194/195/191**.
+Querverweise: [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md), [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md), Audits **A-2026-194/195/191/196**.
 
 ## 1. Ziel
 
