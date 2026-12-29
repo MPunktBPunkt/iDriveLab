@@ -1,7 +1,9 @@
 # UI-Spezifikation — Tab „Vollbild“ (Debug-APK)
 
-**Stand:** 26.12.2026 · **Implementierung:** Basic **0.3.0** (`FullScreenTabBody`).  
+**Stand:** 29.12.2026 · **Implementierung:** Basic **0.3.16** (`FullScreenTabBody`) — **UI-Flow wird neu geplant**, siehe **[ID5-VOLLBILD-PLAN.md](ID5-VOLLBILD-PLAN.md)** (eigener Menüeintrag + `id5-mirror-lab`).  
 **Transport-Spezifikation:** [ID5-VOLLBILD-TAB-SPEC.md](ID5-VOLLBILD-TAB-SPEC.md) · **Forensic Review:** [lab-results-20261226-aaidrive-screen-mirror-forensic-review.md](../lab-results/lab-results-20261226-aaidrive-screen-mirror-forensic-review.md).
+
+> **Geplant (29.12.):** „Vollbild aktivieren“ startet AM/RHMI-Registrierung für Profil **`id5-mirror-lab`** (eigene Session), nicht nur einen UI-Schalter. Bis zur Umsetzung gilt: RHMI READY vom Tab **Menü** erforderlich (Legacy).
 
 ---
 
@@ -26,7 +28,7 @@ DIAGNOSE · Diagnose senden          (SFTP wie Einstellungen)
 
 | Control | Verhalten |
 |---------|-----------|
-| **Vollbild aktivieren** | Schaltet Testbereich frei; kein Wizard |
+| **Vollbild aktivieren** | **Geplant:** Menüeintrag anmelden (`id5-mirror-lab`). **Ist (0.3.16):** schaltet nur Testbereich frei |
 | **Datei wählen** | `OpenDocument(image/*)`; Anzeige Dateiname |
 | **Bild senden** | Bytes unverändert → `FullScreenImageRequest(FILE)` → Journal |
 | **Testprofil** | 512×288 Standard, 800×480, 256×144, 128×72 |

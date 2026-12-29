@@ -120,6 +120,13 @@ class AmMenuClient(
                         profile.vehicleFieldRun && profile.rhmiMeta == rhmiMeta
                 }
             }
+            RhmiReferencePolicy.MIRROR -> {
+                if (session.simulatorOnly) {
+                    profile.source == RhmiMenuProfileSource.SIMULATOR && profile.rhmiMeta == rhmiMeta
+                } else {
+                    f20ReferenceConfirmed && profile.rhmiMeta == rhmiMeta
+                }
+            }
             RhmiReferencePolicy.DEFAULT -> {
                 if (session.simulatorOnly) {
                     profile.source == RhmiMenuProfileSource.SIMULATOR || profile.vehicleFieldRun

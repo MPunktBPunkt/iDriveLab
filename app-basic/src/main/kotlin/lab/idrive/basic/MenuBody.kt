@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -82,7 +81,6 @@ data class MenuTab(
 )
 
 private const val PRESS_FLASH_MS = 900L
-private val HuScreen = Color(0xFF05080E)
 private val HuRowIdle = Color(0xFF1C2533)
 
 /** HU menu tab: AM entry, optional RHMI profile, press events, HU errors and log. */
@@ -106,7 +104,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        MenuHero(state, accent)
+        MenuRegistrationStatus(state, accent)
         if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
             E22ResearchCard(launch)
             E22ObservedStateInspector()
@@ -142,7 +140,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
             }
             MenuHint(stringResource(R.string.field_phone_switch_hint))
         }
-        RhmiInstallCard(state)
+        if (state.showRhmiInstallDetails()) RhmiInstallCard(state)
         if (BuildConfig.DEBUG && app != null) FieldAssistant(app.fieldJournal, launch)
         ErrorsCard(state.errors)
         LogCard(tab, launch)
@@ -199,18 +197,17 @@ private fun E22ObservedStateInspector() {
 @Composable
 private fun E22ResearchCard(launch: MenuLaunch) {
     MenuCard(stringResource(R.string.menu_e22_card_title)) {
-        MenuLine(stringResource(R.string.menu_e22_frozen_run))
+        MenuHint(stringResource(R.string.menu_e22_frozen_run))
         when (launch) {
             MenuLaunch.F20 -> MenuHint(stringResource(R.string.menu_e22_run_field))
             else -> MenuHint(stringResource(R.string.menu_e22_run_normal))
         }
-        MenuHint(stringResource(R.string.menu_e22_trace_first))
-        MenuHint(stringResource(R.string.menu_e22_debug_channel))
+        MenuHint(stringResource(R.string.menu_e22_doc_hint))
     }
 }
 
 @Composable
-private fun MenuHero(state: HuMenuState, accent: Color) {
+private fun MenuRegistrationStatus(state: HuMenuState, accent: Color) {
     var flashing by remember { mutableStateOf(false) }
     LaunchedEffect(state.pressCount) {
         if (state.pressCount == 0) return@LaunchedEffect
@@ -219,68 +216,44 @@ private fun MenuHero(state: HuMenuState, accent: Color) {
         flashing = false
     }
     val base = when (state.phase) {
-        MenuPhase.REGISTERED -> accent.copy(alpha = 0.32f)
-        MenuPhase.REGISTERING -> accent.copy(alpha = 0.16f)
-        MenuPhase.FAILED -> MaterialTheme.colorScheme.error.copy(alpha = 0.22f)
+        MenuPhase.REGISTERED -> accent.copy(alpha = 0.22f)
+        MenuPhase.REGISTERING -> accent.copy(alpha = 0.12f)
+        MenuPhase.FAILED -> MaterialTheme.colorScheme.error.copy(alpha = 0.18f)
         MenuPhase.IDLE -> HuRowIdle
     }
-    val rowColor by animateColorAsState(if (flashing) BasicLiveGreen.copy(alpha = 0.55f) else base, tween(280))
+    val rowColor by animateColorAsState(if (flashing) BasicLiveGreen.copy(alpha = 0.45f) else base, tween(280))
     BasicCard(Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            Text(
-                stringResource(R.string.menu_hero_title),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-            )
-            Column(
-                Modifier.fillMaxWidth().background(HuScreen, RoundedCornerShape(14.dp)).padding(12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(
+                Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                PlaceholderRow()
-                PlaceholderRow()
-                EntryRow(state, rowColor, accent)
-                PlaceholderRow()
+                val dot = if (state.phase == MenuPhase.REGISTERED) accent else Color.Gray
+                Box(Modifier.size(10.dp).background(dot, CircleShape))
+                Text(
+                    AmAppSpec.BASIC.name,
+                    Modifier.weight(1f).padding(start = 10.dp),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
+                Text(
+                    stringResource(state.phase.label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
-            Text(
-                stringResource(R.string.menu_presses, state.pressCount) +
-                    (state.lastPressAtMs?.let { "  ·  " + stringResource(R.string.menu_last_press, clock(it)) } ?: ""),
-                style = MaterialTheme.typography.bodyMedium,
-                color = if (state.pressCount > 0) BasicLiveGreen else MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            if (state.pressCount > 0) {
+                Text(
+                    stringResource(R.string.menu_presses, state.pressCount) +
+                        (state.lastPressAtMs?.let { " · " + stringResource(R.string.menu_last_press, clock(it)) } ?: ""),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = BasicLiveGreen,
+                )
+            }
             if (state.earlyPress && !state.sessionLost && state.rhmiPhase != RhmiExperimentPhase.FAILED) {
-                MenuLine(stringResource(R.string.field_early_press), MaterialTheme.colorScheme.primary)
-            } else if (state.pressCount > 0 && state.rhmiPhase != RhmiExperimentPhase.READY) {
-                MenuHint(stringResource(R.string.menu_press_hint))
+                MenuHint(stringResource(R.string.field_early_press))
             }
         }
-    }
-}
-
-@Composable
-private fun PlaceholderRow() {
-    Box(Modifier.fillMaxWidth().height(14.dp).padding(end = 80.dp).background(HuRowIdle, RoundedCornerShape(7.dp)))
-}
-
-@Composable
-private fun EntryRow(state: HuMenuState, rowColor: Color, accent: Color) {
-    Row(
-        Modifier.fillMaxWidth().background(rowColor, RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        val dot = if (state.phase == MenuPhase.REGISTERED) accent else Color.Gray
-        Box(Modifier.size(10.dp).background(dot, CircleShape))
-        Text(
-            AmAppSpec.BASIC.name,
-            Modifier.weight(1f).padding(start = 10.dp),
-            style = MaterialTheme.typography.titleMedium,
-            color = Color.White,
-            maxLines = 1,
-        )
-        Text(
-            stringResource(state.phase.label),
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.8f),
-        )
     }
 }
 
@@ -296,12 +269,7 @@ private fun MenuProfileCard(
     val selected = profiles.firstOrNull { it.id == selectedId }
     var expanded by remember { mutableStateOf(false) }
     MenuCard(stringResource(R.string.menu_rhmi_card)) {
-        if (selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
-            MenuHint(stringResource(R.string.menu_e22_profile_hint))
-        } else {
-            MenuHint(stringResource(R.string.menu_rhmi_aaidrive_hint))
-        }
-        MenuLine(stringResource(R.string.menu_vehicle_release))
+        selected?.let { profileHint(it) }
         Text(
             stringResource(R.string.menu_profile_label),
             style = MaterialTheme.typography.labelMedium,
@@ -369,12 +337,24 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
         }
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
-        when {
-            selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID ->
-                MenuHint(stringResource(R.string.menu_e22_ready_hint))
-            !focusOnly -> MenuHint(stringResource(R.string.menu_rhmi_press_hint))
+        if (selected != null && selected.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID &&
+            state.rhmiPhase == RhmiExperimentPhase.READY
+        ) {
+            MenuHint(stringResource(R.string.menu_e22_ready_hint))
         }
     }
+}
+
+@Composable
+private fun profileHint(profile: RhmiMenuProfile) {
+    val hint = when (profile.id) {
+        BasicRhmiCatalog.E22_FIELD_PROFILE_ID -> R.string.menu_e22_profile_hint
+        BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB -> R.string.menu_id5_lab_profile_hint
+        BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI -> R.string.menu_pidrive_profile_hint
+        BasicRhmiCatalog.PROFILE_AM_ONLY -> R.string.menu_am_only_profile_hint
+        else -> null
+    }
+    hint?.let { MenuHint(stringResource(it)) }
 }
 
 @Composable
@@ -382,6 +362,7 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
     if (profile.id == BasicRhmiCatalog.PROFILE_REFERENCE) {
         MenuHint(stringResource(if (profile.canRegister()) R.string.menu_reference_hint else R.string.menu_reference_missing))
     }
+    if (profile.id.startsWith("id5-")) return
     val source = when (profile.source) {
         RhmiMenuProfileSource.BUILTIN -> "builtin"
         RhmiMenuProfileSource.ASSET -> "asset"
@@ -390,25 +371,6 @@ private fun ProfileMetadataLines(profile: RhmiMenuProfile) {
         RhmiMenuProfileSource.SFTP -> "sftp${profile.storageDirName?.let { "/$it" }.orEmpty()}"
     }
     MenuLine(stringResource(R.string.menu_profile_meta, profile.version, source))
-    profile.sha256Hex[RhmiResourceType.DESCRIPTION]?.let { full ->
-        val size = profile.descriptionSizeBytes() ?: 0
-        MenuLine(stringResource(R.string.menu_profile_sha, full.take(16) + "…", size))
-    }
-    profile.openBehavior?.let { ob ->
-        val modelId = ob.labelModelId
-        if (modelId == null) {
-            MenuLine(stringResource(R.string.menu_reference_focus, ob.focusEventId, ob.stateId))
-            return@let
-        }
-        MenuLine(
-            stringResource(
-                R.string.menu_profile_open,
-                ob.stateId,
-                modelId,
-                ob.labelText,
-            ),
-        )
-    }
 }
 
 @Composable
@@ -602,6 +564,16 @@ private val clockFormat = DateTimeFormatter.ofPattern("HH:mm:ss.SSS")
 
 internal fun clock(epochMs: Long): String =
     Instant.ofEpochMilli(epochMs).atZone(ZoneId.systemDefault()).format(clockFormat)
+
+private fun HuMenuState.showRhmiInstallDetails(): Boolean {
+    if (phase == MenuPhase.REGISTERING) return true
+    if (rhmiPhase == RhmiExperimentPhase.BOOTSTRAPPING || rhmiPhase == RhmiExperimentPhase.FAILED) return true
+    val steps = rhmiInstallSteps()
+    if (steps.isEmpty()) return false
+    return steps.any {
+        it.status == RhmiInstallStepStatus.FAILED || it.status == RhmiInstallStepStatus.ACTIVE
+    }
+}
 
 /** Plain-text export of the tab log and HU errors for field notes. */
 internal fun menuLogText(

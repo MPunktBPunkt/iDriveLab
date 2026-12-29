@@ -110,6 +110,9 @@ fun BasicScreen(
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
+    mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
+    onMirrorActivate: () -> Unit,
+    onMirrorStop: () -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -151,6 +154,12 @@ fun BasicScreen(
                 onExpertStartWatch = onExpertStartWatch,
                 onExpertStopWatch = onExpertStopWatch,
                 onFullScreenSend = onFullScreenSend,
+                mirrorMenu = mirrorMenu,
+                onMirrorActivate = onMirrorActivate,
+                onMirrorStop = {
+                    onMirrorStop()
+                    section = BasicSection.MENU
+                },
                 retry = retry,
                 toggleBackground = toggleBackground,
                 resetTrip = resetTrip,
@@ -193,6 +202,9 @@ private fun BasicMainScaffold(
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
+    mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
+    onMirrorActivate: () -> Unit,
+    onMirrorStop: () -> Unit,
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
@@ -227,8 +239,12 @@ private fun BasicMainScaffold(
                     BasicSection.FULLSCREEN -> {
                         FullScreenTabBody(
                             dashboard = state,
-                            menu = menu,
+                            mirror = mirrorMenu,
+                            live = state.authenticated,
+                            onActivate = onMirrorActivate,
+                            onStop = onMirrorStop,
                             onSend = onFullScreenSend,
+                            diagMenu = menu,
                         )
                         ConnectionControls(state, retry, toggleBackground)
                     }

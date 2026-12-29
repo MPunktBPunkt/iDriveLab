@@ -30,6 +30,8 @@ object BasicRhmiCatalog {
     const val PROFILE_ID5_BASIC_LAB = "id5-basic-lab"
     /** PiDrive UI lab — same ID5 SAS as E22, custom shell (`RhmiPidriveLab`). */
     const val PROFILE_ID5_PIDRIVE_BASIC_RHMI = "id5-pidrive-basic-rhmi"
+    /** Vollbild-Tab — eigener AM-/RHMI-Pfad (`RhmiMeta.MIRROR`). */
+    const val PROFILE_ID5_MIRROR_LAB = "id5-mirror-lab"
     /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
     private const val PROFILE_ID5_SPOTIFY_LEGACY = "id5-spotify"
     private const val PROFILE_ID5_SMARTTHINGS_LEGACY = "id5-smartthings-control"
@@ -47,6 +49,7 @@ object BasicRhmiCatalog {
         PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_BASIC_LAB,
         PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+        PROFILE_ID5_MIRROR_LAB,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SPOTIFY_LEGACY,
         PROFILE_ID5_SMARTTHINGS_LEGACY,
@@ -55,11 +58,12 @@ object BasicRhmiCatalog {
     /** Parked F20: confirmation gate — E22 runs use [E22_FIELD_PROFILE_ID] only. */
     val FIELD_RUN_PROFILE_IDS = setOf(E22_FIELD_PROFILE_ID)
 
-    /** Shown in the Menü tab (phone + tunnel). Simulator keeps the full builtin set. */
+    /**
+     * Shown in the Menü tab on the phone (`MenuLaunch.NORMAL`).
+     * Regression profiles (`basic-minimal`, …) stay on [MenuLaunch.SIMULATOR] only.
+     */
     private val MENU_TAB_PRIMARY_IDS = setOf(
         PROFILE_AM_ONLY,
-        PROFILE_MINIMAL,
-        PROFILE_VEHICLE,
         E22_FIELD_PROFILE_ID,
         PROFILE_ID5_BASIC_LAB,
         PROFILE_ID5_PIDRIVE_BASIC_RHMI,
@@ -112,7 +116,9 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB, PROFILE_ID5_PIDRIVE_BASIC_RHMI ->
+            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB, PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+            PROFILE_ID5_MIRROR_LAB,
+            ->
                 resolvePackage(profile) ?: profile
             PROFILE_REFERENCE, PROFILE_VEHICLE -> resolvePackage(profile) ?: profile.copy(
                 resources = emptyMap(),
@@ -238,6 +244,16 @@ object BasicRhmiCatalog {
                 vehicleFieldRun = false,
                 shellBindings = true,
                 shellBindingsAsset = "multimedia-shell-bindings-pidrive.json",
+            )?.let { add(it) }
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_ID5_MIRROR_LAB,
+                text(R.string.menu_id5_mirror_lab_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.MIRROR,
+                vehicleFieldRun = false,
+                shellBindings = false,
             )?.let { add(it) }
         }
     }

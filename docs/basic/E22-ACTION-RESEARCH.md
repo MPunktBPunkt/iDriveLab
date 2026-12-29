@@ -20,10 +20,11 @@ Interaktions- und Datenmodell auf dieser Shell?
 
 | Modus | Profile im Dropdown |
 |--------|---------------------|
-| **Normal / F20 am Telefon** | `am-only`, `basic-minimal`, `basic-vehicle`, **`id5-spotify-basic-rhmi`** (Standard), **`id5-basic-lab`** |
-| **F20-Feldtest E22** | nur **`id5-spotify-basic-rhmi`** |
-| **F20 Lab / Demo** | **`id5-basic-lab`** (Metadaten/Cover/Monitor — [ID5-BASIC-LAB-PROFILE](ID5-BASIC-LAB-PROFILE.md)) |
-| **iDriveSim** | volle Lab-Matrix (AM-Experimente, Referenz Smartthings, ID5-Basic) |
+| **Normal am Telefon** | **`am-only`**, **`id5-spotify-basic-rhmi`** (E22), **`id5-basic-lab`**, **`id5-pidrive-basic-rhmi`** (+ SFTP) |
+| **F20-Feldtest** | **`id5-spotify-basic-rhmi`**, **`id5-basic-lab`**, **`id5-pidrive-basic-rhmi`** |
+| **iDriveSim** | volle Lab-Matrix (`basic-minimal`, `basic-vehicle`, Smartthings-Referenz, AM-Varianten, …) |
+
+`basic-minimal` / `basic-vehicle` nur noch Simulator/CI — [DEVELOPER-MENU-RHMI](DEVELOPER-MENU-RHMI.md).
 
 **Entfernt aus dem Menü** (Historie bleibt in Git/Exports): `id5-spotify-music-am` (#33), Smartthings-**multimedia-reference** am Fahrzeug, E21-Matrix-Profile auf dem Telefon.
 

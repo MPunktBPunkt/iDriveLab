@@ -3,6 +3,18 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.18
+
+`versionCode` 94. **Vollbild:** **Beenden · Menü-Tab** beendet die Mirror-Registrierung und wechselt in die App direkt zum Tab **Menü**. **Doku:** Technology-Audit **A-2026-196** (BMWConnectedAnalysis Command Inventory) in [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md).
+
+## 0.3.17
+
+`versionCode` 93. **Tab Vollbild (FS-0):** **Vollbild aktivieren** meldet Profil **`id5-mirror-lab`** mit eigenem AM-Namen und RHMI-Leaf **`lab.idrive.basic.mirror.rhmi`** an (eigene `AmMenuClient`-Session); **Beenden** beendet nur den Vollbild-Eintrag — Tab **Menü** unabhängig. Bildsendung nutzt Mirror-Handle. Policy **`RhmiReferencePolicy.MIRROR`**. Plan: [ID5-VOLLBILD-PLAN.md](ID5-VOLLBILD-PLAN.md).
+
+## 0.3.16
+
+`versionCode` 92. **Menü-Tab aufgeräumt:** Phone-Dropdown nur noch **`am-only`** + die drei ID5-Profile (E22, Lab, PiDrive); `basic-minimal`/`basic-vehicle` nur **iDriveSim**. Feld-Assistent: Operator-Chips auf **Ansicht / Ladekreis / Bedienung** (legacy `ENTRY_VISIBLE`/`ICON_VISIBLE` nur in alten Exporten). Kompakter AM-Status, E22-Karte verkürzt, RHMI-Install-Schritte nur bei Bootstrap/Fehler; Profil-Metadaten für ID5 gestrafft. Doku [E22-ACTION-RESEARCH](E22-ACTION-RESEARCH.md).
+
 ## 0.3.15
 
 `versionCode` 91. **E22 Observed RHMI State Machine** (`feature-rhmi/e22/*`): Connection/HU/Visibility/Interaction,

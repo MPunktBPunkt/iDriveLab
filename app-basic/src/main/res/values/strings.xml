@@ -99,6 +99,10 @@
     <string name="fullscreen_tab">Vollbild</string>
     <string name="fullscreen_tab_title">Vollbild</string>
     <string name="fullscreen_activate">Vollbild aktivieren</string>
+    <string name="fullscreen_stop">Beenden · Menü-Tab</string>
+    <string name="fullscreen_mirror_hint">Eigener HU-Eintrag „iDrive Basic Vollbild“ (Profil id5-mirror-lab). Beenden beendet nur diesen Eintrag — danach im Tab Menü anmelden.</string>
+    <string name="fullscreen_entry_status">Eintrag: %1$s · %2$s</string>
+    <string name="fullscreen_status_registering">Status: wird angemeldet …</string>
     <string name="fullscreen_file_heading">Bilddatei</string>
     <string name="fullscreen_file_none">keine Datei ausgewählt</string>
     <string name="fullscreen_pick_file">Datei wählen</string>
@@ -113,7 +117,7 @@
     <string name="fullscreen_status_ready">Status: bereit</string>
     <string name="fullscreen_status_sent">Status: OK · %1$d B · %2$d ms · req %3$d</string>
     <string name="fullscreen_status_failed">Status: Fehler · %1$s</string>
-    <string name="fullscreen_need_ready">Menü-Tab: RHMI READY erforderlich (z. B. id5-basic-lab, launch=F20).</string>
+    <string name="fullscreen_need_ready">Vollbild-Eintrag: RHMI READY abwarten oder Beenden und erneut aktivieren.</string>
     <string name="fullscreen_file_read_fail">Datei konnte nicht gelesen werden.</string>
     <string name="fullscreen_diag_credentials_hint">Diagnose: SSH-Zugang unter Einstellungen hinterlegen.</string>
     <string name="gauge_rpm">Drehzahl</string>
@@ -190,7 +194,7 @@
     <string name="pdc_raw">%1$d (roh)</string>
     <string name="pdc_hint">Rohwerte, Einheit unbelegt</string>
     <string name="menu_tab">Menü</string>
-    <string name="menu_scope_hint">Forschung E22: Standard ist das ID5-Basic-Profil (#34). Andere Profile nur für AM- oder Simulator-Tests.</string>
+    <string name="menu_scope_hint">ID5-Profile: E22 (Feld), Lab (Shell/Metadaten), PiDrive (neu). AM-only nur Stufe-1-Smoke. Weitere Layouts nur iDriveSim.</string>
     <string name="menu_offline_hint">Anmelden geht erst, wenn die Verbindung zum Fahrzeug steht.</string>
     <string name="menu_hero_title">HU-Medienliste</string>
     <string name="menu_phase_idle">nicht angemeldet</string>
@@ -212,20 +216,21 @@
     <string name="menu_log_clear">Leeren</string>
     <string name="menu_copy">Kopieren</string>
     <string name="menu_rhmi_card">ID5 · lab.idrive.basic.rhmi (E22)</string>
-    <string name="menu_e22_card_title">Nächste Runs (#35 / #36 / #37)</string>
-    <string name="menu_e22_frozen_run">#34 bleibt unverändert als Referenz (READY + VIEW, launch=NORMAL).</string>
-    <string name="menu_e22_run_field">Feldmodus: nur dieses Profil · Versuch in den Assistent exportieren.</string>
-    <string name="menu_e22_run_normal">#35: Trace ohne RPC-ACK — einen Eintrag tippen, rhmi_onActionEvent mappen. #36: ein ACK (confirmId=1). #37: gleiches ACK reproduzieren.</string>
-    <string name="menu_e22_trace_first">Zuerst Action-IDs aus #34 (198, 207, 238–242) mit sichtbarer Bedienung korrelieren.</string>
-    <string name="menu_e22_debug_channel">Rhmi-Debug-Tab: TRACE vor RPC. scripts/rhmi-debug-client.sh</string>
-    <string name="menu_e22_profile_hint">Spotify-SAS · ID5-Cache · actionId=-1 · Referenzlauf #34.</string>
-    <string name="menu_e22_ready_hint">RHMI bereit — Menü auf der HU öffnen, dann Trace oder gezielten Eintrag für #35 dokumentieren.</string>
-    <string name="menu_rhmi_aaidrive_hint">Die Musikansicht von AAIdrive ist keine Freigabe für Basic. Teste sie separat in AAIdrive.</string>
+    <string name="menu_e22_card_title">E22 · Feldforschung</string>
+    <string name="menu_e22_frozen_run">Referenzlauf #34 (READY, launch=NORMAL) bleibt eingefroren.</string>
+    <string name="menu_e22_run_field">Feldmodus: E22-, Lab- oder PiDrive-Profil · Export über Assistent.</string>
+    <string name="menu_e22_run_normal">Feldbeweis: launch=NORMAL, Debug aus. ACK/Action-Trace: docs/basic/E22-ACTION-RESEARCH.md</string>
+    <string name="menu_e22_doc_hint">State Inspector unten · Rhmi-Debug 18765 · docs/basic/RHMI-OBSERVED-STATE-MACHINE.md</string>
+    <string name="menu_e22_profile_hint">E22-Feldprofil · Spotify-SAS · Shell #34.</string>
+    <string name="menu_e22_ready_hint">RHMI bereit — HU-Menü öffnen, Bedienung mit Trace/Inspector korrelieren.</string>
+    <string name="menu_id5_lab_profile_hint">Lab-Konsole: Metadaten, Cover, Listen, shell_apply (kein separater E22-Feldexport).</string>
+    <string name="menu_pidrive_profile_hint">PiDrive-Shell · State-24-UI · Capability-Map pidrive.*.</string>
+    <string name="menu_am_only_profile_hint">Nur Application Manager — kein RHMI-Bootstrap.</string>
     <string name="menu_vehicle_title">Basic · Fahrzeugdaten</string>
     <string name="menu_reference_title">ID5 · Smartthings-SAS + lab.idrive.basic.rhmi (Kontrolle)</string>
-    <string name="menu_exposed_field_profiles">E22-Feldprofil aktiv · Historische E21-Profile aus dem Menü entfernt (Exports #33/#34 bleiben gültig)</string>
+    <string name="menu_exposed_field_profiles">Debug: erweiterte Feld-Profil-Matrix (basicFieldProfiles)</string>
     <string name="menu_simulator_only">Nur iDriveSim · Fahrzeugverbindung für diesen Start deaktiviert</string>
-    <string name="menu_field_title">F20-Feldtest · E22 · Nur ID5-Basic · Fahrzeug steht</string>
+    <string name="menu_field_title">F20-Feldtest · E22 / Lab / PiDrive · Fahrzeug steht</string>
     <string name="field_phone_start">F20-Feldtest starten</string>
     <string name="field_phone_stop">F20-Feldtest beenden</string>
     <string name="field_phone_switch_hint">Nur geparkt. Ein Wechsel verbindet neu, ohne einen Menüeintrag anzumelden. Laufenden Versuch zuerst über „Nächster Versuch“ abschließen.</string>
@@ -249,7 +254,7 @@
     <string name="menu_field_save">Die Versuchsübersicht bleibt erhalten. Neu verbinden beendet diesen Versuch und gibt die Profilwahl wieder frei.</string>
     <string name="field_title">Feldtest-Assistent · Verlauf</string>
     <string name="field_progress">Bisher in diesem Modus getestet: %1$d von %2$d Profilen</string>
-    <string name="field_observations">Am iDrive beobachtet · leer = nicht geprüft</string>
+    <string name="field_observations">E22-Operator (Export) · leer = nicht geprüft</string>
     <string name="field_entry">Eintrag sichtbar</string>
     <string name="field_icon">Icon sichtbar</string>
     <string name="field_spinner">Ladekreis</string>

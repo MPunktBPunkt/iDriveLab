@@ -133,7 +133,7 @@ private fun FieldRunPicker(
       }
     }
     Text(stringResource(R.string.field_observations), style = MaterialTheme.typography.labelLarge)
-    for (key in HuObservation.entries) {
+    for (key in HuObservation.FIELD_ASSISTANT) {
         val answer = run.observations[key.name]
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(key.label), Modifier.weight(1f))

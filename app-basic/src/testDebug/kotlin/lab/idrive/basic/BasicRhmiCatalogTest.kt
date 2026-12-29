@@ -163,6 +163,8 @@ class BasicRhmiCatalogTest {
             (simRhmiIds + listOf(
                 "id5-spotify-basic-rhmi",
                 "id5-basic-lab",
+                "id5-pidrive-basic-rhmi",
+                "id5-mirror-lab",
                 "id5-spotify-music-am",
                 "id5-spotify",
                 "id5-smartthings-control",

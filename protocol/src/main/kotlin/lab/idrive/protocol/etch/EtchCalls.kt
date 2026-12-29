@@ -179,6 +179,9 @@ class AmAppSpec(
 
         /** iDrive Basic entry; AM acceptance measured F20 2026-12-21 (Basic 0.2.1). */
         val BASIC = AmAppSpec("lab.idrive.basic", "iDrive Basic", "lab.idrive.basic.am")
+
+        /** Vollbild-Tab — gleiches APK-Paket, eigener Listenname auf der HU. */
+        val BASIC_MIRROR = AmAppSpec("lab.idrive.basic", "iDrive Basic Vollbild", "lab.idrive.basic.am")
     }
 }
 

@@ -70,11 +70,15 @@ class CarService : Service() {
     private val telemetryDisplay = MutableStateFlow(CarTelemetry())
     private val vehicleDisplay = MutableStateFlow(VehicleState())
     private val menuDisplay = MutableStateFlow(HuMenuState())
+    private val mirrorDisplay = MutableStateFlow(HuMenuState())
     private var menuJob: Job? = null
+    private var mirrorJob: Job? = null
     private var fieldRecorder: FieldJournal.Recorder? = null
     private var menuDebugPort: RhmiDebugPort? = null
+    private var mirrorDebugPort: RhmiDebugPort? = null
     val background = continuing.asStateFlow()
     val menu: StateFlow<HuMenuState> = menuDisplay.asStateFlow()
+    val mirrorMenu: StateFlow<HuMenuState> = mirrorDisplay.asStateFlow()
     val state get() = connection.state
     val telemetry: StateFlow<CarTelemetry> = telemetryDisplay.asStateFlow()
     val vehicle: StateFlow<VehicleState> = vehicleDisplay.asStateFlow()
@@ -104,7 +108,11 @@ class CarService : Service() {
                 // callback from the old socket to unlock the profile picker.
                 if (it > 0) {
                     menuJob?.cancelAndJoin()
+                    mirrorJob?.cancelAndJoin()
                     menuDisplay.update { previous ->
+                        if (previous.phase == MenuPhase.IDLE) previous else previous.withEvent(HuMenuEvent.Closed(System.currentTimeMillis()))
+                    }
+                    mirrorDisplay.update { previous ->
                         if (previous.phase == MenuPhase.IDLE) previous else previous.withEvent(HuMenuEvent.Closed(System.currentTimeMillis()))
                     }
                 }
@@ -249,6 +257,8 @@ class CarService : Service() {
         }
         if (!canRegister(profile, confirmation) || session !== connection.session.value) return
         if (menuLaunch == MenuLaunch.F20) ticket.value = null
+        mirrorJob?.cancel()
+        mirrorDisplay.value = HuMenuState()
         menuJob?.cancel()
         val attempt = attempts.value
         menuJob = scope.launch {
@@ -274,6 +284,7 @@ class CarService : Service() {
             val referenceConfirmed = when (profile.referencePolicy) {
                 RhmiReferencePolicy.BASIC_LAB -> menuLaunch == MenuLaunch.F20
                 RhmiReferencePolicy.E22_FIELD -> confirmation?.profileId == profile.id
+                RhmiReferencePolicy.MIRROR -> false
                 RhmiReferencePolicy.DEFAULT -> when {
                     profile.vehicleFieldRun -> confirmation?.profileId == profile.id
                     menuLaunch == MenuLaunch.F20 && profile.id == BasicRhmiCatalog.PROFILE_REFERENCE -> true
@@ -330,8 +341,71 @@ class CarService : Service() {
         menuDisplay.update { it.clearedLog() }
     }
 
+    fun stopHuMirror() {
+        mirrorJob?.cancel()
+        mirrorDisplay.value = HuMenuState()
+    }
+
+    /** Vollbild-Tab: eigener Menüeintrag (`id5-mirror-lab`). Beendet eine laufende Menü-Registrierung. */
+    fun registerHuMirror() {
+        if (!BuildConfig.DEBUG) return
+        val session = connection.session.value ?: return
+        if (activeAttempt != attempts.value || state.value != ConnectionState.AUTHENTICATED) return
+        if (menuLaunch == MenuLaunch.F20 && connectedSession !== session) return
+        val profile =
+            BasicRhmiCatalog.resolve(applicationContext, BasicRhmiCatalog.PROFILE_ID5_MIRROR_LAB) ?: return
+        val mirror = mirrorDisplay.value
+        if (mirror.phase == MenuPhase.REGISTERING) return
+        if (mirror.phase != MenuPhase.IDLE && mirror.phase != MenuPhase.FAILED) return
+        SasProfileSync.applyAsset(applicationContext, profile.sasAppAsset)
+        menuJob?.cancel()
+        menuDisplay.value = HuMenuState()
+        mirrorJob?.cancel()
+        val attempt = attempts.value
+        mirrorJob = scope.launch {
+            mirrorDisplay.update { HuMenuState().withProfile(profile) }
+            val spec = profile.basicAmSpec(applicationContext)
+            val referenceConfirmed = !session.simulatorOnly
+            val debugPort = app.rhmiDebug.createMenuDebugPort()
+            mirrorDebugPort = debugPort
+            app.rhmiDebug.attachMenuPort(debugPort)
+            val client = AmMenuClient(
+                session,
+                spec,
+                menuProfile = profile,
+                rhmiMeta = profile.rhmiMeta,
+                f20ReferenceConfirmed = referenceConfirmed,
+                debugPort = debugPort,
+                rawEtchEnabled = { app.rhmiDebug.rawEtchEnabled() },
+            )
+            try {
+                client.register().collect { event ->
+                    mirrorDisplay.update { state -> state.withEvent(event) }
+                }
+            } finally {
+                val close = session.closeInfo
+                val reason = when {
+                    attempts.value != attempt -> "MANUAL_RECONNECT"
+                    close != null -> close.reason
+                    !isActive -> "CANCELLED"
+                    else -> "MIRROR_ENDED"
+                }
+                ConnectionDiagLog.event("rhmi", "mirror_session_end", mapOf("reason" to reason))
+                if (mirrorDebugPort === debugPort) {
+                    mirrorDebugPort = null
+                    app.rhmiDebug.attachMenuPort(menuDebugPort)
+                }
+            }
+        }
+    }
+
     suspend fun executeMenuDebug(op: lab.idrive.feature.rhmi.RhmiDebugOp): lab.idrive.feature.rhmi.RhmiDebugOpResult {
         val port = menuDebugPort ?: return lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "menu_inactive")
+        return port.execute(op)
+    }
+
+    suspend fun executeMirrorDebug(op: lab.idrive.feature.rhmi.RhmiDebugOp): lab.idrive.feature.rhmi.RhmiDebugOpResult {
+        val port = mirrorDebugPort ?: return lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "mirror_inactive")
         return port.execute(op)
     }
 

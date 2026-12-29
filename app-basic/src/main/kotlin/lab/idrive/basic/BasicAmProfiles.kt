@@ -27,6 +27,10 @@ internal fun RhmiMenuProfile.basicAmSpec(readAsset: (String) -> ByteArray): AmAp
             val music = RhmiMeta.AAIDRIVE_MUSIC
             AmAppSpec(music.appId, music.name, music.eventIdent, basic.category, readAsset("am_id5_spotify_icon.png"))
         }
+        BasicRhmiCatalog.PROFILE_ID5_MIRROR_LAB -> {
+            val mirror = AmAppSpec.BASIC_MIRROR
+            AmAppSpec(mirror.appId, mirror.name, mirror.eventIdent, mirror.category, readAsset("am_id5_spotify_icon.png"))
+        }
         // The field reference guard requires the original singleton, not an equivalent copy.
         else -> basic
     }

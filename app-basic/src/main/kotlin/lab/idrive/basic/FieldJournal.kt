@@ -44,6 +44,12 @@ internal enum class HuObservation(val label: Int) {
     SPINNER(R.string.field_spinner),
     VIEW_OPENED(R.string.field_view),
     CONTROLS_WORK(R.string.field_controls),
+    ;
+
+    companion object {
+        /** UI chips in Feld-Assistent (legacy ENTRY/ICON keys remain in stored exports). */
+        val FIELD_ASSISTANT = listOf(VIEW_OPENED, SPINNER, CONTROLS_WORK)
+    }
 }
 
 internal data class FieldHistory(

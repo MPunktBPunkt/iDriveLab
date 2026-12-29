@@ -24,6 +24,14 @@ data class RhmiMeta(
             "lab.idrive.basic.rhmi.events",
         )
 
+        /** Tab Vollbild — eigener RHMI-Leaf neben `lab.idrive.basic.rhmi`. */
+        val MIRROR = RhmiMeta(
+            "lab.idrive.basic.mirror.rhmi",
+            "iDrive Basic Vollbild",
+            "lab.idrive",
+            "lab.idrive.basic.mirror.rhmi.events",
+        )
+
         /** AAIdrive Musik-Car-App (ID5-Spotify-Shell; gleiche `rhmi_create`-Id wie am Wire). */
         val AAIDRIVE_MUSIC = RhmiMeta(
             "me.hufman.androidautoidrive.music",

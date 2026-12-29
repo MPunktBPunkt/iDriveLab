@@ -20,7 +20,15 @@ Dieses Dokument bündelt **protokollsemantische** Fakten aus der Reverse-Enginee
 **Leseregel:** SOURCE-DOCUMENTATION-FACT + SOURCE-CODE-FACT ⇒ Hypothese für den nächsten Feldtest. Erst **F20-MEASURED** schließt die Kette.
 
 Primärquelle (Web-Mirror): [bimmergestalt.github.io/BMWConnectedAnalysis](https://bimmergestalt.github.io/BMWConnectedAnalysis/).  
-Technology-Audit Desk: [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) (Protokollsemantik), [A-2026-195](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12) (ID5 Events + Instrument Cluster).
+Lokaler Upstream-Snapshot (Forschungshost): `/home/martin/projects/BMWConnectedAnalysis` @ `9e96ac6` — siehe [BMWConnectedAnalysis-analysis](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-analysis-coverage-2026-12/SOURCE-SNAPSHOT.md).
+
+Technology-Audit:
+
+| Audit | Inhalt |
+|-------|--------|
+| **[A-2026-196](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-analysis-coverage-2026-12)** | Vollständiger Desk-Index: 16 BCA-Seiten, **68** Etch-Kommandos (`command-inventory.yaml`), Events/Properties/Models, Coverage-Matrix, F20-Evidenz, Missionen |
+| [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) | RHMI-Protokollsemantik (Teilmenge, geschlossen) |
+| [A-2026-195](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12) | ID5 Events + Instrument Cluster |
 
 ---
 

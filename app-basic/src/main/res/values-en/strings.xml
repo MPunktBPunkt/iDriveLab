@@ -91,7 +91,11 @@
     <string name="lab_comment_cancel">Cancel</string>
     <string name="fullscreen_tab">Fullscreen</string>
     <string name="fullscreen_tab_title">Fullscreen</string>
-    <string name="fullscreen_activate">Enable fullscreen test</string>
+    <string name="fullscreen_activate">Enable fullscreen</string>
+    <string name="fullscreen_stop">Stop · Menu tab</string>
+    <string name="fullscreen_mirror_hint">Separate HU entry “iDrive Basic Fullscreen” (profile id5-mirror-lab). Stop ends only this entry — register again under Menu.</string>
+    <string name="fullscreen_entry_status">Entry: %1$s · %2$s</string>
+    <string name="fullscreen_status_registering">Status: registering …</string>
     <string name="fullscreen_file_heading">Image file</string>
     <string name="fullscreen_file_none">no file selected</string>
     <string name="fullscreen_pick_file">Choose file</string>
@@ -106,7 +110,7 @@
     <string name="fullscreen_status_ready">Status: ready</string>
     <string name="fullscreen_status_sent">Status: OK · %1$d B · %2$d ms · req %3$d</string>
     <string name="fullscreen_status_failed">Status: error · %1$s</string>
-    <string name="fullscreen_need_ready">Menu tab: RHMI READY required (e.g. id5-basic-lab, launch=F20).</string>
+    <string name="fullscreen_need_ready">Fullscreen entry: wait for RHMI READY, or stop and activate again.</string>
     <string name="fullscreen_file_read_fail">Could not read file.</string>
     <string name="fullscreen_diag_credentials_hint">Diagnostics: configure SSH under Settings.</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
@@ -206,7 +210,7 @@
     <string name="pdc_raw">%1$d (raw)</string>
     <string name="pdc_hint">Raw values, unit not established</string>
     <string name="menu_tab">Menu</string>
-    <string name="menu_scope_hint">Choose a profile for the “iDrive Basic” entry before registering.</string>
+    <string name="menu_scope_hint">ID5: E22 (field), Lab (shell/metadata), PiDrive (new). AM-only is stage-1 smoke only. More layouts on iDriveSim.</string>
     <string name="menu_offline_hint">Registering works once the car connection is up.</string>
     <string name="menu_hero_title">HU media list</string>
     <string name="menu_phase_idle">not registered</string>
@@ -227,13 +231,22 @@
     <string name="menu_log_empty">No messages yet</string>
     <string name="menu_log_clear">Clear</string>
     <string name="menu_copy">Copy</string>
-    <string name="menu_rhmi_card">Stage 2 — RHMI (experiment)</string>
-    <string name="menu_rhmi_aaidrive_hint">The AAIdrive music view does not establish approval for Basic. Test it separately in AAIdrive.</string>
+    <string name="menu_rhmi_card">ID5 · lab.idrive.basic.rhmi</string>
+    <string name="menu_e22_card_title">E22 · field research</string>
+    <string name="menu_e22_frozen_run">Reference run #34 (READY, launch=NORMAL) stays frozen.</string>
+    <string name="menu_e22_run_field">Field mode: E22, Lab, or PiDrive · export via assistant.</string>
+    <string name="menu_e22_run_normal">Field evidence: launch=NORMAL, debug off. ACK/action trace: docs/basic/E22-ACTION-RESEARCH.md</string>
+    <string name="menu_e22_doc_hint">State Inspector below · Rhmi debug 18765 · docs/basic/RHMI-OBSERVED-STATE-MACHINE.md</string>
+    <string name="menu_e22_profile_hint">E22 field profile · Spotify SAS · shell #34.</string>
+    <string name="menu_e22_ready_hint">RHMI ready — open HU menu, correlate with trace/inspector.</string>
+    <string name="menu_id5_lab_profile_hint">Lab console: metadata, cover, lists, shell_apply (no separate E22 field export).</string>
+    <string name="menu_pidrive_profile_hint">PiDrive shell · State-24 UI · capability map pidrive.*.</string>
+    <string name="menu_am_only_profile_hint">Application Manager only — no RHMI bootstrap.</string>
     <string name="menu_vehicle_title">Basic · Vehicle data</string>
     <string name="menu_reference_title">ID5 · Smartthings SAS + lab.idrive.basic.rhmi (control)</string>
-    <string name="menu_exposed_field_profiles">Field catalog (8 test profiles) · myBMW tunnel stays on · Reference profile needs ID5 files</string>
+    <string name="menu_exposed_field_profiles">Debug: extended field profile matrix (basicFieldProfiles)</string>
     <string name="menu_simulator_only">iDriveSim only · Vehicle connection disabled for this launch</string>
-    <string name="menu_field_title">F20 field test · Parked only · RHMI approval unconfirmed</string>
+    <string name="menu_field_title">F20 field test · E22 / Lab / PiDrive · parked only</string>
     <string name="field_phone_start">Start F20 field test</string>
     <string name="field_phone_stop">End F20 field test</string>
     <string name="field_phone_switch_hint">Parked only. Switching reconnects without registering a menu entry. Finish an active run with “Next run” first.</string>
@@ -257,7 +270,7 @@
     <string name="menu_field_save">The run history is retained. Reconnecting ends this run and unlocks profile selection.</string>
     <string name="field_title">Field test assistant · History</string>
     <string name="field_progress">Profiles tested in this mode: %1$d of %2$d</string>
-    <string name="field_observations">Observed on iDrive · blank = not checked</string>
+    <string name="field_observations">E22 operator (export) · blank = not checked</string>
     <string name="field_entry">Entry visible</string>
     <string name="field_icon">Icon visible</string>
     <string name="field_spinner">Loading spinner</string>

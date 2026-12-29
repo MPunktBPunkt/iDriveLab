@@ -14,6 +14,9 @@ enum class RhmiReferencePolicy {
 
     /** ID5 Basic Lab console: F20 lab menu or simulator, not `NORMAL` without confirmation. */
     BASIC_LAB,
+
+    /** Vollbild-Tab (`id5-mirror-lab`): eigener AM-/RHMI-Name, kein E22-Feldticket. */
+    MIRROR,
 }
 
 enum class RhmiMenuMode {

@@ -60,6 +60,8 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val expertModeState = expertMode.asStateFlow()
     private val menu = MutableStateFlow(HuMenuState())
     val menuState = menu.asStateFlow()
+    private val mirrorMenu = MutableStateFlow(HuMenuState())
+    val mirrorMenuState = mirrorMenu.asStateFlow()
     private val ticket = MutableStateFlow<Any?>(null)
     val fieldTicket = ticket.asStateFlow()
     private var subscription: Job? = null
@@ -245,6 +247,15 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         service?.registerHuMenu(menuProfileId.value, confirmation)
     }
 
+    fun registerHuMirror() {
+        service?.registerHuMirror()
+    }
+
+    fun stopHuMirror() {
+        service?.stopHuMirror()
+        mirrorMenu.value = HuMenuState()
+    }
+
     /** Blocks until RHMI registers, fails, or [timeoutMs] elapses (polls in-memory menu state). */
     suspend fun awaitMenuRhmiOutcome(timeoutMs: Long = 90_000): HuMenuState {
         val deadline = System.currentTimeMillis() + timeoutMs
@@ -275,20 +286,25 @@ class BasicViewModel : ViewModel(), ServiceConnection {
             service?.executeMenuDebug(op) ?: RhmiDebugOpResult(false, "service_unbound")
         }
 
+    suspend fun executeMirrorDebug(op: RhmiDebugOp): RhmiDebugOpResult =
+        withContext(Dispatchers.IO) {
+            service?.executeMirrorDebug(op) ?: RhmiDebugOpResult(false, "service_unbound")
+        }
+
     suspend fun sendFullScreenImage(request: FullScreenImageRequest): FullScreenSendResult =
         withContext(Dispatchers.IO) {
-            val menuState = menu.value
-            if (menuState.rhmiPhase != RhmiExperimentPhase.READY) {
+            val mirrorState = mirrorMenu.value
+            if (mirrorState.rhmiPhase != RhmiExperimentPhase.READY) {
                 return@withContext FullScreenSendResult(false, "rhmi_not_ready")
             }
-            val handle = menuState.rhmiHandle
+            val handle = mirrorState.rhmiHandle
                 ?: return@withContext FullScreenSendResult(false, "rhmi_handle_missing")
             if (request.payload.isEmpty()) {
                 return@withContext FullScreenSendResult(false, "empty_payload")
             }
             val frameId = (System.nanoTime() % 100_000).toInt()
             val started = android.os.SystemClock.elapsedRealtime()
-            val result = executeLabDebug(
+            val result = executeMirrorDebug(
                 RhmiDebugOp.SetDataImage(
                     handle = handle,
                     modelId = request.target.modelId,
@@ -348,6 +364,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         subscription?.cancel()
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
+        mirrorMenu.value = HuMenuState()
         ticket.value = null
         if (service != null) {
             // A foreground service can outlive the activity and its profile selection.
@@ -357,6 +374,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
             }
             subscription = viewModelScope.launch {
                 launch { service.menu.collect { menu.value = it } }
+                launch { service.mirrorMenu.collect { mirrorMenu.value = it } }
                 launch { service.fieldTicket.collect { ticket.value = it } }
                 combine(
                     service.state,
