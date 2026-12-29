@@ -20,7 +20,7 @@ Dieses Dokument bündelt **protokollsemantische** Fakten aus der Reverse-Enginee
 **Leseregel:** SOURCE-DOCUMENTATION-FACT + SOURCE-CODE-FACT ⇒ Hypothese für den nächsten Feldtest. Erst **F20-MEASURED** schließt die Kette.
 
 Primärquelle (Web-Mirror): [bimmergestalt.github.io/BMWConnectedAnalysis](https://bimmergestalt.github.io/BMWConnectedAnalysis/).  
-Technology-Audit-Desk-Audit: [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) (`bmw-rhmi-connected-analysis-desk-2026-12`).
+Technology-Audit Desk: [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) (Protokollsemantik), [A-2026-195](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12) (ID5 Events + Instrument Cluster).
 
 ---
 
@@ -125,15 +125,18 @@ Toolbar-Buttons (Doku): `ENABLED`, `SELECTABLE`.
 
 ---
 
-## 7. Statusbar / Notification-Icon-Muster
+## 7. Statusbar / Notification-Icon (F20 Spotify-Bundle)
 
-**SOURCE-DOCUMENTATION-FACT** (Muster, **Event-IDs app-spezifisch** aus `<events>` der DESCRIPTION):
+**SOURCE-DOCUMENTATION-FACT** (Muster) + **DESCRIPTION-FACT** (`ui_description.xml`, Haupt-`pluginApp`):
 
-1. `setData(textModel, "App-Name")`
-2. `rhmi_triggerEvent(statusbarEvent, {0: null})`
-3. `rhmi_triggerEvent(notificationIconEvent, {0: true})`
+| Schritt | API | F20-ID5 |
+|---------|-----|---------|
+| Statuszeilen-Text | `setData` → `statusbarEvent` | Modell **638** → Event **8** → `rhmi_triggerEvent(8, {0: null})` |
+| System-App-Icon | `notificationIconEvent` | Modell **643** (`imageIdModel`, Default **IMAGEID 162**) → Event **4** → `{0: true}` |
 
-F20-ID5: konkrete Event-IDs aus `ui_description.xml` extrahieren — nicht die Beispiel-IDs aus Fremd-Apps übernehmen.
+**Getrennt von State-24-Shell:** `audioHmiState` **24** bindet `statusBarImageModel` **461** (`imageIdModel`) — In-Shell-Statusleiste, nicht automatisch dieselbe Semantik wie Event **8**.
+
+**F20 FIELD UNKNOWN:** ob Text/Icon am F20 sichtbar erscheinen.
 
 ---
 
@@ -177,10 +180,56 @@ Detail-Listenlayouts: [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md).
 
 ---
 
-## 10. Querverweise
+## 10. DESCRIPTION-Event-API (Haupt-`pluginApp`, acht Events)
+
+**DESCRIPTION-FACT** — vollständige `<events>`-Sektion (keine weiteren Event-Typen in dieser App):
+
+| ID | XML-Typ | Ziel / Modelle | Rolle (Protokoll) | F20 |
+|----|---------|----------------|-------------------|-----|
+| **1** | `popupEvent` | State **13** | Overlay | UNKNOWN |
+| **2** | `actionEvent` | `linkAction` **641** navigate → **571** | Adresse → Fahrzeug-Nav (generisch) | STRUCTURAL / UNKNOWN |
+| **3** | `actionEvent` | `linkAction` **642** call → **572** | Rufnummer | STRUCTURAL / UNKNOWN |
+| **4** | `notificationIconEvent` | **643** | System-App-Icon | UNKNOWN |
+| **5** | `popupEvent` | State **19** | einfaches Popup | UNKNOWN |
+| **6** | `focusEvent` | `targetModel` **635** | State-Fokus (Lab: → **24**) | MEASURED (Trigger) |
+| **7** | `multimediaInfoEvent` | **636**, **637** | Multimedia-Kurzinfo (Doku: v. a. Kombi / EntIC) | UNKNOWN |
+| **8** | `statusbarEvent` | **638** | Statuszeilen-Text | UNKNOWN |
+
+**INFERENCE (zu schwach für FACT):** „Spotify kann navigieren/telefonieren.“ Korrekt ist: die **signierte Ressource** enthält `linkAction`-Primitive — ob die HU sie für **lab.idrive.basic** ausführt, ist **F20 FIELD UNKNOWN**. Feldtest Nav/Anruf nur mit Vorsicht (keine Fahrt).
+
+Zweite `pluginApp` (`OnlineServices`, `basecoreLink0`): **0** `hmiState`, **0** `linkAction`; nur `entryButton` **656** + drei Events (**659** focus, **660** multimediaInfo, **661** statusbar) — kein verstecktes zweites Menü.
+
+---
+
+## 11. Instrument Cluster (`instrumentCluster` **146**)
+
+**DESCRIPTION-FACT** (global im XML, nicht Kind eines `hmiState`):
+
+| Slot | Modell | Typ |
+|------|--------|-----|
+| `textModel` | **540** | `raDataModel` |
+| `additionalTextModel` | **539** | `raDataModel` |
+| `playlistModel` | **535** | `raListModel` `EntICPlaylist` |
+| `detailsModel` | **534** | `raListModel` `EntICDetails` |
+| `useCaseModel` | **536** | `raDataModel` |
+| `skipForward` / `skipBackward` | **542** / **541** | (Komponenten-IDs) |
+| `action` / `setTrackAction` | **283** / **284** | `raAction` (Rückkanal HU→Phone, Desk) |
+
+**Pfad A (direkt):** `setData` auf **540/539** — **kein** `triggerEvent`. Ob ohne Event sichtbar: **nicht** von State-24-`setData` abgeleitet; **F20 FIELD UNKNOWN**.
+
+**Pfad B:** `setData(636/637)` + `rhmi_triggerEvent(7, …)` — **keine** XML-Verknüpfung zu **540/539**; zwei unabhängige Kandidaten für dieselbe physische Fläche.
+
+**SOURCE-DOCUMENTATION-FACT:** `multimediaInfoEvent` ist „primarily“ Instrument Cluster, „may“ an **EntICPlaylist** gekoppelt — daher **IC-A** und **IC-B** getrennt testen ([RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md)).
+
+**EntIC-Struktur (A-2026-195):** `EntICPlaylist` **535** — AAIdrive-Referenzadapter **7 Felder/Zeile** (`GlobalMetadata.showQueue`); `useCaseModel` **536** = String `"EntICPlaylist"` (B3-Wire + AAIdrive). `EntICDetails` **534** — Spaltenlayout **OPEN**.
+
+---
+
+## 12. Querverweise
 
 | Thema | Dokument |
 |-------|----------|
+| Feldprioritäten P0–P3, Folge-Audit | [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md) |
 | Listen DATA/PROPERTY/ACTION | [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) |
 | F20 Modell-Landkarte | [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) |
 | E22 / ACK / Feldtests | [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) |

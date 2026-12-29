@@ -1,5 +1,5 @@
 schema: 1
-updated: '2026-12-28'
+updated: '2026-12-29'
 vehicle: F20-NBT-Evo-ID5
 capability_map_ref: docs/basic/capability-map.yaml
 capabilities:
@@ -249,8 +249,57 @@ capabilities:
   category: interaction
   name: Toolbar combinedAction state change after setData(targetModel)+ackActionEvent
   status: UNKNOWN
-  notes: SOURCE-DOCUMENTATION-FACT rhmi-events.md; prior E22 ack-only tests methodically
-    incomplete
+  open_question_id: RHMI-E22-SETDATA-ACK
+  notes: SOURCE-DOCUMENTATION-FACT rhmi-events.md; P0 field test before broad list
+    experiments; see RHMI-FIELD-PRIORITIES.md
+- id: interaction.hmi_event.visible_state_signal
+  category: interaction
+  name: onHmiEvent eventId 11 (VISIBLE) correlates with post-ACK state visibility
+  status: UNKNOWN
+  notes: SOURCE-DOCUMENTATION-FACT; prefer over rhmiPhase READY alone; P0.2
+- id: output.statusbar.event8_text
+  category: rendering
+  name: statusbarEvent 8 updates system status text after setData on model 638
+  status: UNKNOWN
+  notes: DESCRIPTION-FACT event 8; F20 FIELD UNKNOWN; P1 risk-low
+- id: output.notification_icon.event4
+  category: rendering
+  name: notificationIconEvent 4 shows imageIdModel 643 on HU
+  status: UNKNOWN
+  notes: DESCRIPTION-FACT; default IMAGEID 162; P1
+- id: output.instrument_cluster.path_a_text
+  category: rendering
+  name: setData on IC text models 540/539 visible on instrument cluster
+  status: UNKNOWN
+  open_question_id: RHMI-IC-DUAL-PATH
+  notes: IC-A test; no XML link to multimediaInfoEvent models; P1
+- id: output.instrument_cluster.path_b_multimedia_info
+  category: rendering
+  name: multimediaInfoEvent 7 after setData 636/637 updates cluster or other consumers
+  status: UNKNOWN
+  open_question_id: RHMI-IC-DUAL-PATH
+  notes: IC-B test; observe center display + IC + onHmiEvent; P1
+- id: interaction.popup.overlay_state13
+  category: interaction
+  name: popupEvent 1 shows popup hmiState 13 over current shell
+  status: UNKNOWN
+  open_question_id: RHMI-POPUP-OVERLAY
+  notes: DESCRIPTION-FACT target state 13; ACK-free overlay path; P1
+- id: interaction.focus.programmatic_list_index
+  category: interaction
+  name: focusEvent with list id and HMIEVENT_PARAM_LISTINDEX 41 selects row from host
+  status: UNKNOWN
+  notes: SOURCE-DOCUMENTATION-FACT; separate from focusEvent 6 to state 24; P1
+- id: interaction.link_action.navigate_structural
+  category: interaction
+  name: actionEvent 2 + setData 571 starts vehicle navigation from RHMI app
+  status: UNKNOWN
+  notes: STRUCTURALLY AVAILABLE in DESCRIPTION; F20 UNKNOWN; P3 do not test in traffic
+- id: interaction.link_action.call_structural
+  category: interaction
+  name: actionEvent 3 + setData 572 starts phone call from RHMI app
+  status: UNKNOWN
+  notes: STRUCTURALLY AVAILABLE; F20 UNKNOWN; P3 safety
 - id: rendering.model_616.imageid_1000.unreferenced
   category: rendering
   name: Model 616 displays unreferenced IMAGEDB asset 1000 at runtime on HU

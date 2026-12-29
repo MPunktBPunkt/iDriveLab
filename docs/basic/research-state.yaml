@@ -1,7 +1,7 @@
 # Machine-readable F20 ID5 capability research stand (host-side).
 # Sources: lab-results, TA claims — no invented FACTs. Patch via mission bundles.
 schema: 1
-updated: "2026-12-28T17:30:00+01:00"
+updated: "2026-12-29T01:30:00+01:00"
 vehicle: F20-NBT-Evo-ID5
 capability_map_ref: docs/basic/capability-map.yaml
 
@@ -62,6 +62,30 @@ open_questions:
     status: OPEN
     mission_template: null
     notes: "Requires structured repro mission — not auto-selected until template exists."
+  - id: RHMI-E22-SETDATA-ACK
+    question: "Does toolbar state change on F20 only after setData(hmiAction.targetModel, stateId) then ackActionEvent?"
+    priority: high
+    area: interaction
+    status: OPEN
+    mission_template: null
+    notes: "SOURCE-DOCUMENTATION-FACT chain; P0.1 in RHMI-FIELD-PRIORITIES.md; supersedes ack-only E22 interpretation."
+  - id: RHMI-570-TRACE-CLARITY
+    question: "Was model 570 setData during active hmiState 18 or only with audioHmiState 24 focus in 28.12 trace?"
+    priority: high
+    area: lists
+    status: OPEN
+    notes: "Gate before Test A (570 IMAGEDATA); P0.3."
+  - id: RHMI-IC-DUAL-PATH
+    question: "Which path (IC-A 540/539 direct vs IC-B multimediaInfoEvent 7 with 636/637) updates instrument cluster on F20?"
+    priority: high
+    area: rendering
+    status: OPEN
+    notes: "DESCRIPTION shows no XML link between paths; P1; optional desk TA A-2026-195 for EntIC structure first."
+  - id: RHMI-POPUP-OVERLAY
+    question: "Does popupEvent 1/5 show states 13/19 as overlay without leaving State 24?"
+    priority: medium
+    area: states
+    status: OPEN
   - id: RHMI-ACK-DEBUG-PRODUCT
     question: "Does product rhmi_ackActionEvent behavior differ from debug RPC ack path on F20?"
     priority: medium

@@ -1,6 +1,6 @@
 # ID5-DESCRIPTION — Landkarte (Desk)
 
-**Stand:** 27.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
+**Stand:** 29.12.2026 · Quelle: [`app-basic/src/main/assets/rhmi/id5/ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml)
 (92 085 B, SHA-256 `8e1d0b21f6d7d554683e341d47d57aa50768a81679d9846c2b02306dfefafd76`).
 Inventar: [`inventory.json`](../../app-basic/src/main/assets/rhmi/id5/inventory.json).
 **IMAGEDB-Icons (32 PNGs, referenziert vs. runtime):** normatives Inventar
@@ -44,6 +44,49 @@ Die HU-Fotos vom 25.12. zeigen diese Shell, nicht `toolbarHmiState` 10.
 | **18** | 569 | **570** | CustomActions (`action` **328**, `selectAction` **334**) |
 
 `audioHmiState` **24** zeigt die **Mitte** über **458**, nicht die Vollbild-Listen **515/554/530/570**.
+
+## Event-API (acht Events, Haupt-`pluginApp`)
+
+**DESCRIPTION-FACT** — vollständige Liste in [`ui_description.xml`](../../app-basic/src/main/assets/rhmi/id5/ui_description.xml) `<events>`:
+
+| ID | Typ | Bindung | Kurz |
+|----|-----|---------|------|
+| 1 | `popupEvent` | State **13** | Popup mit zwei Listen |
+| 2 | `actionEvent` | `linkAction` **641** → Modell **571** (`Address`) | `actionType=navigate` |
+| 3 | `actionEvent` | `linkAction` **642** → Modell **572** (`Phonenumber`) | `actionType=call` |
+| 4 | `notificationIconEvent` | **643** (`imageId` **162**) | System-„now playing“-Icon |
+| 5 | `popupEvent` | State **19** | Zwei-Label-Popup |
+| 6 | `focusEvent` | `targetModel` **635** | Fokus/State-Trigger (Feld: → **24**) |
+| 7 | `multimediaInfoEvent` | **636**, **637** | Multimedia-Info (Protokoll: v. a. Kombi) |
+| 8 | `statusbarEvent` | **638** | Statuszeilen-Text |
+
+Overlay-Popups (**1**, **5**) wechseln laut Doku den Basis-State nicht — anders als `rhmi_trigger_event` mit neuer `stateId`.
+
+**Klassifikation `linkAction`:** STRUCTURALLY AVAILABLE in XML — **kein** Beweis, dass F20 Nav/Telefonie für Multimedia-Apps ausführt ([RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md) P3).
+
+## Instrument Cluster (`instrumentCluster` **146**)
+
+**DESCRIPTION-FACT:** Element auf App-Ebene (nicht unter einem `hmiState`) — potenziell **globale** Fläche parallel zum Center-Display-State.
+
+| Attribut | Modell | `modelType` / Notiz |
+|----------|--------|---------------------|
+| `textModel` | **540** | `raDataModel` |
+| `additionalTextModel` | **539** | `raDataModel` |
+| `playlistModel` | **535** | `EntICPlaylist` |
+| `detailsModel` | **534** | `EntICDetails` |
+| `useCaseModel` | **536** | `raDataModel` (B3/AAIdrive: String z. B. `"EntICPlaylist"` — Referenzwire, nicht Basic-F20) |
+| `skipForward` / `skipBackward` | **542** / **541** | Lenkrad/IC-Bedienung (Desk) |
+| `action` / `setTrackAction` | **283** / **284** | `raAction`, ohne `hmiAction` |
+
+**Nicht vermischen:** Event **7** nutzt **636/637** — in XML **keine** Referenz auf **540/539**. Zwei Testpfade IC-A / IC-B: [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) §11.
+
+## Statusleiste vs. Shell-Statusbild
+
+| Mechanismus | Modell | Rolle |
+|-------------|--------|--------|
+| `statusbarEvent` **8** | **638** | Systemweiter Statustext (Protokollmuster) |
+| `notificationIconEvent` **4** | **643** | System-App-Icon |
+| `audioHmiState` `statusBarImageModel` | **461** | Icon in der **Now-Playing**-Shell State **24** |
 
 Shell-Bindings der App: [`multimedia-shell-bindings.json`](../../app-basic/src/main/assets/multimedia-shell-bindings.json)
 (`title=447`, `artist=445`, `albumArtBig=456`, `albumArtSmall=455`).
@@ -152,7 +195,13 @@ Diese IDs gehören nicht zur sichtbaren Audio-Shell der Fotos.
 Scope: diese `ui_description.xml` ist die **Spotify**-Plugin-RHMI-Oberfläche (Logo/TEXTDB), nicht der übergeordnete BMW-„Apps“-Hub — **INFERENCE** aus Ressourcen + AAIdrive-Architektur, Hub-Session hier nicht separat belegt.
 
 State 11 Listen: Modelle 515, 517, 519, 521, 523; Select-Aktionen 272–276.
-Zwei Plugin-Apps: Multimedia `basecore`, OnlineServices `basecoreLink0`.
+
+### Zweite `pluginApp` (`basecoreLink0`)
+
+**DESCRIPTION-FACT:** `applicationType=OnlineServices` — **0** `hmiState`, **0** `linkAction`, nur `entryButton` **656** (`action` **335**) und Events **659–661** (Focus + multimediaInfo + statusbar auf Modellen **652–655**). Harmloser Zusatz-Eintrag, kein zweites Menü mit eigener State-Matrix.
+
+Haupt-App Multimedia `basecore`: **16** States (inkl. `audioHmiState` **24**, zwei `toolbarHmiState`, zwei `popupHmiState`) · **232** Modelle · **129** `raAction` (+ **2** `linkAction`) — Feld-Fokus bisher ~State **24** + Toolbar; restliche Shelf-Labels strukturell analog **11**, nicht einzeln inventarisiert ([RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md)).
+
 TEXTDB-Eintrag **163** = `Spotify` (`bmw/texts.zip`).
 
 ## Modelltypen in der DESCRIPTION

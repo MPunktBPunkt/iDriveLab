@@ -214,5 +214,6 @@ Mission-Vorschlag: **`RHMI-LIST-IMAGEDATA-570-001`** (State **18**, noch anzuleg
 - [PIDRIVE-RHMI-PROFILE.md](PIDRIVE-RHMI-PROFILE.md) — Listen **515/554/570/…**  
 - [DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md) — IMAGEDATA allgemein  
 - [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) — BMWConnectedAnalysis, ACK, LISTINDEX, Property-IDs  
-- [capability-map.yaml](capability-map.yaml) — aktualisierte Listen-Capabilities  
+- [capability-map.yaml](capability-map.yaml) — aktualisierte Listen-Capabilities
+- [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md) — P0–P3 Feldkette (E22, 570-Trace, IC-A/B)  
 - AAIdrive: `carapp/music/views/CustomActionsView.kt`, `AppSwitcherView.kt`

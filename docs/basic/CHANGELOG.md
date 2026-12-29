@@ -10,6 +10,8 @@ Feldnachweis Selection/Metadaten weiter **UNKNOWN** — siehe PiDrive RHMI profi
 
 **Doku (29.12. Nachzug):** [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) — BMWConnectedAnalysis-Audit (ACK-Kette, LISTINDEX, Property-IDs, `playListModel` 458); [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) korrigiert (**570 @ hmiState 18**, 28.12.-Epistemik); [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) § Combined-action; Capability Map `lists.state18.*`, `interaction.combined_action.setdata_before_ack`. Technology-Audit **A-2026-194**. Debug-RPC `rhmi_set_property` weiterhin offen.
 
+**Doku (29.12. Abend):** [RHMI-FIELD-PRIORITIES.md](RHMI-FIELD-PRIORITIES.md) (P0–P3, IC-A/IC-B); [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) Event-API (8), `instrumentCluster` 146, `linkAction`/`basecoreLink0`; PROTOCOL-REFERENCES §7/10/11; Capability Map IC/Popup/Statusbar/Focus/linkAction; `research-state` offene Fragen E22-SETDATA-ACK, IC-DUAL-PATH, 570-Trace. Technology-Audit **A-2026-195** (Events/EntIC desk).
+
 ## PiDrive RHMI profile (2026-12-28, Desk)
 
 **Profil `id5-pidrive-basic-rhmi`:** `RhmiPidriveLab`, Demo-Quellen/Medien/Aktionen auf State-24-Shell;
