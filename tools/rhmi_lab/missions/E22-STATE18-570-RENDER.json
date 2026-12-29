@@ -1,0 +1,14 @@
+{
+  "id": "E22-STATE18-570-RENDER",
+  "title": "State 18 model 570 CustomActions layout render (no selection)",
+  "profileId": "id5-spotify-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "wait_until observed or wire state=18",
+    "rhmi_set_property model=570 property=6 value=57,0,*",
+    "rhmi_set_data / phone_menu structured IMAGEDATA rows",
+    "observe wire + HU image only",
+    "do not test LISTINDEX in same run"
+  ],
+  "open_question_id": "RHMI-570-TRACE-CLARITY"
+}

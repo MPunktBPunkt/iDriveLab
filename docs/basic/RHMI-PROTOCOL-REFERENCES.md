@@ -94,7 +94,7 @@ Toolbar-Buttons (Doku): `ENABLED`, `SELECTABLE`.
 
 **F20-MEASURED (scoped):** `IMAGEID` auf **616@23** unter getesteter Konfiguration nicht sichtbar trotz Wire — erklärt durch Property-Semantik **allein** nicht; Override-Test offen.
 
-**Basic:** `rhmi_setProperty` im Protokoll; **Debug-RPC `rhmi_set_property` fehlt** (0.3.13).
+**Basic:** `rhmi_setProperty` im Protokoll; Debug-RPC **`rhmi_set_property`** (0.3.15, generisch; F20-Verhalten UNKNOWN).
 
 ---
 

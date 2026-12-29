@@ -24,6 +24,8 @@ import lab.idrive.protocol.etch.menuReplyOutcome
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
+import lab.idrive.feature.rhmi.e22.RhmiObservedSession
+import lab.idrive.protocol.etch.RhmiPropertyId
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.EtchSession
 
@@ -182,6 +184,7 @@ class AmMenuClient(
         }
         if (item.name.startsWith("rhmi_")) {
             logIncoming(item)
+            RhmiObservedSession.ingestStreamItem(item)
             when (item.name) {
                 "rhmi_onActionEvent" -> ackAction(item)
                 "rhmi_onHmiEvent" -> handleHmiEvent(item)
@@ -517,11 +520,12 @@ class AmMenuClient(
             is RhmiDebugOp.AckActionEvent -> {
                 if (installation?.ready != true) return RhmiDebugOpResult(false, "rhmi_not_ready")
                 if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
-                if (op.targetModelId != null && op.targetStateId != null) {
+                val targetDataSet = op.targetModelId != null && op.targetStateId != null
+                if (targetDataSet) {
                     val setFrame = session.dataFrame(
                         op.handle,
-                        op.targetModelId,
-                        op.targetStateId.toString(),
+                        op.targetModelId!!,
+                        op.targetStateId!!.toString(),
                         encoding,
                     )
                     sendDebugRuntime(
@@ -530,9 +534,43 @@ class AmMenuClient(
                     )
                 }
                 val sent = sendActionAck(op.handle, op.actionId, op.confirmId, op.provenance)
+                RhmiObservedSession.noteAckLifecycle(
+                    op.actionId,
+                    op.targetModelId,
+                    op.targetStateId,
+                    targetDataSet = targetDataSet,
+                    ackSent = sent,
+                )
                 RhmiDebugOpResult(ok = sent, wireRequestId = null, error = if (sent) null else "not_sent")
             }
-            is RhmiDebugOp.SetProperty -> RhmiDebugOpResult(false, "rhmi_set_property_not_wired")
+            is RhmiDebugOp.SetProperty -> {
+                if (installation?.ready != true) return RhmiDebugOpResult(false, "rhmi_not_ready")
+                if (op.handle != handle) return RhmiDebugOpResult(false, "handle_mismatch")
+                RhmiObservedSession.noteDebugSetPropertyRequest(op.componentId, op.propertyId, op.value)
+                val id = session.nextId()
+                sendDebugRuntime(
+                    RhmiNamedFrame(
+                        "rhmi_setProperty",
+                        RhmiCalls.rhmiSetProperty(
+                            id,
+                            op.handle,
+                            op.componentId,
+                            op.propertyId,
+                            op.value,
+                            encoding,
+                        ),
+                        id,
+                        mapOf(
+                            "handle" to "${op.handle}",
+                            "componentId" to "${op.componentId}",
+                            "propertyId" to "${op.propertyId}",
+                            "property" to RhmiPropertyId.label(op.propertyId),
+                            "source" to op.provenance,
+                        ),
+                    ),
+                    op.provenance,
+                )
+            }
             is RhmiDebugOp.TriggerEvent -> {
                 val id = session.nextId()
                 sendDebugRuntime(
@@ -551,6 +589,7 @@ class AmMenuClient(
                 )
             }
             is RhmiDebugOp.SetState -> {
+                RhmiObservedSession.noteDebugSetStateRequest(op.stateId)
                 val id = session.nextId()
                 sendDebugRuntime(
                     RhmiNamedFrame(
@@ -656,6 +695,9 @@ class AmMenuClient(
                     put("amAppId", spec.appId)
                     put("profile", menuProfile?.id ?: "legacy")
                     put("rawEtch", rawEtchEnabled().toString())
+                    if (RhmiObservedSession.isE22ObservationProfile(menuProfile?.id)) {
+                        putAll(RhmiObservedSession.detailMap())
+                    }
                     multimediaShell?.bindings?.let { bindings ->
                         bindings.titleModelId?.let { put("titleModelId", it.toString()) }
                         bindings.artistModelId?.let { put("artistModelId", it.toString()) }

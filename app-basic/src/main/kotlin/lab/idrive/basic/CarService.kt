@@ -33,6 +33,7 @@ import lab.idrive.feature.rhmi.RhmiMultimediaShell
 import lab.idrive.feature.rhmi.RhmiReferencePolicy
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiDebugPort
+import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
 import lab.idrive.runtime.CdsEvent
@@ -252,6 +253,7 @@ class CarService : Service() {
         val attempt = attempts.value
         menuJob = scope.launch {
             menuDisplay.update { (if (BuildConfig.DEBUG) HuMenuState() else it).withProfile(profile) }
+            if (BuildConfig.DEBUG) RhmiObservedSession.reset(profile.id)
             val spec = profile.basicAmSpec(applicationContext)
             val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
                 RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
@@ -302,6 +304,7 @@ class CarService : Service() {
             try {
                 client.register().collect { event ->
                     menuDisplay.update { state -> state.withEvent(event) }
+                    if (BuildConfig.DEBUG) RhmiObservedSession.ingestMenuEvent(event)
                     recorder?.record(event, menuDisplay.value)
                 }
             } finally {

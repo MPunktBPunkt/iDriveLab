@@ -1,0 +1,14 @@
+{
+  "id": "E22-ACK-SETDATA-001",
+  "title": "E22 ACK chain with targetModel setData before ack",
+  "profileId": "id5-spotify-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "wait_until rhmiPhase=READY",
+    "rhmi_ack_action with targetModelId and targetStateId from DESCRIPTION",
+    "observe wire ACK + rhmi_onHmiEvent visible/state",
+    "human: HU view matches target (optional)"
+  ],
+  "safety": "stationary, one variable",
+  "open_question_id": "RHMI-E22-SETDATA-ACK"
+}

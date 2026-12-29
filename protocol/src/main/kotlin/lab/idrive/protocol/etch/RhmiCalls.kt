@@ -157,6 +157,43 @@ object RhmiCalls {
         )
     }
 
+    /**
+     * AAIdrive `RHMIApplicationEtch.setProperty`: `values` map with key **0** → property value.
+     * Bool properties use [EtchNested.encodeBool]; strings (e.g. LIST_COLUMNWIDTH) use [EtchStrings.encode].
+     */
+    fun rhmiSetProperty(
+        messageId: Long,
+        rhmiHandle: Int,
+        componentId: Int,
+        propertyId: Int,
+        value: String,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray {
+        val encodedValue = when (propertyId) {
+            RhmiPropertyId.ENABLED,
+            RhmiPropertyId.SELECTABLE,
+            RhmiPropertyId.VISIBLE,
+            -> {
+                val bool = value.equals("true", ignoreCase = true) || value == "1"
+                EtchNested.encodeIntKeyedMap(mapOf(0 to EtchNested.encodeBool(bool)))
+            }
+            else -> EtchNested.encodeIntKeyedMap(mapOf(0 to EtchStrings.encode(value)))
+        }
+        return etchData(
+            EtchStruct.encodeTop(
+                EtchSdbm.bmwRemoting("rhmi_setProperty"),
+                listOf(
+                    EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                    EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                    field("componentId") to EtchInts.encode(componentId.toLong()),
+                    field("propertyId") to EtchInts.encode(propertyId.toLong()),
+                    field("values") to encodedValue,
+                ),
+            ),
+            encoding,
+        )
+    }
+
     fun rhmiSetState(
         messageId: Long,
         rhmiHandle: Int,

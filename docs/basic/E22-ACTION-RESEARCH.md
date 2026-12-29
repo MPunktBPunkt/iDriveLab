@@ -14,6 +14,8 @@ Interaktions- und Datenmodell auf dieser Shell?
 
 Überblick: [ROADMAP.md](ROADMAP.md) (Abschnitt **RHMI Forschungsphase 2**).
 
+**0.3.15:** Beobachtungsmaschine [RHMI-OBSERVED-STATE-MACHINE.md](RHMI-OBSERVED-STATE-MACHINE.md) (E22 State Inspector, ACK-/VISIBLE-Journal, generisches `rhmi_set_property`).
+
 ## Menü-Tab (Debug-APK)
 
 | Modus | Profile im Dropdown |

@@ -13,6 +13,7 @@ internal object RhmiDebugCommandRouter {
         "rhmi_set_state",
         "rhmi_set_data",
         "rhmi_set_data_image",
+        "rhmi_set_property",
         "rhmi_shell_apply",
         "rhmi_shell_publish",
         "rhmi_set_phone_menu",
@@ -95,6 +96,17 @@ internal object RhmiDebugCommandRouter {
                 val raw = message.args["imageBase64"] ?: return missing("imageBase64")
                 val bytes = decodeBase64(raw) ?: return RhmiDebugOpResult(false, "invalid_image_base64")
                 sink.execute(RhmiDebugOp.SetDataImage(handle, modelId, bytes, message.source))
+            }
+            "rhmi_set_property" -> {
+                val handle = message.args.int("handle") ?: return missing("handle")
+                val componentId = message.args.int("componentId")
+                    ?: message.args.int("modelId")
+                    ?: return missing("componentId")
+                val propertyId = message.args.int("propertyId") ?: return missing("propertyId")
+                val value = message.args["value"] ?: message.args["propertyValue"] ?: return missing("value")
+                sink.execute(
+                    RhmiDebugOp.SetProperty(handle, componentId, propertyId, value, message.source),
+                )
             }
             "rhmi_shell_apply" -> {
                 val trackIndex = message.args.int("trackIndex")

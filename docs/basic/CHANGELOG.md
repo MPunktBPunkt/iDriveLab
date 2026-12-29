@@ -3,6 +3,15 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.3.15
+
+`versionCode` 91. **E22 Observed RHMI State Machine** (`feature-rhmi/e22/*`): Connection/HU/Visibility/Interaction,
+Transition- und Event-Journal, DESCRIPTION vs. Wire-Trennung, E22 State Inspector UI, Mission-Vorlagen
+`E22-ACK-SETDATA-001`, `E22-VISIBLE-011`, `E22-STATE18-570-RENDER`. **Debug-RPC `rhmi_set_property`**
+(generisch: `componentId`/`modelId`, `propertyId` **1/2/3/6**, `value`; Wire `rhmi_setProperty` values[0]).
+Doku [RHMI-OBSERVED-STATE-MACHINE.md](RHMI-OBSERVED-STATE-MACHINE.md). F20-Fähigkeiten weiter **UNKNOWN**
+bis Feldtest.
+
 ## 0.3.14
 
 `versionCode` 90. **PiDrive-Architektur:** `feature-rhmi/pidrive/*` (DESCRIPTION-IDs, List-Layouts, RHMI-Primitive/Feature-Gates, LISTINDEX-Session, getrennte Playback-Pfade A/B/C); **570→hmiState 18**; CustomActions-/AppSwitcher-Wire-Encoder; Debug-ACK optional `targetModelId`+`targetStateId` vor `rhmi_ack_action`; Capability Map `pidrive.arch.*`. F20-Status unverändert UNKNOWN außer bestehende State-24-MEASURED-Teile.

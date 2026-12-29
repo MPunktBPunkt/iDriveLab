@@ -1,5 +1,5 @@
 schema: 1
-updated: '2026-12-29'
+updated: '2026-12-29T02:30:00'
 vehicle: F20-NBT-Evo-ID5
 capability_map_ref: docs/basic/capability-map.yaml
 capabilities:
@@ -333,6 +333,26 @@ capabilities:
   - RHMI-PIDRIVE-STATE24-001
   notes: RhmiPidriveLab 0.3.14 arch; shell State 24 MEASURED parts reused; full PiDrive
     UI F20 UNKNOWN
+- id: debug.rhmi_set_property.rpc
+  category: platform
+  name: Debug RPC rhmi_set_property (ENABLED/SELECTABLE/VISIBLE/LIST_COLUMNWIDTH)
+  status: UNKNOWN
+  notes: Wire encoder + allowlist in Basic 0.3.15; property semantics SOURCE-DOCUMENTATION-FACT; F20 UNTESTED
+- id: rhmi.observation.state_machine
+  category: interaction
+  name: E22 observed RHMI state machine (connection/HU/visibility/interaction journal)
+  status: UNKNOWN
+  notes: Desk infrastructure in Basic 0.3.15; not F20-MEASURED until field correlates journal with HU
+- id: rhmi.observation.visible_event
+  category: interaction
+  name: Observed VISIBLE state from rhmi_onHmiEvent id 11
+  status: UNKNOWN
+  notes: Dispatcher journals event; F20 reliability UNKNOWN
+- id: rhmi.observation.ack_lifecycle
+  category: interaction
+  name: ACK lifecycle journal (setData before ACK, ACK_SENT vs HU accept)
+  status: UNKNOWN
+  open_question_id: RHMI-E22-SETDATA-ACK
 - id: pidrive.arch.list_layout_custom_actions
   category: lists
   name: PiDrive encodes model 570 with CustomActions-style IMAGEDATA-first rows (desk)

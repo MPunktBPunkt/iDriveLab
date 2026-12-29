@@ -18,6 +18,7 @@ import lab.idrive.basic.BasicViewModel
 import lab.idrive.basic.menuLogText
 import lab.idrive.basic.syncRhmiProfilesFromSftp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
+import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import org.json.JSONArray
@@ -125,14 +126,17 @@ internal class RhmiDebugLabHostImpl(
         val profileId = model.menuProfileIdState.value
         RhmiDebugOpResult(
             ok = menu.rhmiPhase == RhmiExperimentPhase.READY,
-            detail = mapOf(
-                "menuPhase" to menu.phase.name,
-                "rhmiPhase" to menu.rhmiPhase.name,
-                "rhmiHandle" to (menu.rhmiHandle?.toString() ?: "-"),
-                "rhmiFailure" to (menu.rhmiFailure ?: "-"),
-                "menuProfileId" to profileId,
-                "pressCount" to menu.pressCount.toString(),
-            ),
+            detail = buildMap {
+                put("menuPhase", menu.phase.name)
+                put("rhmiPhase", menu.rhmiPhase.name)
+                put("rhmiHandle", menu.rhmiHandle?.toString() ?: "-")
+                put("rhmiFailure", menu.rhmiFailure ?: "-")
+                put("menuProfileId", profileId)
+                put("pressCount", menu.pressCount.toString())
+                if (RhmiObservedSession.isE22ObservationProfile(profileId)) {
+                    putAll(RhmiObservedSession.detailMap())
+                }
+            },
         )
     }
 

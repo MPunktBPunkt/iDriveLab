@@ -1,0 +1,482 @@
+package lab.idrive.feature.rhmi.e22
+
+import lab.idrive.feature.rhmi.HuMenuEvent
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
+import lab.idrive.protocol.stream.StreamItem
+
+/**
+ * Observed RHMI state — reconstructs HU/session evidence; does not simulate the HU state machine.
+ */
+class RhmiObservedStateStore(
+    private val maxJournal: Int = 120,
+) {
+  private var profileId: String? = null
+    private var connection = RhmiConnectionObservation.DISCONNECTED
+    private var huState = ObservedRhmiHuState(
+        stateId = null,
+        label = "UNKNOWN",
+        source = RhmiObservationSource.SESSION,
+        confidence = RhmiObservationConfidence.UNKNOWN,
+        timestampMs = 0L,
+    )
+    private var visibility = RhmiVisibilityObservation.UNKNOWN
+    private var interaction = RhmiInteractionObservation.IDLE
+    private var requestedState: RhmiRequestedState? = null
+    private var lastEvent: RhmiEventRecord? = null
+    private var lastAction: RhmiActionRecord? = null
+    private var lastAck: RhmiAckRecord? = null
+    private var lastListIndex: Int? = null
+    private var lastListModelId: Int? = null
+    private var lastStatusbarNote: String? = null
+    private var multimedia: RhmiMultimediaObservation? = null
+    private var ic = RhmiInstrumentClusterObservation()
+    private val transitions = ArrayDeque<RhmiStateTransition>()
+    private val events = ArrayDeque<RhmiEventRecord>()
+
+    fun reset(profile: String?, timestampMs: Long = System.currentTimeMillis()) {
+        profileId = profile
+        connection = RhmiConnectionObservation.DISCONNECTED
+        huState = unknownHuState(timestampMs)
+        visibility = RhmiVisibilityObservation.UNKNOWN
+        interaction = RhmiInteractionObservation.IDLE
+        requestedState = null
+        lastEvent = null
+        lastAction = null
+        lastAck = null
+        lastListIndex = null
+        lastListModelId = null
+        lastStatusbarNote = null
+        multimedia = null
+        ic = RhmiInstrumentClusterObservation()
+        transitions.clear()
+        events.clear()
+    }
+
+    fun onDisconnected(timestampMs: Long = System.currentTimeMillis()) {
+        val before = huState.stateId
+        connection = RhmiConnectionObservation.DISCONNECTED
+        huState = unknownHuState(timestampMs)
+        visibility = RhmiVisibilityObservation.UNKNOWN
+        interaction = RhmiInteractionObservation.IDLE
+        requestedState = null
+        if (before != null) {
+            journalTransition(
+                timestampMs,
+                RhmiObservationSource.SESSION,
+                "DISCONNECT",
+                before,
+                null,
+                null,
+                RhmiObservationConfidence.WIRE_OBSERVED,
+            )
+        }
+    }
+
+    fun ingestMenuEvent(event: HuMenuEvent) {
+        val ts = event.atMs
+        when (event) {
+            is HuMenuEvent.Outgoing -> if (event.step == lab.idrive.feature.rhmi.MenuStep.CREATE) {
+                connection = RhmiConnectionObservation.CONNECTING
+            }
+            is HuMenuEvent.Registered -> connection = RhmiConnectionObservation.CONNECTED
+            is HuMenuEvent.RhmiStarted -> connection = RhmiConnectionObservation.RHMI_REGISTERED
+            is HuMenuEvent.RhmiReady -> {
+                connection = RhmiConnectionObservation.READY
+                // READY ≠ visible HU state
+            }
+            is HuMenuEvent.RhmiFailed -> {
+                connection = RhmiConnectionObservation.ERROR
+                interaction = RhmiInteractionObservation.ERROR
+            }
+            is HuMenuEvent.Closed -> onDisconnected(ts)
+            is HuMenuEvent.RhmiStep -> when (event.operation) {
+                "rhmi_ackActionEvent" -> {
+                    interaction = RhmiInteractionObservation.ACK_SENT
+                }
+                "rhmi_setState" -> { /* request handled separately */ }
+            }
+            is HuMenuEvent.Incoming -> ingestWireItem(event.name, event.detail, ts, wire = false)
+            else -> Unit
+        }
+    }
+
+    fun ingestWireItem(
+        name: String,
+        detail: String,
+        timestampMs: Long,
+        semantic: Map<String, String> = detailFields(detail),
+        wire: Boolean = true,
+    ) {
+        when (name) {
+            "rhmi_onActionEvent" -> {
+                val actionId = semantic["actionId"]?.toIntOrNull() ?: return
+                val listIndex = semantic["listIndex"]?.toIntOrNull()
+                    ?: semantic["param1"]?.toIntOrNull()
+                val listModel = semantic["listModelId"]?.toIntOrNull()
+                    ?: semantic["modelId"]?.toIntOrNull()
+                lastAction = RhmiActionRecord(
+                    timestampMs = timestampMs,
+                    actionId = actionId,
+                    observedStateId = huState.stateId,
+                    listIndex = listIndex,
+                    listModelId = listModel,
+                )
+                if (listIndex != null) {
+                    lastListIndex = listIndex
+                    lastListModelId = listModel
+                    interaction = RhmiInteractionObservation.LIST_SELECTION
+                } else {
+                    interaction = RhmiInteractionObservation.ACTION_RECEIVED
+                }
+            }
+            "rhmi_onHmiEvent" -> {
+                semantic["eventId"]?.toIntOrNull()?.let { eventId ->
+                    ingestHmiEvent(eventId, semantic, detail, timestampMs)
+                }
+            }
+        }
+        val stateFromWire = semantic["state"]?.toIntOrNull()
+        if (stateFromWire != null && name.startsWith("rhmi_on")) {
+            observeHuState(
+                stateFromWire,
+                RhmiObservationSource.RHMI_EVENT,
+                RhmiObservationConfidence.WIRE_OBSERVED,
+                timestampMs,
+                eventId = semantic["eventId"]?.toIntOrNull(),
+            )
+        }
+    }
+
+    fun ingestStreamItem(item: StreamItem, timestampMs: Long = System.currentTimeMillis()) {
+        if (!item.name.startsWith("rhmi_on")) return
+        val detail = item.semantic.entries.joinToString("  ") { "${it.key}=${it.value}" }.take(240)
+        ingestWireItem(item.name, detail, timestampMs, item.semantic)
+    }
+
+    private fun ingestHmiEvent(
+        eventId: Int,
+        semantic: Map<String, String>,
+        detail: String,
+        timestampMs: Long,
+    ) {
+        val desc = Id5DescriptionCatalog.eventDescription(eventId)
+        val type = Id5DescriptionCatalog.classifyEventType(eventId)
+        val params = semantic.filterKeys { it in setOf("eventId", "state", "text", "hmiEventDetail", "visible") }
+        val record = RhmiEventRecord(
+            timestampMs = timestampMs,
+            eventId = eventId,
+            eventType = type,
+            parameters = params,
+            observedHuState = huState.stateId,
+            visibleState = visibility,
+            source = RhmiObservationSource.RHMI_EVENT,
+            confidence = RhmiObservationConfidence.WIRE_OBSERVED,
+            descriptionMapping = desc,
+        )
+        lastEvent = record
+        pushEvent(record)
+        when (eventId) {
+            7 -> {
+                multimedia = RhmiMultimediaObservation(
+                    titleModel = Id5DescriptionCatalog.MultimediaInfo.TITLE,
+                    artistModel = Id5DescriptionCatalog.MultimediaInfo.ARTIST,
+                    path = "IC-B/MultimediaInfo",
+                    lastEventId = 7,
+                    timestampMs = timestampMs,
+                )
+            }
+            8 -> {
+                lastStatusbarNote = semantic["text"] ?: semantic["hmiEventDetail"]
+                multimedia = null
+            }
+            11 -> {
+                val visible = parseVisible(semantic, detail)
+                if (visible != null) {
+                    visibility = if (visible) RhmiVisibilityObservation.VISIBLE else RhmiVisibilityObservation.NOT_VISIBLE
+                    journalTransition(
+                        timestampMs,
+                        RhmiObservationSource.RHMI_EVENT,
+                        "VISIBLE",
+                        huState.stateId,
+                        huState.stateId,
+                        visibility,
+                        RhmiObservationConfidence.WIRE_OBSERVED,
+                        eventId = 11,
+                    )
+                }
+            }
+            1, 5 -> {
+                journalTransition(
+                    timestampMs,
+                    RhmiObservationSource.RHMI_EVENT,
+                    "POPUP_EVENT",
+                    huState.stateId,
+                    null,
+                    visibility,
+                    RhmiObservationConfidence.WIRE_OBSERVED,
+                    eventId = eventId,
+                    detail = desc,
+                )
+            }
+            2, 3 -> {
+                journalTransition(
+                    timestampMs,
+                    RhmiObservationSource.RHMI_EVENT,
+                    if (eventId == 2) "LINK_ACTION_NAVIGATE" else "LINK_ACTION_CALL",
+                    huState.stateId,
+                    huState.stateId,
+                    visibility,
+                    RhmiObservationConfidence.WIRE_OBSERVED,
+                    eventId = eventId,
+                    detail = "STRUCTURAL_ONLY",
+                )
+            }
+            6 -> {
+                interaction = RhmiInteractionObservation.FOCUS_REQUESTED
+            }
+        }
+        if (eventId in Id5DescriptionCatalog.structuralLinkActionEventIds) {
+            // never promote to product capability
+        }
+    }
+
+    fun noteDebugSetStateRequest(stateId: Int, timestampMs: Long = System.currentTimeMillis()) {
+        requestedState = RhmiRequestedState(stateId, timestampMs, RhmiObservationSource.DEBUG_RPC)
+        interaction = RhmiInteractionObservation.TARGET_STATE_PENDING
+        // Do not set observed HU state
+    }
+
+    fun noteDebugSetPropertyRequest(
+        componentId: Int,
+        propertyId: Int,
+        value: String,
+        timestampMs: Long = System.currentTimeMillis(),
+    ) {
+        journalTransition(
+            timestampMs,
+            RhmiObservationSource.DEBUG_RPC,
+            "SET_PROPERTY_REQUEST",
+            huState.stateId,
+            huState.stateId,
+            visibility,
+            RhmiObservationConfidence.APP_SENT,
+            detail = "component=$componentId property=$propertyId value=${value.take(40)}",
+        )
+    }
+
+    fun noteAckLifecycle(
+        actionId: Int,
+        targetModelId: Int?,
+        targetStateId: Int?,
+        targetDataSet: Boolean,
+        ackSent: Boolean,
+        timestampMs: Long = System.currentTimeMillis(),
+    ) {
+        lastAck = RhmiAckRecord(
+            timestampMs = timestampMs,
+            actionId = actionId,
+            targetModelId = targetModelId,
+            targetStateId = targetStateId,
+            targetDataSet = targetDataSet,
+            ackSent = ackSent,
+            confidence = if (ackSent) RhmiObservationConfidence.APP_SENT else RhmiObservationConfidence.UNKNOWN,
+        )
+        interaction = when {
+            ackSent && targetDataSet -> RhmiInteractionObservation.ACK_SENT
+            ackSent -> RhmiInteractionObservation.ACK_SENT
+            else -> RhmiInteractionObservation.WAITING_FOR_ACK
+        }
+        if (targetDataSet) interaction = RhmiInteractionObservation.TARGET_DATA_SET
+        if (ackSent) interaction = RhmiInteractionObservation.ACK_SENT
+    }
+
+    fun noteIcPathA(timestampMs: Long = System.currentTimeMillis()) {
+        ic = ic.copy(
+            pathA = RhmiMultimediaObservation(
+                titleModel = Id5DescriptionCatalog.InstrumentCluster.TITLE,
+                artistModel = Id5DescriptionCatalog.InstrumentCluster.ARTIST,
+                path = "IC-A",
+                timestampMs = timestampMs,
+            ),
+        )
+    }
+
+    fun noteIcPathB(timestampMs: Long = System.currentTimeMillis()) {
+        ic = ic.copy(
+            pathB = RhmiMultimediaObservation(
+                titleModel = Id5DescriptionCatalog.MultimediaInfo.TITLE,
+                artistModel = Id5DescriptionCatalog.MultimediaInfo.ARTIST,
+                path = "IC-B",
+                lastEventId = 7,
+                timestampMs = timestampMs,
+            ),
+        )
+    }
+
+    fun recordHumanObservation(answer: String, question: String?, missionId: String?, timestampMs: Long = System.currentTimeMillis()) {
+        journalTransition(
+            timestampMs,
+            RhmiObservationSource.HUMAN,
+            "HUMAN_OBSERVATION",
+            huState.stateId,
+            huState.stateId,
+            visibility,
+            RhmiObservationConfidence.HUMAN_OBSERVATION,
+            detail = listOfNotNull(question, answer, missionId).joinToString(" | ").take(200),
+        )
+    }
+
+    fun descriptionStateHintForListModel(modelId: Int): Pair<Int, Int>? {
+        val state = Id5DescriptionCatalog.hmiStateForListModel(modelId) ?: return null
+        return modelId to state
+    }
+
+    fun snapshot(): ObservedRhmiSnapshot = ObservedRhmiSnapshot(
+        profileId = profileId,
+        connectionState = connection,
+        observedHuState = huState,
+        descriptionOnlyStateForModel = null,
+        visibility = visibility,
+        interaction = interaction,
+        requestedHuState = requestedState,
+        lastEvent = lastEvent,
+        lastAction = lastAction,
+        lastAck = lastAck,
+        lastListIndex = lastListIndex,
+        lastListModelId = lastListModelId,
+        lastStatusbarNote = lastStatusbarNote,
+        multimedia = multimedia,
+        instrumentCluster = ic,
+        transitions = transitions.toList(),
+        events = events.toList(),
+    )
+
+    fun inspectorLines(): List<String> {
+        val snap = snapshot()
+        val lines = mutableListOf<String>()
+        lines += "Connection: ${snap.connectionState.name}"
+        lines += "Observed HU State: ${snap.observedHuState.label}" +
+            " (${snap.observedHuState.confidence.name}, ${snap.observedHuState.source.name})"
+        snap.requestedHuState?.let {
+            lines += "Requested State: ${it.stateId} (${it.source.name})"
+        }
+        lines += "Visibility: ${snap.visibility.name}"
+        lines += "Interaction: ${snap.interaction.name}"
+        snap.lastEvent?.let { lines += "Last Event: ${it.eventId} / ${it.eventType}" }
+        snap.lastAction?.let { lines += "Last Action: ${it.actionId}" }
+        snap.lastAck?.let {
+            lines += "Last ACK: sent=${it.ackSent} setData=${it.targetDataSet} (HU accept UNKNOWN)"
+        }
+        if (snap.lastListIndex != null) {
+            lines += "LISTINDEX: ${snap.lastListIndex} model=${snap.lastListModelId ?: "?"}"
+        }
+        lines += "636/637 ≠ 539/540: ${Id5DescriptionCatalog.modelsAreDistinct(636, 539)}"
+        lines += "638 ≠ 461: ${Id5DescriptionCatalog.modelsAreDistinct(638, 461)}"
+        lines += "535 ≠ 458: ${Id5DescriptionCatalog.modelsAreDistinct(535, 458)}"
+        return lines
+    }
+
+    private fun observeHuState(
+        stateId: Int,
+        source: RhmiObservationSource,
+        confidence: RhmiObservationConfidence,
+        timestampMs: Long,
+        eventId: Int? = null,
+    ) {
+        val before = huState.stateId
+        huState = ObservedRhmiHuState(
+            stateId = stateId,
+            label = "STATE_$stateId",
+            source = source,
+            confidence = confidence,
+            timestampMs = timestampMs,
+        )
+        if (before != stateId) {
+            journalTransition(
+                timestampMs,
+                source,
+                "HU_STATE",
+                before,
+                stateId,
+                visibility,
+                confidence,
+                eventId = eventId,
+            )
+        }
+    }
+
+    private fun journalTransition(
+        timestampMs: Long,
+        source: RhmiObservationSource,
+        kind: String,
+        stateBefore: Int?,
+        stateAfter: Int?,
+        visible: RhmiVisibilityObservation?,
+        confidence: RhmiObservationConfidence,
+        eventId: Int? = null,
+        actionId: Int? = null,
+        targetModelId: Int? = null,
+        targetStateId: Int? = null,
+        detail: String? = null,
+    ) {
+        val row = RhmiStateTransition(
+            timestampMs = timestampMs,
+            source = source,
+            kind = kind,
+            stateBefore = stateBefore,
+            stateAfter = stateAfter,
+            visible = visible,
+            confidence = confidence,
+            eventId = eventId,
+            actionId = actionId,
+            targetModelId = targetModelId,
+            targetStateId = targetStateId,
+            detail = detail,
+        )
+        transitions.addLast(row)
+        while (transitions.size > maxJournal) transitions.removeFirst()
+    }
+
+    private fun pushEvent(record: RhmiEventRecord) {
+        events.addLast(record)
+        while (events.size > maxJournal) events.removeFirst()
+    }
+
+    private fun unknownHuState(timestampMs: Long) = ObservedRhmiHuState(
+        stateId = null,
+        label = "UNKNOWN",
+        source = RhmiObservationSource.SESSION,
+        confidence = RhmiObservationConfidence.UNKNOWN,
+        timestampMs = timestampMs,
+    )
+
+    private fun parseVisible(semantic: Map<String, String>, detail: String): Boolean? {
+        semantic["visible"]?.let {
+            return it.equals("true", true) || it == "1"
+        }
+        if (detail.contains("23=true", true) || detail.contains("visible=true", true)) return true
+        if (detail.contains("23=false", true) || detail.contains("visible=false", true)) return false
+        return null
+    }
+
+    private fun detailFields(detail: String): Map<String, String> =
+        detail.split(Regex("\\s{2,}"))
+            .mapNotNull { token ->
+                val idx = token.indexOf('=')
+                if (idx <= 0) null else token.substring(0, idx) to token.substring(idx + 1)
+            }
+            .toMap()
+
+    companion object {
+        fun connectionFromMenu(rhmiPhase: RhmiExperimentPhase, menuPhase: MenuPhase): RhmiConnectionObservation =
+            when {
+                menuPhase == MenuPhase.FAILED -> RhmiConnectionObservation.ERROR
+                rhmiPhase == RhmiExperimentPhase.READY -> RhmiConnectionObservation.READY
+                rhmiPhase == RhmiExperimentPhase.BOOTSTRAPPING -> RhmiConnectionObservation.RHMI_REGISTERED
+                menuPhase == MenuPhase.REGISTERED -> RhmiConnectionObservation.CONNECTED
+                menuPhase == MenuPhase.REGISTERING -> RhmiConnectionObservation.CONNECTING
+                else -> RhmiConnectionObservation.DISCONNECTED
+            }
+    }
+}

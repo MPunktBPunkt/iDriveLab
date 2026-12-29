@@ -22,6 +22,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -48,6 +49,7 @@ import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.feature.rhmi.RhmiInstallStepStatus
 import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
+import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.rhmiInstallSteps
 import lab.idrive.protocol.etch.AmAppSpec
 import lab.idrive.protocol.etch.RhmiResourceType
@@ -107,6 +109,7 @@ fun MenuBody(tab: MenuTab, accent: Color, live: Boolean, modifier: Modifier = Mo
         MenuHero(state, accent)
         if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID) {
             E22ResearchCard(launch)
+            E22ObservedStateInspector()
         }
         if (BuildConfig.DEBUG && selected?.id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB) {
             Id5LabConsole(
@@ -173,6 +176,23 @@ private fun MenuRegistration(
             Text(stringResource(R.string.menu_field_next))
         }
         MenuHint(stringResource(R.string.menu_field_save))
+    }
+}
+
+@Composable
+private fun E22ObservedStateInspector() {
+    val snap by RhmiObservedSession.snapshot.collectAsState()
+    MenuCard("E22 State Inspector (Observed)") {
+        MenuHint("DESCRIPTION ≠ beobachteter HU-State. ACK_SENT ≠ HU akzeptiert.")
+        RhmiObservedSession.inspectorLines().forEach { line ->
+            MenuLine(line)
+        }
+        snap.transitions.takeLast(3).forEach { t ->
+            MenuHint(
+                "${t.kind} ${t.stateBefore ?: "?"}→${t.stateAfter ?: "?"} " +
+                    "[${t.confidence.name}]",
+            )
+        }
     }
 }
 

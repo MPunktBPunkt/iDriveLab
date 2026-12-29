@@ -1,0 +1,13 @@
+{
+  "id": "E22-VISIBLE-011",
+  "title": "VISIBLE event 11 observation",
+  "profileId": "id5-spotify-basic-rhmi",
+  "priority": "P0",
+  "steps": [
+    "wait_until rhmiPhase=READY",
+    "rhmi_trigger_event eventId=11 (when args RPC extended) or HU-driven path",
+    "observe rhmi_onHmiEvent eventId=11",
+    "correlate Observed visibility state"
+  ],
+  "open_question_id": "RHMI-VISIBLE-011"
+}
