@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://idrivelab.local/schemas/screen-mirror-capture/1",
+  "title": "AAIdrive Research Capture — mirror-relevant events",
+  "description": "Normative field names for labdbg research bundles (schemaVersion 1). Binary bodies live outside JSONL.",
+  "definitions": {
+  },
+  "properties": {
+    "captureId": { "type": "string" },
+    "captureMode": {
+      "enum": ["RESEARCH_CAPTURE", "FULL_CAPTURE", "MIRROR_CAPTURE"]
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          { "$ref": "#/$defs/rhmiData" },
+          { "$ref": "#/$defs/binaryPayload" },
+          { "$ref": "#/$defs/mirrorFrame" },
+          { "$ref": "#/$defs/humanObservation" }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "baseEvent": {
+      "type": "object",
+      "required": ["type", "captureId", "sequenceId", "ts", "schemaVersion"],
+      "properties": {
+        "type": { "type": "string" },
+        "captureId": { "type": "string" },
+        "sequenceId": { "type": "integer" },
+        "ts": { "type": "string", "format": "date-time" },
+        "schemaVersion": { "type": "integer" },
+        "correlationId": { "type": "string" }
+      }
+    },
+    "rhmiData": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "RHMI_DATA" },
+            "direction": { "enum": ["outbound", "inbound"] },
+            "layer": { "enum": ["PROXY_SYNC", "ASYNC_BG", "value_codec"] },
+            "method": { "const": "rhmi_setData" },
+            "source": { "enum": ["rhmi_sync", "rhmi_bg", "rhmi_app"] },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "handle": { "type": "integer" },
+                "modelId": { "type": "integer" },
+                "value": {
+                  "type": "object",
+                  "properties": {
+                    "valueKind": { "type": "string" },
+                    "payloadKind": { "type": "string" },
+                    "byteLength": { "type": "integer" },
+                    "sha256": { "type": "string" },
+                    "mime": { "type": "string" },
+                    "width": { "type": "integer" },
+                    "height": { "type": "integer" },
+                    "artifactPath": { "type": "string" }
+                  }
+                }
+              }
+            },
+            "exception": { "type": "string" },
+            "result": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "binaryPayload": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "BINARY_PAYLOAD" },
+            "source": { "type": "string" },
+            "layer": { "type": "string" },
+            "valueKind": { "type": "string" },
+            "payloadKind": {
+              "enum": [
+                "EMPTY",
+                "TEXT",
+                "INTEGER",
+                "BOOLEAN",
+                "DATA_TABLE",
+                "IMAGE_ID",
+                "IMAGE_DATA",
+                "JPEG",
+                "PNG",
+                "BINARY_UNKNOWN"
+              ]
+            },
+            "byteLength": { "type": "integer" },
+            "sha256": { "type": "string" },
+            "handle": { "type": "integer" },
+            "modelId": { "type": "integer" },
+            "frameId": { "type": "integer" },
+            "mime": { "type": "string" },
+            "width": { "type": "integer" },
+            "height": { "type": "integer" },
+            "artifactPath": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "mirrorFrame": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "MIRROR_FRAME" },
+            "detail": {
+              "type": "object",
+              "properties": {
+                "stored": { "type": "boolean" },
+                "frameId": { "type": "integer" },
+                "width": { "type": "integer" },
+                "height": { "type": "integer" },
+                "byteLength": { "type": "integer" },
+                "sha256": { "type": "string" },
+                "format": { "type": "string" },
+                "modelId": { "type": "integer" },
+                "artifactPath": { "type": "string" }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "humanObservation": {
+      "allOf": [
+        { "$ref": "#/$defs/baseEvent" },
+        {
+          "properties": {
+            "type": { "const": "HUMAN_OBSERVATION" },
+            "text": { "type": "string" },
+            "classification": { "const": "HUMAN_OBSERVED" }
+          }
+        }
+      ]
+    }
+  }
+}
