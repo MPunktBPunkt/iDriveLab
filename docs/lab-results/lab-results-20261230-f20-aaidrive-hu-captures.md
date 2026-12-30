@@ -120,7 +120,11 @@ Die HU sendet überwiegend **`rhmi_setData` auf Handle 24** (Spotify-Musik-App).
 
 ---
 
-## 7. Offene Punkte
+## 7. Forensik Runde 2 (Desk)
+
+Tiefere Auswertung ohne neuen Feldlauf: [lab-results-20261230-f20-aaidrive-capture-forensic-round2.md](lab-results-20261230-f20-aaidrive-capture-forensic-round2.md) · Maschinendaten [`forensic-round2-deep.json`](../examples/f20-field-20261230-aaidrive-hu-captures/forensic-round2-deep.json).
+
+## 8. Offene Punkte
 
 - [ ] Spotify: bewusst **AM-Register** an HU auslösen (Einstellungen?) und zweite Capture mit Browse wie Sim
 - [ ] YouTube: Menü-Lieferung nach Register — in `005` CDS/YouTube-Labels vorhanden; Tiefe `rhmi_setData`-Browse noch mit Sim `USER-SIM` vergleichen
@@ -129,7 +133,7 @@ Die HU sendet überwiegend **`rhmi_setData` auf Handle 24** (Spotify-Musik-App).
 
 ---
 
-## 8. Auswertung reproduzieren
+## 9. Auswertung reproduzieren
 
 ```bash
 python3 scripts/analyze-aaidrive-research-capture.py \

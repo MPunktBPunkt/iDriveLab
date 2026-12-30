@@ -10,6 +10,7 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 | [`lab-diagnosis/`](lab-diagnosis/) | Desk-Kontext vor Fahrt + Hinweis zum Diagnose-Upload |
 | [`analysis-hu.json`](analysis-hu.json) | Maschinenindex HU-Captures (`scripts/analyze-aaidrive-research-capture.py`) |
 | [`analysis-screen-mirror.json`](analysis-screen-mirror.json) | Maschinenindex Mirror |
+| [`forensic-round2-deep.json`](forensic-round2-deep.json) | Forensik Runde 2 (Lifecycle, Cross-Layer, Mirror-Binary) |
 
 **Quelle (Host):** `~/idrive-lab/inbox/aaidrive-captures/` und `~/idrive-lab/inbox/aaidrive-lab-20261230-144132/captures/`.
 
@@ -17,6 +18,7 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 - HU gesamt: [`docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md`](../lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md)  
 - Screen Mirroring: [`docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md`](../lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md)  
 - Gemeinsame Timeline/Diff: [`docs/lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md`](../lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md)  
+- Forensik Runde 2: [`docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md`](../lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md)  
 - Maschinenindex: [`cross-capture-timeline.json`](cross-capture-timeline.json), [`cross-capture-diff.json`](cross-capture-diff.json), [`cross-capture-models.json`](cross-capture-models.json), [`cross-capture-handles.json`](cross-capture-handles.json), [`cross-capture-evidence.json`](cross-capture-evidence.json)
 
 **labdbg:** `untagged-11-01e11e7-dirty-labdbg` · **git** `01e11e7` · **Phone:** OnePlus 12 (HU-CDS: `Bluetooth: OnePlus 12`)

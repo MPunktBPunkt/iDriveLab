@@ -1,0 +1,5319 @@
+{
+  "schema": "aaidrive-capture-forensic-v1",
+  "bundles": [
+    {
+      "bundleId": "005",
+      "meta": {
+        "captureId": "005",
+        "schemaVersion": 1,
+        "comment": "echte HU",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T14:27:53Z",
+        "timestampStop": "2026-12-30T14:31:21Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-11-01e11e7-dirty-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "01e11e7",
+        "mirrorPolicy": "ALL",
+        "eventCount": 5037
+      },
+      "eventCount": 5037,
+      "model_lifecycle": [
+        {
+          "modelId": 458,
+          "handle": 24,
+          "count": 206,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "dataTable": 206
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zurück",
+            "Nächster",
+            "They Don't Care About Us",
+            "I Will Not Break",
+            "Heartless Madness",
+            "Da kommt was auf uns zu"
+          ]
+        },
+        {
+          "modelId": 445,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Beast In Black",
+            "Disturbed",
+            "Dynazty",
+            "Jan-Keno Janssen"
+          ]
+        },
+        {
+          "modelId": 446,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Dark Connection",
+            "I Will Not Break",
+            "The Dark Delight"
+          ]
+        },
+        {
+          "modelId": 447,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "They Don't Care About Us",
+            "I Will Not Break",
+            "Heartless Madness",
+            "Da kommt was auf uns zu"
+          ]
+        },
+        {
+          "modelId": 451,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  2:59",
+            "  3:00",
+            "  3:01",
+            "  3:02",
+            "  3:03",
+            "  3:04",
+            "  3:05",
+            "  3:06"
+          ]
+        },
+        {
+          "modelId": 452,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  4:32",
+            "  4:52",
+            "  3:59",
+            " 48:21"
+          ]
+        },
+        {
+          "modelId": 462,
+          "handle": 24,
+          "count": 188,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 188
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "0.65",
+            "0.66",
+            "0.67",
+            "0.68",
+            "0.69",
+            "0.7",
+            "0.71",
+            "0.72"
+          ]
+        },
+        {
+          "modelId": 472,
+          "handle": 24,
+          "count": 106,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 106
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zufallswiedergabe nicht verfügbar",
+            "Zufallswiedergabe aktivieren"
+          ]
+        },
+        {
+          "modelId": 473,
+          "handle": 24,
+          "count": 106,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "resourceId": 106
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 474,
+          "handle": 24,
+          "count": 106,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "string": 106
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Wiederholen nicht verfügbar",
+            "Alle Wiederholen aktivieren"
+          ]
+        },
+        {
+          "modelId": 475,
+          "handle": 24,
+          "count": 106,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:20Z",
+          "value_kinds": {
+            "resourceId": 106
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 515,
+          "handle": 24,
+          "count": 50,
+          "first_ts": "2026-12-30T14:28:05Z",
+          "last_ts": "2026-12-30T14:30:48Z",
+          "value_kinds": {
+            "dataTable": 50
+          },
+          "max_payload_bytes": 2000,
+          "sample_strings": [
+            "<Keine Apps>",
+            "Spotify",
+            "YouTube"
+          ]
+        },
+        {
+          "modelId": 530,
+          "handle": 24,
+          "count": 22,
+          "first_ts": "2026-12-30T14:29:15Z",
+          "last_ts": "2026-12-30T14:29:34Z",
+          "value_kinds": {
+            "dataTable": 22
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "They Don't Care About Us",
+            "Blind And Frozen",
+            "Dance Macabre",
+            "I Will Not Break",
+            "By a Monster’s Hand",
+            "Heartless Madness",
+            "The Call of the Mountains",
+            "Sweet True Lies",
+            "Separate Ways (Worlds Apart)",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 459,
+          "handle": 24,
+          "count": 10,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "int": 10
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 456,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:31:12Z",
+          "value_kinds": {
+            "resourceData": 7
+          },
+          "max_payload_bytes": 66409,
+          "sample_strings": []
+        },
+        {
+          "modelId": 535,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:08Z",
+          "last_ts": "2026-12-30T14:31:14Z",
+          "value_kinds": {
+            "dataTable": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "< Zurück",
+            "They Don't Care About Us",
+            "Beast In Black",
+            "Dark Connection",
+            "Nächster >",
+            "Blind And Frozen",
+            "Dance Macabre",
+            "I Will Not Break",
+            "By a Monster’s Hand",
+            "Heartless Madness"
+          ]
+        },
+        {
+          "modelId": 536,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:08Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "EntICPlaylist"
+          ]
+        },
+        {
+          "modelId": 540,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:08Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "They Don't Care About Us",
+            "I Will Not Break",
+            "Heartless Madness",
+            "Da kommt was auf uns zu"
+          ]
+        },
+        {
+          "modelId": 556,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:45Z",
+          "last_ts": "2026-12-30T14:30:55Z",
+          "value_kinds": {
+            "dataTable": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "<Laden>",
+            "<Leer>"
+          ]
+        },
+        {
+          "modelId": 653,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:08Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Beast In Black",
+            "Disturbed",
+            "Dynazty",
+            "Jan-Keno Janssen"
+          ]
+        },
+        {
+          "modelId": 654,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T14:29:08Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "They Don't Care About Us",
+            "I Will Not Break",
+            "Heartless Madness",
+            "Da kommt was auf uns zu"
+          ]
+        },
+        {
+          "modelId": 546,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:29:49Z",
+          "last_ts": "2026-12-30T14:29:52Z",
+          "value_kinds": {
+            "dataTable": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "OM"
+          ]
+        },
+        {
+          "modelId": 444,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:06Z",
+          "last_ts": "2026-12-30T14:31:12Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify",
+            "YouTube"
+          ]
+        },
+        {
+          "modelId": 524,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:17Z",
+          "last_ts": "2026-12-30T14:29:27Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Play Queue - "
+          ]
+        },
+        {
+          "modelId": 525,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:17Z",
+          "last_ts": "2026-12-30T14:29:27Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 526,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:17Z",
+          "last_ts": "2026-12-30T14:29:27Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 551,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:45Z",
+          "last_ts": "2026-12-30T14:30:55Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify",
+            "YouTube"
+          ]
+        },
+        {
+          "modelId": 554,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:45Z",
+          "last_ts": "2026-12-30T14:30:55Z",
+          "value_kinds": {
+            "dataTable": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Suche",
+            "Filter"
+          ]
+        },
+        {
+          "modelId": 655,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:29:07Z",
+          "last_ts": "2026-12-30T14:31:13Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify",
+            "YouTube"
+          ]
+        },
+        {
+          "modelId": 172,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:29:45Z",
+          "last_ts": "2026-12-30T14:30:55Z",
+          "value_kinds": {
+            "int": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 338,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:28:05Z",
+          "last_ts": "2026-12-30T14:29:06Z",
+          "value_kinds": {
+            "int": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 549,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:29:49Z",
+          "last_ts": "2026-12-30T14:29:52Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 570,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:30:04Z",
+          "last_ts": "2026-12-30T14:31:03Z",
+          "value_kinds": {
+            "dataTable": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zu Sammlung hinzufügen",
+            "Erstelle Radiostation",
+            "60 Sekunden zurückspulen",
+            "10 Sekunden zurückspulen",
+            "10 Sekunden vorspulen",
+            "60 Sekunden vorspulen"
+          ]
+        },
+        {
+          "modelId": 302,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:29:49Z",
+          "last_ts": "2026-12-30T14:29:49Z",
+          "value_kinds": {
+            "int": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 454,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "resourceData": 1
+          },
+          "max_payload_bytes": 422,
+          "sample_strings": []
+        },
+        {
+          "modelId": 455,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "resourceData": 1
+          },
+          "max_payload_bytes": 864,
+          "sample_strings": []
+        },
+        {
+          "modelId": 464,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Apps"
+          ]
+        },
+        {
+          "modelId": 466,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Durchsuchen"
+          ]
+        },
+        {
+          "modelId": 468,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Aktuelle Wiedergabe"
+          ]
+        },
+        {
+          "modelId": 470,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Aktionen"
+          ]
+        },
+        {
+          "modelId": 471,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T14:28:35Z",
+          "last_ts": "2026-12-30T14:28:35Z",
+          "value_kinds": {
+            "resourceId": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        }
+      ],
+      "handle_activity": {
+        "24": {
+          "event_count": 1931,
+          "first": "2026-12-30T14:28:05Z",
+          "last": "2026-12-30T14:31:20Z"
+        }
+      },
+      "am_registerApp": [
+        {
+          "ts": "2026-12-30T14:30:40Z",
+          "type": "rpc_out",
+          "detail": {
+            "handle": 1,
+            "appId": "androidautoidrive.com.google.android.youtube",
+            "name": "YouTube"
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:40Z",
+          "type": "AM_CALL",
+          "detail": {
+            "method": "am_registerApp",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "string",
+                  "value": "androidautoidrive.com.google.android.youtube",
+                  "stringLength": 44
+                }
+              },
+              {
+                "index": 2,
+                "arg": {
+                  "valueKind": "map",
+                  "entries": [
+                    {
+                      "key": "0",
+                      "value": {
+                        "valueKind": "int",
+                        "value": 145
+                      }
+                    },
+                    {
+                      "key": "1",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "2",
+                      "value": {
+                        "valueKind": "bytes",
+                        "byteLength": 735,
+                        "sha256": "80917fc97d40503b624c25fca16bd0a18d23f7dec88525ba04067ec0e9cb6d4a",
+                        "mime": "image/png",
+                        "width": 48,
+                        "height": 48
+                      }
+                    },
+                    {
+                      "key": "3",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Multimedia",
+                        "stringLength": 10
+                      }
+                    },
+                    {
+                      "key": "4",
+                      "value": {
+                        "valueKind": "bool",
+                        "value": true
+                      }
+                    },
+                    {
+                      "key": "5",
+                      "value": {
+                        "valueKind": "int",
+                        "value": 464
+                      }
+                    },
+                    {
+                      "key": "8",
+                      "value": {
+                        "valueKind": "int",
+                        "value": -1
+                      }
+                    },
+                    {
+                      "key": "101",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "102",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "103",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "104",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "105",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "106",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "107",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "108",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "109",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "110",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "111",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "112",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "113",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "114",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "115",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "116",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "117",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "118",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "119",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "120",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "121",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "122",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "123",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "YouTube",
+                        "stringLength": 7
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "media_sessions": [
+        {
+          "ts": "2026-12-30T14:28:05Z",
+          "detail": {
+            "count": 0,
+            "notificationListenerGranted": true,
+            "packages": []
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:16Z",
+          "detail": {
+            "count": 0,
+            "notificationListenerGranted": true,
+            "packages": []
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:16Z",
+          "detail": {
+            "count": 0,
+            "notificationListenerGranted": true,
+            "packages": []
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:16Z",
+          "detail": {
+            "count": 0,
+            "notificationListenerGranted": true,
+            "packages": []
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:24Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:28:54Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:59Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:34Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:35Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music",
+              "com.google.android.youtube"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:35Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music",
+              "com.google.android.youtube"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:30:47Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.google.android.youtube",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:31:12Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.google.android.youtube",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:31:12Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.google.android.youtube",
+              "com.spotify.music"
+            ]
+          }
+        }
+      ],
+      "av_events": [
+        {
+          "ts": "2026-12-30T14:29:06Z",
+          "method": "av_requestConnection",
+          "detail": {
+            "handle": 1,
+            "appPackage": "com.spotify.music",
+            "appName": "Spotify",
+            "type": "ENTERTAINMENT"
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:06Z",
+          "method": "av_requestConnection",
+          "detail": {
+            "method": "av_requestConnection",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_requestPlayerState",
+          "detail": {
+            "method": "av_requestPlayerState",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              },
+              {
+                "index": 2,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVPlayerState",
+                  "value": "AV_PLAYERSTATE_PLAY"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_requestPlayerState",
+          "detail": {
+            "method": "av_requestPlayerState",
+            "args": [
+              "1",
+              "AV_CONNECTION_TYPE_ENTERTAINMENT",
+              "AV_PLAYERSTATE_PLAY"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_requestPlayerState",
+          "detail": {
+            "method": "av_requestPlayerState",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              },
+              {
+                "index": 2,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVPlayerState",
+                  "value": "AV_PLAYERSTATE_PLAY"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_connectionGranted",
+          "detail": {
+            "method": "av_connectionGranted",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_connectionGranted",
+          "detail": {
+            "method": "av_connectionGranted",
+            "args": [
+              "1",
+              "AV_CONNECTION_TYPE_ENTERTAINMENT"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_connectionGranted",
+          "detail": {
+            "method": "av_connectionGranted",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_playerStateChanged",
+          "detail": {
+            "handle": 1,
+            "playerState": "AV_PLAYERSTATE_PLAY"
+          }
+        },
+        {
+          "ts": "2026-12-30T14:29:07Z",
+          "method": "av_playerStateChanged",
+          "detail": {
+            "method": "av_playerStateChanged",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVConnectionType",
+                  "value": "AV_CONNECTION_TYPE_ENTERTAINMENT"
+                }
+              },
+              {
+                "index": 2,
+                "arg": {
+                  "valueKind": "other",
+                  "valueType": "AVPlayerState",
+                  "value": "AV_PLAYERSTATE_PLAY"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "cds_property_ids": {
+        "hmi.graphicalContext": 198,
+        "entertainment.multimedia": 2
+      },
+      "cds_menu_titles": [
+        {
+          "menuTitle": "Spotify",
+          "count": 36
+        },
+        {
+          "menuTitle": "Play Queue - ",
+          "count": 24
+        },
+        {
+          "menuTitle": "Aktionen",
+          "count": 24
+        },
+        {
+          "menuTitle": "Durchsuchen",
+          "count": 20
+        },
+        {
+          "menuTitle": "Apps",
+          "count": 16
+        },
+        {
+          "menuTitle": "Media/Radio",
+          "count": 12
+        },
+        {
+          "menuTitle": "YouTube",
+          "count": 12
+        }
+      ],
+      "cds_visible_contexts": [
+        {
+          "visibleContext": "50030",
+          "count": 52
+        },
+        {
+          "visibleContext": "50029",
+          "count": 34
+        },
+        {
+          "visibleContext": "50035",
+          "count": 30
+        },
+        {
+          "visibleContext": "50042",
+          "count": 24
+        },
+        {
+          "visibleContext": "50040",
+          "count": 20
+        },
+        {
+          "visibleContext": "50034",
+          "count": 16
+        },
+        {
+          "visibleContext": "20",
+          "count": 12
+        },
+        {
+          "visibleContext": "50038",
+          "count": 6
+        },
+        {
+          "visibleContext": "1246",
+          "count": 4
+        }
+      ],
+      "binary_payload_hits_ge_8k": [
+        {
+          "ts": "2026-12-30T14:28:35Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 23132
+        },
+        {
+          "ts": "2026-12-30T14:29:22Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 20868
+        },
+        {
+          "ts": "2026-12-30T14:29:23Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 18588
+        },
+        {
+          "ts": "2026-12-30T14:29:26Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 15342
+        },
+        {
+          "ts": "2026-12-30T14:29:27Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 13316
+        },
+        {
+          "ts": "2026-12-30T14:30:40Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 66409
+        },
+        {
+          "ts": "2026-12-30T14:31:12Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 13316
+        }
+      ],
+      "large_imagedata_ge_5k": [
+        {
+          "ts": "2026-12-30T14:30:40Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 66409,
+          "width": 320,
+          "height": 320,
+          "sha256": "7cbc9d089094e6cb3c4c9d19eba8bf32cea8c42ad0143991df818674e11312fc",
+          "mime": "image/png",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:28:35Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 23132,
+          "width": 320,
+          "height": 320,
+          "sha256": "ca5124ff6fbd301a8557d94453379006301396c191d4f068d3ec5ac0f5f568a1",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:29:22Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 20868,
+          "width": 320,
+          "height": 320,
+          "sha256": "5bd53aa200ad775f1f1511dccb9c7666e22e4ab429183b0f76e694bf2de6818b",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:29:23Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 18588,
+          "width": 320,
+          "height": 320,
+          "sha256": "0f99d15f4dec8755bf7ec3877b70d369c7dd1c3dab66e9d12720f58a3b87576a",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:29:26Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 15342,
+          "width": 320,
+          "height": 320,
+          "sha256": "d0a8e86ae29799e5e37fe0e5733f517ec419a0b7699b02d0a55894404ba3ac89",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:29:27Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 13316,
+          "width": 320,
+          "height": 320,
+          "sha256": "29496dc67bc8c17635897710a2ba6c123bd1a4d6733eee67f05da8b68405fff7",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:31:12Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 13316,
+          "width": 320,
+          "height": 320,
+          "sha256": "29496dc67bc8c17635897710a2ba6c123bd1a4d6733eee67f05da8b68405fff7",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        }
+      ],
+      "mirror_handle_26_ops": [],
+      "artifact_files": [
+        {
+          "file": "1-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "10-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "100-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "101-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "102-bg-m456-resource-data.bin",
+          "bytes": 18588,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "103-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "104-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "105-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "106-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "107-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "108-bg-m456-resource-data.bin",
+          "bytes": 15342,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "109-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "11-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "110-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "111-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "112-bg-m456-resource-data.bin",
+          "bytes": 13316,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "113-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "114-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "115-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "116-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "117-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "118-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "119-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "12-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "120-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "121-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "122-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "123-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "124-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "125-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "126-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "127-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "128-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "129-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "13-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "130-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "131-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "132-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "133-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "134-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "135-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "136-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "137-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "138-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "139-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "14-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "140-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "141-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "142-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "143-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "144-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "145-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "146-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "147-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "148-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "149-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "15-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "150-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "151-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "152-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "153-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "154-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "155-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "156-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "157-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "158-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "159-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "16-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "160-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "161-bg-m570-r0-c0.bin",
+          "bytes": 640,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "162-bg-m570-r1-c0.bin",
+          "bytes": 669,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "163-bg-m570-r2-c0.bin",
+          "bytes": 1165,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "164-bg-m570-r3-c0.bin",
+          "bytes": 1151,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "165-bg-m570-r4-c0.bin",
+          "bytes": 1156,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "166-bg-m570-r5-c0.bin",
+          "bytes": 1167,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "167-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "168-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "169-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "17-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "170-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "171-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "172-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "173-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "174-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "175-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "176-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "177-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "178-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "179-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "18-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "180-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "181-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "182-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "183-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "184-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "185-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "186-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "187-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "188-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "189-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "19-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "190-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "191-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "192-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "193-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "194-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "195-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "196-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "197-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "198-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "199-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "2-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "20-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "200-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "201-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "202-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "203-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "204-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "205-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "206-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "207-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "208-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "209-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "21-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "210-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "211-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "212-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "213-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "214-bg-m456-resource-data.bin",
+          "bytes": 66409,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "215-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "216-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "217-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "218-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "219-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "22-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "220-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "221-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "222-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 735,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "223-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "224-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 735,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "225-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "226-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "227-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 735,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "228-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "229-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 735,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "23-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "230-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "231-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "232-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "233-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "234-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "235-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "236-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "237-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "238-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "239-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "24-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "240-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "241-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "242-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "243-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "244-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "245-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "246-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "247-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "248-bg-m570-r0-c0.bin",
+          "bytes": 1165,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "249-bg-m570-r1-c0.bin",
+          "bytes": 1151,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "25-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "250-bg-m570-r2-c0.bin",
+          "bytes": 1156,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "251-bg-m570-r3-c0.bin",
+          "bytes": 1167,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "252-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "253-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "254-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "255-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "256-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "257-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "258-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "259-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "26-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "260-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "261-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "262-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "263-bg-m456-resource-data.bin",
+          "bytes": 13316,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "264-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "265-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "266-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "267-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "268-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "269-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "27-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "270-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "271-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "272-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "273-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "274-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "28-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "29-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "3-bg-m454-resource-data.bin",
+          "bytes": 422,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "30-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "31-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "32-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "33-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "34-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "35-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "36-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "37-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "38-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "39-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "4-bg-m455-resource-data.bin",
+          "bytes": 864,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "40-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "41-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "42-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "43-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "44-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "45-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "46-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "47-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "48-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "49-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "5-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "50-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "51-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "52-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "53-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "54-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "55-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "56-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "57-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "58-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "59-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "6-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "60-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "61-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "62-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "63-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "64-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "65-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "66-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "67-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "68-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "69-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "7-bg-m456-resource-data.bin",
+          "bytes": 23132,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "70-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "71-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "72-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "73-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "74-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "75-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "76-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "77-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "78-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "79-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "8-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "80-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "81-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "82-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "83-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "84-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "85-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "86-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "87-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "88-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "89-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "9-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "90-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "91-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "92-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "93-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "94-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "95-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "96-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "97-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "98-bg-m456-resource-data.bin",
+          "bytes": 20868,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "99-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        }
+      ],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "RHMI_CALL": 283,
+          "music_discovery": 53,
+          "CDS_EVENT": 210,
+          "RHMI_EVENT": 152,
+          "rpc_in": 154,
+          "RHMI_DATA": 1931,
+          "rpc_out": 2157,
+          "RHMI_ACK_PHASE": 84,
+          "AV_CALL": 6,
+          "AM_CALL": 5,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 1931,
+        "cds_event": 210,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 274,
+        "artifact_files_on_disk": 274,
+        "missing_artifact_files": [],
+        "tier": "referenz"
+      }
+    },
+    {
+      "bundleId": "CAP-20261230-143411",
+      "meta": {
+        "captureId": "CAP-20261230-143411",
+        "schemaVersion": 1,
+        "comment": "nur Verbindung",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T14:34:11Z",
+        "timestampStop": "2026-12-30T14:35:04Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-11-01e11e7-dirty-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "01e11e7",
+        "mirrorPolicy": "ALL",
+        "eventCount": 2
+      },
+      "eventCount": 2,
+      "model_lifecycle": [],
+      "handle_activity": {},
+      "am_registerApp": [],
+      "media_sessions": [],
+      "av_events": [],
+      "cds_property_ids": {},
+      "cds_menu_titles": [],
+      "cds_visible_contexts": [],
+      "binary_payload_hits_ge_8k": [],
+      "large_imagedata_ge_5k": [],
+      "mirror_handle_26_ops": [],
+      "artifact_files": [],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 0,
+        "cds_event": 0,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 0,
+        "artifact_files_on_disk": 0,
+        "missing_artifact_files": [],
+        "tier": "duenn"
+      }
+    },
+    {
+      "bundleId": "CAP-20261230-143542",
+      "meta": {
+        "captureId": "CAP-20261230-143542",
+        "schemaVersion": 1,
+        "comment": "screen mirroring",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T14:35:42Z",
+        "timestampStop": "2026-12-30T14:36:18Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-11-01e11e7-dirty-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "01e11e7",
+        "mirrorPolicy": "ALL",
+        "eventCount": 598
+      },
+      "eventCount": 598,
+      "model_lifecycle": [
+        {
+          "modelId": 445,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Dynazty"
+          ]
+        },
+        {
+          "modelId": 446,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "The Dark Delight"
+          ]
+        },
+        {
+          "modelId": 447,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Heartless Madness"
+          ]
+        },
+        {
+          "modelId": 451,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  2:52",
+            "  2:53",
+            "  2:54",
+            "  2:55",
+            "  2:56",
+            "  2:57",
+            "  2:58",
+            "  2:59"
+          ]
+        },
+        {
+          "modelId": 452,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  3:59"
+          ]
+        },
+        {
+          "modelId": 458,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "dataTable": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zurück",
+            "Heartless Madness",
+            "Nächster"
+          ]
+        },
+        {
+          "modelId": 462,
+          "handle": 24,
+          "count": 37,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:36:18Z",
+          "value_kinds": {
+            "string": 37
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "0.71",
+            "0.72",
+            "0.73",
+            "0.74",
+            "0.75",
+            "0.76",
+            "0.77",
+            "0.78"
+          ]
+        },
+        {
+          "modelId": 511,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T14:35:47Z",
+          "last_ts": "2026-12-30T14:35:47Z",
+          "value_kinds": {
+            "int": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 512,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T14:35:47Z",
+          "last_ts": "2026-12-30T14:35:47Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Grant mirroring permission"
+          ]
+        },
+        {
+          "modelId": 513,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T14:35:47Z",
+          "last_ts": "2026-12-30T14:35:47Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Screen mirroring not ready"
+          ]
+        },
+        {
+          "modelId": 521,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T14:35:42Z",
+          "last_ts": "2026-12-30T14:35:42Z",
+          "value_kinds": {
+            "resourceId": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 563,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T14:35:47Z",
+          "last_ts": "2026-12-30T14:35:47Z",
+          "value_kinds": {
+            "resourceId": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        }
+      ],
+      "handle_activity": {
+        "24": {
+          "event_count": 259,
+          "first": "2026-12-30T14:35:42Z",
+          "last": "2026-12-30T14:36:18Z"
+        },
+        "26": {
+          "event_count": 5,
+          "first": "2026-12-30T14:35:42Z",
+          "last": "2026-12-30T14:35:47Z"
+        }
+      },
+      "am_registerApp": [],
+      "media_sessions": [],
+      "av_events": [],
+      "cds_property_ids": {
+        "vehicle.units": 1,
+        "hmi.tts": 1,
+        "hmi.graphicalContext": 34,
+        "controls.sunroof": 1,
+        "driving.ecoRangeWon": 1,
+        "sensors.SOCBatteryHybrid": 1
+      },
+      "cds_menu_titles": [
+        {
+          "menuTitle": "Screen Mirroring",
+          "count": 12
+        },
+        {
+          "menuTitle": "Media/Radio",
+          "count": 10
+        },
+        {
+          "menuTitle": "ConnectedDrive",
+          "count": 4
+        },
+        {
+          "menuTitle": "Bluetooth: OnePlus 12",
+          "count": 4
+        }
+      ],
+      "cds_visible_contexts": [
+        {
+          "visibleContext": "50062",
+          "count": 12
+        },
+        {
+          "visibleContext": "20",
+          "count": 10
+        },
+        {
+          "visibleContext": "50",
+          "count": 4
+        },
+        {
+          "visibleContext": "1013",
+          "count": 4
+        },
+        {
+          "visibleContext": "1246",
+          "count": 4
+        }
+      ],
+      "binary_payload_hits_ge_8k": [],
+      "large_imagedata_ge_5k": [],
+      "mirror_handle_26_ops": [
+        {
+          "ts": "2026-12-30T14:35:42Z",
+          "modelId": 521,
+          "valueKind": "resourceId",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T14:35:47Z",
+          "modelId": 511,
+          "valueKind": "int",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T14:35:47Z",
+          "modelId": 513,
+          "valueKind": "string",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T14:35:47Z",
+          "modelId": 512,
+          "valueKind": "string",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T14:35:47Z",
+          "modelId": 563,
+          "valueKind": "resourceId",
+          "source": "rhmi_sync"
+        }
+      ],
+      "artifact_files": [
+        {
+          "file": "1-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "10-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "11-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "12-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "13-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "14-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "15-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "16-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "17-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "18-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "19-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "2-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "20-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "21-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "22-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "23-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "24-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "25-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "26-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "27-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "28-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "29-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "3-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "30-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "31-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "32-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "33-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "34-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "35-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "36-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "37-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "4-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "5-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "6-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "7-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "8-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "9-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        }
+      ],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "RHMI_CALL": 27,
+          "CDS_EVENT": 39,
+          "RHMI_DATA": 264,
+          "rpc_out": 264,
+          "music_discovery": 2,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 264,
+        "cds_event": 39,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 37,
+        "artifact_files_on_disk": 37,
+        "missing_artifact_files": [],
+        "tier": "referenz"
+      }
+    },
+    {
+      "bundleId": "CAP-20261230-143741",
+      "meta": {
+        "captureId": "CAP-20261230-143741",
+        "schemaVersion": 1,
+        "comment": "audible",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T14:37:41Z",
+        "timestampStop": "2026-12-30T14:39:38Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-11-01e11e7-dirty-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "01e11e7",
+        "mirrorPolicy": "ALL",
+        "eventCount": 2387
+      },
+      "eventCount": 2387,
+      "model_lifecycle": [
+        {
+          "modelId": 458,
+          "handle": 24,
+          "count": 102,
+          "first_ts": "2026-12-30T14:37:42Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "dataTable": 102
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zurück",
+            "The Call of the Mountains",
+            "Nächster",
+            "Erbarmen",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 445,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:41Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Eluveitie",
+            "Kapitel 17",
+            "Kapitel 10",
+            "Kapitel 11",
+            "DIAMANTE"
+          ]
+        },
+        {
+          "modelId": 446,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:41Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Origins",
+            "Jussi Adler-Olsen",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 447,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:42Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "The Call of the Mountains",
+            "Erbarmen",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 451,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:42Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  0:49",
+            "  0:50",
+            "  0:51",
+            "  0:52",
+            "  0:53",
+            "  0:54",
+            "  0:55",
+            "  0:56"
+          ]
+        },
+        {
+          "modelId": 452,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:42Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  4:13",
+            " 34:31",
+            " 14:48",
+            "  5:21",
+            "  3:21"
+          ]
+        },
+        {
+          "modelId": 462,
+          "handle": 24,
+          "count": 90,
+          "first_ts": "2026-12-30T14:37:42Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "string": 90
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "0.19",
+            "0.2",
+            "0.21",
+            "0.22",
+            "0.23",
+            "0.25",
+            "0.26",
+            "0.27"
+          ]
+        },
+        {
+          "modelId": 472,
+          "handle": 24,
+          "count": 39,
+          "first_ts": "2026-12-30T14:38:08Z",
+          "last_ts": "2026-12-30T14:39:17Z",
+          "value_kinds": {
+            "string": 39
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zufallswiedergabe nicht verfügbar"
+          ]
+        },
+        {
+          "modelId": 473,
+          "handle": 24,
+          "count": 39,
+          "first_ts": "2026-12-30T14:38:08Z",
+          "last_ts": "2026-12-30T14:39:17Z",
+          "value_kinds": {
+            "resourceId": 39
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 474,
+          "handle": 24,
+          "count": 39,
+          "first_ts": "2026-12-30T14:38:08Z",
+          "last_ts": "2026-12-30T14:39:17Z",
+          "value_kinds": {
+            "string": 39
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Wiederholen nicht verfügbar"
+          ]
+        },
+        {
+          "modelId": 475,
+          "handle": 24,
+          "count": 39,
+          "first_ts": "2026-12-30T14:38:08Z",
+          "last_ts": "2026-12-30T14:39:17Z",
+          "value_kinds": {
+            "resourceId": 39
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 515,
+          "handle": 24,
+          "count": 31,
+          "first_ts": "2026-12-30T14:37:41Z",
+          "last_ts": "2026-12-30T14:39:10Z",
+          "value_kinds": {
+            "dataTable": 31
+          },
+          "max_payload_bytes": 2800,
+          "sample_strings": [
+            "Spotify",
+            "Audible"
+          ]
+        },
+        {
+          "modelId": 530,
+          "handle": 24,
+          "count": 30,
+          "first_ts": "2026-12-30T14:38:21Z",
+          "last_ts": "2026-12-30T14:39:38Z",
+          "value_kinds": {
+            "dataTable": 30
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Vorspann",
+            "Prolog",
+            "Kapitel 1",
+            "Kapitel 2",
+            "Kapitel 3",
+            "Kapitel 4",
+            "Kapitel 5",
+            "Kapitel 6",
+            "Kapitel 7",
+            "Kapitel 8"
+          ]
+        },
+        {
+          "modelId": 456,
+          "handle": 24,
+          "count": 6,
+          "first_ts": "2026-12-30T14:38:07Z",
+          "last_ts": "2026-12-30T14:39:29Z",
+          "value_kinds": {
+            "resourceData": 6
+          },
+          "max_payload_bytes": 22344,
+          "sample_strings": []
+        },
+        {
+          "modelId": 535,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:38:16Z",
+          "last_ts": "2026-12-30T14:39:32Z",
+          "value_kinds": {
+            "dataTable": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Kapitel 2",
+            "Kapitel 3",
+            "Kapitel 4",
+            "Kapitel 5",
+            "Kapitel 6",
+            "Kapitel 7",
+            "Kapitel 8",
+            "Kapitel 9",
+            "Kapitel 10",
+            "Kapitel 11"
+          ]
+        },
+        {
+          "modelId": 536,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:38:16Z",
+          "last_ts": "2026-12-30T14:39:32Z",
+          "value_kinds": {
+            "string": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "EntICPlaylist"
+          ]
+        },
+        {
+          "modelId": 540,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:38:15Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Erbarmen",
+            "The Call of the Mountains",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 653,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:38:15Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Kapitel 17",
+            "Kapitel 10",
+            "Kapitel 11",
+            "Eluveitie",
+            "DIAMANTE"
+          ]
+        },
+        {
+          "modelId": 654,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T14:38:15Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Erbarmen",
+            "The Call of the Mountains",
+            "Like a Prayer"
+          ]
+        },
+        {
+          "modelId": 459,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:38:08Z",
+          "last_ts": "2026-12-30T14:39:16Z",
+          "value_kinds": {
+            "int": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 524,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:38:23Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Kapitel - ",
+            "Play Queue - "
+          ]
+        },
+        {
+          "modelId": 525,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:38:23Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 526,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T14:38:23Z",
+          "last_ts": "2026-12-30T14:39:31Z",
+          "value_kinds": {
+            "string": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 444,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:38:05Z",
+          "last_ts": "2026-12-30T14:39:16Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Audible",
+            "Spotify"
+          ]
+        },
+        {
+          "modelId": 655,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T14:38:13Z",
+          "last_ts": "2026-12-30T14:39:13Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Audible",
+            "Spotify"
+          ]
+        }
+      ],
+      "handle_activity": {
+        "24": {
+          "event_count": 906,
+          "first": "2026-12-30T14:37:41Z",
+          "last": "2026-12-30T14:39:38Z"
+        }
+      },
+      "am_registerApp": [
+        {
+          "ts": "2026-12-30T14:37:53Z",
+          "type": "rpc_out",
+          "detail": {
+            "handle": 1,
+            "appId": "androidautoidrive.com.audible.application",
+            "name": "Audible"
+          }
+        },
+        {
+          "ts": "2026-12-30T14:37:54Z",
+          "type": "AM_CALL",
+          "detail": {
+            "method": "am_registerApp",
+            "args": [
+              {
+                "index": 0,
+                "arg": {
+                  "valueKind": "int",
+                  "value": 1
+                }
+              },
+              {
+                "index": 1,
+                "arg": {
+                  "valueKind": "string",
+                  "value": "androidautoidrive.com.audible.application",
+                  "stringLength": 41
+                }
+              },
+              {
+                "index": 2,
+                "arg": {
+                  "valueKind": "map",
+                  "entries": [
+                    {
+                      "key": "0",
+                      "value": {
+                        "valueKind": "int",
+                        "value": 145
+                      }
+                    },
+                    {
+                      "key": "1",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "2",
+                      "value": {
+                        "valueKind": "bytes",
+                        "byteLength": 2800,
+                        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+                        "mime": "image/png",
+                        "width": 48,
+                        "height": 48
+                      }
+                    },
+                    {
+                      "key": "3",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Multimedia",
+                        "stringLength": 10
+                      }
+                    },
+                    {
+                      "key": "4",
+                      "value": {
+                        "valueKind": "bool",
+                        "value": true
+                      }
+                    },
+                    {
+                      "key": "5",
+                      "value": {
+                        "valueKind": "int",
+                        "value": 607
+                      }
+                    },
+                    {
+                      "key": "8",
+                      "value": {
+                        "valueKind": "int",
+                        "value": -1
+                      }
+                    },
+                    {
+                      "key": "101",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "102",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "103",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "104",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "105",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "106",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "107",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "108",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "109",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "110",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "111",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "112",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "113",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "114",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "115",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "116",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "117",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "118",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "119",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "120",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "121",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "122",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    },
+                    {
+                      "key": "123",
+                      "value": {
+                        "valueKind": "string",
+                        "value": "Audible",
+                        "stringLength": 7
+                      }
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "media_sessions": [
+        {
+          "ts": "2026-12-30T14:37:53Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:37:53Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:37:53Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:37:53Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:38:05Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:38:05Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:39:07Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:39:09Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T14:39:09Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application",
+              "com.spotify.music"
+            ]
+          }
+        }
+      ],
+      "av_events": [],
+      "cds_property_ids": {
+        "hmi.graphicalContext": 86
+      },
+      "cds_menu_titles": [
+        {
+          "menuTitle": "Kapitel - ",
+          "count": 20
+        },
+        {
+          "menuTitle": "Audible",
+          "count": 20
+        },
+        {
+          "menuTitle": "Play Queue - ",
+          "count": 12
+        },
+        {
+          "menuTitle": "Apps",
+          "count": 6
+        },
+        {
+          "menuTitle": "Spotify",
+          "count": 4
+        }
+      ],
+      "cds_visible_contexts": [
+        {
+          "visibleContext": "50035",
+          "count": 40
+        },
+        {
+          "visibleContext": "50030",
+          "count": 24
+        },
+        {
+          "visibleContext": "50029",
+          "count": 16
+        },
+        {
+          "visibleContext": "50034",
+          "count": 6
+        }
+      ],
+      "binary_payload_hits_ge_8k": [
+        {
+          "ts": "2026-12-30T14:38:07Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 22344
+        },
+        {
+          "ts": "2026-12-30T14:38:08Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 22344
+        },
+        {
+          "ts": "2026-12-30T14:38:29Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 22344
+        },
+        {
+          "ts": "2026-12-30T14:38:52Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 22344
+        },
+        {
+          "ts": "2026-12-30T14:39:29Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 11758
+        }
+      ],
+      "large_imagedata_ge_5k": [
+        {
+          "ts": "2026-12-30T14:38:07Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 22344,
+          "width": 320,
+          "height": 320,
+          "sha256": "4c98d687ebea40d226477fa775a253fdee4c71c0d589bbbd2986943a9ca1fd7d",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:38:08Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 22344,
+          "width": 320,
+          "height": 320,
+          "sha256": "4c98d687ebea40d226477fa775a253fdee4c71c0d589bbbd2986943a9ca1fd7d",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:38:29Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 22344,
+          "width": 320,
+          "height": 320,
+          "sha256": "4c98d687ebea40d226477fa775a253fdee4c71c0d589bbbd2986943a9ca1fd7d",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:38:52Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 22344,
+          "width": 320,
+          "height": 320,
+          "sha256": "4c98d687ebea40d226477fa775a253fdee4c71c0d589bbbd2986943a9ca1fd7d",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:39:29Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 11758,
+          "width": 320,
+          "height": 320,
+          "sha256": "53bfc9c1c6e0325f859d8b3d6ff4100a77832baa3ffaae4899d585042f308132",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T14:39:12Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 7093,
+          "width": 320,
+          "height": 320,
+          "sha256": "5668f38a213877aad0432f70dcf5dc8c58bf0b24727fb327abf4d9dbc6ec4409",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        }
+      ],
+      "mirror_handle_26_ops": [],
+      "artifact_files": [
+        {
+          "file": "1-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "10-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "100-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "101-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "102-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "103-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "104-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "105-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "106-bg-m456-resource-data.bin",
+          "bytes": 22344,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "107-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "108-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "109-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "11-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "110-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "111-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "112-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "113-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "114-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "115-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "116-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "117-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "118-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "119-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "12-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "120-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "121-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "122-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "123-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "124-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "125-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "126-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "127-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "128-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "129-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "13-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "130-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "131-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "132-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "133-bg-m456-resource-data.bin",
+          "bytes": 7093,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "134-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "135-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "136-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "137-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "138-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "139-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "14-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "140-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "141-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "142-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "143-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "144-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "145-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "146-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "147-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "148-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "149-bg-m456-resource-data.bin",
+          "bytes": 11758,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "15-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "150-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "151-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "152-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "153-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "154-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "155-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "156-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "157-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "16-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "17-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "18-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "19-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "2-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "20-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "21-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "22-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "23-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "24-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "25-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "26-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "27-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "28-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "29-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "3-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "30-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "31-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "32-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "33-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "34-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "35-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "36-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "37-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "38-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "39-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "4-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "40-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "41-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "42-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "43-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "44-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "45-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "46-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "47-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "48-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "49-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "5-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "50-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "51-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "52-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "53-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "54-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "55-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "56-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2800,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "57-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "58-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "59-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "6-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "60-bg-m456-resource-data.bin",
+          "bytes": 22344,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "61-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "62-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "63-bg-m456-resource-data.bin",
+          "bytes": 22344,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "64-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "65-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "66-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "67-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "68-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "69-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "7-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "70-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "71-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "72-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "73-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "74-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "75-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "76-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "77-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "78-bg-m456-resource-data.bin",
+          "bytes": 22344,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "79-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "8-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "80-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "81-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "82-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "83-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "84-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "85-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "86-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "87-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "88-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "89-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "9-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 1555,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "90-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "91-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "92-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "93-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "94-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "95-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "96-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        }
+      ],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "RHMI_DATA": 906,
+          "rpc_out": 1032,
+          "RHMI_CALL": 145,
+          "music_discovery": 26,
+          "AM_CALL": 1,
+          "RHMI_EVENT": 70,
+          "rpc_in": 70,
+          "RHMI_ACK_PHASE": 49,
+          "CDS_EVENT": 86,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 906,
+        "cds_event": 86,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 157,
+        "artifact_files_on_disk": 154,
+        "missing_artifact_files": [
+          "97-bg-m458-r1-c1.bin",
+          "98-bg-m458-r1-c1.bin",
+          "99-bg-m458-r1-c1.bin"
+        ],
+        "tier": "referenz"
+      }
+    }
+  ],
+  "cross_bundle": {
+    "source_path_matrix": [
+      {
+        "bundleId": "005",
+        "comment": "echte HU",
+        "am_registerApp": [
+          "YouTube"
+        ],
+        "media_sessions": true,
+        "av_wire": true,
+        "has_models": {
+          "445": true,
+          "446": true,
+          "447": true,
+          "456": true,
+          "458": true,
+          "515": true,
+          "512": false,
+          "513": false
+        },
+        "handle_26": false,
+        "large_imagedata_count": 7,
+        "binary_hits_8k": 7
+      },
+      {
+        "bundleId": "CAP-20261230-143411",
+        "comment": "nur Verbindung",
+        "am_registerApp": [],
+        "media_sessions": false,
+        "av_wire": false,
+        "has_models": {
+          "445": false,
+          "446": false,
+          "447": false,
+          "456": false,
+          "458": false,
+          "515": false,
+          "512": false,
+          "513": false
+        },
+        "handle_26": false,
+        "large_imagedata_count": 0,
+        "binary_hits_8k": 0
+      },
+      {
+        "bundleId": "CAP-20261230-143542",
+        "comment": "screen mirroring",
+        "am_registerApp": [],
+        "media_sessions": false,
+        "av_wire": false,
+        "has_models": {
+          "445": true,
+          "446": true,
+          "447": true,
+          "456": false,
+          "458": true,
+          "515": false,
+          "512": true,
+          "513": true
+        },
+        "handle_26": true,
+        "large_imagedata_count": 0,
+        "binary_hits_8k": 0
+      },
+      {
+        "bundleId": "CAP-20261230-143741",
+        "comment": "audible",
+        "am_registerApp": [
+          "Audible"
+        ],
+        "media_sessions": true,
+        "av_wire": false,
+        "has_models": {
+          "445": true,
+          "446": true,
+          "447": true,
+          "456": true,
+          "458": true,
+          "515": true,
+          "512": false,
+          "513": false
+        },
+        "handle_26": false,
+        "large_imagedata_count": 6,
+        "binary_hits_8k": 5
+      }
+    ]
+  }
+}
