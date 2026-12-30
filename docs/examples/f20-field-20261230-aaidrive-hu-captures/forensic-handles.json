@@ -1,0 +1,363 @@
+{
+  "handles": [
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:28:05Z",
+      "lastTs": "2026-12-30T14:31:20Z",
+      "firstSeq": 18,
+      "lastSeq": 5035,
+      "eventCount": 2220,
+      "methods": {
+        "rhmi_onActionEvent": 84,
+        "rhmi_setData": 1931,
+        "RHMI_ACK_PHASE": 84,
+        "rhmi_onHmiEvent": 68,
+        "rhmi_setProperty": 38,
+        "rhmi_triggerEvent": 15
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 152
+      },
+      "appIds": {},
+      "sources": {
+        "hu_callback": 152,
+        "rhmi_bg": 1984,
+        "-": 84
+      }
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:28:16Z",
+      "lastTs": "2026-12-30T14:31:13Z",
+      "firstSeq": 50,
+      "lastSeq": 4855,
+      "eventCount": 105,
+      "methods": {
+        "rhmi_triggerEvent": 105
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_sync": 105
+      }
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "plane": "AV",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:29:06Z",
+      "lastTs": "2026-12-30T14:29:07Z",
+      "firstSeq": 773,
+      "lastSeq": 864,
+      "eventCount": 6,
+      "methods": {
+        "av_requestConnection": 1,
+        "av_requestPlayerState": 2,
+        "av_connectionGranted": 2,
+        "av_playerStateChanged": 1
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "-": 6
+      }
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "plane": "AM",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:30:40Z",
+      "lastTs": "2026-12-30T14:31:12Z",
+      "firstSeq": 3830,
+      "lastSeq": 4776,
+      "eventCount": 3,
+      "methods": {
+        "am_registerApp": 1,
+        "am_removeAppEventHandler": 1,
+        "am_dispose": 1
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.com.google.android.youtube": 1
+      },
+      "sources": {
+        "-": 3
+      }
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "plane": "AM",
+      "handle": 2,
+      "firstTs": "2026-12-30T14:31:13Z",
+      "lastTs": "2026-12-30T14:31:13Z",
+      "firstSeq": 4787,
+      "lastSeq": 4789,
+      "eventCount": 2,
+      "methods": {
+        "am_create": 1,
+        "am_addAppEventHandler": 1
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "-": 2
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:14Z",
+      "firstSeq": 2,
+      "lastSeq": 526,
+      "eventCount": 25,
+      "methods": {
+        "rhmi_setProperty": 6,
+        "rhmi_setData": 5,
+        "rhmi_triggerEvent": 14
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_sync": 25
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z",
+      "firstSeq": 9,
+      "lastSeq": 596,
+      "eventCount": 259,
+      "methods": {
+        "rhmi_setData": 259
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_bg": 259
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:37:41Z",
+      "lastTs": "2026-12-30T14:39:38Z",
+      "firstSeq": 2,
+      "lastSeq": 2385,
+      "eventCount": 1052,
+      "methods": {
+        "rhmi_setData": 906,
+        "rhmi_onActionEvent": 49,
+        "RHMI_ACK_PHASE": 49,
+        "rhmi_onHmiEvent": 21,
+        "rhmi_triggerEvent": 11,
+        "rhmi_setProperty": 16
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 70
+      },
+      "appIds": {},
+      "sources": {
+        "rhmi_bg": 933,
+        "hu_callback": 70,
+        "-": 49
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "plane": "AM",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:37:54Z",
+      "lastTs": "2026-12-30T14:37:54Z",
+      "firstSeq": 204,
+      "lastSeq": 204,
+      "eventCount": 1,
+      "methods": {
+        "am_registerApp": 1
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.com.audible.application": 1
+      },
+      "sources": {
+        "-": 1
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:37:54Z",
+      "lastTs": "2026-12-30T14:39:32Z",
+      "firstSeq": 208,
+      "lastSeq": 2289,
+      "eventCount": 49,
+      "methods": {
+        "rhmi_triggerEvent": 49
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_sync": 49
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "plane": "AM",
+      "handle": 10,
+      "firstTs": "2026-12-30T13:24:37Z",
+      "lastTs": "2026-12-30T13:24:37Z",
+      "firstSeq": 103,
+      "lastSeq": 108,
+      "eventCount": 3,
+      "methods": {
+        "am_create": 1,
+        "am_addAppEventHandler": 1,
+        "am_registerApp": 1
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.assistant.com.google.android.googlequicksearchbox": 1
+      },
+      "sources": {
+        "-": 3
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "plane": "RHMI",
+      "handle": 10,
+      "firstTs": "2026-12-30T13:24:37Z",
+      "lastTs": "2026-12-30T13:33:44Z",
+      "firstSeq": 114,
+      "lastSeq": 522,
+      "eventCount": 142,
+      "methods": {
+        "rhmi_setData": 102,
+        "rhmi_setProperty": 33,
+        "rhmi_triggerEvent": 7
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_sync": 42,
+        "rhmi_bg": 100
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "plane": "AM",
+      "handle": 12,
+      "firstTs": "2026-12-30T13:24:37Z",
+      "lastTs": "2026-12-30T13:33:44Z",
+      "firstSeq": 203,
+      "lastSeq": 521,
+      "eventCount": 8,
+      "methods": {
+        "am_create": 2,
+        "am_addAppEventHandler": 2,
+        "am_registerApp": 2,
+        "am_onAppEvent": 2
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.notification.readout": 1,
+        "androidautoidrive.com.spotify.music": 1
+      },
+      "sources": {
+        "-": 8
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "plane": "AM",
+      "handle": 10,
+      "firstTs": "2026-12-30T13:53:13Z",
+      "lastTs": "2026-12-30T13:53:13Z",
+      "firstSeq": 103,
+      "lastSeq": 110,
+      "eventCount": 3,
+      "methods": {
+        "am_create": 1,
+        "am_addAppEventHandler": 1,
+        "am_registerApp": 1
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.assistant.com.google.android.googlequicksearchbox": 1
+      },
+      "sources": {
+        "-": 3
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "plane": "RHMI",
+      "handle": 10,
+      "firstTs": "2026-12-30T13:53:13Z",
+      "lastTs": "2026-12-30T13:53:20Z",
+      "firstSeq": 114,
+      "lastSeq": 384,
+      "eventCount": 117,
+      "methods": {
+        "rhmi_setData": 82,
+        "rhmi_setProperty": 33,
+        "rhmi_triggerEvent": 2
+      },
+      "idents": {},
+      "appIds": {},
+      "sources": {
+        "rhmi_sync": 42,
+        "rhmi_bg": 75
+      }
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "plane": "AM",
+      "handle": 12,
+      "firstTs": "2026-12-30T13:53:14Z",
+      "lastTs": "2026-12-30T13:53:14Z",
+      "firstSeq": 203,
+      "lastSeq": 333,
+      "eventCount": 6,
+      "methods": {
+        "am_create": 2,
+        "am_addAppEventHandler": 2,
+        "am_registerApp": 2
+      },
+      "idents": {},
+      "appIds": {
+        "androidautoidrive.notification.readout": 1,
+        "androidautoidrive.com.spotify.music": 1
+      },
+      "sources": {
+        "-": 6
+      }
+    }
+  ]
+}

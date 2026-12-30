@@ -1,0 +1,168 @@
+{
+  "nodes": [
+    {
+      "id": "mediasession",
+      "label": "MediaSession"
+    },
+    {
+      "id": "am",
+      "label": "AM"
+    },
+    {
+      "id": "cds",
+      "label": "CDS"
+    },
+    {
+      "id": "av",
+      "label": "AV handle 1"
+    },
+    {
+      "id": "rhmi24",
+      "label": "RHMI handle 24"
+    },
+    {
+      "id": "m515",
+      "label": "model 515"
+    },
+    {
+      "id": "m445",
+      "label": "model 445"
+    },
+    {
+      "id": "m446",
+      "label": "model 446"
+    },
+    {
+      "id": "m447",
+      "label": "model 447"
+    },
+    {
+      "id": "m456",
+      "label": "model 456"
+    },
+    {
+      "id": "m458",
+      "label": "model 458"
+    },
+    {
+      "id": "cds50062",
+      "label": "CDS 50062"
+    },
+    {
+      "id": "rhmi26",
+      "label": "RHMI handle 26"
+    },
+    {
+      "id": "m512",
+      "label": "model 512"
+    },
+    {
+      "id": "m513",
+      "label": "model 513"
+    },
+    {
+      "id": "frame",
+      "label": "mirror frame transport"
+    }
+  ],
+  "edges": [
+    {
+      "from": "mediasession",
+      "to": "rhmi24",
+      "relation": "Spotify package appears, then handle 24 writes now-playing",
+      "evidence": "F20-MEASURED",
+      "causal": "zeitlich korreliert, wiederholt in 005 und 143741"
+    },
+    {
+      "from": "mediasession",
+      "to": "am",
+      "relation": "YouTube and Audible media_sessions precede am_registerApp inside the same or next second",
+      "evidence": "F20-MEASURED",
+      "causal": "zeitlich korreliert, je einmal"
+    },
+    {
+      "from": "am",
+      "to": "m515",
+      "relation": "515 text changes near AM events, and also without a new am_registerApp for Spotify",
+      "evidence": "INFERENCE",
+      "causal": "zeitlich korreliert, keine direkte Feldzuordnung"
+    },
+    {
+      "from": "rhmi24",
+      "to": "m445",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 24 model 445"
+    },
+    {
+      "from": "rhmi24",
+      "to": "m446",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 24 model 446"
+    },
+    {
+      "from": "rhmi24",
+      "to": "m447",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 24 model 447"
+    },
+    {
+      "from": "rhmi24",
+      "to": "m456",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 24 model 456 IMAGEDATA"
+    },
+    {
+      "from": "rhmi24",
+      "to": "m458",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 24 model 458 dataTable"
+    },
+    {
+      "from": "mediasession",
+      "to": "cds",
+      "relation": "CDS menuTitle follows source names after RHMI text changes",
+      "evidence": "F20-MEASURED",
+      "causal": "zeitlich korreliert"
+    },
+    {
+      "from": "rhmi24",
+      "to": "av",
+      "relation": "In 005 AV request follows the first now-playing writes",
+      "evidence": "F20-MEASURED",
+      "causal": "einmalig beobachtet"
+    },
+    {
+      "from": "cds50062",
+      "to": "rhmi26",
+      "relation": "Both present in 143542; 512/513 and CDS 50062 share 14:35:47Z",
+      "evidence": "F20-MEASURED",
+      "causal": "zeitlich korreliert, einmalig"
+    },
+    {
+      "from": "rhmi26",
+      "to": "m512",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 26"
+    },
+    {
+      "from": "rhmi26",
+      "to": "m513",
+      "evidence": "F20-MEASURED",
+      "causal": "direkt beobachtet",
+      "relation": "rhmi_setData handle 26"
+    },
+    {
+      "from": "rhmi26",
+      "to": "frame",
+      "evidence": "UNKNOWN",
+      "causal": "unbekannt",
+      "relation": "no frame payload observed in 143542"
+    }
+  ]
+}
