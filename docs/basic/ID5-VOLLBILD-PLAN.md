@@ -30,7 +30,7 @@ Aus [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md), [RHMI-FIELD-PRIO
 4. **State ↔ Modell:** Listen **570 @ State 18**, nicht 24; FOCUS `componentId=24` beweist nicht State 18 ([RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md)).
 5. **Spotify-ID5 State 19:** `popupHmiState` mit **Labels nur** (`ui_description.xml`) — **kein** Mirror-Image-State. `popupEvent` **5 → 19** ist Overlay, **kein** Ziel für `hmiAction`-Vollbild ([`rhmi-resources.md`](https://bimmergestalt.github.io/BMWConnectedAnalysis/rhmi-resources/) — `popupHmiState` nicht als `hmiAction`-Ziel).
 
-**Konsequenz für Vollbild:** AAIdrive/Add-on-Vollfläche (Smartthings **PlainState + Image**, Modell **531**, State **19** im **Smartthings**-Bundle) ist **nicht** 1:1 auf Spotify-State **19** übertragbar. Pfad B/C unten.
+**Konsequenz für Vollbild:** AAIdrive/Add-on-Vollfläche (Smartthings **PlainState + Image**, Modell **531**, State **19** im **Smartthings**-Bundle) ist **nicht** 1:1 auf Spotify-State **19** übertragbar. **F20:** Modell **531** / Mirror-Frame-Transport **UNKNOWN** — [RHMI-SCREEN-MIRROR-F20.md](RHMI-SCREEN-MIRROR-F20.md) (**A-2026-198**). Pfad B/C unten.
 
 ---
 

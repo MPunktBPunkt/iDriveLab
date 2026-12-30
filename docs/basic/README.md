@@ -64,7 +64,10 @@ ausgelieferte MVP). Dist / Release **0.2.16**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) | States, Shell-Modelle, Toolbar-Action-IDs der akzeptierten DESCRIPTION |
 | [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) | BMWConnectedAnalysis (**A-2026-196** Inventory + A-2026-194/195); ACK, LISTINDEX, Properties |
 | [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) | PiDrive 0.4.x: Technik, Execution Layer, Missionen, Evidenz |
-| [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; CustomActionsView; Test A @ State 18 / 570 |
+| [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; **570 @ hmiState 18**; view-spezifische Spalten (**A-2026-198**) |
+| [RHMI-SCREEN-MIRROR-F20.md](RHMI-SCREEN-MIRROR-F20.md) | F20 Mirror vier Ebenen; Handle 26; Frame-Transport **UNKNOWN** |
+| [AAIDRIVE-RESEARCH-CAPTURE.md](AAIDRIVE-RESEARCH-CAPTURE.md) | labdbg `BINARY_PAYLOAD`, Logger-Grenzen, Capture-Bundles |
+| [RHMI-OBSERVED-STATE-MACHINE.md](RHMI-OBSERVED-STATE-MACHINE.md) | Requested vs observed state; ACK_SENT ≠ HU accept |
 | [RHMI-EVIDENCE.md](RHMI-EVIDENCE.md) | Evidenz-IDs E1–E29 |
 | [E22-ACTION-RESEARCH.md](E22-ACTION-RESEARCH.md) | Nächste Feldläufe #38/#39 |
 | [ID5-BASIC-LAB-PROFILE.md](ID5-BASIC-LAB-PROFILE.md) | Profil `id5-basic-lab` (Demo/Monitor, getrennt von E22) |

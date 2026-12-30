@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "updated": "2026-12-29",
+  "updated": "2026-12-30T17:00:00",
   "vehicle": "F20-NBT-Evo-ID5",
   "capability_map_ref": "docs/basic/capability-map.yaml",
   "capabilities": [
@@ -236,6 +236,10 @@
         {
           "artifact": "docs/lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md",
           "observation": "Punkt 1 heading visible after shell_apply"
+        },
+        {
+          "artifact": "docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md",
+          "observation": "PiDrive 0.4.3 desk shell_apply; FM Sender 2 + PiDrive Lab DEMO on HU"
         }
       ]
     },
@@ -258,6 +262,22 @@
         }
       ],
       "notes": "Epistemic caveat RHMI-LIST-MECHANICS.md §28.12; model 570 belongs to hmiState 18 not audioHmiState 24.\n"
+    },
+    {
+      "id": "lists.nav_state.phone_menu.hu_visible",
+      "category": "lists",
+      "name": "Phone-menu list rows visible in hmiStates 11/16/18 (PiDrive toolbar path, 0.4.3)",
+      "status": "REJECTED",
+      "scope": {
+        "profile": "id5-pidrive-basic-rhmi"
+      },
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md",
+          "observation": "Wire set_phone_menu 515/554/570 + navigationTarget; operator no Medien browse list for FM Sender 2; shell setData MISSING in nav states"
+        }
+      ],
+      "notes": "Does not revoke 28.12 lab-path MEASURED; PiDrive ACK + startMultimediaShell context"
     },
     {
       "id": "lists.state18.column_layout",
@@ -289,7 +309,7 @@
       "category": "lists",
       "name": "LIST_COLUMNWIDTH runtime set (e.g. 57,0,*) visible on F20 list models",
       "status": "UNKNOWN",
-      "notes": "SOURCE-CODE-FACT in AAIdrive CustomActionsView; Basic lacks rhmi_set_property RPC — RHMI-LIST-MECHANICS.md"
+      "notes": "CustomActions reference layout; debug rhmi_set_property RPC exists — F20 effect UNKNOWN; normative list test is 570 @ hmiState 18 — RHMI-LIST-MECHANICS.md"
     },
     {
       "id": "lists.state24.list_imagedata",
@@ -475,7 +495,27 @@
       "category": "platform",
       "name": "Debug RPC rhmi_set_property (ENABLED/SELECTABLE/VISIBLE/LIST_COLUMNWIDTH)",
       "status": "UNKNOWN",
-      "notes": "Wire encoder + allowlist in Basic 0.3.15; property semantics SOURCE-DOCUMENTATION-FACT; F20 UNTESTED"
+      "notes": "SOURCE-CODE-FACT RhmiDebugCommandRouter allowlist 0.4.x; property IDs SOURCE-DOCUMENTATION-FACT. F20 HUD semantic effect per property UNTESTED — wire-only in labdbg 161554 does not upgrade status (A-2026-198)"
+    },
+    {
+      "id": "debug.rhmi_set_state.rpc",
+      "category": "platform",
+      "name": "Debug RPC rhmi_setState (SOURCE-CODE-FACT method exists)",
+      "status": "UNKNOWN",
+      "mission_ids": [
+        "SETSTATE-VERIFY"
+      ],
+      "notes": "No F20 proof; A/B vs triggerEvent(6) per SETSTATE-VERIFY mission"
+    },
+    {
+      "id": "rhmi.mirror.observed_session",
+      "category": "platform",
+      "name": "Mirror session feeds RhmiMirrorObservedSession",
+      "status": "UNKNOWN",
+      "mission_ids": [
+        "FS-0"
+      ],
+      "notes": "Wired 0.4.2; FS-0 field registers handle/READY without image"
     },
     {
       "id": "rhmi.observation.state_machine",
@@ -523,10 +563,16 @@
       "id": "pidrive.list.dynamic_content",
       "category": "lists",
       "name": "PiDrive demo sources/media populate lists 515/554/570 from shell state",
-      "status": "UNKNOWN",
+      "status": "REJECTED",
       "open_question_id": "RHMI-PIDRIVE-STATE24",
       "mission_ids": [
         "RHMI-PIDRIVE-STATE24-001"
+      ],
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md",
+          "observation": "Publisher/dataTables on wire; HU nav lists not visible — see lists.nav_state.phone_menu.hu_visible"
+        }
       ]
     },
     {
@@ -617,6 +663,223 @@
           "artifact": "docs/lab-results/lab-results-20261227-aaidrive-audio-audit-gesamtbericht.md",
           "observation": "AAIdrive uses MediaSession + A2DP; Etch av_* is control plane"
         }
+      ]
+    },
+    {
+      "id": "aaidrive.music.shell.handle24",
+      "category": "aaidrive_music",
+      "name": "AAIdrive Spotify-class app uses RHMI handle 24 for ID5 music shell on F20",
+      "status": "MEASURED",
+      "scope": {
+        "vehicle": "F20",
+        "app": "me.hufman.androidautoidrive.labdbg"
+      },
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md",
+          "observation": "rhmi_setData on handle 24 across captures 005/143741/143542"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.shell.models.445_446_447",
+      "category": "aaidrive_music",
+      "name": "Now-playing models 445/446/447 updated on HU via AAIdrive wire",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/examples/f20-field-20261230-aaidrive-hu-captures/forensic-round2-deep.json",
+          "observation": "model_lifecycle high counts; cross-bundle matrix"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.shell.cover.model456",
+      "category": "aaidrive_music",
+      "name": "Large cover IMAGEDATA on model 456 (approx 320x320 class) on F20",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/examples/f20-field-20261230-aaidrive-hu-captures/forensic-round2-deep.json",
+          "observation": "large_imagedata_ge_5k in 005 and 143741"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.shell.toolbar.model458",
+      "category": "aaidrive_music",
+      "name": "Toolbar dataTable model 458 (3x10) on F20",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.app_list.model515",
+      "category": "aaidrive_music",
+      "name": "Source list model 515 with IMAGEDATA icons and labels",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.source.spotify.mediasession",
+      "category": "aaidrive_music",
+      "name": "Spotify reaches HU shell without am_registerApp (MediaSession path)",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md",
+          "observation": "capture 005 spotifyExcludedFromAm; media_sessions com.spotify.music"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.spotify.av.entertainment",
+      "category": "aaidrive_music",
+      "name": "av_requestConnection ENTERTAINMENT for Spotify on F20",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/005/audio/relevant-events.jsonl"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.source.youtube.am_register",
+      "category": "aaidrive_music",
+      "name": "YouTube am_registerApp handle 1 on F20",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md",
+          "observation": "capture 005 seq 3829"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.music.source.audible.am_register",
+      "category": "aaidrive_music",
+      "name": "Audible am_registerApp handle 1 on F20",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md",
+          "observation": "capture 143741 seq 203"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.mirror.handle26",
+      "category": "aaidrive_mirror",
+      "name": "RHMI handle 26 used for mirror UI and unrelated triggerEvent traffic",
+      "status": "MEASURED",
+      "notes": "REJECTED global claim handle 26 missing. 161427 MEASURED models 511/512/513/563 on handle 26; frame transport still UNKNOWN. Handle 26 alone does not imply mirror frames",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md"
+        },
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.mirror.permission.models512_513",
+      "category": "aaidrive_mirror",
+      "name": "Mirror permission strings on models 512 and 513",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.mirror.cds.context50062",
+      "category": "aaidrive_mirror",
+      "name": "CDS hmi.graphicalContext visibleContext 50062 for Screen Mirroring",
+      "status": "MEASURED",
+      "evidence": [
+        {
+          "artifact": "docs/examples/f20-field-20261230-aaidrive-hu-captures/forensic-round2-deep.json"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.mirror.hu.visible",
+      "category": "aaidrive_mirror",
+      "name": "Operator saw live smartphone mirror image on HU",
+      "status": "UNKNOWN",
+      "notes": "HUMAN-OBSERVED — not re-derived from JSONL; evidence class separate from MEASURED wire",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md",
+          "observation": "Operator confirmation Dec 2026 field session"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.mirror.frame.transport",
+      "category": "aaidrive_mirror",
+      "name": "Mirror frame bytes captured in research capture.jsonl",
+      "status": "UNKNOWN",
+      "open_question_id": "AAIDRIVE-MIRROR-CAPTURE-GAP",
+      "notes": "Logger CAN capture music binaries (161554 BINARY_PAYLOAD MEASURED) — does not prove mirror frame transport. 143542/161427 no large mirror IMAGEDATA in window; missing model 531 is not disproof (A-2026-198)",
+      "evidence": [
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-spotify-capture-161554.md",
+          "observation": "194 BINARY_PAYLOAD model 456 JPEG"
+        },
+        {
+          "artifact": "docs/lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md",
+          "observation": "frameStats.frames=0 in mirror window"
+        },
+        {
+          "artifact": "docs/basic/RHMI-SCREEN-MIRROR-F20.md"
+        }
+      ]
+    },
+    {
+      "id": "aaidrive.research.logger.binary_payload.f20",
+      "category": "aaidrive_research",
+      "name": "Research capture logs BINARY_PAYLOAD from RHMI resourceData on F20",
+      "status": "MEASURED",
+      "scope": {
+        "vehicle": "F20",
+        "app": "me.hufman.androidautoidrive.labdbg",
+        "build": "252342d"
+      },
+      "evidence": [
+        {
+          "artifact": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-161554/capture.jsonl",
+          "observation": "194 BINARY_PAYLOAD events; model 456 JPEG up to ~16700 B"
+        },
+        {
+          "artifact": "docs/basic/AAIDRIVE-RESEARCH-CAPTURE.md"
+        }
+      ],
+      "notes": "Does not imply all mirror frames captured (A-2026-198)"
+    },
+    {
+      "id": "aaidrive.mirror.model531",
+      "category": "aaidrive_mirror",
+      "name": "Mirror fullscreen uses RaImageModel 531 on F20 wire",
+      "status": "UNKNOWN",
+      "notes": "SOURCE-DOCUMENTATION Smartthings/FullImageView; not F20 mirror-frame transport proof — distinct from Basic popup model 531 in PiDrive tests"
+    },
+    {
+      "id": "aaidrive.mirror.imagedata.fullscreen",
+      "category": "aaidrive_mirror",
+      "name": "Sustained fullscreen IMAGEDATA JPEG bursts during visible mirror",
+      "status": "UNKNOWN",
+      "mission_ids": [
+        "AAIDRIVE-MIRROR-VISIBLE-CAPTURE"
       ]
     }
   ]

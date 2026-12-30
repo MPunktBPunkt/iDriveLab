@@ -101,7 +101,7 @@ Normativ: [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md).
 
 **AAIdrive `CustomActionsView` (SOURCE-CODE-FACT, keine feste Modell-ID):** 3 Zellen — **IMAGEDATA** 48×48 (ggf. `isDark`-Invert), leer, Text; **`LIST_COLUMNWIDTH = "57,0,*"`**; Selection → Index → Callback; Dwell → `RHMIActionAbort`.
 
-**F20 Modell 570:** Listentext unter State-24-Fokus **epistemisch mehrdeutig** (28.12. Trace); **570 ∈ hmiState 18** (DESCRIPTION-FACT). **CustomActionsView** nur **STRUKTURANALOGIE**.
+**F20 Modell 570:** **570 → hmiState 18** (DESCRIPTION-FACT). State-24-Fokus beim 28.12.-Wire = **kontaminierter** Befund — **nicht** „570 @ State 24 bewiesen“ (**A-2026-198**). **CustomActionsView** nur **STRUKTURANALOGIE**. State-18-570-Feldtest separat von State-24/458.
 
 **Encoder ab 0.4.3:** `Id5ListWire` / `PidriveListEncoder` — **515** App-Switcher, **554/530/570** Custom-Actions-Tabelle, **517/519** App-Switcher-Spaltenlayout; Snapshot enthält **`allListCatalog`** (alle Toolbar-Seiten). **`LIST_COLUMNWIDTH`** am Produktpfad weiter ohne `rhmi_set_property` — **F20 UNKNOWN**.
 

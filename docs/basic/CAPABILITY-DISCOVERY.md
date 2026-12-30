@@ -42,3 +42,5 @@ Scope (F20, ID5, Profil, State, Lauf) bleibt am Eintrag erhalten.
 `SessionEngine._finalize_mission` erzeugt `propose_capability_updates()`; die Map wird **nur** mit `--apply-capability-map` geschrieben.
 
 Siehe auch [RESEARCH-SESSION-ENGINE.md](RESEARCH-SESSION-ENGINE.md) und [capability-map.yaml](capability-map.yaml).
+
+**Review-Paket F20 (30.12.2026):** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) — `capability-update-proposed.json` **nicht** blind übernehmen; `mirror.frame.transport` bleibt **UNKNOWN** trotz Logger-MEASURED für Musik-Binaries.

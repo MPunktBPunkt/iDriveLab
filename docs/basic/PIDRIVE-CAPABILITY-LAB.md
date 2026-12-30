@@ -8,6 +8,8 @@ PiDrive bleibt die **operative** Multimedia-Shell auf der **MEASURED** ID5 State
 
 Desk-Inventar: [A-2026-196](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-connected-analysis-coverage-2026-12) (`command-inventory.yaml`, `RESEARCH-MISSIONS.md`).
 
+**F20-Konsolidierung:** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) — AAIdrive labdbg-Captures ≠ PiDrive-Feldbeweis.
+
 ## Evidenzkette
 
 ```text
@@ -86,7 +88,8 @@ Menüpunkt (Operator)
 
 ## F20 UNKNOWN
 
-- All Capability-Lab primitives above except Path A — including ACK chain, popups, visible, statusbar, multimedia, IC A/B, list 570, fullscreen/stream/map
+- All Capability-Lab primitives above except Path A — including ACK chain, popups, **VISIBLE** (Property 3), statusbar, multimedia, IC A/B, **list 570 @ State 18** (separat von State-24/458-MEASURED), **LISTINDEX**, **FocusEvent**, selection chain, fullscreen/stream/map
+- **`rhmi_set_property`:** RPC + Wire **implementiert**; **HUD-Wirkung** pro Property am F20 **UNKNOWN** (A-2026-198)
 
 ## Scoped REJECTED
 

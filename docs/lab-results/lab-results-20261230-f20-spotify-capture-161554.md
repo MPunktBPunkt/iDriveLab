@@ -45,7 +45,8 @@
 | 16:16:43–57 | Modell **530** Queue-Zeilen (*Love Is A Battlefield…*, *Dream On*, …) |
 | 16:17:06–09 | **actionId 329** mehrfach → **ACK `success:false`** |
 | 16:17:41 | Cover **456** **16700** B JPEG (`sha256` `7b3e92a3…`) |
-| 16:17:46+ | `spotifyExcludedFromAm: true`; weiter **nur Audible** in `registered` |
+| 16:16:14 | `spotifyExcludedFromAm: false` → **`true`** (gleiche Sekunde wie Spotify in **515** / `media_sessions`; `capture.jsonl` seq **114**) |
+| 16:17:46+ | weitere `am_sync` mit `spotifyExcludedFromAm: true` (bereits ab 16:16:14) |
 | 16:18:16 | `CAPTURE_STOP` |
 
 ---
@@ -93,7 +94,7 @@ Gleiche Zuordnung wie Vormittag-Captures (wiederholt über Track-Wechsel):
 | `am_registerApp` Spotify | **nicht** im Wire | **nein** (auch 005) |
 | `am_sync.registered` | durchgehend **Audible** | Spotify-Phase ähnlich, später YouTube-Register in 005 |
 | `media_sessions` | ab 16:16:14 **com.spotify.music** | ja in 005 |
-| `spotifyExcludedFromAm` | ab ~16:17:46 **true** | nach YouTube in 005 |
+| `spotifyExcludedFromAm` | **16:16:14Z** → **true** | nach YouTube in 005 |
 | **AV** Etch | **0 Events** | **av_requestConnection** + PLAY in 005 |
 
 **Lesart:** Spotify-Metadaten und RHMI laufen in diesem Fenster **ohne** sichtbares AV-Etch — parallel zur bekannten MediaSession-Spotify-Route. **Kein Negativbeweis**, dass AV in anderen Spotify-Fenstern entfällt.

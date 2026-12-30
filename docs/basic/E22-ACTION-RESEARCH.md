@@ -16,6 +16,8 @@ Interaktions- und Datenmodell auf dieser Shell?
 
 **0.3.15:** Beobachtungsmaschine [RHMI-OBSERVED-STATE-MACHINE.md](RHMI-OBSERVED-STATE-MACHINE.md) (E22 State Inspector, ACK-/VISIBLE-Journal, generisches `rhmi_set_property`).
 
+**A-2026-198 (labdbg, ≠ Basic):** `actionId` **329** in Capture **161554** — Wire-`rhmi_ackActionEvent` journalisiert (`success` gemischt); **kein** `targetModel`/`targetState` im Log → **ACK_SENT** ohne HU-Semantik. P0-Feldtest auf Basic: **E22-ACK-TARGET** ([RHMI-OBSERVED-STATE-MACHINE.md](RHMI-OBSERVED-STATE-MACHINE.md)).
+
 ## Menü-Tab (Debug-APK)
 
 | Modus | Profile im Dropdown |

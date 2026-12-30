@@ -77,7 +77,7 @@ Beobachtung: **Kombiinstrument**, Center Display, `onHmiEvent`, Wire — nicht n
 
 ## Gestaltungsfreiheit (Zusammenfassung)
 
-**MEASURED (State 24):** freier Text, **IMAGEDATA** Cover, Toolbar-**IMAGEID**-Pool (inkl. **1000**), Host-Listen **515/554/530/570** (Wire/Epistemik beachten).
+**MEASURED (State 24):** freier Text, **IMAGEDATA** Cover, Toolbar-**IMAGEID**-Pool (inkl. **1000**), Host-Listen **515/554/530**; **570** nur im kontaminierten 28.12.-Kontext — normativ **hmiState 18** (**A-2026-198**).
 
 **DESCRIPTION-FACT, ungetestet:** 16 States, Popups, Event-API, Instrument Cluster — „Einrichtung in autorisierter Hülle“, kein neuer DESCRIPTION-Digest.
 

@@ -210,7 +210,9 @@ Keine PKCS#7-Private-Keys, Tokens, SAS-Secrets. Forschung: Metadaten bevorzugt; 
 | H Correlation | `frameId` / `correlationId` für VD-Pfad |
 | I Integrity | **integrity.json** |
 
-**Keine neuen Capability-Map MEASURED-Einträge** für `mirror.frame.transport` bis Feldnachweis.
+**Keine Capability-Map-Hochstufung** für `mirror.frame.transport` bis Feldnachweis. Nach **A-2026-198** optional `aaidrive.research.logger.binary_payload.f20` → **MEASURED** (Musik **456** in **161554**); Mirror-Transport weiter **UNKNOWN**.
+
+**Deep Audit:** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) · [f20-rhmi-deep-audit-20261230.md](https://github.com/MPunktBPunkt/technology-audit/blob/main/docs/lab-results/f20-rhmi-deep-audit-20261230.md) · Developer-Zusammenfassung [RHMI-SCREEN-MIRROR-F20.md](../basic/RHMI-SCREEN-MIRROR-F20.md).
 
 ---
 

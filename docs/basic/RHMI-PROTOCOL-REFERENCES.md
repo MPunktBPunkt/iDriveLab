@@ -1,6 +1,6 @@
 # RHMI — normative Protokoll-Referenzen (Desk)
 
-**Stand:** 29.12.2026
+**Stand:** 30.12.2026
 
 Dieses Dokument bündelt **protokollsemantische** Fakten aus der Reverse-Engineering-Dokumentation des BimmerGestalt-Teams — unabhängig von Einzel-Feldläufen. App-Quellcode (AAIdrive / IDriveConnectKit) und F20-Messungen werden **explizit getrennt** verlinkt.
 
@@ -30,6 +30,7 @@ Technology-Audit:
 | [A-2026-194](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-connected-analysis-desk-2026-12) | RHMI-Protokollsemantik (Teilmenge, geschlossen) |
 | [A-2026-195](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/bmw-rhmi-id5-events-entic-desk-2026-12) | ID5 Events + Instrument Cluster |
 | PiDrive 0.4.0 Capability Lab | [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) — Operator-Mapping zu Missions aus A-2026-196 |
+| **[A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12)** | F20 Deep Audit (Mirror-Ebenen, 570/State 18, Logger, 515/Spotify, Properties — **keine** Capability-Hochstufung ohne Claim) |
 
 ---
 
@@ -103,7 +104,9 @@ Toolbar-Buttons (Doku): `ENABLED`, `SELECTABLE`.
 
 **F20-MEASURED (scoped):** `IMAGEID` auf **616@23** unter getesteter Konfiguration nicht sichtbar trotz Wire — erklärt durch Property-Semantik **allein** nicht; Override-Test offen.
 
-**Basic:** `rhmi_setProperty` im Protokoll; Debug-RPC **`rhmi_set_property`** (0.3.15, generisch; F20-Verhalten UNKNOWN).
+**Basic:** `rhmi_setProperty` im Protokoll; Debug-RPC **`rhmi_set_property`** implementiert (`RhmiDebugCommandRouter`, 0.4.x).
+
+**F20:** Tatsächliche **semantische Wirkung** von Properties (insbesondere **3 = VISIBLE**) auf der HU ist **nicht vollständig bewiesen** — Wire in labdbg **161554** (Mirror Handle 26) belegt nur TX, nicht HUD-Effekt. Nicht als „F20 visibility control funktioniert“ dokumentieren ohne kontrollierten Feldtest ([A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12)).
 
 ---
 
@@ -165,7 +168,7 @@ Toolbar-Buttons (Doku): `ENABLED`, `SELECTABLE`.
 
 **WIRE-MEASURED (28.12., `EXP-STATE24-LIST-DESCRIPTIONS`):** Nach `rhmi_trigger_event(6→24)` wurden `setData` / `phone_menu` auf **515/554/530/570** gesendet; `rhmi_onHmiEvent` zeigt **FOCUS** mit `componentId=24` — kein Nachweis `state=18` zum Zeitpunkt von Modell **570**.
 
-**F20-MEASURED (scoped):** Operator bestätigte Listentexte im Lab; **ob** Text von **570** bei aktivem State 24 oder erst nach Navigation zu State **18** sichtbar war, ist **nicht** aus dem Journal ableitbar → nächster Test: `wait_until` VISIBLE/State-18 vor Custom-Actions-IMAGEDATA.
+**REJECTED (normativ nach A-2026-198):** „570 als sichtbare State-24-Liste bewiesen“. Historischer 28.12.-Operator-Text bleibt scoped; nächster Test: `wait_until` State **18** / VISIBLE-11 vor Custom-Actions-IMAGEDATA auf **570** ([RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md)).
 
 **SOURCE-CODE-FACT (AAIdrive):** Keine Laufzeit-Prüfung „aktiver State“ vor `listComponent.getModel().value = …`; Views binden States einmalig per `fits()` an DESCRIPTION-States. Das verbietet **nicht**, dass die HU strenger ist.
 

@@ -1,14 +1,16 @@
 # Observed RHMI State Machine (E22)
 
-**Stand:** 29.12.2026 · **iDrive Basic** Profil `id5-spotify-basic-rhmi` (E22-Feld)
+**Stand:** 30.12.2026 · **iDrive Basic** Profil `id5-spotify-basic-rhmi` (E22-Feld)
+
+**Evidence:** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12)
 
 ## Zweck
 
 Die HU besitzt eine interne RHMI-Zustandsmaschine, die wir nicht vollständig kennen.
-Basic implementiert deshalb eine **Beobachtungs- und Evidenzmaschine** (`feature-rhmi/e22/*`),
-die aus Wire-Events, Session-Lebenszyklus, Debug-RPCs und optional menschlichen Antworten
-einen nachvollziehbaren Verlauf rekonstruiert.
+Der Research-Stack rekonstruiert einen **beobachteten Zustand** aus empfangenen/erfassten Ereignissen
+(`feature-rhmi/e22/*`, PiDrive-Observation) — nicht aus impliziter Vollständigkeit.
 
+**Nicht:** „Wir wissen jederzeit den RHMI-State der HU“; keine Annahme von `rhmiGetData` / `rhmiGetProperty`-Readback.
 **Nicht:** DESCRIPTION oder gesendete Kommandos als „aktueller HU-State“ ausgeben.
 
 ## Ebenen
@@ -35,12 +37,14 @@ Erst Wire- oder HMI-Event bestätigt einen Wechsel.
 
 ## Reconnect
 
-`DISCONNECTED` → observed HU **UNKNOWN**, Visibility **UNKNOWN** (kein stale State).
+`DISCONNECTED` → observed HU **UNKNOWN**, Visibility **UNKNOWN**, Interaction **UNKNOWN** (kein stale State).
 
 ## ACK-Lifecycle
 
 Debug-ACK optional `targetModelId` + `targetStateId` → `setData` → `ackActionEvent`.
-Journal: `TARGET_DATA_SET`, `ACK_SENT`. **HU-Akzeptanz bleibt UNKNOWN**, bis gemessen.
+Journal: `TARGET_DATA_SET`, **`ACK_SENT`**. **`ACK_SENT` ≠ HU accepted / Ziel-State erreicht** — bis Feld-Korrelation.
+
+**AAIdrive labdbg (scoped, kein Basic-Beweis):** Capture **161554** — `actionId` **329**: Wire-ACK gemischt (`success=false`/`true`); `targetModel`/`targetState` fehlen im Log → semantische Bedeutung **UNKNOWN** (Test **E22-ACK-TARGET** auf Basic).
 
 ## Events (DESCRIPTION-FACT, Dispatcher journalisiert)
 

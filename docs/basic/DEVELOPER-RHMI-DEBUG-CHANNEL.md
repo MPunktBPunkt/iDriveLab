@@ -90,6 +90,7 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 | `rhmi_set_state` | `rhmi_setState` |
 | `rhmi_set_data` | `rhmi_setData` (String) |
 | `rhmi_set_data_image` | `rhmi_setData` (JPEG, `imageBase64`) |
+| `rhmi_set_property` | `rhmi_setProperty` — `propertyId` **1/2/3/6**; F20-HUD-Wirkung **UNKNOWN** (A-2026-198) |
 | `rhmi_shell_apply` | Demo-Playlist (`trackIndex`) oder `title`+`artist` (+ optional `imageBase64`) → ID5-String/Image-Modelle |
 | `rhmi_shell_publish` | aktuellen Shell-Snapshot erneut an die HU senden |
 | `rhmi_set_phone_menu` | `modelId` + pipe-getrennte `labels` → Listenzeilen (Shell + Wire) |
@@ -115,6 +116,7 @@ Der **LAB**-Drawer-Tab (vorletzter Tab, nur Debug-APK) ist **kein** RHMI-State a
 | `rhmi_set_state` | `handle`, `stateId` | — |
 | `rhmi_set_data` | `handle`, `modelId`, `text` | — |
 | `rhmi_set_data_image` | `handle`, `modelId`, `imageBase64` | — |
+| `rhmi_set_property` | `handle`, `modelId` oder `componentId`, `propertyId`, `value` | Property 1/2/3/6; Wire ≠ HU semantics |
 | `rhmi_shell_apply` | — | `trackIndex`, `title`, `artist`, `imageBase64` |
 | `rhmi_shell_publish` | — | — |
 | `rhmi_set_phone_menu` | `handle`, `modelId`, `labels` (pipe-separated) | Shell + wire list rows on `raListModel` |

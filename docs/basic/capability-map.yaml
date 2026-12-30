@@ -211,8 +211,8 @@ capabilities:
   category: lists
   name: LIST_COLUMNWIDTH runtime set (e.g. 57,0,*) visible on F20 list models
   status: UNKNOWN
-  notes: SOURCE-CODE-FACT in AAIdrive CustomActionsView; Basic lacks rhmi_set_property
-    RPC — RHMI-LIST-MECHANICS.md
+  notes: CustomActions reference layout; debug rhmi_set_property RPC exists — F20 effect
+    UNKNOWN; normative list test is 570 @ hmiState 18 — RHMI-LIST-MECHANICS.md
 - id: lists.state24.list_imagedata
   category: lists
   name: List row icon column accepts IMAGEDATA (48×48 JPEG) visibly on F20
@@ -350,7 +350,9 @@ capabilities:
   category: platform
   name: Debug RPC rhmi_set_property (ENABLED/SELECTABLE/VISIBLE/LIST_COLUMNWIDTH)
   status: UNKNOWN
-  notes: Allowlist + PiDrive executor 0.4.1; property IDs SOURCE-DOCUMENTATION-FACT; F20 behavior UNTESTED
+  notes: SOURCE-CODE-FACT RhmiDebugCommandRouter allowlist 0.4.x; property IDs SOURCE-DOCUMENTATION-FACT.
+    F20 HUD semantic effect per property UNTESTED — wire-only in labdbg 161554 does not upgrade
+    status (A-2026-198)
 - id: debug.rhmi_set_state.rpc
   category: platform
   name: Debug RPC rhmi_setState (SOURCE-CODE-FACT method exists)
@@ -535,8 +537,10 @@ capabilities:
   category: aaidrive_mirror
   name: RHMI handle 26 used for mirror UI and unrelated triggerEvent traffic
   status: MEASURED
-  notes: Handle 26 alone does not imply mirror; correlate CDS 50062 and models 512/513
+  notes: REJECTED global claim handle 26 missing. 161427 MEASURED models 511/512/513/563 on
+    handle 26; frame transport still UNKNOWN. Handle 26 alone does not imply mirror frames
   evidence:
+  - artifact: docs/lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md
   - artifact: docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md
 - id: aaidrive.mirror.permission.models512_513
   category: aaidrive_mirror
@@ -563,15 +567,34 @@ capabilities:
   name: Mirror frame bytes captured in research capture.jsonl
   status: UNKNOWN
   open_question_id: AAIDRIVE-MIRROR-CAPTURE-GAP
-  notes: CAPTURE_LOGGER_GAP vs timing window; not disproven by missing model 531
+  notes: Logger CAN capture music binaries (161554 BINARY_PAYLOAD MEASURED) — does not
+    prove mirror frame transport. 143542/161427 no large mirror IMAGEDATA in window; missing
+    model 531 is not disproof (A-2026-198)
   evidence:
-  - artifact: docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md
-    observation: CAP-20261230-143542 zero large IMAGEDATA despite permission UI wire
+  - artifact: docs/lab-results/lab-results-20261230-f20-spotify-capture-161554.md
+    observation: 194 BINARY_PAYLOAD model 456 JPEG
+  - artifact: docs/lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md
+    observation: frameStats.frames=0 in mirror window
+  - artifact: docs/basic/RHMI-SCREEN-MIRROR-F20.md
+- id: aaidrive.research.logger.binary_payload.f20
+  category: aaidrive_research
+  name: Research capture logs BINARY_PAYLOAD from RHMI resourceData on F20
+  status: MEASURED
+  scope:
+    vehicle: F20
+    app: me.hufman.androidautoidrive.labdbg
+    build: '252342d'
+  evidence:
+  - artifact: docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-161554/capture.jsonl
+    observation: 194 BINARY_PAYLOAD events; model 456 JPEG up to ~16700 B
+  - artifact: docs/basic/AAIDRIVE-RESEARCH-CAPTURE.md
+  notes: Does not imply all mirror frames captured (A-2026-198)
 - id: aaidrive.mirror.model531
   category: aaidrive_mirror
   name: Mirror fullscreen uses RaImageModel 531 on F20 wire
   status: UNKNOWN
-  notes: SOURCE-DOCUMENTATION from Smartthings addon; no F20-MEASURED capture of 531
+  notes: SOURCE-DOCUMENTATION Smartthings/FullImageView; not F20 mirror-frame transport
+    proof — distinct from Basic popup model 531 in PiDrive tests
 - id: aaidrive.mirror.imagedata.fullscreen
   category: aaidrive_mirror
   name: Sustained fullscreen IMAGEDATA JPEG bursts during visible mirror

@@ -1,6 +1,8 @@
 # RHMI lists: DATA · PROPERTIES · ACTIONS
 
-**Stand:** 28.12.2026 · Normativ für Feldnachweise und PiDrive-Listen-Tests.
+**Stand:** 30.12.2026 · Normativ für Feldnachweise und PiDrive-Listen-Tests.
+
+**Evidence (Konsolidierung):** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) · [f20-rhmi-deep-audit-20261230.md](https://github.com/MPunktBPunkt/technology-audit/blob/main/docs/lab-results/f20-rhmi-deep-audit-20261230.md)
 
 Dieses Dokument präzisiert, wie **Listen** auf der akzeptierten ID5-Shell funktionieren — getrennt von Toolbar-**IMAGEID** und Cover-**IMAGEDATA** auf **456**.
 
@@ -64,16 +66,18 @@ Zeilenaufbau (`RHMIListAdapter`, 3 Zellen, **0-basiert**):
 
 ---
 
-## STRUKTURANALOGIE: F20 Modell **570** ↔ Custom Actions
+## Model **570** → **hmiState 18** (DESCRIPTION-FACT)
 
 | Aussage | Klasse |
 |---------|--------|
-| AAIdrive hat eine **CustomActionsView** mit obigem DATA/PROPERTY/ACTION-Muster | SOURCE-CODE-FACT |
-| ID5 **`hmiState` 18** enthält List-Modell **570** (`action=328`, `selectAction=334`) | **DESCRIPTION-FACT** |
+| ID5 **`hmiState` 18** enthält List-Modell **570** (`action=328`, `selectAction=334`) | **DESCRIPTION-FACT** (`Id5DescriptionCatalog` / Basic DESCRIPTION) |
 | **audioHmiState 24** enthält **458** (`playListModel`), **nicht** 570 | **DESCRIPTION-FACT** |
-| Host hat **570** mit Textzeilen befüllt (28.12., nach `event 6→24`) | **WIRE-MEASURED** + Operator-Text (**scoped**, siehe §28.12-Epistemik) |
-| **„570 = CustomActionsView“** im AAIdrive-Code | **falsch** — nur **STRUKTURANALOGIE** |
-| **State 18 + 570 + `57,0,*` + IMAGEDATA 48×48** | **F20 FIELD UNKNOWN** (Test A) |
+| AAIdrive **CustomActionsView** — DATA/PROPERTY/ACTION-Muster (Icon \| leer \| Text, `"57,0,*"`) | **SOURCE-CODE-FACT** |
+| **570 = State 24** oder „570 als sichtbare State-24-Liste **bewiesen**“ | **REJECTED** — frühere State-24-Lesart = **übertragener/kontaminierter** Feldbefund (28.12.) |
+| **State 18 + 570 + `57,0,*` + IMAGEDATA 48×48** am F20 | **F20 FIELD UNKNOWN** (Test **STATE18-570-VERIFY** / `RHMI-LIST-IMAGEDATA-570-001`) |
+| **570** in Spotify-Capture **161554** nur spärliche **BINARY_PAYLOAD** (48×48) auf Handle 24 | **F20-MEASURED** (scoped); **kein** Nachweis State-18-Navigation oder CustomActions-Layout |
+
+**Leseregel:** RHMI-Listenspalten sind **view-/modellabhängig** — nicht aus einem Layout (z. B. App-Switcher **IMAGEDATA \| leer \| Text**) automatisch auf **570** / State **18** schließen.
 
 PiDrive bindet Aktionen an **570** (`RhmiPidriveLab`, `PIDRIVE-RHMI-PROFILE.md`) — das ist ein **guter Testkandidat**, kein bewiesenes AAIdrive-1:1-Mapping.
 
@@ -107,21 +111,13 @@ State-24-Listen **458** (10-Spalten-`playListModel`, SOURCE-DOCUMENTATION-FACT) 
 
 ---
 
-## 28.12.-Epistemik: Modell 570 vs. aktiver State
+## 28.12. — kontaminierter State-24-Befund (Historie, nicht normativ)
 
-Feldlauf `EXP-STATE24-LIST-DESCRIPTIONS` (`~/idrive-lab/inbox/basic-debug-probes/…/commands.jsonl`):
+Feldlauf `EXP-STATE24-LIST-DESCRIPTIONS` (iDrive Basic, unverändert in [lab-results-20261228-…](../lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md)):
 
-1. `rhmi_trigger_event(6 → 24)`
-2. `raw_etch_phone_menu` auf **515 / 554 / 530 / 570**
-
-`rhmi-trace.jsonl` im selben Bundle: `rhmi_onHmiEvent` **FOCUS** mit `componentId=24` während der List-`setData`-Phase — **kein** Journal-Eintrag `state=18` beim Schreiben auf **570**.
-
-| Interpretation | Status |
-|----------------|--------|
-| Wire akzeptiert `setData` auf **570** während Fokus-Komponente **24** | **WIRE-MEASURED** |
-| Operator sah Listentexte (inkl. Aktionen) | **F20-MEASURED** (ohne State-Zeitstempel) |
-| Text beweist Darstellung **570** bei **aktivem State 24** | **REJECTED** — ungeklärt (Navigation zu State **18** vs. lockere HU-Bindung) |
-| Nächster Test: `wait_until` State **18** / `VISIBLE` **11** vor IMAGEDATA auf **570** | P0-Methodik |
+- Nach `event 6→24` wurden Listen inkl. **570** beschrieben; FOCUS `componentId=24` während `setData` — **kein** `state=18` im Journal.
+- **A-2026-198:** Daraus folgt **nicht** „570 @ State 24 bewiesen“. PiDrive **State-18-570**-Test ist **separat** von State-24-Toolbar/458-MEASURED.
+- **P0:** Navigation zu **hmiState 18** (oder belastbares VISIBLE-11-Signal) **vor** Custom-Actions-Datentest auf **570**.
 
 ---
 
@@ -168,15 +164,19 @@ DESCRIPTION setzt auf Toolbar-Buttons **616–621** Property **1** und **2** = `
 
 **SOURCE-DOCUMENTATION-FACT:** Property **1 = ENABLED**, **2 = SELECTABLE**, **3 = VISIBLE** ([RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md)). Damit: deaktiviert und nicht auswählbar — **nicht** automatisch unsichtbar.
 
-**Offen:** `states.rhmi.state23.property_runtime_override` — gezielt **1/2/3** per **`rhmi_setProperty`** (Debug-RPC fehlt) **F20 UNTESTED**.
+**Offen:** `states.rhmi.state23.property_runtime_override` — gezielt **1/2/3** per **`rhmi_set_property`** (Debug-RPC **implementiert**); **F20 semantische Wirkung UNTESTED**.
 
 ---
 
-## Debug-RPC-Lücke
+## Debug-RPC vs. F20-Wirkung (`rhmi_set_property`)
 
-Protokoll: `rhmi_setProperty` in `protocol/etch/Etch.kt` bekannt.
+Protokoll: `rhmi_setProperty` in `protocol/etch/Etch.kt` — **SOURCE-CODE-FACT**.
 
-**Debug-RPC (0.4.x):** `rhmi_set_property` mit `componentId`/`modelId`, `propertyId` **1/2/3/6**, `value` — Journal + ObservedSession; **F20-MEASURED** fehlt noch.
+**Debug-RPC (0.4.x):** `rhmi_set_property` in `RhmiDebugCommandRouter` — Property-IDs **1/2/3/6** (ENABLED, SELECTABLE, **VISIBLE**, LIST_COLUMNWIDTH); Wire-TX journalisiert.
+
+**F20-MEASURED (labdbg, scoped):** `rhmi_setProperty` inkl. Property **3** auf Mirror-Handle **26** in Capture **161554** — **HUD-Semantik** (z. B. „visibility control works“) **UNKNOWN** ohne kontrollierten Basic/PiDrive-Feldtest.
+
+**Leseregel:** Wire-`result=ok` ≠ nachgewiesene HU-Wirkung — siehe [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) §4, [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12).
 
 Geplant für kontrollierte Experimente:
 

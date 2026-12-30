@@ -26,3 +26,5 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 - Round-2-Daten: [`forensic-model-lifecycle.json`](forensic-model-lifecycle.json), [`forensic-cross-layer-correlation.json`](forensic-cross-layer-correlation.json), [`forensic-image-payloads.json`](forensic-image-payloads.json), [`forensic-handles.json`](forensic-handles.json), [`forensic-resource-plane.json`](forensic-resource-plane.json), [`forensic-errors.json`](forensic-errors.json), [`forensic-capture-integrity.json`](forensic-capture-integrity.json), [`forensic-evidence-graph.json`](forensic-evidence-graph.json), [`capability-update-proposed.json`](capability-update-proposed.json)
 
 **labdbg:** Vormittag `01e11e7` · Abend **`252342d`** (`nomapNonalyticsFull`) · **Phone:** OnePlus 12 (HU-CDS: `Bluetooth: OnePlus 12`)
+
+**Developer-Evidenz (normativ):** [RHMI-SCREEN-MIRROR-F20.md](../../basic/RHMI-SCREEN-MIRROR-F20.md) · [AAIDRIVE-RESEARCH-CAPTURE.md](../../basic/AAIDRIVE-RESEARCH-CAPTURE.md) · Audit **A-2026-198**
