@@ -1,0 +1,17 @@
+{
+  "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+  "schemaVersion": 1,
+  "comment": "screen_mirror_addon_test",
+  "missionId": null,
+  "experimentId": null,
+  "timestampStart": "2026-12-30T14:04:21Z",
+  "timestampStop": "2026-12-30T14:04:50Z",
+  "applicationId": "me.hufman.androidautoidrive.labdbg",
+  "versionName": "untagged-11-01e11e7-dirty-labdbg",
+  "versionCode": 1,
+  "buildVariant": "debug",
+  "flavor": "nomapNonalyticsFull",
+  "gitCommit": "01e11e7",
+  "mirrorPolicy": "ALL",
+  "eventCount": 8
+}

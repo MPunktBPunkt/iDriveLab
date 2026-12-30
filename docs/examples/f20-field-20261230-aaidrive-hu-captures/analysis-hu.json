@@ -1,0 +1,2141 @@
+[
+  {
+    "bundleId": "005",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/005",
+    "meta": {
+      "captureId": "005",
+      "schemaVersion": 1,
+      "comment": "echte HU",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:27:53Z",
+      "timestampStop": "2026-12-30T14:27:53Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 1
+    },
+    "span": [
+      "2026-12-30T14:27:53Z",
+      "2026-12-30T14:31:21Z"
+    ],
+    "eventCount": 5037,
+    "types": {
+      "rpc_out": 2157,
+      "RHMI_DATA": 1931,
+      "RHMI_CALL": 283,
+      "CDS_EVENT": 210,
+      "rpc_in": 154,
+      "RHMI_EVENT": 152,
+      "RHMI_ACK_PHASE": 84,
+      "music_discovery": 53,
+      "AV_CALL": 6,
+      "AM_CALL": 5,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 25,
+      "media_sessions": 18,
+      "spotify_connect_failed": 6,
+      "environment": 2,
+      "probe_batch_start": 2
+    },
+    "am_registerApp": [
+      {
+        "handle": 1,
+        "appId": "androidautoidrive.com.google.android.youtube",
+        "name": "YouTube",
+        "category": "Multimedia",
+        "imageId": 145,
+        "ts": "2026-12-30T14:30:40Z"
+      }
+    ],
+    "av_requestConnection": [
+      {
+        "ts": "2026-12-30T14:29:06Z",
+        "handle": 1,
+        "appPackage": "com.spotify.music",
+        "appName": "Spotify",
+        "type": "ENTERTAINMENT"
+      },
+      {
+        "ts": "2026-12-30T14:29:06Z",
+        "handle": null,
+        "appPackage": null,
+        "appName": null,
+        "type": null
+      }
+    ],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        458,
+        206
+      ],
+      [
+        445,
+        188
+      ],
+      [
+        446,
+        188
+      ],
+      [
+        447,
+        188
+      ],
+      [
+        462,
+        188
+      ],
+      [
+        451,
+        188
+      ],
+      [
+        452,
+        188
+      ],
+      [
+        472,
+        106
+      ],
+      [
+        473,
+        106
+      ],
+      [
+        474,
+        106
+      ],
+      [
+        475,
+        106
+      ],
+      [
+        515,
+        50
+      ],
+      [
+        530,
+        22
+      ],
+      [
+        459,
+        10
+      ],
+      [
+        456,
+        7
+      ],
+      [
+        653,
+        7
+      ],
+      [
+        654,
+        7
+      ],
+      [
+        540,
+        7
+      ],
+      [
+        536,
+        7
+      ],
+      [
+        535,
+        7
+      ],
+      [
+        556,
+        7
+      ],
+      [
+        546,
+        5
+      ],
+      [
+        444,
+        3
+      ],
+      [
+        655,
+        3
+      ],
+      [
+        524,
+        3
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        24,
+        1931
+      ]
+    ],
+    "imagedata_samples": [
+      {
+        "ts": "2026-12-30T14:28:34Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:38Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:39Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:40Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:40Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:40Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:41Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:42Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:43Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:44Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:45Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:46Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:47Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:48Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:49Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:50Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:50Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:51Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:52Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:53Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:54Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:55Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:56Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:28:57Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      }
+    ],
+    "imagedata_count": 49,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T14:28:05Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "<Keine Apps>"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:05Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "<Keine Apps>"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:10Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "<Keine Apps>"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:16Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "<Keine Apps>"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:25Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "<Keine Apps>"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:34Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:35Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:36Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:37Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:38Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:38Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:39Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:39Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "They Don't Care About Us",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:28:40Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "   :  ",
+      "  0:00",
+      "  0:02",
+      "  0:03",
+      "  2:59",
+      "  3:00",
+      "  3:01",
+      "  3:02",
+      "  3:03",
+      "  3:04",
+      "  3:05",
+      "  3:06",
+      "  3:07",
+      "  3:08",
+      "  3:09",
+      "  3:10",
+      "  3:11",
+      "  3:12",
+      "  3:13",
+      "  3:14",
+      "  3:15",
+      "  3:16",
+      "  3:17",
+      "  3:18",
+      "  3:19",
+      "  3:20",
+      "  3:21",
+      "  3:22",
+      "  3:23",
+      "  3:24",
+      "  3:25",
+      "  3:26",
+      "  3:27",
+      "  3:28",
+      "  3:29",
+      "  3:30",
+      "  3:31",
+      "  3:32",
+      "  3:33",
+      "  3:34",
+      "  3:35",
+      "  3:36",
+      "  3:37",
+      "  3:38",
+      "  3:40",
+      "  3:41",
+      "  3:42",
+      "  3:43",
+      "  3:44",
+      "  3:59",
+      "  4:32",
+      "  4:52",
+      "0.0",
+      "0.01",
+      "0.65",
+      "0.66",
+      "0.67",
+      "0.68",
+      "0.69",
+      "0.7",
+      "0.71",
+      "0.72",
+      "0.73",
+      "0.74",
+      "0.75",
+      "0.76",
+      "0.77",
+      "0.78",
+      "0.79",
+      "0.8",
+      "0.81",
+      "0.82",
+      "Aktionen",
+      "Aktuelle Wiedergabe",
+      "Alle Wiederholen aktivieren",
+      "Apps",
+      "Beast In Black",
+      "Dark Connection",
+      "Disturbed",
+      "Durchsuchen",
+      "Dynazty",
+      "EntICPlaylist",
+      "Heartless Madness",
+      "I Will Not Break",
+      "Play Queue - ",
+      "Spotify",
+      "The Dark Delight",
+      "They Don't Care About Us",
+      "Wiederholen nicht verfügbar",
+      "Zufallswiedergabe aktivieren",
+      "Zufallswiedergabe nicht verfügbar"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "referenz"
+  },
+  {
+    "bundleId": "CAP-20261230-143411",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143411",
+    "meta": {
+      "captureId": "CAP-20261230-143411",
+      "schemaVersion": 1,
+      "comment": "nur Verbindung",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:34:11Z",
+      "timestampStop": "2026-12-30T14:35:04Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 2
+    },
+    "span": [
+      "2026-12-30T14:34:11Z",
+      "2026-12-30T14:35:04Z"
+    ],
+    "eventCount": 2,
+    "types": {
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {},
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [],
+    "rhmi_handles": [],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [],
+    "unique_ui_strings": [],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "duenn"
+  },
+  {
+    "bundleId": "CAP-20261230-143542",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143542",
+    "meta": {
+      "captureId": "CAP-20261230-143542",
+      "schemaVersion": 1,
+      "comment": "screen mirroring",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:35:42Z",
+      "timestampStop": "2026-12-30T14:36:18Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 598
+    },
+    "span": [
+      "2026-12-30T14:35:42Z",
+      "2026-12-30T14:36:18Z"
+    ],
+    "eventCount": 598,
+    "types": {
+      "RHMI_DATA": 264,
+      "rpc_out": 264,
+      "CDS_EVENT": 39,
+      "RHMI_CALL": 27,
+      "music_discovery": 2,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 2
+    },
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        445,
+        37
+      ],
+      [
+        446,
+        37
+      ],
+      [
+        458,
+        37
+      ],
+      [
+        447,
+        37
+      ],
+      [
+        462,
+        37
+      ],
+      [
+        451,
+        37
+      ],
+      [
+        452,
+        37
+      ],
+      [
+        521,
+        1
+      ],
+      [
+        511,
+        1
+      ],
+      [
+        513,
+        1
+      ],
+      [
+        512,
+        1
+      ],
+      [
+        563,
+        1
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        24,
+        259
+      ],
+      [
+        26,
+        5
+      ]
+    ],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T14:35:42Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:43Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:44Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:45Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:46Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:47Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:48Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:49Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:50Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:51Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:52Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:53Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:54Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:55Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:56Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:57Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:58Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:59Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:00Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:01Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:02Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:03Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:04Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:05Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:06Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "  2:52",
+      "  2:53",
+      "  2:54",
+      "  2:55",
+      "  2:56",
+      "  2:57",
+      "  2:58",
+      "  2:59",
+      "  3:00",
+      "  3:01",
+      "  3:02",
+      "  3:03",
+      "  3:04",
+      "  3:05",
+      "  3:06",
+      "  3:07",
+      "  3:08",
+      "  3:09",
+      "  3:10",
+      "  3:11",
+      "  3:12",
+      "  3:13",
+      "  3:14",
+      "  3:15",
+      "  3:16",
+      "  3:17",
+      "  3:18",
+      "  3:19",
+      "  3:20",
+      "  3:21",
+      "  3:22",
+      "  3:23",
+      "  3:24",
+      "  3:25",
+      "  3:26",
+      "  3:27",
+      "  3:28",
+      "  3:59",
+      "0.71",
+      "0.72",
+      "0.73",
+      "0.74",
+      "0.75",
+      "0.76",
+      "0.77",
+      "0.78",
+      "0.79",
+      "0.8",
+      "0.81",
+      "0.82",
+      "0.83",
+      "0.84",
+      "0.85",
+      "0.86",
+      "Dynazty",
+      "Grant mirroring permission",
+      "Heartless Madness",
+      "Screen mirroring not ready",
+      "The Dark Delight"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [
+      "Grant mirroring permission",
+      "Screen mirroring not ready"
+    ],
+    "quality_tier": "referenz"
+  },
+  {
+    "bundleId": "CAP-20261230-143741",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143741",
+    "meta": {
+      "captureId": "CAP-20261230-143741",
+      "schemaVersion": 1,
+      "comment": "audible",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:37:41Z",
+      "timestampStop": "2026-12-30T14:39:38Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 2387
+    },
+    "span": [
+      "2026-12-30T14:37:41Z",
+      "2026-12-30T14:39:38Z"
+    ],
+    "eventCount": 2387,
+    "types": {
+      "rpc_out": 1032,
+      "RHMI_DATA": 906,
+      "RHMI_CALL": 145,
+      "CDS_EVENT": 86,
+      "RHMI_EVENT": 70,
+      "rpc_in": 70,
+      "RHMI_ACK_PHASE": 49,
+      "music_discovery": 26,
+      "CAPTURE_START": 1,
+      "AM_CALL": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 16,
+      "media_sessions": 9,
+      "spotify_connect_failed": 1
+    },
+    "am_registerApp": [
+      {
+        "handle": 1,
+        "appId": "androidautoidrive.com.audible.application",
+        "name": "Audible",
+        "category": "Multimedia",
+        "imageId": 145,
+        "ts": "2026-12-30T14:37:54Z"
+      }
+    ],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        458,
+        102
+      ],
+      [
+        445,
+        90
+      ],
+      [
+        446,
+        90
+      ],
+      [
+        447,
+        90
+      ],
+      [
+        462,
+        90
+      ],
+      [
+        451,
+        90
+      ],
+      [
+        452,
+        90
+      ],
+      [
+        472,
+        39
+      ],
+      [
+        473,
+        39
+      ],
+      [
+        474,
+        39
+      ],
+      [
+        475,
+        39
+      ],
+      [
+        515,
+        31
+      ],
+      [
+        530,
+        30
+      ],
+      [
+        456,
+        6
+      ],
+      [
+        653,
+        5
+      ],
+      [
+        654,
+        5
+      ],
+      [
+        540,
+        5
+      ],
+      [
+        536,
+        5
+      ],
+      [
+        535,
+        5
+      ],
+      [
+        459,
+        3
+      ],
+      [
+        524,
+        3
+      ],
+      [
+        525,
+        3
+      ],
+      [
+        526,
+        3
+      ],
+      [
+        444,
+        2
+      ],
+      [
+        655,
+        2
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        24,
+        906
+      ]
+    ],
+    "imagedata_samples": [
+      {
+        "ts": "2026-12-30T14:37:41Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:42Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:43Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:44Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:45Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:46Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:47Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:48Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:49Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:50Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:50Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:51Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:52Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:54Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:54Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:54Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:54Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:55Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:55Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:56Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:56Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:58Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:58Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:59Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:37:59Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:38:00Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:38:00Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:38:00Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:38:00Z",
+        "modelId": 515,
+        "byteLength": 1555,
+        "width": 48,
+        "height": 48,
+        "sha256": "16fae26c1ba7625657216893854311ab782fe3368b36741b3dd0b7bc1c37b67e",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T14:38:01Z",
+        "modelId": 515,
+        "byteLength": 2800,
+        "width": 48,
+        "height": 48,
+        "sha256": "0adb1c488e7ce1547e5b29cf1ea198b84525a60310aade8c247a6d90eee2a88e",
+        "mime": "image/png"
+      }
+    ],
+    "imagedata_count": 49,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T14:37:41Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:42Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:42Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:43Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:43Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:44Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:44Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:45Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:45Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:45Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:46Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:46Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:47Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:47Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:48Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:48Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:49Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:49Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:50Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:50Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:51Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:51Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:52Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:52Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:37:53Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "The Call of the Mountains",
+          "Nächster"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "   :  ",
+      "  0:00",
+      "  0:01",
+      "  0:02",
+      "  0:03",
+      "  0:04",
+      "  0:06",
+      "  0:07",
+      "  0:08",
+      "  0:09",
+      "  0:10",
+      "  0:11",
+      "  0:12",
+      "  0:13",
+      "  0:14",
+      "  0:16",
+      "  0:17",
+      "  0:49",
+      "  0:50",
+      "  0:51",
+      "  0:52",
+      "  0:53",
+      "  0:54",
+      "  0:55",
+      "  0:56",
+      "  0:57",
+      "  0:58",
+      "  0:59",
+      "  1:00",
+      "  1:03",
+      "  1:05",
+      "  1:06",
+      "  1:07",
+      "  1:08",
+      "  1:09",
+      "  1:10",
+      "  1:11",
+      "  1:12",
+      "  4:13",
+      " 11:23",
+      " 11:26",
+      " 11:31",
+      " 11:32",
+      " 11:33",
+      " 11:34",
+      " 11:35",
+      " 11:36",
+      " 11:37",
+      " 11:39",
+      " 11:40",
+      " 11:41",
+      " 11:42",
+      " 11:44",
+      " 14:48",
+      " 34:31",
+      "0.0",
+      "0.01",
+      "0.19",
+      "0.2",
+      "0.21",
+      "0.22",
+      "0.23",
+      "0.25",
+      "0.26",
+      "0.27",
+      "0.28",
+      "0.32",
+      "0.33",
+      "Audible",
+      "Eluveitie",
+      "EntICPlaylist",
+      "Erbarmen",
+      "Jussi Adler-Olsen",
+      "Kapitel - ",
+      "Kapitel 10",
+      "Kapitel 17",
+      "Origins",
+      "The Call of the Mountains",
+      "Wiederholen nicht verfügbar",
+      "Zufallswiedergabe nicht verfügbar"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "referenz"
+  }
+]

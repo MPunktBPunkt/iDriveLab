@@ -1,0 +1,17 @@
+{
+  "captureId": "CAP-20261230-7T-SPOTIFY",
+  "schemaVersion": 1,
+  "comment": "spotify_browse_idrivesim",
+  "missionId": null,
+  "experimentId": null,
+  "timestampStart": "2026-12-30T13:23:51Z",
+  "timestampStop": "2026-12-30T13:33:44Z",
+  "applicationId": "me.hufman.androidautoidrive.labdbg",
+  "versionName": "untagged-11-01e11e7-dirty-labdbg",
+  "versionCode": 1,
+  "buildVariant": "debug",
+  "flavor": "nomapNonalyticsFull",
+  "gitCommit": "01e11e7",
+  "mirrorPolicy": "ALL",
+  "eventCount": 524
+}

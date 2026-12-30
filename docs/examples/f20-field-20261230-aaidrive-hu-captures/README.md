@@ -1,0 +1,20 @@
+# F20 AAIdrive labdbg Research Captures (30.12.2026)
+
+Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertung ohne SFTP.
+
+| Pfad | Inhalt |
+|------|--------|
+| [`captures/`](captures/) | **4 HU-Bundles** nach Lab-Diagnose-Upload `aaidrive-lab-20261230-144132` |
+| [`screen-mirror-captures/`](screen-mirror-captures/) | HU Screen Mirror + Desk-Sim Mirror-Tests |
+| [`sim-reference/CAP-20261230-7T-SPOTIFY/`](sim-reference/CAP-20261230-7T-SPOTIFY/) | iDriveSim Spotify-Referenz (`am_registerApp` + Browse) |
+| [`lab-diagnosis/`](lab-diagnosis/) | Desk-Kontext vor Fahrt + Hinweis zum Diagnose-Upload |
+| [`analysis-hu.json`](analysis-hu.json) | Maschinenindex HU-Captures (`scripts/analyze-aaidrive-research-capture.py`) |
+| [`analysis-screen-mirror.json`](analysis-screen-mirror.json) | Maschinenindex Mirror |
+
+**Quelle (Host):** `~/idrive-lab/inbox/aaidrive-captures/` und `~/idrive-lab/inbox/aaidrive-lab-20261230-144132/captures/`.
+
+**Auswertungsberichte:**  
+- HU gesamt: [`docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md`](../lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md)  
+- Screen Mirroring: [`docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md`](../lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md)
+
+**labdbg:** `untagged-11-01e11e7-dirty-labdbg` · **git** `01e11e7` · **Phone:** OnePlus 12 (HU-CDS: `Bluetooth: OnePlus 12`)

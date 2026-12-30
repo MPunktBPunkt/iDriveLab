@@ -1,0 +1,17 @@
+{
+  "captureId": "CAP-20261230-7T-MIRROR-V3",
+  "schemaVersion": 1,
+  "comment": "spotify_mirror_sim_v3",
+  "missionId": null,
+  "experimentId": null,
+  "timestampStart": "2026-12-30T13:53:07Z",
+  "timestampStop": "2026-12-30T13:53:47Z",
+  "applicationId": "me.hufman.androidautoidrive.labdbg",
+  "versionName": "untagged-11-01e11e7-dirty-labdbg",
+  "versionCode": 1,
+  "buildVariant": "debug",
+  "flavor": "nomapNonalyticsFull",
+  "gitCommit": "01e11e7",
+  "mirrorPolicy": "ALL",
+  "eventCount": 390
+}

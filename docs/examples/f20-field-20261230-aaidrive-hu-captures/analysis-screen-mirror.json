@@ -1,0 +1,792 @@
+[
+  {
+    "bundleId": "CAP-20261230-143542",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143542",
+    "meta": {
+      "captureId": "CAP-20261230-143542",
+      "schemaVersion": 1,
+      "comment": "screen mirroring",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:35:42Z",
+      "timestampStop": "2026-12-30T14:36:18Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 598
+    },
+    "span": [
+      "2026-12-30T14:35:42Z",
+      "2026-12-30T14:36:18Z"
+    ],
+    "eventCount": 598,
+    "types": {
+      "RHMI_DATA": 264,
+      "rpc_out": 264,
+      "CDS_EVENT": 39,
+      "RHMI_CALL": 27,
+      "music_discovery": 2,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 2
+    },
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        445,
+        37
+      ],
+      [
+        446,
+        37
+      ],
+      [
+        458,
+        37
+      ],
+      [
+        447,
+        37
+      ],
+      [
+        462,
+        37
+      ],
+      [
+        451,
+        37
+      ],
+      [
+        452,
+        37
+      ],
+      [
+        521,
+        1
+      ],
+      [
+        511,
+        1
+      ],
+      [
+        513,
+        1
+      ],
+      [
+        512,
+        1
+      ],
+      [
+        563,
+        1
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        24,
+        259
+      ],
+      [
+        26,
+        5
+      ]
+    ],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T14:35:42Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:43Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:44Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:45Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:46Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:47Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:48Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:49Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:50Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:51Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:52Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:53Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:54Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:55Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:56Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:57Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:58Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:35:59Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:00Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:01Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:02Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:03Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:04Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:05Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T14:36:06Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Heartless Madness",
+          "Nächster"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "  2:52",
+      "  2:53",
+      "  2:54",
+      "  2:55",
+      "  2:56",
+      "  2:57",
+      "  2:58",
+      "  2:59",
+      "  3:00",
+      "  3:01",
+      "  3:02",
+      "  3:03",
+      "  3:04",
+      "  3:05",
+      "  3:06",
+      "  3:07",
+      "  3:08",
+      "  3:09",
+      "  3:10",
+      "  3:11",
+      "  3:12",
+      "  3:13",
+      "  3:14",
+      "  3:15",
+      "  3:16",
+      "  3:17",
+      "  3:18",
+      "  3:19",
+      "  3:20",
+      "  3:21",
+      "  3:22",
+      "  3:23",
+      "  3:24",
+      "  3:25",
+      "  3:26",
+      "  3:27",
+      "  3:28",
+      "  3:59",
+      "0.71",
+      "0.72",
+      "0.73",
+      "0.74",
+      "0.75",
+      "0.76",
+      "0.77",
+      "0.78",
+      "0.79",
+      "0.8",
+      "0.81",
+      "0.82",
+      "0.83",
+      "0.84",
+      "0.85",
+      "0.86",
+      "Dynazty",
+      "Grant mirroring permission",
+      "Heartless Madness",
+      "Screen mirroring not ready",
+      "The Dark Delight"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [
+      "Grant mirroring permission",
+      "Screen mirroring not ready"
+    ],
+    "quality_tier": "referenz"
+  },
+  {
+    "bundleId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST",
+    "meta": {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+      "schemaVersion": 1,
+      "comment": "screen_mirror_addon_test",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:04:21Z",
+      "timestampStop": "2026-12-30T14:04:50Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 8
+    },
+    "span": [
+      "2026-12-30T14:04:21Z",
+      "2026-12-30T14:04:50Z"
+    ],
+    "eventCount": 8,
+    "types": {
+      "RHMI_CALL": 6,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {},
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [],
+    "rhmi_handles": [],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [],
+    "unique_ui_strings": [],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "duenn"
+  },
+  {
+    "bundleId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+    "meta": {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+      "schemaVersion": 1,
+      "comment": "screen_mirror_test2",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T14:05:34Z",
+      "timestampStop": "2026-12-30T14:05:42Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 4
+    },
+    "span": [
+      "2026-12-30T14:05:34Z",
+      "2026-12-30T14:05:42Z"
+    ],
+    "eventCount": 4,
+    "types": {
+      "RHMI_CALL": 2,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {},
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [],
+    "rhmi_handles": [],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [],
+    "unique_ui_strings": [],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "duenn"
+  },
+  {
+    "bundleId": "CAP-20261230-7T-MIRROR-V3",
+    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-MIRROR-V3",
+    "meta": {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "schemaVersion": 1,
+      "comment": "spotify_mirror_sim_v3",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T13:53:07Z",
+      "timestampStop": "2026-12-30T13:53:47Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-11-01e11e7-dirty-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "01e11e7",
+      "mirrorPolicy": "ALL",
+      "eventCount": 390
+    },
+    "span": [
+      "2026-12-30T13:53:07Z",
+      "2026-12-30T13:53:47Z"
+    ],
+    "eventCount": 390,
+    "types": {
+      "RHMI_CALL": 127,
+      "rpc_out": 127,
+      "RHMI_DATA": 82,
+      "CDS_EVENT": 18,
+      "music_discovery": 12,
+      "AM_CALL": 9,
+      "connection_open": 5,
+      "CONNECTION": 5,
+      "RESOURCE": 2,
+      "CAPTURE_START": 1,
+      "rhmi_capabilities": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "media_sessions": 3,
+      "spotify_connect_failed": 3,
+      "probe_batch_start": 2,
+      "probe_timeout": 2,
+      "environment": 1,
+      "am_sync": 1
+    },
+    "am_registerApp": [
+      {
+        "handle": 10,
+        "appId": "androidautoidrive.assistant.com.google.android.googlequicksearchbox",
+        "name": "Google",
+        "category": "OnlineServices",
+        "imageId": 145,
+        "ts": "2026-12-30T13:53:13Z"
+      },
+      {
+        "handle": 12,
+        "appId": "androidautoidrive.notification.readout",
+        "name": "Detaillierte Fahrzeuginformationen",
+        "category": "VehicleInformation",
+        "imageId": 145,
+        "ts": "2026-12-30T13:53:14Z"
+      },
+      {
+        "handle": 12,
+        "appId": "androidautoidrive.com.spotify.music",
+        "name": "Spotify",
+        "category": "Multimedia",
+        "imageId": 145,
+        "ts": "2026-12-30T13:53:14Z"
+      }
+    ],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        500,
+        2
+      ],
+      [
+        502,
+        2
+      ],
+      [
+        504,
+        2
+      ],
+      [
+        27,
+        1
+      ],
+      [
+        28,
+        1
+      ],
+      [
+        29,
+        1
+      ],
+      [
+        30,
+        1
+      ],
+      [
+        31,
+        1
+      ],
+      [
+        33,
+        1
+      ],
+      [
+        35,
+        1
+      ],
+      [
+        36,
+        1
+      ],
+      [
+        37,
+        1
+      ],
+      [
+        38,
+        1
+      ],
+      [
+        39,
+        1
+      ],
+      [
+        40,
+        1
+      ],
+      [
+        41,
+        1
+      ],
+      [
+        42,
+        1
+      ],
+      [
+        43,
+        1
+      ],
+      [
+        44,
+        1
+      ],
+      [
+        45,
+        1
+      ],
+      [
+        46,
+        1
+      ],
+      [
+        47,
+        1
+      ],
+      [
+        48,
+        1
+      ],
+      [
+        49,
+        1
+      ],
+      [
+        137,
+        1
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        10,
+        82
+      ]
+    ],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T13:53:16Z",
+        "handle": 10,
+        "modelId": 534,
+        "rows": 27,
+        "cols": 7,
+        "labels": [
+          "< Zurück",
+          "The Sound of Silence",
+          "Disturbed",
+          "Immortalized (Deluxe Edition)",
+          "Nächster >",
+          "Jesus He Knows Me",
+          "Savior",
+          "Kryptonite",
+          "They Don't Care About Us",
+          "By a Monster’s Hand",
+          "Surrender",
+          "Hail to the King"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "Aktionen",
+      "Aktuelle Wiedergabe",
+      "Apps",
+      "Detaillierte Fahrzeuginformationen",
+      "Disturbed",
+      "Durchsuchen",
+      "EntICPlaylist",
+      "Nächster",
+      "Spotify",
+      "The Sound of Silence",
+      "Zufallswiedergabe nicht verfügbar",
+      "Zurück"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "referenz"
+  }
+]
