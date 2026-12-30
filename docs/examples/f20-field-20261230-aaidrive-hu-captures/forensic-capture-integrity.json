@@ -1,0 +1,856 @@
+{
+  "inventory": [
+    {
+      "path": "screen-mirror-captures/CAP-20261230-143542",
+      "role": "duplicate",
+      "note": "Byte-identical copy of captures/CAP-20261230-143542 from prior comparison. Not counted twice."
+    },
+    {
+      "role": "F20-HU",
+      "captureId": "005",
+      "path": "captures/005",
+      "comment": "echte HU",
+      "eventCount": 5037,
+      "metadataEventCount": 5037,
+      "start": "2026-12-30T14:27:53Z",
+      "stop": "2026-12-30T14:31:21Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "RHMI_CALL": 283,
+        "music_discovery": 53,
+        "CDS_EVENT": 210,
+        "RHMI_EVENT": 152,
+        "rpc_in": 154,
+        "RHMI_DATA": 1931,
+        "rpc_out": 2157,
+        "RHMI_ACK_PHASE": 84,
+        "AV_CALL": 6,
+        "AM_CALL": 5,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "ver_getVersion": 41,
+        "am_sync": 25,
+        "cds_onPropertyChangedEvent": 210,
+        "rhmi_onActionEvent": 168,
+        "rhmi_setData": 3862,
+        "rhmi_ackActionEvent": 252,
+        "rhmi_onHmiEvent": 136,
+        "rhmi_setProperty": 76,
+        "media_sessions": 18,
+        "environment": 2,
+        "probe_batch_start": 2,
+        "rhmi_triggerEvent": 135,
+        "spotify_connect_failed": 6,
+        "av_requestConnection": 2,
+        "av_requestPlayerState": 3,
+        "av_connectionGranted": 3,
+        "av_playerStateChanged": 2,
+        "am_registerApp": 2,
+        "am_removeAppEventHandler": 1,
+        "am_dispose": 1,
+        "am_create": 2,
+        "am_addAppEventHandler": 2
+      },
+      "sources": {
+        "etch": 41,
+        "music": 137,
+        "hu_callback": 306,
+        "rhmi_bg": 3968,
+        "rhmi_sync": 189,
+        "capture": 84,
+        "av": 2,
+        "am": 3
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 305
+      },
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": true,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "F20-HU",
+      "captureId": "CAP-20261230-143411",
+      "path": "captures/CAP-20261230-143411",
+      "comment": "nur Verbindung",
+      "eventCount": 2,
+      "metadataEventCount": 2,
+      "start": "2026-12-30T14:34:11Z",
+      "stop": "2026-12-30T14:35:04Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {},
+      "sources": {},
+      "idents": {},
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": false,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "F20-HU",
+      "captureId": "CAP-20261230-143542",
+      "path": "captures/CAP-20261230-143542",
+      "comment": "screen mirroring",
+      "eventCount": 598,
+      "metadataEventCount": 598,
+      "start": "2026-12-30T14:35:42Z",
+      "stop": "2026-12-30T14:36:18Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "RHMI_CALL": 27,
+        "CDS_EVENT": 39,
+        "RHMI_DATA": 264,
+        "rpc_out": 264,
+        "music_discovery": 2,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "rhmi_setProperty": 6,
+        "cds_onPropertyChangedEvent": 39,
+        "rhmi_setData": 528,
+        "rhmi_triggerEvent": 14,
+        "ver_getVersion": 7,
+        "am_sync": 2
+      },
+      "sources": {
+        "rhmi_sync": 30,
+        "rhmi_bg": 518,
+        "etch": 7,
+        "music": 2
+      },
+      "idents": {},
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": true,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "F20-HU",
+      "captureId": "CAP-20261230-143741",
+      "path": "captures/CAP-20261230-143741",
+      "comment": "audible",
+      "eventCount": 2387,
+      "metadataEventCount": 2387,
+      "start": "2026-12-30T14:37:41Z",
+      "stop": "2026-12-30T14:39:38Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "RHMI_DATA": 906,
+        "rpc_out": 1032,
+        "RHMI_CALL": 145,
+        "music_discovery": 26,
+        "AM_CALL": 1,
+        "RHMI_EVENT": 70,
+        "rpc_in": 70,
+        "RHMI_ACK_PHASE": 49,
+        "CDS_EVENT": 86,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "rhmi_setData": 1812,
+        "ver_getVersion": 20,
+        "am_sync": 16,
+        "media_sessions": 9,
+        "am_registerApp": 2,
+        "rhmi_triggerEvent": 71,
+        "rhmi_onActionEvent": 98,
+        "rhmi_ackActionEvent": 147,
+        "cds_onPropertyChangedEvent": 86,
+        "rhmi_onHmiEvent": 42,
+        "rhmi_setProperty": 32,
+        "spotify_connect_failed": 1
+      },
+      "sources": {
+        "rhmi_bg": 1866,
+        "etch": 20,
+        "music": 75,
+        "am": 1,
+        "rhmi_sync": 98,
+        "hu_callback": 140,
+        "capture": 49
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 140
+      },
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": true,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "DESK-SIM",
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "path": "sim-reference/CAP-20261230-7T-SPOTIFY",
+      "comment": "spotify_browse_idrivesim",
+      "eventCount": 524,
+      "metadataEventCount": 524,
+      "start": "2026-12-30T13:23:51Z",
+      "stop": "2026-12-30T13:33:44Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "music_discovery": 55,
+        "connection_open": 5,
+        "CONNECTION": 5,
+        "RHMI_CALL": 170,
+        "rpc_out": 152,
+        "rhmi_capabilities": 1,
+        "CDS_EVENT": 18,
+        "AM_CALL": 11,
+        "RESOURCE": 2,
+        "RHMI_DATA": 102,
+        "rpc_in": 1,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "media_sessions": 11,
+        "probe_batch_start": 7,
+        "spotify_connect_failed": 19,
+        "hashCode": 6,
+        "sas_certificate": 6,
+        "sas_login": 6,
+        "rhmi_getCapabilities": 3,
+        "probe_timeout": 7,
+        "ver_getVersion": 43,
+        "cds_create": 3,
+        "cds_addPropertyChangedEventHandler": 26,
+        "cds_getPropertyAsync": 26,
+        "cds_onPropertyChangedEvent": 18,
+        "rhmi_create": 3,
+        "rhmi_checkResource": 4,
+        "am_create": 5,
+        "am_addAppEventHandler": 5,
+        "am_registerApp": 5,
+        "rhmi_setResource": 2,
+        "rhmi_initialize": 3,
+        "rhmi_addActionEventHandler": 2,
+        "rhmi_addHmiEventHandler": 2,
+        "rhmi_setData": 205,
+        "rhmi_setResourceCached": 3,
+        "rhmi_setProperty": 61,
+        "environment": 5,
+        "am_sync": 6,
+        "rhmi_triggerEvent": 14,
+        "am_onAppEvent": 3
+      },
+      "sources": {
+        "music": 60,
+        "etch": 109,
+        "carprober": 4,
+        "rhmi_sync": 105,
+        "am": 6,
+        "rhmi_bg": 201,
+        "hu_callback": 1
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.assistant": 1,
+        "me.hufman.androidautoidrive.music": 1
+      },
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": true,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "DESK-SIM",
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "path": "screen-mirror-captures/CAP-20261230-7T-MIRROR-V3",
+      "comment": "spotify_mirror_sim_v3",
+      "eventCount": 390,
+      "metadataEventCount": 390,
+      "start": "2026-12-30T13:53:07Z",
+      "stop": "2026-12-30T13:53:47Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "music_discovery": 12,
+        "connection_open": 5,
+        "CONNECTION": 5,
+        "RHMI_CALL": 127,
+        "rpc_out": 127,
+        "rhmi_capabilities": 1,
+        "CDS_EVENT": 18,
+        "AM_CALL": 9,
+        "RESOURCE": 2,
+        "RHMI_DATA": 82,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "media_sessions": 3,
+        "probe_batch_start": 2,
+        "spotify_connect_failed": 3,
+        "hashCode": 6,
+        "sas_certificate": 6,
+        "sas_login": 6,
+        "rhmi_getCapabilities": 3,
+        "probe_timeout": 2,
+        "ver_getVersion": 5,
+        "cds_create": 3,
+        "cds_addPropertyChangedEventHandler": 26,
+        "cds_getPropertyAsync": 26,
+        "cds_onPropertyChangedEvent": 18,
+        "rhmi_create": 3,
+        "rhmi_checkResource": 4,
+        "am_create": 5,
+        "am_addAppEventHandler": 5,
+        "am_registerApp": 5,
+        "rhmi_setResource": 2,
+        "rhmi_initialize": 3,
+        "rhmi_addActionEventHandler": 2,
+        "rhmi_addHmiEventHandler": 2,
+        "rhmi_setData": 165,
+        "rhmi_setResourceCached": 3,
+        "rhmi_setProperty": 61,
+        "environment": 1,
+        "am_sync": 1,
+        "rhmi_triggerEvent": 4
+      },
+      "sources": {
+        "music": 17,
+        "etch": 71,
+        "carprober": 4,
+        "rhmi_sync": 105,
+        "am": 6,
+        "rhmi_bg": 151
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.assistant": 1,
+        "me.hufman.androidautoidrive.music": 1
+      },
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": true,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "DESK-SIM",
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+      "path": "screen-mirror-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST",
+      "comment": "screen_mirror_addon_test",
+      "eventCount": 8,
+      "metadataEventCount": 8,
+      "start": "2026-12-30T14:04:21Z",
+      "stop": "2026-12-30T14:04:50Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "RHMI_CALL": 6,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "ver_getVersion": 6
+      },
+      "sources": {
+        "etch": 6
+      },
+      "idents": {},
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": false,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    },
+    {
+      "role": "DESK-SIM",
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+      "path": "screen-mirror-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+      "comment": "screen_mirror_test2",
+      "eventCount": 4,
+      "metadataEventCount": 4,
+      "start": "2026-12-30T14:05:34Z",
+      "stop": "2026-12-30T14:05:42Z",
+      "types": {
+        "CAPTURE_START": 1,
+        "RHMI_CALL": 2,
+        "CAPTURE_STOP": 1
+      },
+      "methods": {
+        "ver_getVersion": 2
+      },
+      "sources": {
+        "etch": 2
+      },
+      "idents": {},
+      "files": {
+        "capture.jsonl": true,
+        "metadata.json": true,
+        "summary.json": true,
+        "cds/events.jsonl": false,
+        "mirror": false,
+        "remoting-journal.jsonl": false,
+        "screen-mirror-journal.jsonl": false
+      }
+    }
+  ],
+  "integrity": [
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "eventCount": 5037,
+      "metadataEventCount": 5037,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 187,
+      "cdsFileLines": 210,
+      "cdsEvents": 210,
+      "cdsMatch": true,
+      "artifactRefs": 274,
+      "artifactFiles": 274,
+      "missingRefs": [],
+      "bundleSha256": "b684e824e8f454e88346c4a6d9dd81dfaed9bed73340bec8b3c4c9bdb3c1ed5d"
+    },
+    {
+      "captureId": "CAP-20261230-143411",
+      "role": "F20-HU",
+      "eventCount": 2,
+      "metadataEventCount": 2,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 2,
+      "cdsFileLines": 0,
+      "cdsEvents": 0,
+      "cdsMatch": null,
+      "artifactRefs": 0,
+      "artifactFiles": 0,
+      "missingRefs": [],
+      "bundleSha256": "d0dad6b209522598207ba4cae150352a77437aebd47d6ab8eb0375d1e7f870e0"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "role": "F20-HU",
+      "eventCount": 598,
+      "metadataEventCount": 598,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 37,
+      "cdsFileLines": 39,
+      "cdsEvents": 39,
+      "cdsMatch": true,
+      "artifactRefs": 37,
+      "artifactFiles": 37,
+      "missingRefs": [],
+      "bundleSha256": "95280bddb155206bbd77c2cc5dc8cf198938a6c1ec4733bf67e57dff535b5059"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "eventCount": 2387,
+      "metadataEventCount": 2387,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 111,
+      "cdsFileLines": 86,
+      "cdsEvents": 86,
+      "cdsMatch": true,
+      "artifactRefs": 157,
+      "artifactFiles": 154,
+      "missingRefs": [
+        "resources/rhmi/97-bg-m458-r1-c1.bin",
+        "resources/rhmi/98-bg-m458-r1-c1.bin",
+        "resources/rhmi/99-bg-m458-r1-c1.bin"
+      ],
+      "bundleSha256": "28d6052db01020968564089c39c0538397328c9f18b777916af5c9600d0bdca4"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "eventCount": 524,
+      "metadataEventCount": 524,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 67,
+      "cdsFileLines": 18,
+      "cdsEvents": 18,
+      "cdsMatch": true,
+      "artifactRefs": 2,
+      "artifactFiles": 2,
+      "missingRefs": [],
+      "bundleSha256": "c4983dad268dfe9d95f0725a9a1585c2e46831aa12cdce0af0ae45485d96f86e"
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "eventCount": 390,
+      "metadataEventCount": 390,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 15,
+      "cdsFileLines": 18,
+      "cdsEvents": 18,
+      "cdsMatch": true,
+      "artifactRefs": 2,
+      "artifactFiles": 2,
+      "missingRefs": [],
+      "bundleSha256": "6ed9fc06beb51336144dc1a706288b36f56c8fd233063366450701d374ba2c07"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+      "role": "DESK-SIM",
+      "eventCount": 8,
+      "metadataEventCount": 8,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 8,
+      "cdsFileLines": 0,
+      "cdsEvents": 0,
+      "cdsMatch": null,
+      "artifactRefs": 0,
+      "artifactFiles": 0,
+      "missingRefs": [],
+      "bundleSha256": "22aea10ae94e0176d2f18950836c72962d437ae4e32fff9c4247f6a2e605b8a5"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+      "role": "DESK-SIM",
+      "eventCount": 4,
+      "metadataEventCount": 4,
+      "countsMatch": true,
+      "sequenceContiguous": true,
+      "captureStart": true,
+      "captureStop": true,
+      "timestampPrecision": "second",
+      "timestampBackwards": [],
+      "uniqueTimestamps": 4,
+      "cdsFileLines": 0,
+      "cdsEvents": 0,
+      "cdsMatch": null,
+      "artifactRefs": 0,
+      "artifactFiles": 0,
+      "missingRefs": [],
+      "bundleSha256": "e8074b2f0669077972cf54d33d316ff90080d1e7dc222a61c2123c8317e1b833"
+    }
+  ],
+  "coverage": [
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "identHits": {
+        "Music": 305,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {
+        "etch": 41,
+        "music": 137,
+        "hu_callback": 306,
+        "rhmi_bg": 3968,
+        "rhmi_sync": 189,
+        "capture": 84,
+        "av": 2,
+        "am": 3
+      },
+      "methodsPresent": [
+        "am_addAppEventHandler",
+        "am_create",
+        "am_dispose",
+        "am_registerApp",
+        "am_removeAppEventHandler",
+        "am_sync",
+        "av_connectionGranted",
+        "av_playerStateChanged",
+        "av_requestConnection",
+        "av_requestPlayerState",
+        "cds_onPropertyChangedEvent",
+        "environment",
+        "media_sessions",
+        "probe_batch_start",
+        "rhmi_ackActionEvent",
+        "rhmi_onActionEvent",
+        "rhmi_onHmiEvent",
+        "rhmi_setData",
+        "rhmi_setProperty",
+        "rhmi_triggerEvent",
+        "spotify_connect_failed",
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-143411",
+      "role": "F20-HU",
+      "identHits": {
+        "Music": 0,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {},
+      "methodsPresent": []
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "role": "F20-HU",
+      "identHits": {
+        "Music": 0,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {
+        "rhmi_sync": 30,
+        "rhmi_bg": 518,
+        "etch": 7,
+        "music": 2
+      },
+      "methodsPresent": [
+        "am_sync",
+        "cds_onPropertyChangedEvent",
+        "rhmi_setData",
+        "rhmi_setProperty",
+        "rhmi_triggerEvent",
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "identHits": {
+        "Music": 140,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {
+        "rhmi_bg": 1866,
+        "etch": 20,
+        "music": 75,
+        "am": 1,
+        "rhmi_sync": 98,
+        "hu_callback": 140,
+        "capture": 49
+      },
+      "methodsPresent": [
+        "am_registerApp",
+        "am_sync",
+        "cds_onPropertyChangedEvent",
+        "media_sessions",
+        "rhmi_ackActionEvent",
+        "rhmi_onActionEvent",
+        "rhmi_onHmiEvent",
+        "rhmi_setData",
+        "rhmi_setProperty",
+        "rhmi_triggerEvent",
+        "spotify_connect_failed",
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "identHits": {
+        "Music": 1,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 1
+      },
+      "sources": {
+        "music": 60,
+        "etch": 109,
+        "carprober": 4,
+        "rhmi_sync": 105,
+        "am": 6,
+        "rhmi_bg": 201,
+        "hu_callback": 1
+      },
+      "methodsPresent": [
+        "am_addAppEventHandler",
+        "am_create",
+        "am_onAppEvent",
+        "am_registerApp",
+        "am_sync",
+        "cds_addPropertyChangedEventHandler",
+        "cds_create",
+        "cds_getPropertyAsync",
+        "cds_onPropertyChangedEvent",
+        "environment",
+        "hashCode",
+        "media_sessions",
+        "probe_batch_start",
+        "probe_timeout",
+        "rhmi_addActionEventHandler",
+        "rhmi_addHmiEventHandler",
+        "rhmi_checkResource",
+        "rhmi_create",
+        "rhmi_getCapabilities",
+        "rhmi_initialize",
+        "rhmi_setData",
+        "rhmi_setProperty",
+        "rhmi_setResource",
+        "rhmi_setResourceCached",
+        "rhmi_triggerEvent",
+        "sas_certificate",
+        "sas_login",
+        "spotify_connect_failed",
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "identHits": {
+        "Music": 1,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 1
+      },
+      "sources": {
+        "music": 17,
+        "etch": 71,
+        "carprober": 4,
+        "rhmi_sync": 105,
+        "am": 6,
+        "rhmi_bg": 151
+      },
+      "methodsPresent": [
+        "am_addAppEventHandler",
+        "am_create",
+        "am_registerApp",
+        "am_sync",
+        "cds_addPropertyChangedEventHandler",
+        "cds_create",
+        "cds_getPropertyAsync",
+        "cds_onPropertyChangedEvent",
+        "environment",
+        "hashCode",
+        "media_sessions",
+        "probe_batch_start",
+        "probe_timeout",
+        "rhmi_addActionEventHandler",
+        "rhmi_addHmiEventHandler",
+        "rhmi_checkResource",
+        "rhmi_create",
+        "rhmi_getCapabilities",
+        "rhmi_initialize",
+        "rhmi_setData",
+        "rhmi_setProperty",
+        "rhmi_setResource",
+        "rhmi_setResourceCached",
+        "rhmi_triggerEvent",
+        "sas_certificate",
+        "sas_login",
+        "spotify_connect_failed",
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
+      "role": "DESK-SIM",
+      "identHits": {
+        "Music": 0,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {
+        "etch": 6
+      },
+      "methodsPresent": [
+        "ver_getVersion"
+      ]
+    },
+    {
+      "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+      "role": "DESK-SIM",
+      "identHits": {
+        "Music": 0,
+        "Notification": 0,
+        "Map": 0,
+        "CarInfo": 0,
+        "Calendar": 0,
+        "Mirror": 0,
+        "Assistant": 0
+      },
+      "sources": {
+        "etch": 2
+      },
+      "methodsPresent": [
+        "ver_getVersion"
+      ]
+    }
+  ]
+}

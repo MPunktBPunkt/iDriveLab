@@ -1,0 +1,43 @@
+{
+  "status": "capability-update-proposed",
+  "doNotApplyAutomatically": true,
+  "source": "docs/lab-results/lab-results-20261230-aaidrive-capture-forensics-round2.md",
+  "proposals": [
+    {
+      "id": "aaidrive.f20.music_shell.handle24",
+      "proposedStatus": "F20-MEASURED",
+      "statement": "In the 30 Dec labdbg captures, RHMI handle 24 carries the music shell setData for models 445, 446, 447, 456 and 458."
+    },
+    {
+      "id": "aaidrive.f20.cover.model456",
+      "proposedStatus": "F20-MEASURED",
+      "statement": "Model 456 carries 320x320 IMAGEDATA on handle 24 when the now-playing source changes."
+    },
+    {
+      "id": "aaidrive.f20.spotify.av.handle1",
+      "proposedStatus": "F20-MEASURED",
+      "statement": "Capture 005 records av_requestConnection, av_connectionGranted and AV_PLAYERSTATE_PLAY on AV handle 1 during the Spotify phase."
+    },
+    {
+      "id": "aaidrive.f20.model515.am_projection",
+      "proposedStatus": "INFERENCE",
+      "statement": "Model 515 text tracks the visible app list. A direct AM-to-515 mapping is not proven."
+    },
+    {
+      "id": "aaidrive.f20.mirror.frame_transport",
+      "proposedStatus": "UNKNOWN",
+      "statement": "Human-observed mirror visibility has no matching frame payload in CAP-20261230-143542."
+    }
+  ],
+  "explicitlyNotMeasured": [
+    "ACK targetModel/targetState chain",
+    "LISTINDEX",
+    "State 18 / model 570 behavior",
+    "VISIBLE property",
+    "Popup",
+    "Statusbar",
+    "Instrument cluster",
+    "MultimediaInfo",
+    "Mirror frame transport"
+  ]
+}

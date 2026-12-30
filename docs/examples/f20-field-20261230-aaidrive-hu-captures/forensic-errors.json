@@ -1,0 +1,486 @@
+{
+  "errors": [
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:28:20Z",
+      "sequenceId": 58,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "RHMI_CALL:ver_getVersion",
+      "following": "RHMI_CALL:rhmi_triggerEvent"
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:28:25Z",
+      "sequenceId": 63,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "RHMI_CALL:rhmi_triggerEvent",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:28:25Z",
+      "sequenceId": 64,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:rhmi_triggerEvent"
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:28:35Z",
+      "sequenceId": 167,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "rpc_out:rhmi_setData",
+      "following": "RHMI_DATA:rhmi_setData"
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:28:55Z",
+      "sequenceId": 580,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "rpc_out:rhmi_setData",
+      "following": "RHMI_CALL:rhmi_triggerEvent"
+    },
+    {
+      "captureId": "005",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:31:13Z",
+      "sequenceId": 4809,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "rpc_out:rhmi_setData",
+      "following": "RHMI_DATA:rhmi_setData"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:35:44Z",
+      "sequenceId": 42,
+      "layer": "CDS_EVENT",
+      "operation": "hmi.tts",
+      "reason": "cds_hmi_tts",
+      "detail": {
+        "method": "cds_onPropertyChangedEvent",
+        "args": [
+          {
+            "index": 0,
+            "arg": {
+              "valueKind": "int",
+              "value": 13
+            }
+          },
+          {
+            "index": 1,
+            "arg": {
+              "valueKind": "string",
+              "value": "113",
+              "stringLength": 3
+            }
+          },
+          {
+            "index": 2,
+            "arg": {
+              "valueKind": "string",
+              "value": "hmi.tts",
+              "stringLength": 7
+            }
+          },
+          {
+            "index": 3,
+            "arg": {
+              "valueKind": "string",
+              "value": "{\"error\":401}",
+              "stringLength": 13
+            }
+          }
+        ]
+      },
+      "previous": "rpc_out:rhmi_setData",
+      "following": "RHMI_DATA:rhmi_setData"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "role": "F20-HU",
+      "ts": "2026-12-30T14:39:16Z",
+      "sequenceId": 1885,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "rpc_out:rhmi_setData",
+      "following": "music_discovery:am_sync"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:24:33Z",
+      "sequenceId": 5,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "connection_open:None"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:24:38Z",
+      "sequenceId": 336,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:24:38Z",
+      "sequenceId": 337,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_DATA:rhmi_setData"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:27:29Z",
+      "sequenceId": 420,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:27:35Z",
+      "sequenceId": 426,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:27:35Z",
+      "sequenceId": 427,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:04Z",
+      "sequenceId": 438,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:04Z",
+      "sequenceId": 439,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:11Z",
+      "sequenceId": 446,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:11Z",
+      "sequenceId": 447,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:17Z",
+      "sequenceId": 450,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_timeout",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:18Z",
+      "sequenceId": 452,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "RHMI_CALL:ver_getVersion",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:20Z",
+      "sequenceId": 453,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:28:22Z",
+      "sequenceId": 455,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "RHMI_CALL:ver_getVersion",
+      "following": "music_discovery:am_sync"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:29:57Z",
+      "sequenceId": 502,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:29:57Z",
+      "sequenceId": 503,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:29:57Z",
+      "sequenceId": 504,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:30:03Z",
+      "sequenceId": 508,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "RHMI_CALL:ver_getVersion",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-SPOTIFY",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:30:05Z",
+      "sequenceId": 509,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_CALL:ver_getVersion"
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:53:09Z",
+      "sequenceId": 5,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "connection_open:None"
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:53:15Z",
+      "sequenceId": 336,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:probe_batch_start",
+      "following": "music_discovery:spotify_connect_failed"
+    },
+    {
+      "captureId": "CAP-20261230-7T-MIRROR-V3",
+      "role": "DESK-SIM",
+      "ts": "2026-12-30T13:53:15Z",
+      "sequenceId": 337,
+      "layer": "music",
+      "operation": "spotify_connect_failed",
+      "reason": "spotify_connect_failed",
+      "detail": {
+        "errorClass": "UserNotAuthorizedException",
+        "message": "{\"message\":\"Explicit user authorization is required to use Spotify. The user has to complete the auth-flow to allow the app to use Spotify on their behalf\"}"
+      },
+      "previous": "music_discovery:spotify_connect_failed",
+      "following": "RHMI_DATA:rhmi_setData"
+    }
+  ]
+}
