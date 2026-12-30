@@ -1,6 +1,40 @@
 <resources>
     <string name="app_name" translatable="false">iDrive Basic</string>
     <string name="connection">Fahrt</string>
+    <string name="driver_profile">Fahrerprofil</string>
+    <string name="driver_tab_live">LIVE</string>
+    <string name="driver_tab_trip">FAHRT</string>
+    <string name="driver_tab_consumption">VERBRAUCH</string>
+    <string name="driver_tab_engine">MOTOR</string>
+    <string name="driver_tab_history">HISTORIE</string>
+    <string name="driver_tab_tech">TECHNIK</string>
+    <string name="driver_offline_hint">Keine Live-CDS-Daten — zuerst authentifizieren.</string>
+    <string name="driver_avg_consumption">Verbrauch Ø</string>
+    <string name="driver_oil_temp">Öltemperatur</string>
+    <string name="driver_engine_temp">Motortemperatur</string>
+    <string name="driver_exterior_temp">Außentemperatur</string>
+    <string name="driver_mode">Fahrmodus</string>
+    <string name="driver_torque">Drehmoment</string>
+    <string name="driver_pedal">Gaspedal</string>
+    <string name="driver_table_title">Tabelle</string>
+    <string name="driver_live_footnote">Anzeige = letzte CDS-Werte der App. HU-Sichtbarkeit ist separat zu verifizieren.</string>
+    <string name="driver_trip_manual_hint">Fahrten manuell starten/stoppen (robuster als Auto-Erkennung).</string>
+    <string name="driver_trip_start">FAHRT START</string>
+    <string name="driver_trip_stop">FAHRT STOP</string>
+    <string name="driver_trip_samples">Proben: %1$d</string>
+    <string name="driver_trip_duration">Dauer: %1$s</string>
+    <string name="driver_trip_distance">Strecke: %1$s</string>
+    <string name="driver_trip_max_speed">Max: %1$s</string>
+    <string name="driver_consumption_now">Aktuell: %1$s</string>
+    <string name="driver_consumption_avg">Ø Fahrt: %1$s</string>
+    <string name="driver_chart_waiting">Mindestens zwei Messpunkte für den Verlauf …</string>
+    <string name="driver_chart_need_trip">Fahrt starten für Verbrauchsverlauf.</string>
+    <string name="driver_chart_axis">Strecke (km) → Verbrauch (l/100 km), APP-CALCULATED</string>
+    <string name="driver_history_empty">Noch keine gespeicherten Fahrten.</string>
+    <string name="driver_tech_waiting">Warte auf CDS-Events …</string>
+    <string name="driver_tech_inference_note">Statistiken mit INFERENCE/APP-CALCULATED kennzeichnen — keine BMW-Fahrstilanalyse.</string>
+    <string name="menu_fahrerprofil_title">Fahrerprofil · CDS Live (RHMI Text)</string>
+    <string name="menu_fahrerprofil_refresh">Fahrerprofil aktualisieren</string>
     <string name="settings">Einstellungen</string>
     <string name="expert_mode">Experte</string>
     <string name="expert_tab">Experte</string>
@@ -41,7 +75,7 @@
     <string name="background_hint">Optional: Halte die Fahrzeugverbindung auch bei ausgeschaltetem Display. Dafür sind Gerätezugriff und Benachrichtigungen nötig.</string>
     <string name="permission_hint">Hintergrundbetrieb nicht verfügbar. Die Verbindung bleibt bei geöffneter App aktiv.</string>
     <string name="version">Version %1$s · Build %2$d</string>
-    <string name="privacy">Die Basis-App zeichnet keine Fahrten auf. Die Verbindung läuft lokal über myBMW. Die App sucht nur auf deinen Wunsch nach Updates.</string>
+    <string name="privacy">Fahrten im Tab Fahrerprofil werden nur lokal auf dem Telefon gespeichert. Die Verbindung läuft über myBMW. Updates nur auf deinen Wunsch.</string>
     <string name="play_update">In Google Play nach Updates suchen</string>
     <string name="play_unavailable">Kein Browser oder Play Store verfügbar.</string>
     <string name="update_title">Darstellung aktualisieren</string>

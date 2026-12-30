@@ -33,6 +33,10 @@ class MainActivity : ComponentActivity() {
             val menuProfiles by model.menuProfilesState.collectAsStateWithLifecycle()
             val menuProfileId by model.menuProfileIdState.collectAsStateWithLifecycle()
             val fieldTicket by model.fieldTicket.collectAsStateWithLifecycle()
+            val driverSnapshot by model.driverSnapshotState.collectAsStateWithLifecycle()
+            val driverActiveTrip by model.driverActiveTripState.collectAsStateWithLifecycle()
+            val driverHistory by model.driverHistoryState.collectAsStateWithLifecycle()
+            val driverObservations by model.driverObservationsState.collectAsStateWithLifecycle()
             BasicScreen(
                 state = dashboard,
                 menu = MenuTab(
@@ -65,6 +69,13 @@ class MainActivity : ComponentActivity() {
                 retry = model::retry,
                 toggleBackground = ::toggleBackground,
                 resetTrip = model::resetTripDistance,
+                driverSnapshot = driverSnapshot,
+                driverExteriorC = dashboard.vehicle.exteriorC,
+                driverActiveTrip = driverActiveTrip,
+                driverHistory = driverHistory,
+                driverObservations = driverObservations,
+                onDriverTripStart = model::startDriverTrip,
+                onDriverTripStop = model::stopDriverTrip,
             )
         }
     }

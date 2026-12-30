@@ -24,7 +24,7 @@ import javax.imageio.ImageIO
 import javax.xml.parsers.DocumentBuilderFactory
 
 class BasicRhmiCatalogTest {
-    private val phoneRhmiIds = listOf("am-only", "basic-minimal", "basic-vehicle")
+    private val phoneRhmiIds = listOf("am-only", "basic-minimal", "basic-vehicle", "id5-fahrerprofil-basic-rhmi")
     private val simRhmiIds = listOf(
         "am-only",
         "am-custom-icon",
@@ -33,6 +33,7 @@ class BasicRhmiCatalogTest {
         "basic-static",
         "basic-focus-only",
         "basic-vehicle",
+        "id5-fahrerprofil-basic-rhmi",
         "multimedia-reference",
     )
     private val placeholder = RhmiMenuProfile("multimedia-reference", "ID5", "1", RhmiMenuMode.RHMI_REFERENCE)
@@ -56,7 +57,7 @@ class BasicRhmiCatalogTest {
 
     @Test
     fun debugLaunchesShowAllEightProfilesInOrder() {
-        val release = listOf("am-only", "basic-minimal", "basic-vehicle")
+        val release = listOf("am-only", "basic-minimal", "basic-vehicle", "id5-fahrerprofil-basic-rhmi")
         val standard = if (BuildConfig.DEBUG) phoneRhmiIds else release
         assertEquals(standard, profiles(MenuLaunch.NORMAL, reference = null).map { it.id })
         val normal = profiles(MenuLaunch.NORMAL) { listOf(BasicRhmiCatalog.profileAmOnly().copy(id = "synced")) }
@@ -82,12 +83,14 @@ class BasicRhmiCatalogTest {
                 "am-custom-icon",
                 "am-alternative-category",
                 "basic-vehicle",
+                "id5-fahrerprofil-basic-rhmi",
                 "multimedia-reference",
             ),
             locked.map { it.id },
         )
         assertTrue(locked.take(3).all { it.canRegister() })
-        assertTrue(locked.takeLast(2).none { it.canRegister() })
+        assertTrue(locked.single { it.id == "id5-fahrerprofil-basic-rhmi" }.canRegister())
+        assertFalse(locked.last().canRegister())
         val allowed = BasicRhmiCatalog.phoneCatalog(source) { it.takeIf { p -> p.id == "basic-vehicle" } }
         assertTrue(allowed.single { it.id == "basic-vehicle" }.canRegister())
         assertFalse(allowed.last().canRegister())

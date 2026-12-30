@@ -30,6 +30,7 @@ object BasicRhmiCatalog {
     const val PROFILE_ID5_BASIC_LAB = "id5-basic-lab"
     /** PiDrive UI lab — same ID5 SAS as E22, custom shell (`RhmiPidriveLab`). */
     const val PROFILE_ID5_PIDRIVE_BASIC_RHMI = "id5-pidrive-basic-rhmi"
+    const val PROFILE_FAHRERPROFIL = "id5-fahrerprofil-basic-rhmi"
     /** Vollbild-Tab — eigener AM-/RHMI-Pfad (`RhmiMeta.MIRROR`). */
     const val PROFILE_ID5_MIRROR_LAB = "id5-mirror-lab"
     /** Retired builtins (0.2.10); ids stay protected so SFTP cannot reuse them. */
@@ -49,6 +50,7 @@ object BasicRhmiCatalog {
         PROFILE_ID5_SPOTIFY_BASIC,
         PROFILE_ID5_BASIC_LAB,
         PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+        PROFILE_FAHRERPROFIL,
         PROFILE_ID5_MIRROR_LAB,
         PROFILE_ID5_SPOTIFY_MUSIC_AM,
         PROFILE_ID5_SPOTIFY_LEGACY,
@@ -67,6 +69,7 @@ object BasicRhmiCatalog {
         E22_FIELD_PROFILE_ID,
         PROFILE_ID5_BASIC_LAB,
         PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+        PROFILE_FAHRERPROFIL,
     )
 
     const val MAX_RESOURCE_BYTES = 512 * 1024
@@ -82,7 +85,8 @@ object BasicRhmiCatalog {
             MenuLaunch.F20 -> all.filter {
                 it.id == E22_FIELD_PROFILE_ID ||
                     it.id == PROFILE_ID5_BASIC_LAB ||
-                    it.id == PROFILE_ID5_PIDRIVE_BASIC_RHMI
+                    it.id == PROFILE_ID5_PIDRIVE_BASIC_RHMI ||
+                    it.id == PROFILE_FAHRERPROFIL
             }
             else -> all.filter { profile ->
                 profile.id in MENU_TAB_PRIMARY_IDS || profile.source == RhmiMenuProfileSource.SFTP
@@ -116,7 +120,7 @@ object BasicRhmiCatalog {
     ): List<RhmiMenuProfile> = profiles.mapNotNull { profile ->
         when (profile.id) {
             PROFILE_AM_ONLY, PROFILE_AM_CUSTOM_ICON, PROFILE_AM_ALTERNATIVE_CATEGORY -> profile
-            PROFILE_ID5_SPOTIFY_BASIC, PROFILE_ID5_BASIC_LAB, PROFILE_ID5_PIDRIVE_BASIC_RHMI,
+            PROFILE_ID5_SPOTIFY_BASIC,             PROFILE_ID5_BASIC_LAB, PROFILE_ID5_PIDRIVE_BASIC_RHMI, PROFILE_FAHRERPROFIL,
             PROFILE_ID5_MIRROR_LAB,
             ->
                 resolvePackage(profile) ?: profile
@@ -208,6 +212,14 @@ object BasicRhmiCatalog {
                 text(R.string.menu_vehicle_title),
                 description("rhmi_basic_vehicle_description.xml"),
                 BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_vehicle_refresh)),
+            ).copy(vehicleFieldRun = false),
+        )
+        add(
+            assetProfile(
+                PROFILE_FAHRERPROFIL,
+                text(R.string.menu_fahrerprofil_title),
+                description("rhmi_basic_vehicle_description.xml"),
+                BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_fahrerprofil_refresh)),
             ).copy(vehicleFieldRun = false),
         )
         if (launch == MenuLaunch.SIMULATOR) {

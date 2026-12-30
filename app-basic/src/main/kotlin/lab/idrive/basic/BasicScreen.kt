@@ -71,6 +71,17 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         R.drawable.ic_signal,
         setOf(CdsGroup.DRIVE, CdsGroup.MILEAGE, CdsGroup.FUEL, CdsGroup.POSITION),
     ),
+    FAHRERPROFIL(
+        R.string.driver_profile,
+        R.drawable.ic_car,
+        setOf(
+            CdsGroup.DRIVE,
+            CdsGroup.MILEAGE,
+            CdsGroup.FUEL,
+            CdsGroup.CLIMATE,
+            CdsGroup.DRIVER_EXTENDED,
+        ),
+    ),
     VEHICLE(
         R.string.vehicle,
         R.drawable.ic_car,
@@ -116,6 +127,14 @@ fun BasicScreen(
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
+    driverSnapshot: lab.idrive.feature.cds.vehicle.VehicleDataSnapshot =
+        lab.idrive.feature.cds.vehicle.VehicleDataSnapshot(),
+    driverExteriorC: Float? = null,
+    driverActiveTrip: lab.idrive.feature.cds.vehicle.TripRecord? = null,
+    driverHistory: List<lab.idrive.feature.cds.vehicle.TripRecord> = emptyList(),
+    driverObservations: Map<String, lab.idrive.feature.cds.vehicle.VehiclePropertyObservation> = emptyMap(),
+    onDriverTripStart: () -> Unit = {},
+    onDriverTripStop: () -> Unit = {},
 ) {
     var section by rememberSaveable { mutableStateOf(BasicSection.CONNECTION) }
     val context = LocalContext.current
@@ -163,6 +182,13 @@ fun BasicScreen(
                 retry = retry,
                 toggleBackground = toggleBackground,
                 resetTrip = resetTrip,
+                driverSnapshot = driverSnapshot,
+                driverExteriorC = driverExteriorC,
+                driverActiveTrip = driverActiveTrip,
+                driverHistory = driverHistory,
+                driverObservations = driverObservations,
+                onDriverTripStart = onDriverTripStart,
+                onDriverTripStop = onDriverTripStop,
             )
         }
     }
@@ -208,6 +234,13 @@ private fun BasicMainScaffold(
     retry: () -> Unit,
     toggleBackground: () -> Unit,
     resetTrip: () -> Unit,
+    driverSnapshot: lab.idrive.feature.cds.vehicle.VehicleDataSnapshot,
+    driverExteriorC: Float?,
+    driverActiveTrip: lab.idrive.feature.cds.vehicle.TripRecord?,
+    driverHistory: List<lab.idrive.feature.cds.vehicle.TripRecord>,
+    driverObservations: Map<String, lab.idrive.feature.cds.vehicle.VehiclePropertyObservation>,
+    onDriverTripStart: () -> Unit,
+    onDriverTripStop: () -> Unit,
 ) {
     val scrollState = key(section) { rememberScrollState() }
     Scaffold(containerColor = MaterialTheme.colorScheme.background) { padding ->
@@ -228,6 +261,19 @@ private fun BasicMainScaffold(
                         onStopWatch = onExpertStopWatch,
                     )
                     BasicSection.CONNECTION -> ConnectionBody(state, accent, retry, toggleBackground, resetTrip)
+                    BasicSection.FAHRERPROFIL -> {
+                        lab.idrive.basic.driver.DriverProfileBody(
+                            live = state.authenticated,
+                            snapshot = driverSnapshot,
+                            exteriorTempC = driverExteriorC,
+                            activeTrip = driverActiveTrip,
+                            history = driverHistory,
+                            observations = driverObservations,
+                            onStartTrip = onDriverTripStart,
+                            onStopTrip = onDriverTripStop,
+                        )
+                        ConnectionControls(state, retry, toggleBackground)
+                    }
                     BasicSection.VEHICLE -> {
                         VehicleBody(state.vehicle, accent.color, live = state.authenticated)
                         ConnectionControls(state, retry, toggleBackground)

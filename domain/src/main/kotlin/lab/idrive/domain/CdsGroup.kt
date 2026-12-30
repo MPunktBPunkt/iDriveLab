@@ -29,6 +29,16 @@ enum class CdsGroup(val properties: List<String>) {
         ),
     ),
     CLIMATE(listOf("sensors.temperatureInterior", "sensors.temperatureExterior")),
+    /** Extra P0 keys for Fahrerprofil beyond [DRIVE]/[FUEL]/[CLIMATE]. */
+    DRIVER_EXTENDED(
+        listOf(
+            "driving.speedDisplayed",
+            "driving.averageSpeed",
+            "driving.mode",
+            "driving.acceleratorPedal",
+            "engine.temperature",
+        ),
+    ),
     ;
 
     companion object {

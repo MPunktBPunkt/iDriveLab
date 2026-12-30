@@ -25,6 +25,9 @@ import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.cds.vehicle.TripRecord
+import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
+import lab.idrive.feature.cds.vehicle.VehiclePropertyObservation
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(
@@ -64,6 +67,14 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val mirrorMenuState = mirrorMenu.asStateFlow()
     private val ticket = MutableStateFlow<Any?>(null)
     val fieldTicket = ticket.asStateFlow()
+    private val driverSnapshot = MutableStateFlow(VehicleDataSnapshot())
+    val driverSnapshotState = driverSnapshot.asStateFlow()
+    private val driverActiveTrip = MutableStateFlow<TripRecord?>(null)
+    val driverActiveTripState = driverActiveTrip.asStateFlow()
+    private val driverHistory = MutableStateFlow<List<TripRecord>>(emptyList())
+    val driverHistoryState = driverHistory.asStateFlow()
+    private val driverObservations = MutableStateFlow<Map<String, VehiclePropertyObservation>>(emptyMap())
+    val driverObservationsState = driverObservations.asStateFlow()
     private var subscription: Job? = null
     private var expertWatchJob: Job? = null
     private var boundContext: Context? = null
@@ -206,6 +217,14 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun resetTripDistance() {
         service?.resetTripDistance()
+    }
+
+    fun startDriverTrip() {
+        service?.startDriverTrip()
+    }
+
+    fun stopDriverTrip() {
+        service?.stopDriverTrip()
     }
 
     fun refreshMenuProfiles(context: Context) {
@@ -376,6 +395,14 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 launch { service.menu.collect { menu.value = it } }
                 launch { service.mirrorMenu.collect { mirrorMenu.value = it } }
                 launch { service.fieldTicket.collect { ticket.value = it } }
+                launch {
+                    service.driverVehicleSnapshot.collect {
+                        driverSnapshot.value = it
+                        driverObservations.value = service.driverObservations
+                    }
+                }
+                launch { service.driverTripActive.collect { driverActiveTrip.value = it } }
+                launch { service.driverTrips().collect { driverHistory.value = it.trips } }
                 combine(
                     service.state,
                     service.background,

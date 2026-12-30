@@ -19,6 +19,36 @@ object BasicCdsValues {
 
     fun speedKmh(raw: String): Float? = numberField(raw, "speedActual")
 
+    fun speedDisplayedKmh(raw: String): Float? = numberField(raw, "speedDisplayed")
+
+    fun averageSpeedKmh(raw: String): Float? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["averageSpeed"] as? JsonObject ?: root
+            block.float("averageSpeed1") ?: block.float("averageSpeed")
+        }.getOrNull()
+    }
+
+    /** Raw HU code; mode labels are not F20-verified in Basic. */
+    fun drivingModeCode(raw: String): Int? = numberField(raw, "mode")?.takeIf { it % 1f == 0f }?.toInt()
+
+    fun acceleratorPedalPercent(raw: String): Float? = numberField(raw, "acceleratorPedal")
+
+    data class EngineTemperature(val engineC: Int?, val oilC: Int?)
+
+    fun engineTemperature(raw: String): EngineTemperature? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["temperature"] as? JsonObject ?: root
+            EngineTemperature(
+                engineC = block.int("engine"),
+                oilC = block.int("oil"),
+            )
+        }.getOrNull()
+    }
+
     /** CDS `driving.gear` — raw HU code; forward/neutral/park are not separated yet. */
     fun gear(raw: String): Int? = numberField(raw, "gear")?.takeIf { it % 1f == 0f }?.toInt()
 

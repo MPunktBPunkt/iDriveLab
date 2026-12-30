@@ -21,8 +21,15 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
+import lab.idrive.basic.driver.DriverProfileTripStore
+import lab.idrive.basic.driver.fahrerprofilRows
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
+import lab.idrive.feature.cds.vehicle.TripHistory
+import lab.idrive.feature.cds.vehicle.TripRecord
+import lab.idrive.feature.cds.vehicle.TripRecorder
+import lab.idrive.feature.cds.vehicle.VehicleDataProvider
+import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
 import lab.idrive.feature.rhmi.HuMenuEvent
@@ -69,6 +76,11 @@ class CarService : Service() {
     private val continuing = MutableStateFlow(false)
     private val tripMeter = BasicTripMeter()
     private val consumptionRate = CounterRate()
+    private val vehicleDataProvider = VehicleDataProvider(consumptionRate)
+    private val driverTripRecorder = TripRecorder()
+    private val driverTripStore = DriverProfileTripStore(applicationContext)
+    private val driverTripHistory = MutableStateFlow(driverTripStore.load())
+    private val driverSnapshotFlow = MutableStateFlow(VehicleDataSnapshot())
     private var lastConsumptionLogMs: Long? = null
     private val tripDistance = MutableStateFlow(0f)
     private val telemetryDisplay = MutableStateFlow(CarTelemetry())
@@ -87,6 +99,10 @@ class CarService : Service() {
     val telemetry: StateFlow<CarTelemetry> = telemetryDisplay.asStateFlow()
     val vehicle: StateFlow<VehicleState> = vehicleDisplay.asStateFlow()
     val tripDistanceKm: StateFlow<Float> = tripDistance.asStateFlow()
+    val driverVehicleSnapshot: StateFlow<VehicleDataSnapshot> = driverSnapshotFlow.asStateFlow()
+    private val driverTripActiveFlow = MutableStateFlow<TripRecord?>(null)
+    val driverTripActive: StateFlow<lab.idrive.feature.cds.vehicle.TripRecord?> = driverTripActiveFlow.asStateFlow()
+    val driverObservations get() = vehicleDataProvider.propertyObservations
 
     inner class LocalBinder : Binder() {
         val service get() = this@CarService
@@ -140,6 +156,8 @@ class CarService : Service() {
                 if (status == ConnectionState.AUTHENTICATED) {
                     // Authentication precedes CDS subscription. Never present offline readings as live.
                     telemetryDisplay.value = CarTelemetry()
+                    vehicleDataProvider.reset()
+                    driverSnapshotFlow.value = VehicleDataSnapshot()
                 } else {
                     // Old values stay visible while offline; rates and trip integration need a live link.
                     tripMeter.onSpeedSample(null)
@@ -152,7 +170,11 @@ class CarService : Service() {
             connection.cdsEvents.collect { event ->
                 val now = System.currentTimeMillis()
                 val before = telemetryDisplay.value
-                val after = before.withCdsEvent(event, consumptionRate, now)
+                vehicleDataProvider.onEvent(event, now)
+                driverSnapshotFlow.value = vehicleDataProvider.snapshot
+                driverTripRecorder.onSnapshot(vehicleDataProvider.snapshot, now)
+                driverTripActiveFlow.value = driverTripRecorder.active
+                val after = vehicleDataProvider.snapshot.drive
                 telemetryDisplay.value = after
                 logExperimental(event, before, after, now)
                 if (event.property == "driving.speedActual") {
@@ -205,6 +227,19 @@ class CarService : Service() {
         tripMeter.reset()
         tripDistance.value = 0f
     }
+
+    fun startDriverTrip() {
+        driverTripRecorder.start(snapshot = vehicleDataProvider.snapshot)
+        driverTripActiveFlow.value = driverTripRecorder.active
+    }
+
+    fun stopDriverTrip() {
+        val finished = driverTripRecorder.stop(vehicleDataProvider.snapshot) ?: return
+        driverTripActiveFlow.value = null
+        driverTripHistory.value = driverTripStore.appendTrip(finished, driverTripHistory.value)
+    }
+
+    fun driverTrips(): StateFlow<TripHistory> = driverTripHistory.asStateFlow()
 
     suspend fun readExpertProperty(propertyName: String): CdsEvent? =
         connection.readCdsProperty(propertyName)
@@ -274,10 +309,15 @@ class CarService : Service() {
                 }
             }
             val spec = profile.basicAmSpec(applicationContext)
-            val models = if (profile.id == BasicRhmiCatalog.PROFILE_VEHICLE) {
-                RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
-            } else {
-                null
+            val models = when (profile.id) {
+                BasicRhmiCatalog.PROFILE_VEHICLE ->
+                    RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
+                BasicRhmiCatalog.PROFILE_FAHRERPROFIL ->
+                    RhmiLiveModels(
+                        VEHICLE_REFRESH_ACTION,
+                        driverVehicleSnapshot.map { it.fahrerprofilRows(::getString) },
+                    )
+                else -> null
             }
             val shellBindings = profile.shellBindings
             val shell = shellBindings?.let { bindings ->

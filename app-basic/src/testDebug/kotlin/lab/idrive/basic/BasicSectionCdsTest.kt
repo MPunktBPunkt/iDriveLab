@@ -10,7 +10,7 @@ class BasicSectionCdsTest {
     fun readsOnlyTheShownGroupsOnce() {
         val properties = BasicSection.cdsProperties
         assertEquals(CdsGroup.propertiesOf(CdsGroup.entries), properties)
-        assertEquals(22, properties.size)
+        assertEquals(27, properties.size)
         assertTrue("driving.gear" in properties && "engine.consumption" in properties)
         assertTrue("sensors.PDCRangeRear" in properties && "sensors.seatbelt" in properties)
         assertEquals(BasicSection.SETTINGS, BasicSection.entries.last())

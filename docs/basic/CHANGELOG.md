@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.0
+
+`versionCode` 100. **Fahrerprofil:** Drawer-Tab mit LIVE/FAHRT/VERBRAUCH/MOTOR/HISTORIE/TECHNIK; `VehicleDataProvider`, `TripRecorder`, lokale Fahrt-Historie; Menü-Profil `id5-fahrerprofil-basic-rhmi` (RHMI LiveModels wie `basic-vehicle`); +5 CDS-Keys (`DRIVER_EXTENDED`). Doku: [FAHRERPROFIL.md](FAHRERPROFIL.md), Bericht [fahrerprofil-implementation-20261231.md](../lab-results/fahrerprofil-implementation-20261231.md).
+
 ## 0.4.3
 
 `versionCode` 98. **ID5 Shell-Inhalte (E22 + PiDrive):** Toolbar-`combinedAction` (`rhmi_setData` auf **168/172/176/180** bzw. PiDrive **184/188**) vor **`rhmi_ackActionEvent(confirmId=1)`**; Listen als **`dataTables`** über **`Id5ListWire`** (App-Switcher **515…523**, Custom-Actions **554/530/570**); voller Demo-Katalog im Snapshot (**E22:** `entireLabCatalog`; **PiDrive:** `allListCatalog`); Zeilenwahl mit **`listIndex`** aus `rhmi_onActionEvent`. Feld **29.12.:** Nachmittag [042](../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md) (0.4.2); Abend [043](../lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md) — **447/445** sichtbar, **Nav-Listen 11/16/18** am HU **REJECTED**. Dist: `./gradlew :app-basic:publishBasicDist`.

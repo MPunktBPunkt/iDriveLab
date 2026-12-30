@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.compose)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 android {
@@ -14,8 +15,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 99
-        versionName = "0.4.4"
+        versionCode = 100
+        versionName = "0.5.0"
         val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) != "false"
         buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }
@@ -70,6 +71,7 @@ dependencies {
     testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.11.4")
     // Real org.json for unit tests (Android SDK stubs JSONObject as not mocked).
     testImplementation("org.json:json:20240303")
+    implementation(libs.kotlinx.serialization.json)
 }
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }
