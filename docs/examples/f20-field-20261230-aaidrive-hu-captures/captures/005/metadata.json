@@ -1,0 +1,17 @@
+{
+  "captureId": "005",
+  "schemaVersion": 1,
+  "comment": "echte HU",
+  "missionId": null,
+  "experimentId": null,
+  "timestampStart": "2026-12-30T14:27:53Z",
+  "timestampStop": "2026-12-30T14:31:21Z",
+  "applicationId": "me.hufman.androidautoidrive.labdbg",
+  "versionName": "untagged-11-01e11e7-dirty-labdbg",
+  "versionCode": 1,
+  "buildVariant": "debug",
+  "flavor": "nomapNonalyticsFull",
+  "gitCommit": "01e11e7",
+  "mirrorPolicy": "ALL",
+  "eventCount": 5037
+}
