@@ -106,7 +106,7 @@ Toolbar-Buttons (Doku): `ENABLED`, `SELECTABLE`.
 
 **Basic:** `rhmi_setProperty` im Protokoll; Debug-RPC **`rhmi_set_property`** implementiert (`RhmiDebugCommandRouter`, 0.4.x).
 
-**F20:** Tatsächliche **semantische Wirkung** von Properties (insbesondere **3 = VISIBLE**) auf der HU ist **nicht vollständig bewiesen** — Wire in labdbg **161554** (Mirror Handle 26) belegt nur TX, nicht HUD-Effekt. Nicht als „F20 visibility control funktioniert“ dokumentieren ohne kontrollierten Feldtest ([A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12)).
+**F20:** Tatsächliche **semantische Wirkung** von Properties (insbesondere **3 = VISIBLE**) auf der HU ist **nicht vollständig bewiesen**. Rohdaten: labdbg **161554** sendet `rhmi_setProperty` auf Musik-Handle **24** (Properties 1/2/3/6/8/22, async, ohne `result`-Feld). Mirror-Handle **26** Property **3** steht in **143542** mit `result=ok`. Beides belegt TX, nicht den HUD-Effekt. Nicht als „F20 visibility control funktioniert“ dokumentieren ohne kontrollierten Feldtest ([A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12), [End-to-End-Flow](../lab-results/f20-end-to-end-protocol-flow-20261230.md)).
 
 ---
 
