@@ -19,6 +19,7 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 - HU gesamt: [`docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md`](../lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md)  
 - Screen Mirroring: [`docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md`](../lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md) · **Abend:** [`lab-results-20261230-f20-screen-mirror-capture-161427.md`](../lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md)  
 - Spotify Abend: [`lab-results-20261230-f20-spotify-capture-161554.md`](../lab-results/lab-results-20261230-f20-spotify-capture-161554.md)  
+- End-to-End Protocol Flow: [`f20-end-to-end-protocol-flow-20261230.md`](../lab-results/f20-end-to-end-protocol-flow-20261230.md)  
 - Gemeinsame Timeline/Diff: [`docs/lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md`](../lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md)  
 - Forensik Runde 2: [`docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md`](../lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md)  
 - Forensik Round 2, Rohdatenauswertung: [`docs/lab-results/lab-results-20261230-aaidrive-capture-forensics-round2.md`](../lab-results/lab-results-20261230-aaidrive-capture-forensics-round2.md)  
