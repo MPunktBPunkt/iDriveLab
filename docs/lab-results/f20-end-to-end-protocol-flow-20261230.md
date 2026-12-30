@@ -76,6 +76,8 @@ Transport/SAS: `docs/DEVELOPER-BLUETOOTH-MYBMW-AAIDRIVE.md`, `docs/LAB-TRANSPORT
 | AAIdrive labdbg | `me.hufman.androidautoidrive.labdbg` | Autor aller hier ausgewerteten F20-Rohcaptures. |
 | Screen-Mirror-Add-on | `io.bimmergestalt.idriveconnectaddons.screenmirror` | Wire-Identität der Mirror-UI laut Developer-Doku; die Captures selbst sind labdbg. |
 
+**iDrive Basic (0.4.4+, kein Wire aus Tabelle 2.1):** Zielparität für PiDrive/Multimedia und ACK-Verhalten steht in [`PIDRIVE-REGISTRATION-FLOW.md`](../basic/PIDRIVE-REGISTRATION-FLOW.md) (`confirmId=1`, State **24**, `setData` vor ACK, Listen **515**/**570**, Cover **456**). Vollbild-/Mirror-Lab auf Modell **456** (`Id5LabTestPattern`, UNKNOWN Frame-Transport hier) ist Basic-intern und ersetzt keinen F20-Mirror-Nachweis aus Abschnitt 12.
+
 ---
 
 ## 3. Evidence Rules

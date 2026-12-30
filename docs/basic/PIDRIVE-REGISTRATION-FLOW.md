@@ -1,6 +1,6 @@
 # PiDrive (`id5-pidrive-basic-rhmi`) — Registrierung vs. AAIdrive
 
-**Stand:** 30.12.2026 · Evidenz: [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) (labdbg) vs. [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) (Basic).
+**Stand:** 30.12.2026 · Evidenz: [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) (labdbg) vs. [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) (Basic). Beobachteter labdbg-End-to-End-Ablauf (kein Basic-Wire): [`f20-end-to-end-protocol-flow-20261230.md`](../lab-results/f20-end-to-end-protocol-flow-20261230.md).
 
 ## Ablauf Basic (0.4.4+)
 

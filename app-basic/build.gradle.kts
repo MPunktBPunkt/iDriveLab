@@ -40,6 +40,7 @@ android {
         }
     }
     packaging.resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    testOptions.unitTests.isIncludeAndroidResources = true
     lint {
         abortOnError = true
         enable += setOf("HardcodedText", "SetTextI18n", "MissingTranslation")
@@ -63,7 +64,10 @@ dependencies {
     debugImplementation(libs.jsch)
     debugImplementation(libs.androidx.security.crypto)
     testImplementation(libs.junit.jupiter)
+    testImplementation("org.robolectric:robolectric:4.15.1")
+    testImplementation("junit:junit:4.13.2")
     testRuntimeOnly(libs.junit.platform.launcher)
+    testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.11.4")
     // Real org.json for unit tests (Android SDK stubs JSONObject as not mocked).
     testImplementation("org.json:json:20240303")
 }
