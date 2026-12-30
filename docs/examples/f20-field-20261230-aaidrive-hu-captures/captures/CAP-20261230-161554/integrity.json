@@ -1,0 +1,1023 @@
+{
+  "status": "CAPTURE_ARTIFACT_REFERENCE_BUG",
+  "artifactRefsChecked": 203,
+  "artifactRefsOk": 0,
+  "issueCount": 203,
+  "issues": [
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/1-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/2-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/3-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/4-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/5-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/6-bg-m515-r1-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/7-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/8-bg-m515-r1-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/9-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/10-bg-m515-r1-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/11-bg-m454-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/11-bg-m454-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/12-bg-m455-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/12-bg-m455-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/13-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/14-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/15-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/15-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/16-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/17-bg-m515-r0-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/18-bg-m515-r1-c1-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/19-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/20-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/21-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/22-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/23-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/24-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/25-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/26-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/27-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/28-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/29-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/30-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/31-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/32-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/33-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/34-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/35-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/36-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/37-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/38-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/39-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/40-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/41-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/41-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/42-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/43-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/44-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/45-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/45-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/46-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/47-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/48-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/49-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/50-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/51-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/52-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/53-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/54-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/55-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/56-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/57-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/58-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/59-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/60-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/61-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/62-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/63-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/64-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/65-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/66-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/67-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/67-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/68-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/69-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/70-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/71-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/72-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/73-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/74-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/75-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/76-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/77-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/78-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/79-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/80-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/81-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/82-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/83-bg-m570-r0-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/84-bg-m570-r1-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/85-bg-m570-r2-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/86-bg-m570-r3-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/87-bg-m570-r4-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/88-bg-m570-r5-c0.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/89-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/90-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/91-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/92-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/93-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/94-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/95-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/96-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/97-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/98-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/99-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/100-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/101-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/102-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/103-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/104-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/105-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/106-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/107-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/108-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/109-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/110-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/111-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/112-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/113-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/114-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/115-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/116-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/117-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/118-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/119-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/120-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/120-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/121-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/122-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/123-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/124-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/124-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/125-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/126-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/127-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/128-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/129-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/130-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/131-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/132-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/133-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/134-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/135-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/136-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/137-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/138-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/139-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/140-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/141-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/142-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/143-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/144-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/145-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/146-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/147-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/148-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/149-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/150-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/151-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/152-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/153-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/154-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/155-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/155-bg-m456-resource-data.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/156-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/157-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/158-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/159-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/160-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/161-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/162-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/163-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/164-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/165-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/166-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/167-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/168-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/169-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/170-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/171-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/172-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/173-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/174-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/175-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/176-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/177-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/178-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/179-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/180-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/181-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/182-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/183-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/184-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/185-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/186-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/187-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/188-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/189-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/190-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/191-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/192-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/193-bg-m458-r1-c1.bin"
+    },
+    {
+      "code": "ARTIFACT_MISSING",
+      "message": "Referenced file missing",
+      "path": "CAP-20261230-161554\/resources\/rhmi\/194-bg-m458-r1-c1.bin"
+    }
+  ]
+}

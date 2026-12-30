@@ -1,0 +1,25 @@
+{
+  "captureId": "CAP-20261230-161554",
+  "captureJsonl": "capture.jsonl",
+  "observationsJsonl": null,
+  "bundleRoot": "CAP-20261230-161554",
+  "bundleSha256": "32c14e4d26a18715c8ccf998356f60f9bb3a94ea1a0247d8eefc107b39215ca9",
+  "integrityStatus": "CAPTURE_ARTIFACT_REFERENCE_BUG",
+  "frameStats": {
+    "frames": 194,
+    "uniqueFrames": 16,
+    "duplicateFrames": 178,
+    "minBytes": 354,
+    "maxBytes": 16700,
+    "avgBytes": 1038,
+    "formats": {
+      "image\/png": 187,
+      "image\/jpeg": 7
+    },
+    "dimensions": {
+      "48x48": 18,
+      "65x51": 169,
+      "320x320": 7
+    }
+  }
+}

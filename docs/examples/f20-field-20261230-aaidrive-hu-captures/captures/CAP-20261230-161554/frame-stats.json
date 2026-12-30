@@ -1,0 +1,17 @@
+{
+  "frames": 194,
+  "uniqueFrames": 16,
+  "duplicateFrames": 178,
+  "minBytes": 354,
+  "maxBytes": 16700,
+  "avgBytes": 1038,
+  "formats": {
+    "image\/png": 187,
+    "image\/jpeg": 7
+  },
+  "dimensions": {
+    "48x48": 18,
+    "65x51": 169,
+    "320x320": 7
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "captureId": "CAP-20261230-161427",
+  "captureJsonl": "capture.jsonl",
+  "observationsJsonl": null,
+  "bundleRoot": "CAP-20261230-161427",
+  "bundleSha256": "9484d1651bac28aa80354c9a0373702e0a00a2a78a785ed8f203e3facf44dc1d",
+  "integrityStatus": "CAPTURE_COMPLETE",
+  "frameStats": {
+    "frames": 0
+  }
+}

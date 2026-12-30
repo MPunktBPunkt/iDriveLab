@@ -1,7 +1,7 @@
 [
   {
     "bundleId": "CAP-20261230-143542",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143542",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/CAP-20261230-143542",
     "meta": {
       "captureId": "CAP-20261230-143542",
       "schemaVersion": 1,
@@ -473,8 +473,92 @@
     "quality_tier": "referenz"
   },
   {
+    "bundleId": "CAP-20261230-161427",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/CAP-20261230-161427",
+    "meta": {
+      "captureId": "CAP-20261230-161427",
+      "schemaVersion": 1,
+      "comment": "screen Mirroring neue Aufnahme ",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T16:14:27Z",
+      "timestampStop": "2026-12-30T16:15:05Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-13-252342d-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "252342d",
+      "mirrorPolicy": "ALL",
+      "captureMode": "RESEARCH_CAPTURE",
+      "eventCount": 54,
+      "integrityStatus": "CAPTURE_COMPLETE",
+      "frameStats": {
+        "frames": 0
+      }
+    },
+    "span": [
+      "2026-12-30T16:14:27Z",
+      "2026-12-30T16:15:05Z"
+    ],
+    "eventCount": 54,
+    "types": {
+      "RHMI_CALL": 22,
+      "CDS_EVENT": 18,
+      "music_discovery": 4,
+      "RHMI_DATA": 4,
+      "rpc_out": 4,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 4
+    },
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        511,
+        1
+      ],
+      [
+        513,
+        1
+      ],
+      [
+        512,
+        1
+      ],
+      [
+        563,
+        1
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        26,
+        4
+      ]
+    ],
+    "imagedata_samples": [],
+    "imagedata_count": 0,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [],
+    "unique_ui_strings": [
+      "Grant mirroring permission",
+      "Screen mirroring not ready"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [
+      "Grant mirroring permission",
+      "Screen mirroring not ready"
+    ],
+    "quality_tier": "duenn"
+  },
+  {
     "bundleId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST",
     "meta": {
       "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST",
       "schemaVersion": 1,
@@ -519,7 +603,7 @@
   },
   {
     "bundleId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST2",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/CAP-20261230-7T-SCREEN-MIRROR-TEST2",
     "meta": {
       "captureId": "CAP-20261230-7T-SCREEN-MIRROR-TEST2",
       "schemaVersion": 1,
@@ -564,7 +648,7 @@
   },
   {
     "bundleId": "CAP-20261230-7T-MIRROR-V3",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-7T-MIRROR-V3",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/CAP-20261230-7T-MIRROR-V3",
     "meta": {
       "captureId": "CAP-20261230-7T-MIRROR-V3",
       "schemaVersion": 1,

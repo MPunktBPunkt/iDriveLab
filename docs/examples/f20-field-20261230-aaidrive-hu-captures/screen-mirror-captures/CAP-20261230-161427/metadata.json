@@ -1,0 +1,22 @@
+{
+  "captureId": "CAP-20261230-161427",
+  "schemaVersion": 1,
+  "comment": "screen Mirroring neue Aufnahme ",
+  "missionId": null,
+  "experimentId": null,
+  "timestampStart": "2026-12-30T16:14:27Z",
+  "timestampStop": "2026-12-30T16:15:05Z",
+  "applicationId": "me.hufman.androidautoidrive.labdbg",
+  "versionName": "untagged-13-252342d-labdbg",
+  "versionCode": 1,
+  "buildVariant": "debug",
+  "flavor": "nomapNonalyticsFull",
+  "gitCommit": "252342d",
+  "mirrorPolicy": "ALL",
+  "captureMode": "RESEARCH_CAPTURE",
+  "eventCount": 54,
+  "integrityStatus": "CAPTURE_COMPLETE",
+  "frameStats": {
+    "frames": 0
+  }
+}

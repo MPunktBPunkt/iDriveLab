@@ -1,0 +1,189 @@
+{
+  "schema": "aaidrive-capture-forensic-v1",
+  "bundles": [
+    {
+      "bundleId": "CAP-20261230-161427",
+      "meta": {
+        "captureId": "CAP-20261230-161427",
+        "schemaVersion": 1,
+        "comment": "screen Mirroring neue Aufnahme ",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T16:14:27Z",
+        "timestampStop": "2026-12-30T16:15:05Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-13-252342d-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "252342d",
+        "mirrorPolicy": "ALL",
+        "captureMode": "RESEARCH_CAPTURE",
+        "eventCount": 54,
+        "integrityStatus": "CAPTURE_COMPLETE",
+        "frameStats": {
+          "frames": 0
+        }
+      },
+      "eventCount": 54,
+      "model_lifecycle": [
+        {
+          "modelId": 511,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T16:14:37Z",
+          "last_ts": "2026-12-30T16:14:37Z",
+          "value_kinds": {
+            "int": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 512,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T16:14:38Z",
+          "last_ts": "2026-12-30T16:14:38Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Grant mirroring permission"
+          ]
+        },
+        {
+          "modelId": 513,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T16:14:37Z",
+          "last_ts": "2026-12-30T16:14:37Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Screen mirroring not ready"
+          ]
+        },
+        {
+          "modelId": 563,
+          "handle": 26,
+          "count": 1,
+          "first_ts": "2026-12-30T16:14:38Z",
+          "last_ts": "2026-12-30T16:14:38Z",
+          "value_kinds": {
+            "resourceId": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        }
+      ],
+      "handle_activity": {
+        "26": {
+          "event_count": 4,
+          "first": "2026-12-30T16:14:37Z",
+          "last": "2026-12-30T16:14:38Z"
+        }
+      },
+      "am_registerApp": [],
+      "media_sessions": [],
+      "av_events": [],
+      "cds_property_ids": {
+        "hmi.graphicalContext": 18
+      },
+      "cds_menu_titles": [
+        {
+          "menuTitle": "Media/Radio",
+          "count": 10
+        },
+        {
+          "menuTitle": "Screen Mirroring",
+          "count": 8
+        }
+      ],
+      "cds_visible_contexts": [
+        {
+          "visibleContext": "20",
+          "count": 10
+        },
+        {
+          "visibleContext": "50062",
+          "count": 8
+        }
+      ],
+      "binary_payload_hits_ge_8k": [],
+      "large_imagedata_ge_5k": [],
+      "mirror_handle_26_ops": [
+        {
+          "ts": "2026-12-30T16:14:37Z",
+          "modelId": 511,
+          "valueKind": "int",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T16:14:37Z",
+          "modelId": 513,
+          "valueKind": "string",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T16:14:38Z",
+          "modelId": 512,
+          "valueKind": "string",
+          "source": "rhmi_sync"
+        },
+        {
+          "ts": "2026-12-30T16:14:38Z",
+          "modelId": 563,
+          "valueKind": "resourceId",
+          "source": "rhmi_sync"
+        }
+      ],
+      "artifact_files": [],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "RHMI_CALL": 22,
+          "CDS_EVENT": 18,
+          "music_discovery": 4,
+          "RHMI_DATA": 4,
+          "rpc_out": 4,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 4,
+        "cds_event": 18,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 0,
+        "artifact_files_on_disk": 0,
+        "missing_artifact_files": [],
+        "tier": "duenn"
+      }
+    }
+  ],
+  "cross_bundle": {
+    "source_path_matrix": [
+      {
+        "bundleId": "CAP-20261230-161427",
+        "comment": "screen Mirroring neue Aufnahme ",
+        "am_registerApp": [],
+        "media_sessions": false,
+        "av_wire": false,
+        "has_models": {
+          "445": false,
+          "446": false,
+          "447": false,
+          "456": false,
+          "458": false,
+          "515": false,
+          "512": true,
+          "513": true
+        },
+        "handle_26": true,
+        "large_imagedata_count": 0,
+        "binary_hits_8k": 0
+      }
+    ]
+  }
+}

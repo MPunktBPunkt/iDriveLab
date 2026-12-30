@@ -1,7 +1,7 @@
 [
   {
     "bundleId": "005",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/005",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/005",
     "meta": {
       "captureId": "005",
       "schemaVersion": 1,
@@ -9,7 +9,7 @@
       "missionId": null,
       "experimentId": null,
       "timestampStart": "2026-12-30T14:27:53Z",
-      "timestampStop": "2026-12-30T14:27:53Z",
+      "timestampStop": "2026-12-30T14:31:21Z",
       "applicationId": "me.hufman.androidautoidrive.labdbg",
       "versionName": "untagged-11-01e11e7-dirty-labdbg",
       "versionCode": 1,
@@ -17,7 +17,7 @@
       "flavor": "nomapNonalyticsFull",
       "gitCommit": "01e11e7",
       "mirrorPolicy": "ALL",
-      "eventCount": 1
+      "eventCount": 5037
     },
     "span": [
       "2026-12-30T14:27:53Z",
@@ -824,7 +824,7 @@
   },
   {
     "bundleId": "CAP-20261230-143411",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143411",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-143411",
     "meta": {
       "captureId": "CAP-20261230-143411",
       "schemaVersion": 1,
@@ -868,7 +868,7 @@
   },
   {
     "bundleId": "CAP-20261230-143542",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143542",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-143542",
     "meta": {
       "captureId": "CAP-20261230-143542",
       "schemaVersion": 1,
@@ -1341,7 +1341,7 @@
   },
   {
     "bundleId": "CAP-20261230-143741",
-    "path": "/home/martin/idrive-lab/inbox/aaidrive-captures/CAP-20261230-143741",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-143741",
     "meta": {
       "captureId": "CAP-20261230-143741",
       "schemaVersion": 1,
@@ -2133,6 +2133,690 @@
       "The Call of the Mountains",
       "Wiederholen nicht verfügbar",
       "Zufallswiedergabe nicht verfügbar"
+    ],
+    "cds_menu_titles": [],
+    "screen_mirror_strings": [],
+    "quality_tier": "referenz"
+  },
+  {
+    "bundleId": "CAP-20261230-161554",
+    "path": "docs/examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-161554",
+    "meta": {
+      "captureId": "CAP-20261230-161554",
+      "schemaVersion": 1,
+      "comment": "Spotify neue Aufnahme ",
+      "missionId": null,
+      "experimentId": null,
+      "timestampStart": "2026-12-30T16:15:54Z",
+      "timestampStop": "2026-12-30T16:18:16Z",
+      "applicationId": "me.hufman.androidautoidrive.labdbg",
+      "versionName": "untagged-13-252342d-labdbg",
+      "versionCode": 1,
+      "buildVariant": "debug",
+      "flavor": "nomapNonalyticsFull",
+      "gitCommit": "252342d",
+      "mirrorPolicy": "ALL",
+      "captureMode": "RESEARCH_CAPTURE",
+      "eventCount": 4013,
+      "integrityStatus": "CAPTURE_ARTIFACT_REFERENCE_BUG",
+      "frameStats": {
+        "frames": 194,
+        "uniqueFrames": 16,
+        "duplicateFrames": 178,
+        "minBytes": 354,
+        "maxBytes": 16700,
+        "avgBytes": 1038,
+        "formats": {
+          "image/png": 187,
+          "image/jpeg": 7
+        },
+        "dimensions": {
+          "48x48": 18,
+          "65x51": 169,
+          "320x320": 7
+        }
+      }
+    },
+    "span": [
+      "2026-12-30T16:15:54Z",
+      "2026-12-30T16:18:16Z"
+    ],
+    "eventCount": 4013,
+    "types": {
+      "rpc_out": 1670,
+      "RHMI_DATA": 1535,
+      "RHMI_CALL": 236,
+      "BINARY_PAYLOAD": 194,
+      "CDS_EVENT": 136,
+      "RHMI_EVENT": 87,
+      "rpc_in": 87,
+      "RHMI_ACK_PHASE": 45,
+      "music_discovery": 21,
+      "CAPTURE_START": 1,
+      "CAPTURE_STOP": 1
+    },
+    "music_discovery": {
+      "am_sync": 16,
+      "media_sessions": 4,
+      "spotify_connect_failed": 1
+    },
+    "am_registerApp": [],
+    "av_requestConnection": [],
+    "am_onAppEvent_count": 0,
+    "rhmi_top_models": [
+      [
+        458,
+        167
+      ],
+      [
+        445,
+        143
+      ],
+      [
+        446,
+        143
+      ],
+      [
+        447,
+        143
+      ],
+      [
+        462,
+        143
+      ],
+      [
+        451,
+        143
+      ],
+      [
+        452,
+        143
+      ],
+      [
+        472,
+        101
+      ],
+      [
+        473,
+        101
+      ],
+      [
+        474,
+        101
+      ],
+      [
+        475,
+        101
+      ],
+      [
+        530,
+        15
+      ],
+      [
+        515,
+        8
+      ],
+      [
+        536,
+        8
+      ],
+      [
+        535,
+        8
+      ],
+      [
+        456,
+        7
+      ],
+      [
+        653,
+        7
+      ],
+      [
+        654,
+        7
+      ],
+      [
+        540,
+        7
+      ],
+      [
+        459,
+        5
+      ],
+      [
+        556,
+        5
+      ],
+      [
+        546,
+        3
+      ],
+      [
+        524,
+        2
+      ],
+      [
+        525,
+        2
+      ],
+      [
+        526,
+        2
+      ]
+    ],
+    "rhmi_handles": [
+      [
+        24,
+        1535
+      ]
+    ],
+    "imagedata_samples": [
+      {
+        "ts": "2026-12-30T16:15:58Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:15:59Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:05Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:05Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:16Z",
+        "modelId": 515,
+        "byteLength": 2874,
+        "width": 48,
+        "height": 48,
+        "sha256": "7b7f398a046ebc81bd36fcd3fd280ec52db0fc8901444c9091428559cb536b19",
+        "mime": "image/png"
+      },
+      {
+        "ts": "2026-12-30T16:16:16Z",
+        "modelId": 515,
+        "byteLength": 2000,
+        "width": 48,
+        "height": 48,
+        "sha256": "c22be9465c99d45b2b54be76703478e8d8c8f06b067982549099e13500df170d",
+        "mime": "image/png"
+      }
+    ],
+    "imagedata_count": 12,
+    "large_jpeg_frames": [],
+    "setdata_table_samples": [
+      {
+        "ts": "2026-12-30T16:15:58Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Audible"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:15:59Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Audible"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:05Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Audible"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:05Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 1,
+        "cols": 3,
+        "labels": [
+          "Audible"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 2,
+        "cols": 3,
+        "labels": [
+          "Audible",
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 2,
+        "cols": 3,
+        "labels": [
+          "Audible",
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 2,
+        "cols": 3,
+        "labels": [
+          "Audible",
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:14Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:15Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:16Z",
+        "handle": 24,
+        "modelId": 535,
+        "rows": 27,
+        "cols": 7,
+        "labels": [
+          "< Zurück",
+          "Like a Prayer",
+          "DIAMANTE",
+          "Like a Prayer",
+          "Nächster >",
+          "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+          "Dream On",
+          "Zombie",
+          "Kryptonite",
+          "Close My Eyes Forever (feat. Lzzy Hale)",
+          "It’s My Life - Remix",
+          "Wind of Change"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:16Z",
+        "handle": 24,
+        "modelId": 515,
+        "rows": 2,
+        "cols": 3,
+        "labels": [
+          "Audible",
+          "Spotify"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:16Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:17Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:17Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:18Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:19Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:20Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:21Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:22Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:23Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:24Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:25Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:26Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      },
+      {
+        "ts": "2026-12-30T16:16:27Z",
+        "handle": 24,
+        "modelId": 458,
+        "rows": 3,
+        "cols": 10,
+        "labels": [
+          "Zurück",
+          "Like a Prayer",
+          "Nächster"
+        ]
+      }
+    ],
+    "unique_ui_strings": [
+      "  0:00",
+      "  0:01",
+      "  0:02",
+      "  0:03",
+      "  0:04",
+      "  0:05",
+      "  0:06",
+      "  0:07",
+      "  0:08",
+      "  0:09",
+      "  0:10",
+      "  0:11",
+      "  0:12",
+      "  0:38",
+      "  0:39",
+      "  0:40",
+      "  0:41",
+      "  0:42",
+      "  0:43",
+      "  0:44",
+      "  0:45",
+      "  0:46",
+      "  0:47",
+      "  0:48",
+      "  0:49",
+      "  0:50",
+      "  0:51",
+      "  0:52",
+      "  0:53",
+      "  3:21",
+      "  3:46",
+      "  4:25",
+      " (From The \"American Psycho\" Comic Series Soundtrack)",
+      " - From The \"American Psycho\" Comic Series Soundtrack",
+      " Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+      " Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+      " Comics, American Psycho",
+      " Sumerian Comics, American Psycho",
+      " The \"American Psycho\" Comic Series Soundtrack)",
+      "\"American Psycho\" Comic Series Soundtrack",
+      "0.0",
+      "0.01",
+      "0.02",
+      "0.03",
+      "0.04",
+      "0.05",
+      "0.19",
+      "0.2",
+      "0.21",
+      "0.22",
+      "0.23",
+      "0.24",
+      "0.25",
+      "0.26",
+      "Aktionen",
+      "Aktuelle Wiedergabe",
+      "Alle Wiederholen aktivieren",
+      "American Psycho\" Comic Series Soundtrack)",
+      "Apps",
+      "Blacktop Mojo • Lossless",
+      "Burn the Ships",
+      "DIAMANTE",
+      "DIAMANTE, Sumerian Comics, American Psycho",
+      "Dream On",
+      "Durchsuchen",
+      "EntICPlaylist",
+      "From The \"American Psycho\" Comic Series Soundtrack",
+      "Like a Prayer",
+      "Love Is A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+      "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+      "MANTE, Sumerian Comics, American Psycho",
+      "Play Queue - ",
+      "Spotify",
+      "TE, Sumerian Comics, American Psycho",
+      "Wiederholen nicht verfügbar",
+      "Zufallswiedergabe aktivieren",
+      "Zufallswiedergabe nicht verfügbar",
+      "e \"American Psycho\" Comic Series Soundtrack)",
+      "e Is A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+      "e Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+      "efield (From The \"American Psycho\" Comic Series Soundtrack)",
+      "efield - From The \"American Psycho\" Comic Series Soundtrack",
+      "eld (From The \"American Psycho\" Comic Series Soundtrack)",
+      "eld - From The \"American Psycho\" Comic Series Soundtrack",
+      "erican Psycho\" Comic Series Soundtrack",
+      "he \"American Psycho\" Comic Series Soundtrack",
+      "ian Comics, American Psycho",
+      "m The \"American Psycho\" Comic Series Soundtrack",
+      "merian Comics, American Psycho",
+      "rican Psycho\" Comic Series Soundtrack)",
+      "rom The \"American Psycho\" Comic Series Soundtrack)",
+      "s A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+      "s A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+      "ttlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+      "ttlefield - From The \"American Psycho\" Comic Series Soundtrack"
     ],
     "cds_menu_titles": [],
     "screen_mirror_strings": [],

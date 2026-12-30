@@ -2,7 +2,8 @@
 
 **Stand:** 30.12.2026 · **Kontext:** BimmerGestalt Add-on `io.bimmergestalt.idriveconnectaddons.screenmirror` · **Vorgänger-Review:** [`lab-results-20261226-aaidrive-screen-mirror-forensic-review.md`](lab-results-20261226-aaidrive-screen-mirror-forensic-review.md)  
 **Rohdaten:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/) · Maschinenindex: [`analysis-screen-mirror.json`](../examples/f20-field-20261230-aaidrive-hu-captures/analysis-screen-mirror.json)  
-**Forensik R2 (Logger-Lücke vs. Fenster):** [lab-results-20261230-f20-aaidrive-capture-forensic-round2.md](lab-results-20261230-f20-aaidrive-capture-forensic-round2.md) · **Logging-Architektur-Audit:** [lab-results-20261230-aaidrive-screen-mirror-logging-audit.md](lab-results-20261230-aaidrive-screen-mirror-logging-audit.md)
+**Forensik R2 (Logger-Lücke vs. Fenster):** [lab-results-20261230-f20-aaidrive-capture-forensic-round2.md](lab-results-20261230-f20-aaidrive-capture-forensic-round2.md) · **Logging-Architektur-Audit:** [lab-results-20261230-aaidrive-screen-mirror-logging-audit.md](lab-results-20261230-aaidrive-screen-mirror-logging-audit.md)  
+**Abend-Capture (labdbg `252342d`):** [lab-results-20261230-f20-screen-mirror-capture-161427.md](lab-results-20261230-f20-screen-mirror-capture-161427.md) · `CAP-20261230-161427`
 
 ---
 
@@ -96,7 +97,8 @@ Aus [Forensic Review §B.1](lab-results-20261226-aaidrive-screen-mirror-forensic
 
 ```
 docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/
-  CAP-20261230-143542/          # HU Feld
+  CAP-20261230-143542/          # HU Feld (Vormittag, 01e11e7)
+  CAP-20261230-161427/          # HU Feld (Abend, 252342d) — siehe Auswertung 161427
   CAP-20261230-7T-SCREEN-MIRROR-TEST/
   CAP-20261230-7T-SCREEN-MIRROR-TEST2/
   CAP-20261230-7T-MIRROR-V3/
