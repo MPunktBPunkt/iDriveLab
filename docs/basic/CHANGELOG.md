@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.1
+
+`versionCode` 101. **Fix:** Sofort-Crash beim Start — `DriverProfileTripStore` nicht mehr im `CarService`-Konstruktor (Context erst nach `attach()` gültig).
+
 ## 0.5.0
 
 `versionCode` 100. **Fahrerprofil:** Drawer-Tab mit LIVE/FAHRT/VERBRAUCH/MOTOR/HISTORIE/TECHNIK; `VehicleDataProvider`, `TripRecorder`, lokale Fahrt-Historie; Menü-Profil `id5-fahrerprofil-basic-rhmi` (RHMI LiveModels wie `basic-vehicle`); +5 CDS-Keys (`DRIVER_EXTENDED`). Doku: [FAHRERPROFIL.md](FAHRERPROFIL.md), Bericht [fahrerprofil-implementation-20261231.md](../lab-results/fahrerprofil-implementation-20261231.md).

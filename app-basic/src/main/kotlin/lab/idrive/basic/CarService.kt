@@ -78,8 +78,8 @@ class CarService : Service() {
     private val consumptionRate = CounterRate()
     private val vehicleDataProvider = VehicleDataProvider(consumptionRate)
     private val driverTripRecorder = TripRecorder()
-    private val driverTripStore = DriverProfileTripStore(applicationContext)
-    private val driverTripHistory = MutableStateFlow(driverTripStore.load())
+    private val driverTripStore by lazy { DriverProfileTripStore(applicationContext) }
+    private val driverTripHistory by lazy { MutableStateFlow(driverTripStore.load()) }
     private val driverSnapshotFlow = MutableStateFlow(VehicleDataSnapshot())
     private var lastConsumptionLogMs: Long? = null
     private val tripDistance = MutableStateFlow(0f)
