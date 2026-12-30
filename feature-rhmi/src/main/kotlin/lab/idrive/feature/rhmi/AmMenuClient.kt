@@ -374,7 +374,9 @@ class AmMenuClient(
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
-        if (eventId !in shell.bindings.searchEventIds) return
+        // Action IDs (e.g. 298) are not HMI event IDs — old searchEventIds config was a category error.
+        if (eventId == shell.bindings.searchActionId) return
+        if (eventId in shell.bindings.trackedActionIds()) return
         val text = item.semantic["text"]?.takeIf { it.isNotBlank() }
             ?: item.semantic["hmiEventDetail"]?.takeIf { it.isNotBlank() }
             ?: return
@@ -425,13 +427,16 @@ class AmMenuClient(
                 }
                 val listIndex = item.semantic["listIndex"]?.toIntOrNull()
                 shell.onAction(actionId, listIndex)
+                if (actionId == shell.bindings.searchActionId) {
+                    item.semantic["text"]?.takeIf { it.isNotBlank() }?.let { shell.onSearchText(it) }
+                }
                 val ackDeferred = pidrive &&
                     shell.pidriveState().lastWirePlan?.ackStep?.actionId == actionId
                 if (pidrive) {
                     runPidriveResearchPlan(handle, actionId, item.semantic)
                 }
                 val confirmId = when {
-                    pidrive && RhmiPidriveLab.usesConfirmId(actionId) -> 1
+                    pidrive -> 1
                     shell.bindings.id5MenuLab && RhmiId5MenuLab.usesConfirmId(actionId) -> 1
                     else -> null
                 }
@@ -755,13 +760,6 @@ class AmMenuClient(
                 if (handle == null || handle != op.handle) {
                     return RhmiDebugOpResult(false, "handle_unavailable")
                 }
-                val hmiId = session.nextId()
-                val hmi = RhmiNamedFrame(
-                    "rhmi_addHmiEventHandler",
-                    RhmiCalls.rhmiAddHmiEventHandler(hmiId, op.handle, encoding, op.eventIdent),
-                    hmiId,
-                    mapOf("handle" to "${op.handle}", "ident" to op.eventIdent, "source" to op.provenance),
-                )
                 val actId = session.nextId()
                 val action = RhmiNamedFrame(
                     "rhmi_addActionEventHandler",
@@ -780,9 +778,16 @@ class AmMenuClient(
                         "source" to op.provenance,
                     ),
                 )
-                val first = sendDebugRuntime(hmi, op.provenance)
+                val hmiId = session.nextId()
+                val hmi = RhmiNamedFrame(
+                    "rhmi_addHmiEventHandler",
+                    RhmiCalls.rhmiAddHmiEventHandler(hmiId, op.handle, encoding, op.eventIdent),
+                    hmiId,
+                    mapOf("handle" to "${op.handle}", "ident" to op.eventIdent, "source" to op.provenance),
+                )
+                val first = sendDebugRuntime(action, op.provenance)
                 if (!first.ok) return first
-                sendDebugRuntime(action, op.provenance)
+                sendDebugRuntime(hmi, op.provenance)
             }
             is RhmiDebugOp.Diagnose -> RhmiDebugOpResult(
                 ok = true,

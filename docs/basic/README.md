@@ -64,6 +64,7 @@ ausgelieferte MVP). Dist / Release **0.2.16**: [CHANGELOG](CHANGELOG.md), Lab-Ap
 | [ID5-DESCRIPTION-MAP.md](ID5-DESCRIPTION-MAP.md) | States, Shell-Modelle, Toolbar-Action-IDs der akzeptierten DESCRIPTION |
 | [RHMI-PROTOCOL-REFERENCES.md](RHMI-PROTOCOL-REFERENCES.md) | BMWConnectedAnalysis (**A-2026-196** Inventory + A-2026-194/195); ACK, LISTINDEX, Properties |
 | [PIDRIVE-CAPABILITY-LAB.md](PIDRIVE-CAPABILITY-LAB.md) | PiDrive 0.4.x: Technik, Execution Layer, Missionen, Evidenz |
+| [PIDRIVE-REGISTRATION-FLOW.md](PIDRIVE-REGISTRATION-FLOW.md) | Registrierung, ACK/Ladekreis, AAIdrive-Abgleich, Demo-Inhalte |
 | [RHMI-LIST-MECHANICS.md](RHMI-LIST-MECHANICS.md) | Listen DATA/PROPERTY/ACTION; **570 @ hmiState 18**; view-spezifische Spalten (**A-2026-198**) |
 | [RHMI-SCREEN-MIRROR-F20.md](RHMI-SCREEN-MIRROR-F20.md) | F20 Mirror vier Ebenen; Handle 26; Frame-Transport **UNKNOWN** |
 | [AAIDRIVE-RESEARCH-CAPTURE.md](AAIDRIVE-RESEARCH-CAPTURE.md) | labdbg `BINARY_PAYLOAD`, Logger-Grenzen, Capture-Bundles |

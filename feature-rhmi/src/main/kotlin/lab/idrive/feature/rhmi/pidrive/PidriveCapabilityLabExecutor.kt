@@ -45,7 +45,10 @@ object PidriveCapabilityLabExecutor {
           plan.opId.contains("570", ignoreCase = true)
       if (needsState18) {
           val state18 = PidriveDescriptionIds.hmiStateForListModel(570) ?: 18
-          session.observation = session.observation.copy(requestedHmiStateId = state18)
+          session.observation = session.observation.copy(
+              requestedVisibleHmiStateId = state18,
+              requestedHmiStateId = state18,
+          )
           PidriveResearchJournal.stateTransition(
               missionId = plan.missionId,
               kind = "REQUEST_STATE_18",
@@ -85,7 +88,10 @@ object PidriveCapabilityLabExecutor {
           steps++
       }
       for (stateId in plan.setStates) {
-          session.observation = session.observation.copy(requestedHmiStateId = stateId)
+          session.observation = session.observation.copy(
+              requestedVisibleHmiStateId = stateId,
+              requestedHmiStateId = stateId,
+          )
           PidriveResearchJournal.stateTransition(
               missionId = plan.missionId,
               kind = "SETSTATE_REQUEST",

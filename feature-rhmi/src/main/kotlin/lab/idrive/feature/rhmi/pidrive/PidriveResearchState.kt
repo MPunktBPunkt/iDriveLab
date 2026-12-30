@@ -19,6 +19,11 @@ enum class PidriveWirePhase {
 data class PidriveHuObservation(
     val requestedLogicalScreen: String? = null,
     val observedLogicalScreen: String? = PidriveHuUnknown.SENTINEL,
+    /** Expected visible HU state after navigation (e.g. audio 24, custom actions 18). */
+    val requestedVisibleHmiStateId: Int? = null,
+    /** DESCRIPTION owner state of the list/model being written (e.g. list 570 → state 18). */
+    val requestedOwningHmiStateId: Int? = null,
+    /** Alias for [requestedVisibleHmiStateId] in older journals. */
     val requestedHmiStateId: Int? = null,
     val observedHmiStateId: Int? = null,
     val visible: String? = PidriveHuUnknown.SENTINEL,
@@ -27,9 +32,17 @@ data class PidriveHuObservation(
     val lastMissionId: String? = null,
     val humanNote: String? = null,
 ) {
-    fun markRequested(opId: String, missionId: String?, screen: String?, stateId: Int?) = copy(
+    fun markRequested(
+        opId: String,
+        missionId: String?,
+        screen: String?,
+        visibleStateId: Int?,
+        owningStateId: Int? = null,
+    ) = copy(
         requestedLogicalScreen = screen,
-        requestedHmiStateId = stateId,
+        requestedVisibleHmiStateId = visibleStateId,
+        requestedOwningHmiStateId = owningStateId,
+        requestedHmiStateId = visibleStateId,
         lastResearchOpId = opId,
         lastMissionId = missionId,
         lastWirePhase = PidriveWirePhase.REQUESTED,

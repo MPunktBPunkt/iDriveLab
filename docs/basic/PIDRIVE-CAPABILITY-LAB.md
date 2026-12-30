@@ -1,6 +1,6 @@
 # PiDrive RHMI Capability Lab (`id5-pidrive-basic-rhmi`)
 
-**Version:** 0.4.2 · **Profil:** `id5-pidrive-basic-rhmi` · **Identität:** `lab.idrive.basic` (unverändert)
+**Version:** 0.4.4 · **Profil:** `id5-pidrive-basic-rhmi` · **Identität:** `lab.idrive.basic` (unverändert)
 
 Ab **0.4.1+** ist die **Execution Layer** an `AmMenuClient` / Debug-RPC angebunden. **0.4.2:** Mirror-Observation (`RhmiMirrorObservedSession`), ACK-/SETSTATE-Journal, State-18 über **triggerEvent(6)** (nicht nur `setState`), Mission **SETSTATE-VERIFY** / **FS-0**. Menü-Auswahl und Event-Explorer-Diagnose lösen `PidriveCapabilityLabExecutor` aus (setData, setProperty, triggerEvent, ACK-Kette). **Capability-Lab Execution vollständig implementiert; F20-Capabilities bleiben bis zur jeweiligen Feldmission UNKNOWN.**
 
@@ -55,7 +55,7 @@ Menüpunkt (Operator)
 
 ## State / Observation
 
-- `requestedLogicalScreen` / `requestedHmiStateId` — Operator-Intent
+- `requestedLogicalScreen` / `requestedVisibleHmiStateId` (Navigation) vs. `requestedOwningHmiStateId` (DESCRIPTION-Listenbesitzer, z. B. **570→18**)
 - `observedLogicalScreen` / `visible` — default **UNKNOWN** bis Human/Event
 - Nach Reconnect: `RhmiPidriveLab.onReconnect()` setzt observed zurück
 

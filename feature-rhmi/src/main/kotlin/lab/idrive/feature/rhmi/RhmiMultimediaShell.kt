@@ -16,7 +16,7 @@ class RhmiMultimediaShell(
 ) {
     private val allTracks = tracks.ifEmpty {
         listOf(
-            RhmiMultimediaTrack("iDrive Basic", "Lab", MinimalJpeg.ONE_BY_ONE),
+            RhmiMultimediaTrack("iDrive Basic", "Lab", RhmiJpegPlaceholders.PIXEL_1X1),
         )
     }
     private val searchQuery = MutableStateFlow("")
@@ -101,6 +101,10 @@ class RhmiMultimediaShell(
             RhmiPidriveLab.screenFor(actionId)?.let { screen ->
                 pidriveSession.activeScreen = screen
                 pidriveSession.listFocusIndex = 0
+                pidriveSession.observation = pidriveSession.observation.copy(
+                    requestedVisibleHmiStateId = screen.descriptionHmiStateId,
+                    requestedHmiStateId = screen.descriptionHmiStateId,
+                )
                 publish()
                 return true
             }
@@ -134,7 +138,11 @@ class RhmiMultimediaShell(
                 publish()
                 true
             }
-            bindings.searchActionId, bindings.appSwitcherActionId, bindings.entryActionId -> true
+            bindings.entryActionId -> {
+                publish()
+                true
+            }
+            bindings.searchActionId, bindings.appSwitcherActionId -> true
             else -> false
         }
     }
@@ -335,7 +343,7 @@ data class RhmiMultimediaSnapshot(
     fun listLabels(modelId: Int): List<String>? = phoneMenus[modelId]?.map { it.label }
 }
 
+@Deprecated("Use RhmiJpegPlaceholders.PIXEL_1X1", ReplaceWith("RhmiJpegPlaceholders.PIXEL_1X1"))
 internal object MinimalJpeg {
-    /** Tiny placeholder cover for simulator tests; field traces log only the byte length. */
-    val ONE_BY_ONE: ByteArray = byteArrayOf(0x01, 0x02, 0x03, 0x04)
+    val ONE_BY_ONE: ByteArray = RhmiJpegPlaceholders.PIXEL_1X1
 }

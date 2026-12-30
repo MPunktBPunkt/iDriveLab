@@ -232,11 +232,8 @@ object RhmiPidriveLab {
 
     fun actionRows(source: SourceId): List<IconMenuRow> =
         actionsFor(source).map { action ->
-            IconMenuRow(
-                label = action.title,
-                iconImageId = action.iconImageId,
-                iconJpeg = actionIconPlaceholder(),
-            )
+            // Phone-menu fallback path only; wire uses [listEncodedPayloads] CustomActions encoder.
+            IconMenuRow(label = action.title, iconImageId = action.iconImageId)
         }
 
     fun diagnosticsRows(): List<IconMenuRow> =
@@ -422,7 +419,8 @@ object RhmiPidriveLab {
                     opId = action.id,
                     missionId = session.lastWirePlan?.missionId,
                     screen = session.activeScreen.name,
-                    stateId = session.activeScreen.descriptionHmiStateId,
+                    visibleStateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
+                    owningStateId = Screen.ACTIONS.descriptionHmiStateId,
                 )
                 true
             }
@@ -435,7 +433,8 @@ object RhmiPidriveLab {
                     opId = entry.id,
                     missionId = entry.missionId,
                     screen = session.activeScreen.name,
-                    stateId = session.activeScreen.descriptionHmiStateId,
+                    visibleStateId = session.activeScreen.descriptionHmiStateId,
+                    owningStateId = session.activeScreen.descriptionHmiStateId,
                 )
                 true
             }
@@ -464,7 +463,8 @@ object RhmiPidriveLab {
                     opId = entry.id,
                     missionId = entry.missionId,
                     screen = session.activeScreen.name,
-                    stateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
+                    visibleStateId = PidriveDescriptionIds.AUDIO_HMI_STATE,
+                    owningStateId = null,
                 )
                 true
             }
@@ -727,6 +727,8 @@ object RhmiPidriveDemoCatalog {
         subtitle = genre,
         album = "Webradio · DEMO",
         iconImageId = 153,
+        coverJpeg = RhmiPidriveCovers.COVER_01,
+        presentation = MediaRowPresentation.IMAGEDATA_TEXT,
     )
 
     private fun bandItem(id: String, title: String, frequency: String) = RhmiPidriveLab.MediaItem(
@@ -740,7 +742,7 @@ object RhmiPidriveDemoCatalog {
 }
 
 internal object RhmiPidriveCovers {
-    val COVER_01: ByteArray = byteArrayOf(0x01, 0x10, 0x01)
-    val COVER_02: ByteArray = byteArrayOf(0x02, 0x20, 0x02)
-    val COVER_03: ByteArray = byteArrayOf(0x03, 0x30, 0x03)
+    val COVER_01: ByteArray = RhmiJpegPlaceholders.COVER_A
+    val COVER_02: ByteArray = RhmiJpegPlaceholders.COVER_B
+    val COVER_03: ByteArray = RhmiJpegPlaceholders.COVER_C
 }
