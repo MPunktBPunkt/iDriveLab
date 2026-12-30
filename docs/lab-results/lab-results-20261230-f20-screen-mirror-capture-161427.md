@@ -73,10 +73,7 @@ Danach nur noch **`rhmi_triggerEvent`** (kein weiteres Mirror-`setData`). Parall
 
 ## 6. Begleit-Capture Spotify `CAP-20261230-161554` (gleicher Build)
 
-Direkt danach (~3 min Spotify): **`BINARY_PAYLOAD` × 194** (48×48 / 65×51 / 320×320 PNG+JPEG auf Musik-Modellen, v. a. **515/456/458**) — beweist **`252342d`-Byte-Logger auf Handle 24**, **nicht** Mirror-Frames (max **16700** B, **kein** Handle-26-Binary).
-
-Siehe [`captures/CAP-20261230-161554/`](../examples/f20-field-20261230-aaidrive-hu-captures/captures/CAP-20261230-161554/).  
-Hinweis: `integrity.json` meldet **`CAPTURE_ARTIFACT_REFERENCE_BUG`** (Pfadpräfix `CAP-…/` in `artifactPath` vs. Dateisystem) — Sidecar-**.bin**-Dateien liegen dennoch unter `resources/rhmi/` im Bundle.
+Vollständige Auswertung: [**lab-results-20261230-f20-spotify-capture-161554.md**](lab-results-20261230-f20-spotify-capture-161554.md). Kurz: **`BINARY_PAYLOAD` × 194** auf Musik-Handle **24** — Logger-Positivkontrolle, **kein** Mirror-Transport.
 
 ---
 

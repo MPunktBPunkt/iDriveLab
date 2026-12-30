@@ -6,7 +6,7 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 |------|--------|
 | [`captures/`](captures/) | **4 HU-Bundles** nach Lab-Diagnose-Upload `aaidrive-lab-20261230-144132` |
 | [`screen-mirror-captures/`](screen-mirror-captures/) | HU Screen Mirror + Desk-Sim Mirror-Tests (`CAP-20261230-161427` Abend, `252342d`) |
-| [`captures/CAP-20261230-161554/`](captures/CAP-20261230-161554/) | Spotify + `BINARY_PAYLOAD`-Logger (`252342d`, ~2.9 MiB) |
+| [`captures/CAP-20261230-161554/`](captures/CAP-20261230-161554/) | Spotify + `BINARY_PAYLOAD`-Logger (`252342d`, ~2.9 MiB) — [`forensic-spotify-capture-161554.json`](forensic-spotify-capture-161554.json) |
 | [`sim-reference/CAP-20261230-7T-SPOTIFY/`](sim-reference/CAP-20261230-7T-SPOTIFY/) | iDriveSim Spotify-Referenz (`am_registerApp` + Browse) |
 | [`lab-diagnosis/`](lab-diagnosis/) | Desk-Kontext vor Fahrt + Hinweis zum Diagnose-Upload |
 | [`analysis-hu.json`](analysis-hu.json) | Maschinenindex HU-Captures (`scripts/analyze-aaidrive-research-capture.py`) |
@@ -18,6 +18,7 @@ Vollständige Offline-Kopie der HU-Feld-Captures und Sim-Referenz für Auswertun
 **Auswertungsberichte:**  
 - HU gesamt: [`docs/lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md`](../lab-results/lab-results-20261230-f20-aaidrive-hu-captures.md)  
 - Screen Mirroring: [`docs/lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md`](../lab-results/lab-results-20261230-f20-aaidrive-screen-mirror-hu.md) · **Abend:** [`lab-results-20261230-f20-screen-mirror-capture-161427.md`](../lab-results/lab-results-20261230-f20-screen-mirror-capture-161427.md)  
+- Spotify Abend: [`lab-results-20261230-f20-spotify-capture-161554.md`](../lab-results/lab-results-20261230-f20-spotify-capture-161554.md)  
 - Gemeinsame Timeline/Diff: [`docs/lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md`](../lab-results/lab-results-20261230-f20-aaidrive-cross-capture-forensics.md)  
 - Forensik Runde 2: [`docs/lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md`](../lab-results/lab-results-20261230-f20-aaidrive-capture-forensic-round2.md)  
 - Forensik Round 2, Rohdatenauswertung: [`docs/lab-results/lab-results-20261230-aaidrive-capture-forensics-round2.md`](../lab-results/lab-results-20261230-aaidrive-capture-forensics-round2.md)  

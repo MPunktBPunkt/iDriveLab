@@ -178,7 +178,7 @@ ADB: `EXTRA_CAPTURE_MODE=MIRROR_CAPTURE` auf `CAPTURE_START`.
 
 ## 18–20. Testplan (nach neuem labdbg-APK)
 
-1. **Positivkontrolle Musik:** Spotify Cover **456** → `BINARY_PAYLOAD` + Dimensionen + Artefakt.  
+1. **Positivkontrolle Musik:** Spotify Cover **456** → `BINARY_PAYLOAD` + Dimensionen + Artefakt — **erfüllt** in [`CAP-20261230-161554`](lab-results-20261230-f20-spotify-capture-161554.md) (`16` unique hashes, 320×320 JPEG).  
 2. **Negativkontrolle:** `setData` Text 445/447 → TEXT, kein JPEG.  
 3. **Mirror:** HU sichtbar + Phone-Inhalt A/B → zwei unterscheidbare `sha256` in `BINARY_PAYLOAD` oder `MIRROR_FRAME`.  
 4. Wenn HU wechselt, Capture nicht → **Logger-Lücke** (reproduzierbar), nicht „Mirror broken“.

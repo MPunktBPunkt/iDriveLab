@@ -1,6 +1,6 @@
 # F20 HU — AAIdrive Research Captures (30.12.2026)
 
-**Stand:** 30.12.2026 · **Fahrzeug:** BMW F20 (CDS: `Bluetooth: OnePlus 12`) · **App:** `me.hufman.androidautoidrive.labdbg` `untagged-11-01e11e7-dirty-labdbg` (`01e11e7`, nomapNonalyticsFull) · **Rohdaten:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/README.md)
+**Stand:** 30.12.2026 · **Fahrzeug:** BMW F20 (CDS: `Bluetooth: OnePlus 12`) · **App:** Vormittag `01e11e7` · Abend **`252342d`** (nomapNonalyticsFull) · **Rohdaten:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/README.md)
 
 ---
 
@@ -12,6 +12,8 @@
 | **`CAP-20261230-143411`** | nur Verbindung | 14:34:11 → 14:35:04 | 2 | 0 | dünn | `d0dad6b2…70e0` |
 | **`CAP-20261230-143542`** | screen mirroring (eigener Bericht) | 14:35:42 → 14:36:18 | 598 | 264 | referenz | `95280bdd…5059` |
 | **`CAP-20261230-143741`** | audible (mit Spotify-Vorphase) | 14:37:41 → 14:39:38 | 2387 | 906 | referenz | `28d6052d…bdca4` |
+| **`CAP-20261230-161427`** | screen mirroring (Abend) | 16:14:27 → 16:15:05 | 54 | 4 | dünn | `9484d165…4dc1d` — [Auswertung](lab-results-20261230-f20-screen-mirror-capture-161427.md) |
+| **`CAP-20261230-161554`** | Spotify (Abend, `252342d`) | 16:15:54 → 16:18:16 | 4013 | 1535 | referenz | `32c14e4d…5ca9` — [Auswertung](lab-results-20261230-f20-spotify-capture-161554.md) |
 
 **Lab-Diagnose-Upload** `aaidrive-lab-20261230-144132` (15:41 CET): lieferte genau diese vier Bundles — siehe [`lab-diagnosis/README`](../examples/f20-field-20261230-aaidrive-hu-captures/lab-diagnosis/README.md).
 

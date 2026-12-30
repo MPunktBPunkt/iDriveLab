@@ -1,0 +1,1944 @@
+{
+  "schema": "aaidrive-capture-forensic-v1",
+  "bundles": [
+    {
+      "bundleId": "CAP-20261230-161554",
+      "meta": {
+        "captureId": "CAP-20261230-161554",
+        "schemaVersion": 1,
+        "comment": "Spotify neue Aufnahme ",
+        "missionId": null,
+        "experimentId": null,
+        "timestampStart": "2026-12-30T16:15:54Z",
+        "timestampStop": "2026-12-30T16:18:16Z",
+        "applicationId": "me.hufman.androidautoidrive.labdbg",
+        "versionName": "untagged-13-252342d-labdbg",
+        "versionCode": 1,
+        "buildVariant": "debug",
+        "flavor": "nomapNonalyticsFull",
+        "gitCommit": "252342d",
+        "mirrorPolicy": "ALL",
+        "captureMode": "RESEARCH_CAPTURE",
+        "eventCount": 4013,
+        "integrityStatus": "CAPTURE_ARTIFACT_REFERENCE_BUG",
+        "frameStats": {
+          "frames": 194,
+          "uniqueFrames": 16,
+          "duplicateFrames": 178,
+          "minBytes": 354,
+          "maxBytes": 16700,
+          "avgBytes": 1038,
+          "formats": {
+            "image/png": 187,
+            "image/jpeg": 7
+          },
+          "dimensions": {
+            "48x48": 18,
+            "65x51": 169,
+            "320x320": 7
+          }
+        }
+      },
+      "eventCount": 4013,
+      "model_lifecycle": [
+        {
+          "modelId": 458,
+          "handle": 24,
+          "count": 167,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "dataTable": 167
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zurück",
+            "Nächster",
+            "Like a Prayer",
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "e Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "s A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            " Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "ttlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "efield - From The \"American Psycho\" Comic Series Soundtrack",
+            "eld - From The \"American Psycho\" Comic Series Soundtrack"
+          ]
+        },
+        {
+          "modelId": 445,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "DIAMANTE",
+            "DIAMANTE, Sumerian Comics, American Psycho",
+            "MANTE, Sumerian Comics, American Psycho",
+            "TE, Sumerian Comics, American Psycho",
+            " Sumerian Comics, American Psycho",
+            "merian Comics, American Psycho",
+            "ian Comics, American Psycho",
+            " Comics, American Psycho"
+          ]
+        },
+        {
+          "modelId": 446,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Like a Prayer",
+            "Love Is A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+            "e Is A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+            "s A Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+            " Battlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+            "ttlefield (From The \"American Psycho\" Comic Series Soundtrack)",
+            "efield (From The \"American Psycho\" Comic Series Soundtrack)",
+            "eld (From The \"American Psycho\" Comic Series Soundtrack)"
+          ]
+        },
+        {
+          "modelId": 447,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Like a Prayer",
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "e Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "s A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            " Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "ttlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "efield - From The \"American Psycho\" Comic Series Soundtrack",
+            "eld - From The \"American Psycho\" Comic Series Soundtrack"
+          ]
+        },
+        {
+          "modelId": 451,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  0:38",
+            "  0:39",
+            "  0:40",
+            "  0:41",
+            "  0:42",
+            "  0:43",
+            "  0:44",
+            "  0:45"
+          ]
+        },
+        {
+          "modelId": 452,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "  3:21",
+            "  3:46",
+            "  4:25",
+            "  4:14"
+          ]
+        },
+        {
+          "modelId": 462,
+          "handle": 24,
+          "count": 143,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 143
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "0.19",
+            "0.2",
+            "0.21",
+            "0.22",
+            "0.23",
+            "0.24",
+            "0.25",
+            "0.26"
+          ]
+        },
+        {
+          "modelId": 472,
+          "handle": 24,
+          "count": 101,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 101
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zufallswiedergabe nicht verfügbar",
+            "Zufallswiedergabe aktivieren"
+          ]
+        },
+        {
+          "modelId": 473,
+          "handle": 24,
+          "count": 101,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "resourceId": 101
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 474,
+          "handle": 24,
+          "count": 101,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "string": 101
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Wiederholen nicht verfügbar",
+            "Alle Wiederholen aktivieren"
+          ]
+        },
+        {
+          "modelId": 475,
+          "handle": 24,
+          "count": 101,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:18:16Z",
+          "value_kinds": {
+            "resourceId": 101
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 530,
+          "handle": 24,
+          "count": 15,
+          "first_ts": "2026-12-30T16:16:43Z",
+          "last_ts": "2026-12-30T16:16:57Z",
+          "value_kinds": {
+            "dataTable": 15
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "Dream On",
+            "Zombie",
+            "Kryptonite",
+            "Close My Eyes Forever (feat. Lzzy Hale)",
+            "It’s My Life - Remix",
+            "Wind of Change",
+            "Maniac",
+            "When Doves Cry - Radio Edit",
+            "Separate Ways (Worlds Apart)"
+          ]
+        },
+        {
+          "modelId": 515,
+          "handle": 24,
+          "count": 8,
+          "first_ts": "2026-12-30T16:15:58Z",
+          "last_ts": "2026-12-30T16:16:16Z",
+          "value_kinds": {
+            "dataTable": 8
+          },
+          "max_payload_bytes": 2874,
+          "sample_strings": [
+            "Audible",
+            "Spotify"
+          ]
+        },
+        {
+          "modelId": 535,
+          "handle": 24,
+          "count": 8,
+          "first_ts": "2026-12-30T16:16:16Z",
+          "last_ts": "2026-12-30T16:17:42Z",
+          "value_kinds": {
+            "dataTable": 8
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "< Zurück",
+            "Like a Prayer",
+            "DIAMANTE",
+            "Nächster >",
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "Dream On",
+            "Zombie",
+            "Kryptonite",
+            "Close My Eyes Forever (feat. Lzzy Hale)",
+            "It’s My Life - Remix"
+          ]
+        },
+        {
+          "modelId": 536,
+          "handle": 24,
+          "count": 8,
+          "first_ts": "2026-12-30T16:16:16Z",
+          "last_ts": "2026-12-30T16:17:42Z",
+          "value_kinds": {
+            "string": 8
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "EntICPlaylist"
+          ]
+        },
+        {
+          "modelId": 456,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:17:41Z",
+          "value_kinds": {
+            "resourceData": 7
+          },
+          "max_payload_bytes": 16700,
+          "sample_strings": []
+        },
+        {
+          "modelId": 540,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:17:41Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Like a Prayer",
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "Dream On",
+            "Starman - 2012 Remaster"
+          ]
+        },
+        {
+          "modelId": 653,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:17:41Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "DIAMANTE",
+            "DIAMANTE, Sumerian Comics, American Psycho",
+            "Blacktop Mojo • Lossless",
+            "Blacktop Mojo",
+            "David Bowie • Lossless"
+          ]
+        },
+        {
+          "modelId": 654,
+          "handle": 24,
+          "count": 7,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:17:41Z",
+          "value_kinds": {
+            "string": 7
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Like a Prayer",
+            "Love Is A Battlefield - From The \"American Psycho\" Comic Series Soundtrack",
+            "Dream On",
+            "Starman - 2012 Remaster"
+          ]
+        },
+        {
+          "modelId": 459,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:17:25Z",
+          "value_kinds": {
+            "int": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 556,
+          "handle": 24,
+          "count": 5,
+          "first_ts": "2026-12-30T16:17:18Z",
+          "last_ts": "2026-12-30T16:17:24Z",
+          "value_kinds": {
+            "dataTable": 5
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "<Laden>",
+            "<Leer>"
+          ]
+        },
+        {
+          "modelId": 546,
+          "handle": 24,
+          "count": 3,
+          "first_ts": "2026-12-30T16:17:21Z",
+          "last_ts": "2026-12-30T16:17:24Z",
+          "value_kinds": {
+            "dataTable": 3
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "<Leer>"
+          ]
+        },
+        {
+          "modelId": 302,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:17:21Z",
+          "last_ts": "2026-12-30T16:17:21Z",
+          "value_kinds": {
+            "int": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 524,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:16:45Z",
+          "last_ts": "2026-12-30T16:16:49Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Play Queue - "
+          ]
+        },
+        {
+          "modelId": 525,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:16:45Z",
+          "last_ts": "2026-12-30T16:16:49Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 526,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:16:45Z",
+          "last_ts": "2026-12-30T16:16:49Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 549,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:17:21Z",
+          "last_ts": "2026-12-30T16:17:24Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 551,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:17:18Z",
+          "last_ts": "2026-12-30T16:17:24Z",
+          "value_kinds": {
+            "string": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify"
+          ]
+        },
+        {
+          "modelId": 554,
+          "handle": 24,
+          "count": 2,
+          "first_ts": "2026-12-30T16:17:18Z",
+          "last_ts": "2026-12-30T16:17:24Z",
+          "value_kinds": {
+            "dataTable": 2
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Suche",
+            "Filter"
+          ]
+        },
+        {
+          "modelId": 172,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:17:17Z",
+          "last_ts": "2026-12-30T16:17:17Z",
+          "value_kinds": {
+            "int": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 338,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:15:58Z",
+          "last_ts": "2026-12-30T16:15:58Z",
+          "value_kinds": {
+            "int": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 444,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:16Z",
+          "last_ts": "2026-12-30T16:16:16Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify"
+          ]
+        },
+        {
+          "modelId": 454,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "resourceData": 1
+          },
+          "max_payload_bytes": 422,
+          "sample_strings": []
+        },
+        {
+          "modelId": 455,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "resourceData": 1
+          },
+          "max_payload_bytes": 864,
+          "sample_strings": []
+        },
+        {
+          "modelId": 464,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Apps"
+          ]
+        },
+        {
+          "modelId": 466,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Durchsuchen"
+          ]
+        },
+        {
+          "modelId": 468,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Aktuelle Wiedergabe"
+          ]
+        },
+        {
+          "modelId": 470,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Aktionen"
+          ]
+        },
+        {
+          "modelId": 471,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:14Z",
+          "last_ts": "2026-12-30T16:16:14Z",
+          "value_kinds": {
+            "resourceId": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": []
+        },
+        {
+          "modelId": 570,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:17:02Z",
+          "last_ts": "2026-12-30T16:17:02Z",
+          "value_kinds": {
+            "dataTable": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Zu Sammlung hinzufügen",
+            "Erstelle Radiostation",
+            "60 Sekunden zurückspulen",
+            "10 Sekunden zurückspulen",
+            "10 Sekunden vorspulen",
+            "60 Sekunden vorspulen"
+          ]
+        },
+        {
+          "modelId": 655,
+          "handle": 24,
+          "count": 1,
+          "first_ts": "2026-12-30T16:16:15Z",
+          "last_ts": "2026-12-30T16:16:15Z",
+          "value_kinds": {
+            "string": 1
+          },
+          "max_payload_bytes": 0,
+          "sample_strings": [
+            "Spotify"
+          ]
+        }
+      ],
+      "handle_activity": {
+        "24": {
+          "event_count": 1535,
+          "first": "2026-12-30T16:15:58Z",
+          "last": "2026-12-30T16:18:16Z"
+        }
+      },
+      "am_registerApp": [],
+      "media_sessions": [
+        {
+          "ts": "2026-12-30T16:15:58Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T16:16:05Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T16:16:05Z",
+          "detail": {
+            "count": 1,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.audible.application"
+            ]
+          }
+        },
+        {
+          "ts": "2026-12-30T16:16:14Z",
+          "detail": {
+            "count": 2,
+            "notificationListenerGranted": true,
+            "packages": [
+              "com.spotify.music",
+              "com.audible.application"
+            ]
+          }
+        }
+      ],
+      "av_events": [],
+      "cds_property_ids": {
+        "hmi.graphicalContext": 136
+      },
+      "cds_menu_titles": [
+        {
+          "menuTitle": "Spotify",
+          "count": 44
+        },
+        {
+          "menuTitle": "Aktionen",
+          "count": 24
+        },
+        {
+          "menuTitle": "Durchsuchen",
+          "count": 14
+        },
+        {
+          "menuTitle": "Apps",
+          "count": 12
+        },
+        {
+          "menuTitle": "Play Queue - ",
+          "count": 6
+        },
+        {
+          "menuTitle": "Media/Radio",
+          "count": 4
+        }
+      ],
+      "cds_visible_contexts": [
+        {
+          "visibleContext": "50013",
+          "count": 48
+        },
+        {
+          "visibleContext": "50025",
+          "count": 24
+        },
+        {
+          "visibleContext": "50012",
+          "count": 16
+        },
+        {
+          "visibleContext": "50023",
+          "count": 14
+        },
+        {
+          "visibleContext": "50017",
+          "count": 12
+        },
+        {
+          "visibleContext": "50018",
+          "count": 12
+        },
+        {
+          "visibleContext": "50021",
+          "count": 6
+        },
+        {
+          "visibleContext": "20",
+          "count": 4
+        }
+      ],
+      "binary_payload_hits_ge_8k": [
+        {
+          "ts": "2026-12-30T16:16:15Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 11758
+        },
+        {
+          "ts": "2026-12-30T16:16:33Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 13427
+        },
+        {
+          "ts": "2026-12-30T16:16:33Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 12317
+        },
+        {
+          "ts": "2026-12-30T16:16:49Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 16610
+        },
+        {
+          "ts": "2026-12-30T16:17:14Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 16610
+        },
+        {
+          "ts": "2026-12-30T16:17:15Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 16610
+        },
+        {
+          "ts": "2026-12-30T16:17:41Z",
+          "handle": 24,
+          "modelId": 456,
+          "valueKind": "resourceData",
+          "byteLength": 16700
+        }
+      ],
+      "large_imagedata_ge_5k": [
+        {
+          "ts": "2026-12-30T16:17:41Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 16700,
+          "width": 320,
+          "height": 320,
+          "sha256": "7b3e92a35e72654628bc3b9f165bd390f42b797a68fac409c2f0c1b61cae24b0",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:16:49Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 16610,
+          "width": 320,
+          "height": 320,
+          "sha256": "6a9c7f1515fbcc66cf94b3e4dbe4fcb32c566d083a3d0fd85ec1e82fc064dc39",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:17:14Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 16610,
+          "width": 320,
+          "height": 320,
+          "sha256": "6a9c7f1515fbcc66cf94b3e4dbe4fcb32c566d083a3d0fd85ec1e82fc064dc39",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:17:15Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 16610,
+          "width": 320,
+          "height": 320,
+          "sha256": "6a9c7f1515fbcc66cf94b3e4dbe4fcb32c566d083a3d0fd85ec1e82fc064dc39",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:16:33Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 13427,
+          "width": 320,
+          "height": 320,
+          "sha256": "4e31d395524d1574fb52f20150e830ff2cdf5c40f66d767823c6952a142ef924",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:16:33Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 12317,
+          "width": 320,
+          "height": 320,
+          "sha256": "adcabb4952099cb6814a1812e23c191f95d8d022553c87a5874adaeae0254947",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        },
+        {
+          "ts": "2026-12-30T16:16:15Z",
+          "handle": 24,
+          "modelId": 456,
+          "byteLength": 11758,
+          "width": 320,
+          "height": 320,
+          "sha256": "53bfc9c1c6e0325f859d8b3d6ff4100a77832baa3ffaae4899d585042f308132",
+          "mime": "image/jpeg",
+          "channel": "IMAGEDATA-direct"
+        }
+      ],
+      "mirror_handle_26_ops": [],
+      "artifact_files": [
+        {
+          "file": "1-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "10-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "100-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "101-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "102-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "103-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "104-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "105-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "106-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "107-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "108-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "109-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "11-bg-m454-resource-data.bin",
+          "bytes": 422,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "110-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "111-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "112-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "113-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "114-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "115-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "116-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "117-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "118-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "119-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "12-bg-m455-resource-data.bin",
+          "bytes": 864,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "120-bg-m456-resource-data.bin",
+          "bytes": 16610,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "121-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "122-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "123-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "124-bg-m456-resource-data.bin",
+          "bytes": 16610,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "125-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "126-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "127-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "128-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "129-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "13-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "130-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "131-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "132-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "133-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "134-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "135-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "136-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "137-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "138-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "139-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "14-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "140-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "141-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "142-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "143-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "144-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "145-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "146-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "147-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "148-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "149-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "15-bg-m456-resource-data.bin",
+          "bytes": 11758,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "150-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "151-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "152-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "153-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "154-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "155-bg-m456-resource-data.bin",
+          "bytes": 16700,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "156-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "157-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "158-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "159-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "16-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "160-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "161-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "162-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "163-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "164-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "165-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "166-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "167-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "168-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "169-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "17-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "170-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "171-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "172-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "173-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "174-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "175-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "176-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "177-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "178-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "179-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "18-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "180-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "181-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "182-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "183-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "184-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "185-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "186-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "187-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "188-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "189-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "19-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "190-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "191-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "192-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "193-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "194-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "2-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "20-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "21-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "22-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "23-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "24-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "25-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "26-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "27-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "28-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "29-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "3-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "30-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "31-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "32-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "33-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "34-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "35-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "36-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "37-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "38-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "39-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "4-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "40-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "41-bg-m456-resource-data.bin",
+          "bytes": 13427,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "42-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "43-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "44-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "45-bg-m456-resource-data.bin",
+          "bytes": 12317,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "46-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "47-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "48-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "49-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "5-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "50-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "51-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "52-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "53-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "54-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "55-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "56-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "57-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "58-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "59-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "6-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "60-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "61-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "62-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "63-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "64-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "65-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "66-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "67-bg-m456-resource-data.bin",
+          "bytes": 16610,
+          "magic4": "ffd8ffe0"
+        },
+        {
+          "file": "68-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "69-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "7-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "70-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "71-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "72-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "73-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "74-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "75-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "76-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "77-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "78-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "79-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "8-bg-m515-r1-c1-resource-data.bin",
+          "bytes": 2000,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "80-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "81-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "82-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "83-bg-m570-r0-c0.bin",
+          "bytes": 640,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "84-bg-m570-r1-c0.bin",
+          "bytes": 669,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "85-bg-m570-r2-c0.bin",
+          "bytes": 1165,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "86-bg-m570-r3-c0.bin",
+          "bytes": 1151,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "87-bg-m570-r4-c0.bin",
+          "bytes": 1156,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "88-bg-m570-r5-c0.bin",
+          "bytes": 1167,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "89-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "9-bg-m515-r0-c1-resource-data.bin",
+          "bytes": 2874,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "90-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "91-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "92-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "93-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "94-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "95-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "96-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "97-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "98-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        },
+        {
+          "file": "99-bg-m458-r1-c1.bin",
+          "bytes": 354,
+          "magic4": "89504e47"
+        }
+      ],
+      "capture_integrity": {
+        "types": {
+          "CAPTURE_START": 1,
+          "music_discovery": 21,
+          "RHMI_CALL": 236,
+          "RHMI_EVENT": 87,
+          "rpc_in": 87,
+          "RHMI_DATA": 1535,
+          "rpc_out": 1670,
+          "RHMI_ACK_PHASE": 45,
+          "CDS_EVENT": 136,
+          "BINARY_PAYLOAD": 194,
+          "CAPTURE_STOP": 1
+        },
+        "rhmi_data": 1535,
+        "cds_event": 136,
+        "has_start_stop": true,
+        "artifact_refs_in_jsonl": 194,
+        "artifact_files_on_disk": 194,
+        "missing_artifact_files": [],
+        "tier": "referenz"
+      }
+    }
+  ],
+  "cross_bundle": {
+    "source_path_matrix": [
+      {
+        "bundleId": "CAP-20261230-161554",
+        "comment": "Spotify neue Aufnahme ",
+        "am_registerApp": [],
+        "media_sessions": true,
+        "av_wire": false,
+        "has_models": {
+          "445": true,
+          "446": true,
+          "447": true,
+          "456": true,
+          "458": true,
+          "515": true,
+          "512": false,
+          "513": false
+        },
+        "handle_26": false,
+        "large_imagedata_count": 7,
+        "binary_hits_8k": 7
+      }
+    ]
+  }
+}
