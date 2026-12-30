@@ -1,0 +1,152 @@
+{
+  "classification": [
+    "F20-MEASURED",
+    "HUMAN-OBSERVED",
+    "SOURCE-DOCUMENTATION",
+    "SOURCE-CODE",
+    "SIM-MEASURED",
+    "INFERENCE",
+    "UNKNOWN",
+    "REJECTED"
+  ],
+  "findings": [
+    {
+      "id": "E01",
+      "claim": "In 005 erscheint com.spotify.music in media_sessions um 14:28:24Z, ohne am_registerApp fuer Spotify.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 seq 60; kein AM_CALL am_registerApp mit Spotify-App-ID"
+    },
+    {
+      "id": "E02",
+      "claim": "In 005 setzt Handle 24 ab 14:28:35Z die Music-Shell-Modelle 445/446/447, 451/452/462, 458 sowie Cover 456 und die kleinen Bilder 454/455.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 RHMI_DATA"
+    },
+    {
+      "id": "E03",
+      "claim": "In 005 folgt av_requestConnection Handle 1 um 14:29:06Z, danach av_connectionGranted und AV_PLAYERSTATE_PLAY um 14:29:07Z.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 AV_CALL"
+    },
+    {
+      "id": "E04",
+      "claim": "spotifyExcludedFromAm wird in 005 um 14:28:34Z true, waehrend registered leer bleibt.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 am_sync seq 96"
+    },
+    {
+      "id": "E05",
+      "claim": "YouTube wird in 005 um 14:30:40Z per am_registerApp auf AM-Handle 1 registriert; App-ID androidautoidrive.com.google.android.youtube, imageId 145, Kategorie Multimedia.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 seq 3830"
+    },
+    {
+      "id": "E06",
+      "claim": "In derselben Sekunde wechseln Handle-24-Modelle 444/445/447 und Cover 456 auf YouTube-Metadaten.",
+      "evidence": "F20-MEASURED",
+      "basis": "005 seq 3832-3842"
+    },
+    {
+      "id": "E07",
+      "claim": "CDS visibleContext 50030 traegt in diesen Captures sowohl menuTitle Spotify als auch YouTube und Audible.",
+      "evidence": "F20-MEASURED",
+      "basis": "CDS hmi.graphicalContext"
+    },
+    {
+      "id": "E08",
+      "claim": "Audible erscheint in 143741 um 14:37:53Z in media_sessions und wird um 14:37:54Z per am_registerApp auf Handle 1 registriert.",
+      "evidence": "F20-MEASURED",
+      "basis": "143741 seq 186 und 204"
+    },
+    {
+      "id": "E09",
+      "claim": "In 143741 wurde kein av_requestConnection beobachtet.",
+      "evidence": "F20-MEASURED",
+      "basis": "keine AV_CALL in 143741"
+    },
+    {
+      "id": "E10",
+      "claim": "Audible benutzt AV nicht.",
+      "evidence": "REJECTED",
+      "basis": "Abwesenheit in einem Capture ist keine Aussage ueber den Audiopfad"
+    },
+    {
+      "id": "E11",
+      "claim": "143542 zeigt Handle 26, Modelle 512/513 und die Texte Grant mirroring permission / Screen mirroring not ready.",
+      "evidence": "F20-MEASURED",
+      "basis": "143542 seq 114 und 116"
+    },
+    {
+      "id": "E12",
+      "claim": "CDS visibleContext 50062 mit menuTitle Screen Mirroring und appType 4 kommt in 143542 vor.",
+      "evidence": "F20-MEASURED",
+      "basis": "143542 seq 91"
+    },
+    {
+      "id": "E13",
+      "claim": "In 143542 gibt es kein RHMI_DATA mit resourceData, kein image/jpeg und kein modelId 531.",
+      "evidence": "F20-MEASURED",
+      "basis": "143542 capture.jsonl"
+    },
+    {
+      "id": "E14",
+      "claim": "Screen Mirroring bzw. die App war auf der HU sichtbar.",
+      "evidence": "HUMAN-OBSERVED",
+      "basis": "Feldbeobachtung ohne Zeitstempel in diesem Capture"
+    },
+    {
+      "id": "E15",
+      "claim": "Screen Mirroring wurde nicht nachgewiesen.",
+      "evidence": "REJECTED",
+      "basis": "widerspricht der Feldbeobachtung; das Capture belegt nur den Permission-Zustand und fehlende Frame-Payloads"
+    },
+    {
+      "id": "E16",
+      "claim": "Der historische Mirror-Pfad ist RaImageModel 531 / IMAGEDATA / rhmi_setData.",
+      "evidence": "SOURCE-DOCUMENTATION",
+      "basis": "lab-results-20261226-aaidrive-screen-mirror-forensic-review.md"
+    },
+    {
+      "id": "E17",
+      "claim": "Der Frame-Transport des erfolgreichen F20-Mirror-Laufs ist in 143542 nicht sichtbar.",
+      "evidence": "UNKNOWN",
+      "basis": "weder grosse noch kleine Mirror-IMAGEDATA im Capture"
+    },
+    {
+      "id": "E18",
+      "claim": "Die fehlenden Mirror-Frames sind eine Logging-Luecke und keine Transport-Luecke.",
+      "evidence": "INFERENCE",
+      "basis": "Human observation plus fehlende Payloads; nicht gemessen"
+    },
+    {
+      "id": "E19",
+      "claim": "Die Sim-Referenz registriert Spotify per am_registerApp auf Handle 12.",
+      "evidence": "SIM-MEASURED",
+      "basis": "CAP-20261230-7T-SPOTIFY seq 333"
+    },
+    {
+      "id": "E20",
+      "claim": "97/98/99-bg-m458-r1-c1.bin fehlen in 143741, obwohl capture.jsonl sie referenziert; derselbe 354-Byte-PNG-Hash liegt unter anderen Dateinamen.",
+      "evidence": "F20-MEASURED",
+      "basis": "CAPTURE_ARTIFACT_REFERENCE_BUG"
+    },
+    {
+      "id": "E21",
+      "claim": "Cover der Music Shell ist in diesen Captures Modell 456, 320x320. 454/455 sind in 005 je einmal 65x51 PNG.",
+      "evidence": "F20-MEASURED",
+      "basis": "RHMI_DATA resourceData"
+    },
+    {
+      "id": "E22",
+      "claim": "Handle 26 sendet in allen drei Captures rhmi_triggerEvent; 512/513 setzt nur 143542.",
+      "evidence": "F20-MEASURED",
+      "basis": "RHMI_CALL handle 26"
+    },
+    {
+      "id": "E23",
+      "claim": "visibleContext 50030 ist ein stabiler YouTube-Identifikator.",
+      "evidence": "REJECTED",
+      "basis": "derselbe Kontext erscheint mit menuTitle Spotify und Audible"
+    }
+  ]
+}

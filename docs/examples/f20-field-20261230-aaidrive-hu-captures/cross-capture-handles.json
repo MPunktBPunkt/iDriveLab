@@ -1,0 +1,253 @@
+{
+  "note": "Handle-Nummern sind nur innerhalb einer Ebene vergleichbar. In 005 ist die Zahl 1 sowohl AV-Handle als auch AM-Handle.",
+  "handles": [
+    {
+      "captureId": "005",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:28:05Z",
+      "lastTs": "2026-12-30T14:31:20Z",
+      "eventCount": 2220,
+      "methods": {
+        "rhmi_onActionEvent": 84,
+        "rhmi_setData": 1931,
+        "RHMI_ACK_PHASE": 84,
+        "rhmi_onHmiEvent": 68,
+        "rhmi_setProperty": 38,
+        "rhmi_triggerEvent": 15
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 152
+      },
+      "modelIds": {
+        "338": 2,
+        "515": 50,
+        "464": 1,
+        "466": 1,
+        "468": 1,
+        "470": 1,
+        "471": 1,
+        "472": 106,
+        "473": 106,
+        "454": 1,
+        "455": 1,
+        "474": 106,
+        "475": 106,
+        "458": 206,
+        "459": 10,
+        "445": 188,
+        "446": 188,
+        "447": 188,
+        "456": 7,
+        "462": 188,
+        "451": 188,
+        "452": 188,
+        "444": 3,
+        "655": 3,
+        "653": 7,
+        "654": 7,
+        "540": 7,
+        "536": 7,
+        "535": 7,
+        "530": 22,
+        "524": 3,
+        "525": 3,
+        "526": 3,
+        "172": 2,
+        "551": 3,
+        "554": 3,
+        "556": 7,
+        "549": 2,
+        "546": 5,
+        "302": 1,
+        "570": 2
+      },
+      "appIds": {}
+    },
+    {
+      "captureId": "005",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:28:16Z",
+      "lastTs": "2026-12-30T14:31:13Z",
+      "eventCount": 105,
+      "methods": {
+        "rhmi_triggerEvent": 105
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {}
+    },
+    {
+      "captureId": "005",
+      "plane": "AV",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:29:06Z",
+      "lastTs": "2026-12-30T14:29:07Z",
+      "eventCount": 6,
+      "methods": {
+        "av_requestConnection": 1,
+        "av_requestPlayerState": 2,
+        "av_connectionGranted": 2,
+        "av_playerStateChanged": 1
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {}
+    },
+    {
+      "captureId": "005",
+      "plane": "AM",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:30:40Z",
+      "lastTs": "2026-12-30T14:31:12Z",
+      "eventCount": 3,
+      "methods": {
+        "am_registerApp": 1,
+        "am_removeAppEventHandler": 1,
+        "am_dispose": 1
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {
+        "androidautoidrive.com.google.android.youtube": 1
+      }
+    },
+    {
+      "captureId": "005",
+      "plane": "AM",
+      "handle": 2,
+      "firstTs": "2026-12-30T14:31:13Z",
+      "lastTs": "2026-12-30T14:31:13Z",
+      "eventCount": 2,
+      "methods": {
+        "am_create": 1,
+        "am_addAppEventHandler": 1
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {}
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:14Z",
+      "eventCount": 25,
+      "methods": {
+        "rhmi_setProperty": 6,
+        "rhmi_setData": 5,
+        "rhmi_triggerEvent": 14
+      },
+      "idents": {},
+      "modelIds": {
+        "521": 1,
+        "511": 1,
+        "513": 1,
+        "512": 1,
+        "563": 1
+      },
+      "appIds": {}
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z",
+      "eventCount": 259,
+      "methods": {
+        "rhmi_setData": 259
+      },
+      "idents": {},
+      "modelIds": {
+        "445": 37,
+        "446": 37,
+        "458": 37,
+        "447": 37,
+        "462": 37,
+        "451": 37,
+        "452": 37
+      },
+      "appIds": {}
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "plane": "RHMI",
+      "handle": 24,
+      "firstTs": "2026-12-30T14:37:41Z",
+      "lastTs": "2026-12-30T14:39:38Z",
+      "eventCount": 1052,
+      "methods": {
+        "rhmi_setData": 906,
+        "rhmi_onActionEvent": 49,
+        "RHMI_ACK_PHASE": 49,
+        "rhmi_onHmiEvent": 21,
+        "rhmi_triggerEvent": 11,
+        "rhmi_setProperty": 16
+      },
+      "idents": {
+        "me.hufman.androidautoidrive.music": 70
+      },
+      "modelIds": {
+        "515": 31,
+        "445": 90,
+        "446": 90,
+        "458": 102,
+        "447": 90,
+        "462": 90,
+        "451": 90,
+        "452": 90,
+        "444": 2,
+        "456": 6,
+        "472": 39,
+        "473": 39,
+        "474": 39,
+        "475": 39,
+        "459": 3,
+        "655": 2,
+        "653": 5,
+        "654": 5,
+        "540": 5,
+        "536": 5,
+        "535": 5,
+        "530": 30,
+        "524": 3,
+        "525": 3,
+        "526": 3
+      },
+      "appIds": {}
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "plane": "AM",
+      "handle": 1,
+      "firstTs": "2026-12-30T14:37:54Z",
+      "lastTs": "2026-12-30T14:37:54Z",
+      "eventCount": 1,
+      "methods": {
+        "am_registerApp": 1
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {
+        "androidautoidrive.com.audible.application": 1
+      }
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "plane": "RHMI",
+      "handle": 26,
+      "firstTs": "2026-12-30T14:37:54Z",
+      "lastTs": "2026-12-30T14:39:32Z",
+      "eventCount": 49,
+      "methods": {
+        "rhmi_triggerEvent": 49
+      },
+      "idents": {},
+      "modelIds": {},
+      "appIds": {}
+    }
+  ]
+}

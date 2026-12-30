@@ -1,0 +1,1556 @@
+{
+  "models": [
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 338,
+      "frequency": 2,
+      "valueKinds": {
+        "VALUE": 2
+      },
+      "contentTypes": {
+        "VALUE": 2
+      },
+      "samples": [
+        11,
+        24
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:05Z",
+      "lastTs": "2026-12-30T14:29:06Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 515,
+      "frequency": 50,
+      "valueKinds": {
+        "DATA_TABLE": 50
+      },
+      "contentTypes": {
+        "DATA_TABLE": 50
+      },
+      "samples": [
+        "<Keine Apps>",
+        "Spotify",
+        "Spotify | YouTube"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:05Z",
+      "lastTs": "2026-12-30T14:30:48Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 464,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Apps"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 466,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Durchsuchen"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 468,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Aktuelle Wiedergabe"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 470,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Aktionen"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 471,
+      "frequency": 1,
+      "valueKinds": {
+        "IMAGEID": 1
+      },
+      "contentTypes": {
+        "IMAGEID": 1
+      },
+      "samples": [
+        "IMAGEID 158"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 472,
+      "frequency": 106,
+      "valueKinds": {
+        "TEXT": 106
+      },
+      "contentTypes": {
+        "TEXT": 106
+      },
+      "samples": [
+        "Zufallswiedergabe nicht verfügbar",
+        "Zufallswiedergabe aktivieren"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 473,
+      "frequency": 106,
+      "valueKinds": {
+        "IMAGEID": 106
+      },
+      "contentTypes": {
+        "IMAGEID": 106
+      },
+      "samples": [
+        "IMAGEID 159"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 454,
+      "frequency": 1,
+      "valueKinds": {
+        "IMAGEDATA": 1
+      },
+      "contentTypes": {
+        "image/png": 1
+      },
+      "samples": [
+        "IMAGEDATA 422B image/png 65x51"
+      ],
+      "byteLengths": {
+        "422": 1
+      },
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 455,
+      "frequency": 1,
+      "valueKinds": {
+        "IMAGEDATA": 1
+      },
+      "contentTypes": {
+        "image/png": 1
+      },
+      "samples": [
+        "IMAGEDATA 864B image/png 65x51"
+      ],
+      "byteLengths": {
+        "864": 1
+      },
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:28:35Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 474,
+      "frequency": 106,
+      "valueKinds": {
+        "TEXT": 106
+      },
+      "contentTypes": {
+        "TEXT": 106
+      },
+      "samples": [
+        "Wiederholen nicht verfügbar",
+        "Alle Wiederholen aktivieren"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 475,
+      "frequency": 106,
+      "valueKinds": {
+        "IMAGEID": 106
+      },
+      "contentTypes": {
+        "IMAGEID": 106
+      },
+      "samples": [
+        "IMAGEID 1015"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 458,
+      "frequency": 206,
+      "valueKinds": {
+        "DATA_TABLE": 206
+      },
+      "contentTypes": {
+        "DATA_TABLE": 206
+      },
+      "samples": [
+        "Zurück | Nächster",
+        "Zurück | They Don't Care About Us | Nächster",
+        "Zurück | I Will Not Break | Nächster",
+        "Zurück | Heartless Madness | Nächster",
+        "Zurück | Da kommt was auf uns zu | Nächster"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 459,
+      "frequency": 10,
+      "valueKinds": {
+        "VALUE": 10
+      },
+      "contentTypes": {
+        "VALUE": 10
+      },
+      "samples": [
+        1
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 445,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "Beast In Black",
+        "Disturbed",
+        "Dynazty",
+        "Jan-Keno Janssen"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 446,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "Dark Connection",
+        "I Will Not Break",
+        "The Dark Delight",
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 447,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "They Don't Care About Us",
+        "I Will Not Break",
+        "Heartless Madness",
+        "Da kommt was auf uns zu"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 456,
+      "frequency": 7,
+      "valueKinds": {
+        "IMAGEDATA": 7
+      },
+      "contentTypes": {
+        "image/jpeg": 6,
+        "image/png": 1
+      },
+      "samples": [
+        "IMAGEDATA 23132B image/jpeg 320x320",
+        "IMAGEDATA 20868B image/jpeg 320x320",
+        "IMAGEDATA 18588B image/jpeg 320x320",
+        "IMAGEDATA 15342B image/jpeg 320x320",
+        "IMAGEDATA 13316B image/jpeg 320x320",
+        "IMAGEDATA 66409B image/png 320x320"
+      ],
+      "byteLengths": {
+        "23132": 1,
+        "20868": 1,
+        "18588": 1,
+        "15342": 1,
+        "13316": 2,
+        "66409": 1
+      },
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:12Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 462,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "0.65",
+        "0.66",
+        "0.67",
+        "0.68",
+        "0.69",
+        "0.7",
+        "0.71",
+        "0.72"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 451,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "  2:59",
+        "  3:00",
+        "  3:01",
+        "  3:02",
+        "  3:03",
+        "  3:04",
+        "  3:05",
+        "  3:06"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 452,
+      "frequency": 188,
+      "valueKinds": {
+        "TEXT": 188
+      },
+      "contentTypes": {
+        "TEXT": 188
+      },
+      "samples": [
+        "  4:32",
+        "  4:52",
+        "  3:59",
+        " 48:21"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:28:35Z",
+      "lastTs": "2026-12-30T14:31:20Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 444,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        "Spotify",
+        "YouTube"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:06Z",
+      "lastTs": "2026-12-30T14:31:12Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 655,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        "Spotify",
+        "YouTube"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:07Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 653,
+      "frequency": 7,
+      "valueKinds": {
+        "TEXT": 7
+      },
+      "contentTypes": {
+        "TEXT": 7
+      },
+      "samples": [
+        "Beast In Black",
+        "Disturbed",
+        "Dynazty",
+        "Jan-Keno Janssen"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:08Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 654,
+      "frequency": 7,
+      "valueKinds": {
+        "TEXT": 7
+      },
+      "contentTypes": {
+        "TEXT": 7
+      },
+      "samples": [
+        "They Don't Care About Us",
+        "I Will Not Break",
+        "Heartless Madness",
+        "Da kommt was auf uns zu"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:08Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 540,
+      "frequency": 7,
+      "valueKinds": {
+        "TEXT": 7
+      },
+      "contentTypes": {
+        "TEXT": 7
+      },
+      "samples": [
+        "They Don't Care About Us",
+        "I Will Not Break",
+        "Heartless Madness",
+        "Da kommt was auf uns zu"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:08Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 536,
+      "frequency": 7,
+      "valueKinds": {
+        "TEXT": 7
+      },
+      "contentTypes": {
+        "TEXT": 7
+      },
+      "samples": [
+        "EntICPlaylist"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:08Z",
+      "lastTs": "2026-12-30T14:31:13Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 535,
+      "frequency": 7,
+      "valueKinds": {
+        "DATA_TABLE": 7
+      },
+      "contentTypes": {
+        "DATA_TABLE": 7
+      },
+      "samples": [
+        "< Zurück | They Don't Care About Us | Beast In Black | Dark Connection | Nächster > | Blind And Frozen | Dance Macabre | I Will Not Break",
+        "< Zurück | I Will Not Break | Disturbed | I Will Not Break | Nächster > | By a Monster’s Hand | They Don't Care About Us | Heartless Madness",
+        "< Zurück | Heartless Madness | Dynazty | The Dark Delight | Nächster > | The Call of the Mountains | Sweet True Lies | Separate Ways (Worlds Apart)",
+        "Da kommt was auf uns zu | Jan-Keno Janssen | Nächster >"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:08Z",
+      "lastTs": "2026-12-30T14:31:14Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 530,
+      "frequency": 22,
+      "valueKinds": {
+        "DATA_TABLE": 22
+      },
+      "contentTypes": {
+        "DATA_TABLE": 22
+      },
+      "samples": [
+        "",
+        "They Don't Care About Us | Blind And Frozen | Dance Macabre | I Will Not Break | By a Monster’s Hand | They Don't Care About Us | Heartless Madness | The Call of the Mountains",
+        "They Don't Care About Us",
+        "I Will Not Break | By a Monster’s Hand | They Don't Care About Us | Heartless Madness | The Call of the Mountains | Sweet True Lies | Separate Ways (Worlds Apart) | Like a Prayer",
+        "I Will Not Break",
+        "Heartless Madness | The Call of the Mountains | Sweet True Lies | Separate Ways (Worlds Apart) | Like a Prayer | Hearts on Fire | Strong | Spillways",
+        "Heartless Madness"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:15Z",
+      "lastTs": "2026-12-30T14:29:34Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 524,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        "Play Queue - "
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:17Z",
+      "lastTs": "2026-12-30T14:29:27Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 525,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:17Z",
+      "lastTs": "2026-12-30T14:29:27Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 526,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:17Z",
+      "lastTs": "2026-12-30T14:29:27Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 172,
+      "frequency": 2,
+      "valueKinds": {
+        "VALUE": 2
+      },
+      "contentTypes": {
+        "VALUE": 2
+      },
+      "samples": [
+        16
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:45Z",
+      "lastTs": "2026-12-30T14:30:55Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 551,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        "Spotify",
+        "YouTube"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:45Z",
+      "lastTs": "2026-12-30T14:30:55Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 554,
+      "frequency": 3,
+      "valueKinds": {
+        "DATA_TABLE": 3
+      },
+      "contentTypes": {
+        "DATA_TABLE": 3
+      },
+      "samples": [
+        "Suche | Filter",
+        "Suche",
+        "Filter"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:45Z",
+      "lastTs": "2026-12-30T14:30:55Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 556,
+      "frequency": 7,
+      "valueKinds": {
+        "DATA_TABLE": 7
+      },
+      "contentTypes": {
+        "DATA_TABLE": 7
+      },
+      "samples": [
+        "<Laden>",
+        "<Leer>"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:45Z",
+      "lastTs": "2026-12-30T14:30:55Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 549,
+      "frequency": 2,
+      "valueKinds": {
+        "TEXT": 2
+      },
+      "contentTypes": {
+        "TEXT": 2
+      },
+      "samples": [
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:49Z",
+      "lastTs": "2026-12-30T14:29:52Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 546,
+      "frequency": 5,
+      "valueKinds": {
+        "DATA_TABLE": 5
+      },
+      "contentTypes": {
+        "DATA_TABLE": 5
+      },
+      "samples": [
+        "",
+        "OM"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:49Z",
+      "lastTs": "2026-12-30T14:29:52Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 302,
+      "frequency": 1,
+      "valueKinds": {
+        "VALUE": 1
+      },
+      "contentTypes": {
+        "VALUE": 1
+      },
+      "samples": [
+        15
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:29:49Z",
+      "lastTs": "2026-12-30T14:29:49Z"
+    },
+    {
+      "captureId": "005",
+      "handle": 24,
+      "modelId": 570,
+      "frequency": 2,
+      "valueKinds": {
+        "DATA_TABLE": 2
+      },
+      "contentTypes": {
+        "DATA_TABLE": 2
+      },
+      "samples": [
+        "Zu Sammlung hinzufügen | Erstelle Radiostation | 60 Sekunden zurückspulen | 10 Sekunden zurückspulen | 10 Sekunden vorspulen | 60 Sekunden vorspulen",
+        "60 Sekunden zurückspulen | 10 Sekunden zurückspulen | 10 Sekunden vorspulen | 60 Sekunden vorspulen"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:30:04Z",
+      "lastTs": "2026-12-30T14:31:03Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 445,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "Dynazty"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 446,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "The Dark Delight"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 458,
+      "frequency": 37,
+      "valueKinds": {
+        "DATA_TABLE": 37
+      },
+      "contentTypes": {
+        "DATA_TABLE": 37
+      },
+      "samples": [
+        "Zurück | Heartless Madness | Nächster"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 447,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "Heartless Madness"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 462,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "0.71",
+        "0.72",
+        "0.73",
+        "0.74",
+        "0.75",
+        "0.76",
+        "0.77",
+        "0.78"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 451,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "  2:52",
+        "  2:53",
+        "  2:54",
+        "  2:55",
+        "  2:56",
+        "  2:57",
+        "  2:58",
+        "  2:59"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 24,
+      "modelId": 452,
+      "frequency": 37,
+      "valueKinds": {
+        "TEXT": 37
+      },
+      "contentTypes": {
+        "TEXT": 37
+      },
+      "samples": [
+        "  3:59"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:36:18Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 26,
+      "modelId": 521,
+      "frequency": 1,
+      "valueKinds": {
+        "IMAGEID": 1
+      },
+      "contentTypes": {
+        "IMAGEID": 1
+      },
+      "samples": [
+        "IMAGEID 122"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:42Z",
+      "lastTs": "2026-12-30T14:35:42Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 26,
+      "modelId": 511,
+      "frequency": 1,
+      "valueKinds": {
+        "VALUE": 1
+      },
+      "contentTypes": {
+        "VALUE": 1
+      },
+      "samples": [
+        0
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:47Z",
+      "lastTs": "2026-12-30T14:35:47Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 26,
+      "modelId": 513,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Screen mirroring not ready"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:47Z",
+      "lastTs": "2026-12-30T14:35:47Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 26,
+      "modelId": 512,
+      "frequency": 1,
+      "valueKinds": {
+        "TEXT": 1
+      },
+      "contentTypes": {
+        "TEXT": 1
+      },
+      "samples": [
+        "Grant mirroring permission"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:47Z",
+      "lastTs": "2026-12-30T14:35:47Z"
+    },
+    {
+      "captureId": "CAP-20261230-143542",
+      "handle": 26,
+      "modelId": 563,
+      "frequency": 1,
+      "valueKinds": {
+        "IMAGEID": 1
+      },
+      "contentTypes": {
+        "IMAGEID": 1
+      },
+      "samples": [
+        "IMAGEID 122"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:35:47Z",
+      "lastTs": "2026-12-30T14:35:47Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 515,
+      "frequency": 31,
+      "valueKinds": {
+        "DATA_TABLE": 31
+      },
+      "contentTypes": {
+        "DATA_TABLE": 31
+      },
+      "samples": [
+        "Spotify",
+        "Audible | Spotify"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:41Z",
+      "lastTs": "2026-12-30T14:39:10Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 445,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "Eluveitie",
+        "Kapitel 17",
+        "Kapitel 10",
+        "Kapitel 11",
+        "DIAMANTE"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:41Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 446,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "Origins",
+        "Jussi Adler-Olsen",
+        "Like a Prayer"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:41Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 458,
+      "frequency": 102,
+      "valueKinds": {
+        "DATA_TABLE": 102
+      },
+      "contentTypes": {
+        "DATA_TABLE": 102
+      },
+      "samples": [
+        "Zurück | The Call of the Mountains | Nächster",
+        "Zurück | Erbarmen | Nächster",
+        "Zurück | Like a Prayer | Nächster"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:42Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 447,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "The Call of the Mountains",
+        "Erbarmen",
+        "Like a Prayer"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:42Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 462,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "0.19",
+        "0.2",
+        "0.21",
+        "0.22",
+        "0.23",
+        "0.25",
+        "0.26",
+        "0.27"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:42Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 451,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "  0:49",
+        "  0:50",
+        "  0:51",
+        "  0:52",
+        "  0:53",
+        "  0:54",
+        "  0:55",
+        "  0:56"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:42Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 452,
+      "frequency": 90,
+      "valueKinds": {
+        "TEXT": 90
+      },
+      "contentTypes": {
+        "TEXT": 90
+      },
+      "samples": [
+        "  4:13",
+        " 34:31",
+        " 14:48",
+        "  5:21",
+        "  3:21"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:37:42Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 444,
+      "frequency": 2,
+      "valueKinds": {
+        "TEXT": 2
+      },
+      "contentTypes": {
+        "TEXT": 2
+      },
+      "samples": [
+        "Audible",
+        "Spotify"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:05Z",
+      "lastTs": "2026-12-30T14:39:16Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 456,
+      "frequency": 6,
+      "valueKinds": {
+        "IMAGEDATA": 6
+      },
+      "contentTypes": {
+        "image/jpeg": 6
+      },
+      "samples": [
+        "IMAGEDATA 22344B image/jpeg 320x320",
+        "IMAGEDATA 7093B image/jpeg 320x320",
+        "IMAGEDATA 11758B image/jpeg 320x320"
+      ],
+      "byteLengths": {
+        "22344": 4,
+        "7093": 1,
+        "11758": 1
+      },
+      "firstTs": "2026-12-30T14:38:07Z",
+      "lastTs": "2026-12-30T14:39:29Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 472,
+      "frequency": 39,
+      "valueKinds": {
+        "TEXT": 39
+      },
+      "contentTypes": {
+        "TEXT": 39
+      },
+      "samples": [
+        "Zufallswiedergabe nicht verfügbar"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:08Z",
+      "lastTs": "2026-12-30T14:39:17Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 473,
+      "frequency": 39,
+      "valueKinds": {
+        "IMAGEID": 39
+      },
+      "contentTypes": {
+        "IMAGEID": 39
+      },
+      "samples": [
+        "IMAGEID 159"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:08Z",
+      "lastTs": "2026-12-30T14:39:17Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 474,
+      "frequency": 39,
+      "valueKinds": {
+        "TEXT": 39
+      },
+      "contentTypes": {
+        "TEXT": 39
+      },
+      "samples": [
+        "Wiederholen nicht verfügbar"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:08Z",
+      "lastTs": "2026-12-30T14:39:17Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 475,
+      "frequency": 39,
+      "valueKinds": {
+        "IMAGEID": 39
+      },
+      "contentTypes": {
+        "IMAGEID": 39
+      },
+      "samples": [
+        "IMAGEID 1015"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:08Z",
+      "lastTs": "2026-12-30T14:39:17Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 459,
+      "frequency": 3,
+      "valueKinds": {
+        "VALUE": 3
+      },
+      "contentTypes": {
+        "VALUE": 3
+      },
+      "samples": [
+        1
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:08Z",
+      "lastTs": "2026-12-30T14:39:16Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 655,
+      "frequency": 2,
+      "valueKinds": {
+        "TEXT": 2
+      },
+      "contentTypes": {
+        "TEXT": 2
+      },
+      "samples": [
+        "Audible",
+        "Spotify"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:13Z",
+      "lastTs": "2026-12-30T14:39:13Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 653,
+      "frequency": 5,
+      "valueKinds": {
+        "TEXT": 5
+      },
+      "contentTypes": {
+        "TEXT": 5
+      },
+      "samples": [
+        "Kapitel 17",
+        "Kapitel 10",
+        "Kapitel 11",
+        "Eluveitie",
+        "DIAMANTE"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:15Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 654,
+      "frequency": 5,
+      "valueKinds": {
+        "TEXT": 5
+      },
+      "contentTypes": {
+        "TEXT": 5
+      },
+      "samples": [
+        "Erbarmen",
+        "The Call of the Mountains",
+        "Like a Prayer"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:15Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 540,
+      "frequency": 5,
+      "valueKinds": {
+        "TEXT": 5
+      },
+      "contentTypes": {
+        "TEXT": 5
+      },
+      "samples": [
+        "Erbarmen",
+        "The Call of the Mountains",
+        "Like a Prayer"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:15Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 536,
+      "frequency": 5,
+      "valueKinds": {
+        "TEXT": 5
+      },
+      "contentTypes": {
+        "TEXT": 5
+      },
+      "samples": [
+        "EntICPlaylist"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:16Z",
+      "lastTs": "2026-12-30T14:39:32Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 535,
+      "frequency": 5,
+      "valueKinds": {
+        "DATA_TABLE": 5
+      },
+      "contentTypes": {
+        "DATA_TABLE": 5
+      },
+      "samples": [
+        "Kapitel 2 | Kapitel 3 | Kapitel 4 | Kapitel 5 | Kapitel 6 | Kapitel 7 | Kapitel 8 | Kapitel 9",
+        "Vorspann | Prolog | Kapitel 1 | Kapitel 2 | Kapitel 3 | Kapitel 4 | Kapitel 5 | Kapitel 6",
+        "< Zurück | The Call of the Mountains | Eluveitie | Origins | Nächster > | Sweet True Lies | Separate Ways (Worlds Apart) | Like a Prayer",
+        "< Zurück | Like a Prayer | DIAMANTE | Like a Prayer | Nächster > | Hearts on Fire | Strong | Spillways"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:16Z",
+      "lastTs": "2026-12-30T14:39:32Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 530,
+      "frequency": 30,
+      "valueKinds": {
+        "DATA_TABLE": 30
+      },
+      "contentTypes": {
+        "DATA_TABLE": 30
+      },
+      "samples": [
+        "",
+        "Vorspann | Prolog | Kapitel 1 | Kapitel 2 | Kapitel 3 | Kapitel 4 | Kapitel 5 | Kapitel 6",
+        "Kapitel 17",
+        "Kapitel 10",
+        "The Call of the Mountains",
+        "The Call of the Mountains | Sweet True Lies | Separate Ways (Worlds Apart) | Like a Prayer | Hearts on Fire | Strong | Spillways | It’s My Life - Remix",
+        "Like a Prayer | Hearts on Fire | Strong | Spillways | It’s My Life - Remix | One Night In Tokyo | The Devil's Bleeding Crown | Yggdrasil",
+        "Like a Prayer"
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:21Z",
+      "lastTs": "2026-12-30T14:39:38Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 524,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        "Kapitel - ",
+        "Play Queue - "
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:23Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 525,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:23Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    },
+    {
+      "captureId": "CAP-20261230-143741",
+      "handle": 24,
+      "modelId": 526,
+      "frequency": 3,
+      "valueKinds": {
+        "TEXT": 3
+      },
+      "contentTypes": {
+        "TEXT": 3
+      },
+      "samples": [
+        ""
+      ],
+      "byteLengths": {},
+      "firstTs": "2026-12-30T14:38:23Z",
+      "lastTs": "2026-12-30T14:39:31Z"
+    }
+  ]
+}
