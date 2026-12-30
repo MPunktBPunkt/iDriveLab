@@ -1,7 +1,8 @@
 # F20 HU — Screen Mirroring (30.12.2026)
 
 **Stand:** 30.12.2026 · **Kontext:** BimmerGestalt Add-on `io.bimmergestalt.idriveconnectaddons.screenmirror` · **Vorgänger-Review:** [`lab-results-20261226-aaidrive-screen-mirror-forensic-review.md`](lab-results-20261226-aaidrive-screen-mirror-forensic-review.md)  
-**Rohdaten:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/) · Maschinenindex: [`analysis-screen-mirror.json`](../examples/f20-field-20261230-aaidrive-hu-captures/analysis-screen-mirror.json)
+**Rohdaten:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/screen-mirror-captures/) · Maschinenindex: [`analysis-screen-mirror.json`](../examples/f20-field-20261230-aaidrive-hu-captures/analysis-screen-mirror.json)  
+**Forensik R2 (Logger-Lücke vs. Fenster):** [lab-results-20261230-f20-aaidrive-capture-forensic-round2.md](lab-results-20261230-f20-aaidrive-capture-forensic-round2.md)
 
 ---
 

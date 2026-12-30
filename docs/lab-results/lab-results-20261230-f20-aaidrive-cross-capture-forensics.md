@@ -3,6 +3,7 @@
 **Stand:** 30.12.2026  
 **Primärquelle:** [`docs/examples/f20-field-20261230-aaidrive-hu-captures/`](../examples/f20-field-20261230-aaidrive-hu-captures/)  
 **Maschinenlesbar:** [`cross-capture-timeline.json`](../examples/f20-field-20261230-aaidrive-hu-captures/cross-capture-timeline.json), [`cross-capture-diff.json`](../examples/f20-field-20261230-aaidrive-hu-captures/cross-capture-diff.json), [`cross-capture-models.json`](../examples/f20-field-20261230-aaidrive-hu-captures/cross-capture-models.json), [`cross-capture-handles.json`](../examples/f20-field-20261230-aaidrive-hu-captures/cross-capture-handles.json), [`cross-capture-evidence.json`](../examples/f20-field-20261230-aaidrive-hu-captures/cross-capture-evidence.json)  
+**Vertiefung (Desk, P0–P2):** [Forensik Runde 2](lab-results-20261230-f20-aaidrive-capture-forensic-round2.md) · [`forensic-round2-deep.json`](../examples/f20-field-20261230-aaidrive-hu-captures/forensic-round2-deep.json)
 **App:** `me.hufman.androidautoidrive.labdbg` `untagged-11-01e11e7-dirty-labdbg`, Commit `01e11e7`, Flavor `nomapNonalyticsFull`
 
 Die Capture-ID im Auftrag `CAP-20261230-005` entspricht im Bundle der ID `005`.
