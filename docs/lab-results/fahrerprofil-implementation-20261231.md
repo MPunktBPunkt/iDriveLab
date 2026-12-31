@@ -8,7 +8,9 @@
 
 ## F20 gemessen (in dieser Session)
 
-Kein neuer Fahrzeuglauf. Bestehende Basic-Feldevidenz (12/2026) für Kernwerte (Speed, Tank, Range, Verbrauch, Gauges) bleibt gültig; siehe `FAHRERPROFIL.md` Matrix.
+Kein CDS-Rohcapture in dieser Session. Bestehende Basic-Feldevidenz (12/2026) für Kernwerte (Speed, Tank, Range, Verbrauch, Gauges) bleibt gültig; siehe `FAHRERPROFIL.md` Matrix.
+
+**HUMAN-OBSERVED, 31.12.2026:** zwei HU-Fotos. 12:51 zeigt `Drehzahl: 834 rpm · Gang: 0` und `Tank: 50 l · Reichweite: 782 km`. 12:52 zeigt `Geschwindigkeit: 0 km/h`. Dateien: [`f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg`](../basic/screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg), [`f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg`](../basic/screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg). Die Fotos belegen die sichtbare HU-Zeile, nicht den CDS-Rohwert und nicht die App-Version.
 
 ## Source-Dokumentation
 

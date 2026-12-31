@@ -83,7 +83,22 @@ Nach SAS-Wechsel (z. B. von PiDrive) Tunnel-Reconnect abwarten (**Connected**)
 | Fahrmodus | `driving.mode` | Code only | SOURCE-DOC | Code |
 | speedDisplayed / averageSpeed / accelerator | DRIVER_EXTENDED | ja (0.5.0) | NOT CAPTURED in Basic-Feld | ja wenn EVENT |
 
-## 10. Nächste Experimente (P0)
+## 10. HU-Fotos 31.12.2026
+
+**HUMAN-OBSERVED.** Die HU-Uhr zeigt 12:51 und 12:52. Die Fotos belegen sichtbaren Text auf dem F20-Display. Sie sind kein CDS-Wire-Capture und nennen keine App-Version.
+
+| HU | Datei | Sichtbar |
+|----|--------|----------|
+| 12:51 | [Drehzahl/Tank](screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg) | `Drehzahl: 834 rpm · Gang: 0` und `Tank: 50 l · Reichweite: 782 km` |
+| 12:52 | [Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg) | `Geschwindigkeit: 0 km/h` |
+
+![12:51 Drehzahl und Tank](screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg)
+
+![12:52 Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg)
+
+Die Zeilen entsprechen dem Format von `fahrerprofilId5Rows` für Geschwindigkeit, Drehzahl, Gang, Tank und Reichweite. Auf dem 12:51-Foto ist kein Segment `Verbrauch Ø` sichtbar. Der aktuelle Formatter hängt dieses Segment an die Tankzeile. Ob die Aufnahme einen älteren Stand zeigt oder die HU den Rest der Zeile abschneidet, bleibt **UNKNOWN**.
+
+## 11. Nächste Experimente (P0)
 
 1. Geführter F20-Standtest + kurze Fahrt mit Fahrerprofil-TECHNIK-Export (Update-Intervalle).
 2. RHMI-Profil `id5-fahrerprofil-basic-rhmi` am HU mit Operator-Chips dokumentieren.
