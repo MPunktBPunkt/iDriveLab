@@ -28,6 +28,10 @@ UI-Referenz: [mockup-drive-ui.jpg](screenshots/mockup-drive-ui.jpg).
 F20-Live (18.12.2026, **0.1.16** Build): [Tank/Reichweite](screenshots/f20-field-20261218-app-tank.jpg),
 [Instrumente](screenshots/f20-field-20261218-app-gauges.jpg),
 [Kombi](screenshots/f20-field-20261218-cluster.jpg).
+F20-HU (31.12.2026, AAIdrive): [Apps](screenshots/f20-field-20261231-hu-1225-aaidrive-apps.jpg),
+[Durchsuchen](screenshots/f20-field-20261231-hu-1225-aaidrive-durchsuchen.jpg),
+[Spotify](screenshots/f20-field-20261231-hu-1224-aaidrive-spotify-now-playing.jpg),
+[Audible](screenshots/f20-field-20261231-hu-1223-aaidrive-audible-now-playing.jpg).
 F20-HU (31.12.2026, Fahrerprofil): [Drehzahl/Tank](screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg),
 [Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg).
 F20-HU (29.12.2026, **0.4.2**): [PiDrive Lab · DEMO](screenshots/f20-field-20261229-hu-1556-pidrive-lab-demo.jpg),
