@@ -9,6 +9,9 @@ object SasProfileSync {
     @Volatile
     private var appliedAsset: String? = null
 
+    /** Asset last copied to `files/secrets/sas-app.p7b` (not proof the open tunnel used it). */
+    fun appliedAssetPath(): String? = appliedAsset
+
     fun applyAsset(context: Context, assetPath: String): Boolean {
         if (assetPath == appliedAsset) return false
         val bridge = OemSecurityBridge(context.applicationContext)

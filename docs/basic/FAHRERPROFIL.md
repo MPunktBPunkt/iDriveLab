@@ -55,7 +55,7 @@ Manuell **FAHRT START/STOP** (keine Auto-Erkennung in 0.5.0 — dokumentierte En
 
 ## 7. RHMI
 
-Profil `id5-fahrerprofil-basic-rhmi`: gleiche **RHMI_MINIMAL**-DESCRIPTION wie `basic-vehicle`, `RhmiLiveModels` mit Action **101**, Textmodelle 41–45. **FACT:** Wire `setData`; **UNKNOWN:** sichtbare HU-Aktualisierung ohne Feldtest.
+Profil `id5-fahrerprofil-basic-rhmi`: gleiche **RHMI_MINIMAL**-DESCRIPTION wie `basic-vehicle`, `RhmiLiveModels` mit Action **101**, Textmodelle 41–45. **FACT:** Wire `setData`; **UNKNOWN:** sichtbare HU-Aktualisierung ohne Feldtest. Am F20 mit **Smartthings-SAS** (Default dieses Profils) ist Menü-`setResource failed` **erwartet** — produktive Live-Daten im **Drawer-Tab**; HU-Shell: **PiDrive/E22** mit Spotify-SAS ([DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md)).
 
 ## 8. Bekannte Grenzen
 

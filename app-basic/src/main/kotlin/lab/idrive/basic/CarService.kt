@@ -294,6 +294,10 @@ class CarService : Service() {
         if (profile.referencePolicy == RhmiReferencePolicy.BASIC_LAB) {
             app.ensurePhoneFieldForBasicLab()
         }
+        if (SasProfileSync.applyAsset(applicationContext, profile.sasAppAsset)) {
+            reconnect()
+            return
+        }
         if (!canRegister(profile, confirmation) || session !== connection.session.value) return
         if (menuLaunch == MenuLaunch.F20) ticket.value = null
         mirrorJob?.cancel()
@@ -463,6 +467,11 @@ class CarService : Service() {
 
     fun retry() {
         if (state.value == ConnectionState.ERROR) attempts.update { it + 1 }
+    }
+
+    /** New SAS in `files/secrets/sas-app.p7b` needs a fresh tunnel (e.g. Spotify vs Smartthings). */
+    fun reconnectTunnel() {
+        reconnect()
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

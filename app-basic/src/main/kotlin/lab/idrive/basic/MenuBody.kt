@@ -335,6 +335,16 @@ private fun ProfileStatus(state: HuMenuState, selected: RhmiMenuProfile?) {
                 MaterialTheme.colorScheme.error,
             )
         }
+        if (state.rhmiPhase == RhmiExperimentPhase.FAILED &&
+            state.rhmiFailure?.contains("setResource", ignoreCase = true) == true
+        ) {
+            val needsSpotify = selected?.sasAppAsset?.contains("spotify", ignoreCase = true) == true
+            if (needsSpotify) {
+                MenuHint(stringResource(R.string.menu_setresource_spotify_hint))
+            } else {
+                MenuHint(stringResource(R.string.menu_setresource_smartthings_hint))
+            }
+        }
         state.rhmiHandle?.let { MenuLine(stringResource(R.string.menu_rhmi_handle, it)) }
         state.lastRhmiResourceCheck?.let { MenuLine(stringResource(R.string.menu_rhmi_last_check, it)) }
         if (selected != null && selected.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID &&
@@ -351,6 +361,7 @@ private fun profileHint(profile: RhmiMenuProfile) {
         BasicRhmiCatalog.E22_FIELD_PROFILE_ID -> R.string.menu_e22_profile_hint
         BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB -> R.string.menu_id5_lab_profile_hint
         BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI -> R.string.menu_pidrive_profile_hint
+        BasicRhmiCatalog.PROFILE_FAHRERPROFIL -> R.string.menu_fahrerprofil_profile_hint
         BasicRhmiCatalog.PROFILE_AM_ONLY -> R.string.menu_am_only_profile_hint
         else -> null
     }

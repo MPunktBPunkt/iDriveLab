@@ -258,7 +258,10 @@
     <string name="menu_e22_profile_hint">E22-Feldprofil · Spotify-SAS · Shell #34.</string>
     <string name="menu_e22_ready_hint">RHMI bereit — HU-Menü öffnen, Bedienung mit Trace/Inspector korrelieren.</string>
     <string name="menu_id5_lab_profile_hint">Lab-Konsole: Metadaten, Cover, Listen, shell_apply (kein separater E22-Feldexport).</string>
-    <string name="menu_pidrive_profile_hint">PiDrive-Shell · State-24-UI · Capability-Map pidrive.*.</string>
+    <string name="menu_pidrive_profile_hint">PiDrive-Shell · State-24-UI · Spotify-SAS · nach Profilwechsel auf „Verbunden“ warten, dann anmelden.</string>
+    <string name="menu_fahrerprofil_profile_hint">Drawer-Tab Fahrerprofil = CDS live. Menü-RHMI hier nutzt Smartthings-SAS (kein ID5-Upload am F20) — setResource failed ist erwartet. Für HU-Shell: PiDrive oder E22.</string>
+    <string name="menu_setresource_spotify_hint">Spotify-SAS: Nach Profilwechsel Verbindung neu aufbauen lassen (grüner Status), dann erneut anmelden. Läuft die Session noch mit alter SAS, lehnt das HU ID5-Upload ab.</string>
+    <string name="menu_setresource_smartthings_hint">Smartthings-SAS: Eigene RHMI-DESCRIPTION (Fahrerprofil, basic-vehicle) wird am F20 typischerweise abgelehnt — CDS-Fahrerprofil im Drawer oder ID5-Profil mit Spotify-SAS.</string>
     <string name="menu_am_only_profile_hint">Nur Application Manager — kein RHMI-Bootstrap.</string>
     <string name="menu_vehicle_title">Basic · Fahrzeugdaten</string>
     <string name="menu_reference_title">ID5 · Smartthings-SAS + lab.idrive.basic.rhmi (Kontrolle)</string>

@@ -247,7 +247,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         BasicPrefs.setMenuProfileId(app, id)
         val profile = BasicRhmiCatalog.resolve(app, id) ?: return
         if (SasProfileSync.applyAsset(app, profile.sasAppAsset)) {
-            service?.retry()
+            service?.reconnectTunnel()
         }
     }
 

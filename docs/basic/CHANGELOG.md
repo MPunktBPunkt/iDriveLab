@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.2
+
+`versionCode` 102. **Fix:** SAS-Profilwechsel (z. B. Fahrerprofil → PiDrive) löst wieder einen echten Tunnel-Reconnect aus (`reconnectTunnel`), nicht nur `retry()` bei ERROR. **Menü-Anmeldung** wendet `sasAppAsset` vor RHMI an; Hinweise bei `setResource failed` (Smartthings vs Spotify-SAS).
+
 ## 0.5.1
 
 `versionCode` 101. **Fix:** Sofort-Crash beim Start — `DriverProfileTripStore` nicht mehr im `CarService`-Konstruktor (Context erst nach `attach()` gültig). **Doku:** [Fahrerprofil End-to-End-Review](../lab-results/driver-profile-end-to-end-review-20261231.md).
