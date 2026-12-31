@@ -2,8 +2,8 @@
 
 **Profil-ID (Menü):** `id5-fahrerprofil-basic-rhmi`  
 **Drawer-Tab:** **Fahrerprofil** (`BasicSection.FAHRERPROFIL`)  
-**Stand:** 31.12.2026 (App **0.5.4**)  
-**End-to-End-Review:** [driver-profile-end-to-end-review-20261231.md](../lab-results/driver-profile-end-to-end-review-20261231.md)
+**Stand:** 31.12.2026 (Feld **0.5.5**; Menü-Fix ab **0.5.4**)  
+**End-to-End-Review:** [driver-profile-end-to-end-review-20261231.md](../lab-results/driver-profile-end-to-end-review-20261231.md) · **F20-Feld 31.12.:** [lab-results-20261231-f20-basic-055-fahrerprofil-mirror-field.md](../lab-results/lab-results-20261231-f20-basic-055-fahrerprofil-mirror-field.md)
 
 ## 1. Ziel
 
@@ -96,7 +96,23 @@ Nach SAS-Wechsel (z. B. von PiDrive) Tunnel-Reconnect abwarten (**Connected**)
 
 ![12:52 Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg)
 
-Die Zeilen entsprechen dem Format von `fahrerprofilId5Rows` für Geschwindigkeit, Drehzahl, Gang, Tank und Reichweite. Auf dem 12:51-Foto ist kein Segment `Verbrauch Ø` sichtbar. Der aktuelle Formatter hängt dieses Segment an die Tankzeile. Ob die Aufnahme einen älteren Stand zeigt oder die HU den Rest der Zeile abschneidet, bleibt **UNKNOWN**.
+### 10.1 Zwei Anzeigemodi (Spotify-Shell, nicht zwei Zeilen insgesamt)
+
+**F20-OPERATOR (31.12.):** Die beiden Fotos sind **kein** statisches Zwei-Zeilen-Layout. Die HU nutzt dieselbe **`audioHmiState` 24**-Now-Playing-Oberfläche wie Spotify:
+
+| Modus | Spotify (Referenz) | Fahrerprofil Menü | RHMI-Zuordnung (Basic) |
+|--------|-------------------|-------------------|-------------------------|
+| **Ruhe / Timeout** | Nach einigen Sekunden wieder **aktueller Songtitel** | Wieder **Geschwindigkeit** (eine prominente Zeile) | vor allem **447** (`trackTextModel`) |
+| **Drehschalter gedreht** | Kontext **zurück · aktuell · nächster**; bei **echtem Spotify** drei **wählbare** Playlist-Zeilen | Wechsel zu **Drehzahl** und **Tank** (zwei Textzeilen sichtbar) | **445** / **446** im Fokus |
+| **Unten** | Wiedergabe-Fortschritt | Fortschrittsbalken **angedeutet** sichtbar | OEM-Chrome State **24** (ohne echte Wiedergabe-Daten) |
+
+Ohne Drehen kehrt die HU nach kurzer Zeit in den **Ruhemodus** zurück (bei uns: Geschwindigkeit statt Songtitel). Das erklärt **12:52** (eine Zeile) vs. **12:51** (zwei Zeilen) als **Moduswechsel**.
+
+**„Wählbar“ vs. Basic (Stand 0.5.6):** Im Lab senden **E22** und **PiDrive** jetzt wählbare Demo-Listen bzw. ein **Quellen-Popup** (FM, DAB, Scanner, Web, …) und setzen bei Zeilenwahl **447/445/446** neu — **Fahrerprofil** weiter ohne Shell-Listen. Ob die HU die Auswahl sichtbar macht, ist auf dem letzten F20-Stand (**0.5.5**) noch **UNKNOWN** (vgl. [28.12. Listen](lab-results/lab-results-20261228-f20-basic-state24-menu-lab-field.md), [Browse-Delta](lab-results/aaidrive-vs-basic-id5-browse-20261231.md)).
+
+**Code-Unterschied Fahrerprofil:** `shellBindings=false` — kein `RhmiMultimediaShell`, kein Demo-**458** vom Publisher; nur Live-**447/445/446**. E22/PiDrive senden Shell-Snapshots (Wire z. B. Lauf **#70**: `setData` auf **458**), was **ohne sichtbare HU-Wahl** trotzdem scheitern kann.
+
+Die Formatter-Zeilen entsprechen `fahrerprofilId5Rows`. Auf 12:51 fehlt sichtbar `Verbrauch Ø` am Ende der Tank-Zeile (**446**); **UNKNOWN** ob Kürzung in diesem Modus oder fehlender Wert.
 
 ## 11. Nächste Experimente (P0)
 

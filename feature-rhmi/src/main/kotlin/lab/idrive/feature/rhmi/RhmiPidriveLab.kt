@@ -69,6 +69,7 @@ object RhmiPidriveLab {
 
     data class SessionState(
         var activeScreen: Screen = Screen.SOURCES,
+        var sourcePopupOpen: Boolean = false,
         var selectedSource: SourceId = SourceId.FM,
         var selectedMediaId: String? = null,
         var lastActionId: String? = null,
@@ -209,6 +210,20 @@ object RhmiPidriveLab {
         )
     }
 
+    const val SOURCE_POPUP_TITLE = "Quellen"
+
+    fun encodeSourcePopupList(session: SessionState): ByteArray {
+        val selectedIndex = sources().indexOf(session.selectedSource).coerceAtLeast(0)
+        val structured = sources().mapIndexed { index, source ->
+            PidriveListRow(
+                label = source.displayTitle,
+                iconImageId = sourceIconImageId(source),
+                selected = index == selectedIndex,
+            )
+        }
+        return PidriveListEncoder.encode(PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST, structured)
+    }
+
     fun mediaFor(source: SourceId): List<MediaItem> = RhmiPidriveDemoCatalog.mediaBySource[source].orEmpty()
 
     fun actionsFor(source: SourceId): List<ActionItem> =
@@ -264,6 +279,7 @@ object RhmiPidriveLab {
 
     /** Demo-Inhalte für alle PiDrive-Listen (jede Toolbar-Seite wählbar). */
     fun allListCatalog(session: SessionState): Map<Int, List<IconMenuRow>> = buildMap {
+        put(PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY, sourceRows())
         put(Screen.SOURCES.listModelId, sourceRows())
         put(Screen.MEDIA.listModelId, mediaRows(session.selectedSource))
         put(Screen.ACTIONS.listModelId, actionRows(session.selectedSource))
@@ -396,6 +412,15 @@ object RhmiPidriveLab {
             listIndexParam = ACTION_PARAM_LISTINDEX,
         )
         val ok = when (listModelId) {
+            PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY -> {
+                val source = sources().getOrNull(index) ?: return false
+                session.selectedSource = source
+                session.selectedMediaId = mediaFor(source).firstOrNull()?.id
+                session.sourcePopupOpen = false
+                session.activeScreen = Screen.NOW_PLAYING
+                session.listFocusIndex = 0
+                true
+            }
             Screen.SOURCES.listModelId -> {
                 val source = sources().getOrNull(index) ?: return false
                 session.selectedSource = source

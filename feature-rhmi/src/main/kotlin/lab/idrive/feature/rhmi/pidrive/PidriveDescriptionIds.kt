@@ -26,6 +26,13 @@ object PidriveDescriptionIds {
         const val STATUS_BAR_IMAGE_IN_SHELL = 461
     }
 
+    object PopupOverlay {
+        const val TITLE = 531
+        const val LIST_PRIMARY = 532
+        const val LIST_SECONDARY = 533
+        const val HMI_STATE = 13
+    }
+
     object Events {
         const val POPUP_STATE_13 = 1
         const val LINK_NAVIGATE = 2
@@ -74,6 +81,8 @@ object PidriveDescriptionIds {
         554 to 16,
         530 to 12,
         570 to 18,
+        PopupOverlay.LIST_PRIMARY to PopupOverlay.HMI_STATE,
+        PopupOverlay.LIST_SECONDARY to PopupOverlay.HMI_STATE,
     )
 
     fun hmiStateForListModel(modelId: Int): Int? = listModelToHmiState[modelId]

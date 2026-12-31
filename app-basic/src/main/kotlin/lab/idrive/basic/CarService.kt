@@ -40,6 +40,7 @@ import lab.idrive.feature.rhmi.RhmiLiveModels
 import lab.idrive.feature.rhmi.RhmiMultimediaShell
 import lab.idrive.feature.rhmi.RhmiReferencePolicy
 import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
@@ -447,6 +448,11 @@ class CarService : Service() {
                 client.register().collect { event ->
                     mirrorDisplay.update { state -> state.withEvent(event) }
                     if (BuildConfig.DEBUG) RhmiMirrorObservedSession.ingestMenuEvent(event)
+                    val handle = mirrorDisplay.value.rhmiHandle
+                    if (handle != null && (event is HuMenuEvent.RhmiReady || event is HuMenuEvent.Pressed)) {
+                        val tag = if (event is HuMenuEvent.RhmiReady) "MIRROR_READY" else "MIRROR_PRESS"
+                        launch { publishMirrorLabCover(handle, tag) }
+                    }
                 }
             } finally {
                 val close = session.closeInfo
@@ -473,6 +479,29 @@ class CarService : Service() {
     suspend fun executeMirrorDebug(op: lab.idrive.feature.rhmi.RhmiDebugOp): lab.idrive.feature.rhmi.RhmiDebugOpResult {
         val port = mirrorDebugPort ?: return lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "mirror_inactive")
         return port.execute(op)
+    }
+
+    /** ID5 cover slot (456) — mirror has no playlist shell preload like PiDrive. */
+    private suspend fun publishMirrorLabCover(handle: Int, provenance: String) {
+        val jpeg = Id5LabTestPattern.jpeg(
+            frame = (System.currentTimeMillis() % 1000).toInt(),
+            width = 512,
+            height = 288,
+            modelId = FullScreenImageTarget.IMAGE_456.modelId,
+        )
+        val result = executeMirrorDebug(
+            RhmiDebugOp.SetDataImage(
+                handle = handle,
+                modelId = FullScreenImageTarget.IMAGE_456.modelId,
+                imageJpeg = jpeg,
+                provenance = provenance,
+            ),
+        )
+        ConnectionDiagLog.event(
+            "rhmi",
+            "mirror_cover",
+            mapOf("ok" to result.ok.toString(), "bytes" to jpeg.size.toString(), "tag" to provenance),
+        )
     }
 
     fun retry() {

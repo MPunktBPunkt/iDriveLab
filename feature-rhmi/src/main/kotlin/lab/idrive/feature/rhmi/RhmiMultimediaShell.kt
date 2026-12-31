@@ -86,7 +86,11 @@ class RhmiMultimediaShell(
                 return true
             }
             if (actionId in RhmiId5MenuLab.LIST_SCROLL_ACTION_IDS) {
-                id5ListFocusIndex++
+                if (listIndex != null) {
+                    id5ListFocusIndex = listIndex
+                } else {
+                    id5ListFocusIndex++
+                }
                 publish()
                 return true
             }
@@ -110,7 +114,11 @@ class RhmiMultimediaShell(
                 return true
             }
             if (actionId in RhmiPidriveLab.LIST_SCROLL_ACTION_IDS) {
-                pidriveSession.listFocusIndex++
+                if (listIndex != null) {
+                    pidriveSession.listFocusIndex = listIndex
+                } else {
+                    pidriveSession.listFocusIndex++
+                }
                 publish()
                 return true
             }
@@ -199,12 +207,35 @@ class RhmiMultimediaShell(
     }
 
     private fun applyId5ListSelection(listModelId: Int): Boolean {
+        if (listModelId == RhmiId5MenuLab.BROWSE_ACTIONS_LIST) {
+            val browseDest = RhmiId5MenuLab.destinationFor(239) ?: return false
+            val actionRows = id5ListRowOverrides[listModelId]
+                ?: RhmiId5MenuLab.allListPayloads(browseDest)[listModelId]
+                ?: return false
+            if (actionRows.isEmpty()) return false
+            val index = id5ListFocusIndex.coerceIn(0, actionRows.lastIndex)
+            val label = actionRows[index].label
+            setMetadata(
+                title = currentTrack().title,
+                artist = "$label · Durchsuchen",
+                coverJpeg = currentTrack().coverJpeg,
+                album = albumOverride,
+            )
+            return true
+        }
         val rows = phoneMenuRows(listModelId) ?: return false
         if (rows.isEmpty()) return false
         val index = id5ListFocusIndex.coerceIn(0, rows.lastIndex)
-        val label = rows[index].label
-        val cover = metadataOverride?.coverJpeg ?: currentTrack().coverJpeg
-        setMetadata(label, "Ausgewählt · Liste $listModelId", cover, albumOverride)
+        val row = rows[index]
+        val cover = row.iconJpeg ?: metadataOverride?.coverJpeg ?: currentTrack().coverJpeg
+        val subtitle = when (listModelId) {
+            RhmiId5MenuLab.BROWSE_CONTENT_LIST -> "Durchsuchen"
+            515 -> "Apps"
+            570 -> "Aktionen"
+            530 -> "Warteschlange"
+            else -> "Ausgewählt · $listModelId"
+        }
+        setMetadata(row.label, subtitle, cover, albumOverride)
         return true
     }
 

@@ -39,6 +39,9 @@ F20-HU (29.12.2026, **0.4.2**): [PiDrive Lab · DEMO](screenshots/f20-field-2026
 [Aktionen](screenshots/f20-field-20261229-hu-1652-aktionen.jpg)
 ([Feldbericht 0.4.2](../lab-results/lab-results-20261229-f20-basic-042-e22-pidrive-debug-field.md),
 [Abend 0.4.3 PiDrive](../lab-results/lab-results-20261229-f20-basic-043-pidrive-evening-field.md)).
+F20-HU (31.12.2026, **0.5.5** Fahrerprofil): [Drehzahl/Tank](screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg),
+[Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg)
+([Feldbericht 0.5.5](../lab-results/lab-results-20261231-f20-basic-055-fahrerprofil-mirror-field.md), [FAHRERPROFIL.md](FAHRERPROFIL.md) §10).
 F20-HU (25.12.2026, **0.2.15**): [Lab Static Shell](screenshots/f20-field-20261225-hu-1438-lab-static-shell.jpg),
 [hello world + Cover](screenshots/f20-field-20261225-hu-1443-hello-world-cover.jpg),
 [Lab Shell](screenshots/f20-field-20261225-hu-1449-lab-shell-cover.jpg),

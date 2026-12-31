@@ -57,6 +57,19 @@ class RhmiPidriveLabTest {
     }
 
     @Test
+    fun popupSourceListSelectsFmSource() {
+        val session = RhmiPidriveLab.SessionState()
+        val fmIndex = RhmiPidriveLab.sources().indexOf(RhmiPidriveLab.SourceId.FM)
+        session.listFocusIndex = fmIndex
+        val ok = RhmiPidriveLab.handleListSelection(
+            session,
+            PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY,
+        )
+        assertTrue(ok)
+        assertEquals(RhmiPidriveLab.SourceId.FM, session.selectedSource)
+        assertFalse(session.sourcePopupOpen)
+    }
+
     fun sourceSelectionRecordsListIndex() {
         val session = RhmiPidriveLab.SessionState()
         val dabIndex = RhmiPidriveLab.sources().indexOf(RhmiPidriveLab.SourceId.DAB)

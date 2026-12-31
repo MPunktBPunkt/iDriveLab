@@ -33,8 +33,8 @@ class BasicRhmiCatalogTest {
         "basic-static",
         "basic-focus-only",
         "basic-vehicle",
-        "id5-fahrerprofil-basic-rhmi",
         "multimedia-reference",
+        "id5-fahrerprofil-basic-rhmi",
     )
     private val placeholder = RhmiMenuProfile("multimedia-reference", "ID5", "1", RhmiMenuMode.RHMI_REFERENCE)
 
@@ -68,9 +68,10 @@ class BasicRhmiCatalogTest {
         val sim = profiles(MenuLaunch.SIMULATOR) { error("Experiment must not read synced profiles") }
         assertEquals(simRhmiIds, sim.map { it.id })
         assertEquals(simRhmiIds.size, sim.map { it.title }.distinct().size)
-        assertEquals(placeholder.id, sim.last().id)
-        assertFalse(sim.last().canRegister())
-        assertTrue(sim.dropLast(1).all { it.canRegister() })
+        assertEquals("id5-fahrerprofil-basic-rhmi", sim.last().id)
+        assertTrue(sim.last().canRegister())
+        assertFalse(sim.single { it.id == placeholder.id }.canRegister())
+        assertTrue(sim.filter { it.id !in setOf(placeholder.id, "id5-fahrerprofil-basic-rhmi") }.all { it.canRegister() })
     }
 
     @Test
@@ -83,17 +84,17 @@ class BasicRhmiCatalogTest {
                 "am-custom-icon",
                 "am-alternative-category",
                 "basic-vehicle",
-                "id5-fahrerprofil-basic-rhmi",
                 "multimedia-reference",
+                "id5-fahrerprofil-basic-rhmi",
             ),
             locked.map { it.id },
         )
         assertTrue(locked.take(3).all { it.canRegister() })
         assertTrue(locked.single { it.id == "id5-fahrerprofil-basic-rhmi" }.canRegister())
-        assertFalse(locked.last().canRegister())
+        assertFalse(locked.single { it.id == "multimedia-reference" }.canRegister())
         val allowed = BasicRhmiCatalog.phoneCatalog(source) { it.takeIf { p -> p.id == "basic-vehicle" } }
         assertTrue(allowed.single { it.id == "basic-vehicle" }.canRegister())
-        assertFalse(allowed.last().canRegister())
+        assertFalse(allowed.single { it.id == "multimedia-reference" }.canRegister())
     }
 
     @Test

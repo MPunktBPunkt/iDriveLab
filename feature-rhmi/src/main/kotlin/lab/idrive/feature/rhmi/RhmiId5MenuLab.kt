@@ -1,5 +1,6 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
 
@@ -139,6 +140,16 @@ object RhmiId5MenuLab {
 
     /** Primary list + bei Apps alle OEM-Spaltenlisten mit je [DUMMY_ROW_COUNT] Zeilen. */
     fun allListPayloads(destination: Destination): Map<Int, List<IconMenuRow>> {
+        if (destination.title == "Durchsuchen") {
+            return mapOf(
+                BROWSE_CONTENT_LIST to BROWSE_DEMO_ROWS.map { (label, icon) ->
+                    IconMenuRow(label, iconImageId = icon)
+                },
+                BROWSE_ACTIONS_LIST to BROWSE_ACTION_ROWS.map { (label, icon) ->
+                    IconMenuRow(label, iconImageId = icon)
+                },
+            )
+        }
         if (destination.title != "Apps") {
             return mapOf(destination.listModelId to dummyRows(destination))
         }
@@ -195,12 +206,32 @@ object RhmiId5MenuLab {
         275 to 521,
         276 to 523,
         278 to 530,
+        280 to PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY,
+        282 to PidriveDescriptionIds.PopupOverlay.LIST_SECONDARY,
         315 to 554,
         316 to 556,
         317 to 558,
         318 to 560,
         319 to 562,
         334 to 570,
+    )
+
+    /** Browse state 16 — AAIdrive: actions column + content column (Foto Durchsuchen 31.12.). */
+    const val BROWSE_CONTENT_LIST = 554
+    const val BROWSE_ACTIONS_LIST = 556
+
+    private val BROWSE_DEMO_ROWS: List<Pair<String, Int>> = listOf(
+        "Guten Tag" to RhmiDataTable.Id5SpotifyImageId.SONG,
+        "Deine Bibliothek" to RhmiDataTable.Id5SpotifyImageId.SKIP_BACK,
+        "Durchsuchen" to RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
+        "Spotify" to 154,
+        "Made for You" to 155,
+        "Neuigkeiten" to 156,
+    )
+
+    private val BROWSE_ACTION_ROWS: List<Pair<String, Int>> = listOf(
+        "Suche" to RhmiDataTable.Id5SpotifyImageId.SONG,
+        "Filter" to RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
     )
 
     /** List focus movement (no commit) — lab rotates highlighted row index. */

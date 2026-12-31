@@ -1,5 +1,6 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.feature.rhmi.pidrive.PidriveListEncoder
 import lab.idrive.feature.rhmi.pidrive.PidriveListLayout
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
@@ -12,7 +13,8 @@ object Id5ListWire {
     fun layoutForListModel(modelId: Int): PidriveListLayout = when (modelId) {
         in STATE_11_APP_SWITCHER_MODELS ->
             PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT
-        554, 530, 570 -> PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST
+        554, 556, 530, 570, PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY ->
+            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST
         else -> PidriveListLayout.PHONE_MENU_ICON_MID
     }
 

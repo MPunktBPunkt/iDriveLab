@@ -11,7 +11,8 @@ class RhmiId5MenuLabTest {
     fun entireLabCatalogContainsAllDestinations() {
         val catalog = RhmiId5MenuLab.entireLabCatalog()
         assertEquals(10, catalog[515]?.size)
-        assertEquals(10, catalog[554]?.size)
+        assertEquals(6, catalog[554]?.size)
+        assertEquals(2, catalog[RhmiId5MenuLab.BROWSE_ACTIONS_LIST]?.size)
         assertEquals(10, catalog[530]?.size)
         assertEquals(10, catalog[570]?.size)
         assertEquals(5, RhmiId5MenuLab.STATE_11_LIST_MODELS.count { catalog.containsKey(it) })
@@ -126,7 +127,7 @@ class RhmiId5MenuLabTest {
         shell.onAction(272)
         val snap = shell.currentSnapshot()
         assertEquals("Punkt Nord", snap.strings[447])
-        assertEquals("Ausgewählt · Liste 515", snap.strings[445])
+        assertEquals("Apps", snap.strings[445])
     }
 
     @Test
@@ -149,9 +150,11 @@ class RhmiId5MenuLabTest {
         shell.onAction(239)
         val snap = shell.currentSnapshot()
         assertEquals("Durchsuchen", snap.strings[550])
-        assertEquals(10, snap.listLabels(554)?.size)
-        assertEquals("Bibliothek 1", snap.listLabels(554)?.first())
+        assertEquals(6, snap.listLabels(554)?.size)
+        assertEquals("Guten Tag", snap.listLabels(554)?.first())
         assertTrue(snap.dataTables.containsKey(554))
+        assertEquals(2, snap.listLabels(RhmiId5MenuLab.BROWSE_ACTIONS_LIST)?.size)
+        assertTrue(snap.dataTables.containsKey(RhmiId5MenuLab.BROWSE_ACTIONS_LIST))
     }
 
     @Test

@@ -27,6 +27,8 @@ import lab.idrive.runtime.CallResult
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
+import lab.idrive.protocol.etch.RhmiTriggerArg
 import lab.idrive.feature.rhmi.pidrive.PidriveExecutionContext
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchConfig
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchJournal
@@ -436,7 +438,10 @@ class AmMenuClient(
                 val shell = multimediaShell ?: return
                 if (actionId !in shell.bindings.trackedActionIds()) return
                 val pidrive = shell.bindings.pidriveMenu
+                val pidriveSourcesToolbar = shell.bindings.pidriveMenu &&
+                    actionId in RhmiPidriveLab.Screen.SOURCES.actionIds
                 val navigationTarget = when {
+                    pidriveSourcesToolbar -> null
                     shell.bindings.id5MenuLab -> RhmiId5MenuLab.navigationTargetFor(actionId)
                     shell.bindings.pidriveMenu -> RhmiPidriveLab.navigationTargetFor(actionId)
                     else -> null
@@ -446,6 +451,11 @@ class AmMenuClient(
                 }
                 val listIndex = item.semantic["listIndex"]?.toIntOrNull()
                 shell.onAction(actionId, listIndex)
+                if (pidriveSourcesToolbar) {
+                    presentPidriveSourcePopup(handle)
+                } else if (shell.bindings.pidriveMenu && actionId == 280) {
+                    dismissPidriveSourcePopup(handle)
+                }
                 if (actionId == shell.bindings.searchActionId) {
                     item.semantic["text"]?.takeIf { it.isNotBlank() }?.let { shell.onSearchText(it) }
                 }
@@ -465,6 +475,42 @@ class AmMenuClient(
             }
             else -> return
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendTriggerEvent(
+        handle: Int,
+        eventId: Int,
+        args: Map<Int, RhmiTriggerArg>,
+    ): Boolean {
+        val id = session.nextId()
+        val frame = RhmiNamedFrame(
+            "rhmi_triggerEvent",
+            RhmiCalls.rhmiTriggerEventArgs(id, handle, eventId, args, encoding),
+            id,
+            mapOf("handle" to "$handle", "eventId" to "$eventId"),
+        )
+        if (!sendRuntime(frame)) return false
+        send(HuMenuEvent.RhmiStep(clock(), "rhmi_triggerEvent"))
+        return true
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.presentPidriveSourcePopup(handle: Int) {
+        val shell = multimediaShell ?: return
+        val pidriveSession = shell.pidriveState()
+        pidriveSession.sourcePopupOpen = true
+        if (!sendRuntime(session.dataFrame(handle, PidriveDescriptionIds.PopupOverlay.TITLE, RhmiPidriveLab.SOURCE_POPUP_TITLE, encoding))) return
+        send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
+        val table = RhmiPidriveLab.encodeSourcePopupList(pidriveSession)
+        if (!sendRuntime(session.audioPlaylistFrame(handle, PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY, table, encoding))) return
+        send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
+        sendTriggerEvent(handle, PidriveDescriptionIds.Events.POPUP_STATE_13, mapOf(0 to RhmiTriggerArg.BoolValue(true)))
+        ConnectionDiagLog.event("rhmi", "pidrive_source_popup", mapOf("open" to "true"))
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.dismissPidriveSourcePopup(handle: Int) {
+        multimediaShell?.pidriveState()?.sourcePopupOpen = false
+        sendTriggerEvent(handle, PidriveDescriptionIds.Events.POPUP_STATE_13, mapOf(0 to RhmiTriggerArg.BoolValue(false)))
+        ConnectionDiagLog.event("rhmi", "pidrive_source_popup", mapOf("open" to "false"))
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.sendCombinedActionTarget(

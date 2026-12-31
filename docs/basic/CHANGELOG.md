@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.6
+
+`versionCode` 106. **E22:** Browse **Durchsuchen** mit AAIdrive-ähnlichen Demo-Zeilen auf **554** plus Aktionen **556** (Suche/Filter); Zeilenwahl aktualisiert Shell-Metadaten **447/445/446**. **PiDrive:** Toolbar **Quellen** öffnet Popup (State **13**, Liste **532**) mit FM/DAB/Webradio/MP3/Airband/Scanner; Wahl setzt Quelle + Metadaten. **Wire:** `LIST_SELECT` **280→532**, **316→556**; Scroll nutzt `listIndex` vom HU. Desk: [aaidrive-vs-basic-id5-browse-20261231.md](../lab-results/aaidrive-vs-basic-id5-browse-20261231.md).
+
 ## 0.5.5
 
 `versionCode` 105. **Vollbild:** SAS-Wechsel auf Spotify vor `id5-mirror-lab` löst wie beim Menü-Tab einen **Tunnel-Reconnect** aus (ohne Re-Auth bleibt ID5-`setResource` an Smartthings-SAS hängen). **Diagnose:** Feld `mirrorHu` für die Mirror-Session.
