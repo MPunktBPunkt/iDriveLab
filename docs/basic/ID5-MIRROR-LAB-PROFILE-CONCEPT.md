@@ -1,6 +1,6 @@
 # Konzept: RHMI Screen Mirror / Live-Bild auf ID5 (Lab-Profil)
 
-**Stand:** 29.12.2026 · **Status:** Konzept — Umsetzung angebunden an [ID5-VOLLBILD-PLAN.md](ID5-VOLLBILD-PLAN.md) (Tab **Vollbild** owned Register)  
+**Stand:** 31.12.2026 · **Status:** Konzept — Umsetzung angebunden an [ID5-VOLLBILD-PLAN.md](ID5-VOLLBILD-PLAN.md) (Tab **Vollbild** owned Register)  
 **Forensic Review:** [lab-results-20261226-aaidrive-screen-mirror-forensic-review.md](../lab-results/lab-results-20261226-aaidrive-screen-mirror-forensic-review.md) · Tab-Spec [ID5-VOLLBILD-TAB-SPEC.md](ID5-VOLLBILD-TAB-SPEC.md)  
 **Normativ Grafik/Wire:** [../DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md)  
 **Vorgesehenes Profil:** `id5-mirror-lab` — eigenes Menüprofil, getrennt von bestehenden Profilen.
@@ -29,7 +29,17 @@ Auf der **akzeptierten ID5-Spotify-Shell** (oder einem abgeleiteten RHMI-Leaf) *
 ## Referenz: BimmerGestalt Add-on (Desk 31.12.2026)
 
 - **Repo:** [IDriveConnectAddons](https://github.com/BimmerGestalt/IDriveConnectAddons) — Modul `screen_mirror/`, Lab-Klon `/home/martin/projects/IDriveConnectAddons` @ **`270032d`**
-- **TA:** [A-2026-199](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectaddons-screenmirror-desk-2026-12) · [lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md](../lab-results/lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md)
+- **TA:** [A-2026-199](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectaddons-screenmirror-desk-2026-12) (Desk **abgeschlossen**) · [lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md](../lab-results/lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md)
+
+### Architektur-Opportunity (P1 — nicht jetzt umsetzen)
+
+Das Add-on belegt am Quellcode eine **funktionierende** Referenz: `rhmi_getCapabilities` → Bildgröße, `RaImageModel`, `IMAGEDATA`, JPEG, Frame-Loop, MediaProjection-Lifecycle. Das ist für späteres Fullscreen/Kamera/Navi/Remote-Bild in **iDrive Basic** relevant.
+
+**Normative Abgrenzung:** Wir übernehmen **nicht** automatisch die komplette Screen-Mirror-Implementierung. Add-on SOURCE zeigt nur, dass die Architektur existiert.
+
+> **Basic fullscreen image transport = UNKNOWN**
+
+bis ein **eigener** Basic-F20-Test mit autorisiertem RHMI-Profil (`lab.idrive.basic`) dieselbe IMAGEDATA-Kette bestätigt. Feld-Gate für Add-on-Wire: TA **MIRROR-PIPELINE-VERIFY** (unabhängig von Basic).
 
 ## Referenz: AAIdrive-Quellen (Screen Mirroring)
 

@@ -68,7 +68,12 @@ Ein **labdbg-Capture** beweist **nicht** automatisch ein **Basic**-Produktverhal
 
 ## Offene P0-Experimente
 
-Siehe technology-audit `next-experiments.md`: **MIRROR-FRAME-CAPTURE**, Korrelation HUMAN-OBSERVED ↔ Wire.
+**MIRROR-PIPELINE-VERIFY** (A-2026-199): durchgängige Kausalkette **50062 → Handle 26 → MediaProjection → VirtualDisplay → JPEG → Modell 531 → Etch → Research Capture (`BINARY_PAYLOAD`, Hash/Frame-Stats) → HU sichtbar A→B→C** — nicht nur isolierte 531-Bytes.
+
+- TA: [OPPORTUNITIES.md MIRROR-PIPELINE-VERIFY](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/idriveconnectaddons-screenmirror-desk-2026-12/OPPORTUNITIES.md)
+- A-2026-198: [next-experiments.md § P0-1](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/f20-rhmi-deep-audit-2026-12/next-experiments.md)
+
+**Add-on-Desk-Audit abgeschlossen;** F20-Transport bleibt **UNKNOWN** (Evidenztabelle in [lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md](../lab-results/lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md)).
 
 ## Querverweise
 

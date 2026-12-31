@@ -80,14 +80,36 @@ Belegstatus-Fenster: [lab-results-20261230-f20-screen-mirror-capture-161427.md](
 
 ---
 
-## Möglichkeiten für iDriveLab (Kurz)
+## Audit-Abschluss (A-2026-199)
 
-Siehe TA [OPPORTUNITIES.md](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/idriveconnectaddons-screenmirror-desk-2026-12/OPPORTUNITIES.md): P0 Feld **531**-Bytes; P1 Basic **gleiche Kit-IMAGEDATA**-API wie Add-on; P2 Sim **dual handle** 24+26.
+**Status:** Desk-Audit **abgeschlossen** — schmale Kette Source ↔ Wire ↔ AAIdrive-Host, ohne SAS-/Tunnel-Audits zu duplizieren.
+
+**Drei Konsequenzen:**
+
+1. **Screen Mirroring** ist als eigene App-Kette getrennt: AAIdrive Discovery/Host/Tunnel · Add-on eigenes SAS→AM→RHMI→MediaProjection · Android-Berechtigung · VirtualDisplay→JPEG→**IMAGEDATA** · F20 Handle **26** / Kontext **50062**.
+2. Modell **531** ist ein starker **SOURCE-CODE**-Kandidat, **kein F20-Fakt** — nächster Nachweis bleibt die durchgängige Pipeline (siehe unten).
+3. Gegenüber A-2026-188 schließt der Audit die Lücke zwischen **Handle-26-Control-Shell** und **Bildpipeline**.
+
+| Ebene | Status |
+|-------|--------|
+| Add-on: MediaProjection, VirtualDisplay, JPEG, ImageModel/531 | **FACT** / SOURCE-CODE |
+| AAIdrive: Host/Tunnel | **FACT** / SOURCE-CODE |
+| F20: **50062**, Handle **26** | **MEASURED** |
+| F20: Modell **531**, JPEG-IMAGEDATA, HU zeigt Telefonbild | **UNKNOWN** |
+| Popup als RHMI/Etch-Event | **REJECTED** |
+
+Vollständige Matrix: TA [README A-2026-199](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/idriveconnectaddons-screenmirror-desk-2026-12/README.md).
+
+## Möglichkeiten für iDriveLab
+
+TA [OPPORTUNITIES.md](https://github.com/MPunktBPunkt/technology-audit/blob/main/audits/idriveconnectaddons-screenmirror-desk-2026-12/OPPORTUNITIES.md):
+
+- **P0 — MIRROR-PIPELINE-VERIFY** (Feldkette F20→Phone→531→Capture→sichtbares A→B→C, nicht nur „531-Bursts“)
+- **P1 — Basic:** Architektur-Opportunity **dokumentieren**, **nicht** Add-on portieren; **Basic fullscreen image transport = UNKNOWN** bis eigener Basic-F20-Test
+- **P2:** Sim dual handle 24+26
 
 ---
 
-## Nächster Feldschritt
+## Nächster Feldschritt (P0)
 
-1. `CAPTURE_START` (labdbg `252342d+`).  
-2. Add-on: MainActivity → Grant → HU Screen Mirroring → sichtbar wechselnder Phone-Inhalt.  
-3. Prüfen: `grep modelId.:531` / `BINARY_PAYLOAD` auf Handle **26**; `frame-stats.json` `uniqueFrames > 1`.
+Siehe TA **MIRROR-PIPELINE-VERIFY**: `CAPTURE_START` vor HU · MediaProjection granted · A→B→C am Telefon · `BINARY_PAYLOAD` **modelId 531** auf Handle **26** · HUMAN-OBSERVED HU-Wechsel korreliert.

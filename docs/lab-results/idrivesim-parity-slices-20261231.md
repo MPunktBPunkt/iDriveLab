@@ -8,6 +8,8 @@
 | **S2** PiDrive listen | Fixture `pidrive-list-570-sample.json` (rows from F20 **161554** wire) | `BasicId5StatePolicyTests.PiDrive_list_fixture_*` |
 | **S3** `rhmi_setProperty` | VISIBLE + list column width (property **6**) → `RhmiLayoutBook` / Web-Preview revision | Stub `NoteLayoutProperty`, `RhmiSetPropertySeen` |
 | **S4** CDS Fahrerprofil | Default profile `cds_idle_sport.json`: `driving.averageSpeed`, `driving.acceleratorPedal`, `speedDisplayed` synced | Desk: Basic Fahrerprofil tab against Sim CDS push |
+| **S5** Now-playing display | Rotate + 5 s auto-cycle (Cover/Metadata/Progress); optional playback sim for **451/452/462** wire | `NowPlayingLabTests` |
+| **S6** Screen mirror | Handles **25+26**, **531** IMAGEDATA, `inject-frame?mirror=1` (A-2026-199 desk) | `ScreenMirrorSetDataTests` |
 
 **Desk verify (host):**
 
