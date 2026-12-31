@@ -35,3 +35,17 @@ HU-Fotos zum Fahrerprofil. Uhrzeit ist die HU-Anzeige. Die Fotos zeigen sichtbar
 |-------|----|----------|
 | [f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg](f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg) | 12:51 | `Drehzahl: 834 rpm · Gang: 0`, darunter `Tank: 50 l · Reichweite: 782 km`, Statuszeile `ANTENNE 12:51`, roter Pfeil links |
 | [f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg](f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg) | 12:52 | `Geschwindigkeit: 0 km/h`, Statuszeile `ANTENNE 12:52`, roter Pfeil links |
+
+## F20 · 31.12.2026 · AAIdrive
+
+HU-Fotos zu AAIdrive. Uhrzeit ist die HU-Anzeige. Die Dateien tragen das Datum der Übergabe. Die Fotos zeigen sichtbaren Text und Cover. Sie sind kein Wire-Capture und kein Beleg für iDrive Basic.
+
+| Datei | HU | Sichtbar |
+|-------|----|----------|
+| [f20-field-20261231-hu-1223-aaidrive-audible-now-playing.jpg](f20-field-20261231-hu-1223-aaidrive-audible-now-playing.jpg) | 12:23 | Kopfzeile `Audible`, Cover, `Kapitel 32`, `Spanisch ganz leicht:`, `2:46` / `10:36`, Audible-Icon |
+| [f20-field-20261231-hu-1223-aaidrive-audible-aktionen.jpg](f20-field-20261231-hu-1223-aaidrive-audible-aktionen.jpg) | 12:23 | Überschrift `Aktionen`, markiert `Skip Backward_morris_minipla…`, darunter `Vorspringen`, `Lesezeichen`, Spulzeilen |
+| [f20-field-20261231-hu-1224-aaidrive-spotify-now-playing.jpg](f20-field-20261231-hu-1224-aaidrive-spotify-now-playing.jpg) | 12:24 | Kopfzeile `Spotify`, Cover, `Halestorm`, `Darkness Always Wins`, `2:11` / `4:50`, Spotify-Icon |
+| [f20-field-20261231-hu-1224-aaidrive-spotify-aktionen.jpg](f20-field-20261231-hu-1224-aaidrive-spotify-aktionen.jpg) | 12:24 | Überschrift `Aktionen`, markiert `Gefällt mir`, dazu Wiederholen, Zufall, Sammlung, Radiostation, `60 Sekunden zurückspulen` |
+| [f20-field-20261231-hu-1225-aaidrive-apps.jpg](f20-field-20261231-hu-1225-aaidrive-apps.jpg) | 12:25 | Überschrift `Apps`, Zeilen `Audible`, `Bluetooth`, markiert `Spotify` mit Haken, `YouTube` |
+| [f20-field-20261231-hu-1225-aaidrive-durchsuchen.jpg](f20-field-20261231-hu-1225-aaidrive-durchsuchen.jpg) | 12:25 | Überschrift `Durchsuchen`, Status `Spotify 12:25`, Zeilen `Spotify`, `Suche`, `Filter`, markiert `Guten Tag`, `Deine Bibliothek`, `Durchsuchen` |
+| [f20-field-20261231-hu-1228-aaidrive-bluetooth-playlist.jpg](f20-field-20261231-hu-1228-aaidrive-bluetooth-playlist.jpg) | 12:28 | Kopfzeile `Bluetooth: OnePlus 12`, `The White Stripes · Lossless`, `Get Behind Me Satan`, `Vorheriger Titel`, markiert `Blue Orchid`, `Nächster Titel` |
