@@ -276,6 +276,7 @@ class AmMenuClient(
         if (installation.ready) {
             ConnectionDiagLog.event("rhmi", "ready", mapOf("app" to rhmiMeta.appId))
             send(HuMenuEvent.RhmiReady(clock()))
+            installation.handle?.let { preloadMultimediaShell(it) }
         }
         if (outbound != null) {
             sendRhmiFrame(installation, outbound)
@@ -320,6 +321,13 @@ class AmMenuClient(
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
         }
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.preloadMultimediaShell(handle: Int) {
+        if (multimediaShell == null || shellPublisher == null) return
+        if (liveJob?.isActive == true) return
+        ConnectionDiagLog.event("rhmi", "shell_preload", mapOf("handle" to handle.toString()))
+        startMultimediaShell(handle)
     }
 
     private fun ProducerScope<HuMenuEvent>.startMultimediaShell(handle: Int) {

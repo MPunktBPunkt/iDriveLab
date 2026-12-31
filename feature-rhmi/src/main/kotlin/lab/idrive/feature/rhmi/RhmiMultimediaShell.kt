@@ -40,8 +40,9 @@ class RhmiMultimediaShell(
         }
         if (bindings.pidriveMenu) {
             pidriveSession.activeScreen = RhmiPidriveLab.defaultScreen()
-            pidriveSession.selectedMediaId =
-                RhmiPidriveLab.mediaFor(pidriveSession.selectedSource).firstOrNull()?.id
+            pidriveSession.selectedSource = RhmiPidriveLab.SourceId.MP3
+            pidriveSession.selectedMediaId = "mp3_1"
+            syncPidriveMetadataOverride()
         }
         snapshot.tryEmit(buildSnapshot())
     }

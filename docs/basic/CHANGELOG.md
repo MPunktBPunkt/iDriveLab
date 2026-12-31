@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.3
+
+`versionCode` 103. **PiDrive:** Demo-Start **MP3** mit eingebautem Cover (nicht FM Sender 1 + blaues Playlist-Placeholder); Shell-`setData` bereits bei **RHMI READY** vor dem HU-Tipp (Listen/Metadaten).
+
 ## 0.5.2
 
 `versionCode` 102. **Fix:** SAS-Profilwechsel (z. B. Fahrerprofil → PiDrive) löst wieder einen echten Tunnel-Reconnect aus (`reconnectTunnel`), nicht nur `retry()` bei ERROR. **Menü-Anmeldung** wendet `sasAppAsset` vor RHMI an; Hinweise bei `setResource failed` (Smartthings vs Spotify-SAS).
