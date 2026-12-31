@@ -5,7 +5,7 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## 0.5.1
 
-`versionCode` 101. **Fix:** Sofort-Crash beim Start — `DriverProfileTripStore` nicht mehr im `CarService`-Konstruktor (Context erst nach `attach()` gültig).
+`versionCode` 101. **Fix:** Sofort-Crash beim Start — `DriverProfileTripStore` nicht mehr im `CarService`-Konstruktor (Context erst nach `attach()` gültig). **Doku:** [Fahrerprofil End-to-End-Review](../lab-results/driver-profile-end-to-end-review-20261231.md).
 
 ## 0.5.0
 

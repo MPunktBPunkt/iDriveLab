@@ -2,7 +2,8 @@
 
 **Profil-ID (Menü):** `id5-fahrerprofil-basic-rhmi`  
 **Drawer-Tab:** **Fahrerprofil** (`BasicSection.FAHRERPROFIL`)  
-**Stand:** 31.12.2026
+**Stand:** 31.12.2026 (App **0.5.1**)  
+**End-to-End-Review:** [driver-profile-end-to-end-review-20261231.md](../lab-results/driver-profile-end-to-end-review-20261231.md)
 
 ## 1. Ziel
 
@@ -41,7 +42,7 @@ Siehe **F20-Evidenz-Matrix** unten und [`fahrerprofil-implementation-20261231.md
 |-----|--------|
 | LIVE | Kennzahlen + Tabelle, „—“ bei fehlenden Werten |
 | FAHRT | START/STOP, Statistik INFERENCE |
-| VERBRAUCH | Momentan/Ø + Strecken-Chart (Compose Canvas, APP-CALCULATED) |
+| VERBRAUCH | Momentan/Ø + Strecken-Chart (Compose Canvas auf dem **Telefon** nur; **kein** RHMI-Bild) |
 | MOTOR | Drehzahl, Gänge, Temperaturen, Drehmoment, Gaspedal |
 | HISTORIE | Letzte Fahrten (lokal) |
 | TECHNIK | Key, Evidence, Update-Metriken |
