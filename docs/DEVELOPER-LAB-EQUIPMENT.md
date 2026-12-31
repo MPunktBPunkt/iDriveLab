@@ -272,6 +272,7 @@ Phone: iDriveLab **RFCOMM direkt**, Kanal **6**, gekoppelt mit **BMW 38304** auf
 |--------|--------|
 | `scripts/lab-basic-idrivesim-verify.sh` | Basic AUTHENTICATED + CDS auf Sim |
 | `scripts/lab-basic-idrivesim-rhmi-menu.sh` | Basic Menü RHMI UI + `rhmi/ready` (Sim-Lab-Profile; E22-UI: siehe Pfad A) |
+| `scripts/lab-basic-idrivesim-diagnose-hu-compare.sh` | Basic Dist + RHMI-Smoke, Debug-Diagnose, F20-Golden-Diff, Sim-State → `~/idrive-lab/inbox/basic-verify/diagnose-hu-compare-*` ([Gesamtbericht 31.12.](lab-results/lab-results-20261231-gesamtbericht-f20-aaidrive-basic-sim.md)) |
 | `scripts/lab-basic-rhmi-debug-channel.sh` | Einstellungen: RPC+**SSH** (Default), Agent-Stop, Auth-Smoke Host `:18765` |
 | `scripts/rhmi-debug-cmd.sh` | Ein RPC-Befehl (Token aus App/Logcat) |
 | `scripts/rhmi-debug-client.sh` | Interaktiver Trace-Client (VPN/LAN-IP) |
