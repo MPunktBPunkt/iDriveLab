@@ -1,0 +1,163 @@
++ set -euo pipefail
++++ dirname /home/martin/projects/idrivelab/scripts/lab-basic-rhmi-debug-channel.sh
+++ cd /home/martin/projects/idrivelab/scripts/..
+++ pwd
++ ROOT=/home/martin/projects/idrivelab
++ SERIAL=192.168.178.43:40491
++ export ADB_SERIAL=192.168.178.43:40491
++ ADB_SERIAL=192.168.178.43:40491
++ source /home/martin/projects/idrivelab/scripts/lib/basic-ui-adb.sh
++ PACKAGE=lab.idrive.basic
++ ACTIVITY=lab.idrive.basic/.MainActivity
++ TRANSPORT=SSH
++ MODE=RPC
++ PORT=18765
++ ADB_REVERSE_PORT=
++ TOKEN_FILE=/home/martin/idrive-lab/tmp/basic-debug-token.txt
++ adb_cmd get-state
++ adb_cmd shell am force-stop lab.mobile.agent
++ adb_cmd shell pm disable-user --user 0 lab.mobile.agent
+Package lab.mobile.agent new state: disabled-user
++ [[ -n '' ]]
++ adb_cmd logcat -c
++ basic_ui_adb_cmd logcat -c
++ adb -s 192.168.178.43:40491 logcat -c
++ adb_cmd shell am force-stop lab.idrive.basic
++ unlock_phone
++ basic_ui_unlock
++ local pin=200781
++ basic_ui_adb_cmd shell input keyevent KEYCODE_WAKEUP
++ adb -s 192.168.178.43:40491 shell input keyevent KEYCODE_WAKEUP
++ sleep 0.4
++ basic_ui_adb_cmd shell input swipe 540 1800 540 800 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1800 540 800 280
++ sleep 0.3
++ basic_ui_adb_cmd shell input text 200781
++ adb -s 192.168.178.43:40491 shell input text 200781
++ basic_ui_adb_cmd shell input keyevent 66
++ adb -s 192.168.178.43:40491 shell input keyevent 66
++ sleep 0.8
++ basic_ui_adb_cmd shell cmd statusbar collapse
++ adb_cmd shell am start -n lab.idrive.basic/.MainActivity
++ basic_ui_adb_cmd shell am start -n lab.idrive.basic/.MainActivity
++ adb -s 192.168.178.43:40491 shell am start -n lab.idrive.basic/.MainActivity
++ sleep 2
++ basic_ui_drawer_pick Fahrt
++ local entry=Fahrt
++ basic_ui_open_drawer
++ basic_ui_tap_coords 119 186
++ local x=119 y=186
++ basic_ui_adb_cmd shell input tap 119 186
++ adb -s 192.168.178.43:40491 shell input tap 119 186
++ sleep 1
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ basic_ui_tap_text_node Fahrt
++ local label=Fahrt
++ local x y
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ read -r x y
+++ basic_ui_tap_text Fahrt
+++ python3 - Fahrt
++ [[ -n 217 ]]
++ basic_ui_tap_coords 217 380
++ local x=217 y=380
++ basic_ui_adb_cmd shell input tap 217 380
++ adb -s 192.168.178.43:40491 shell input tap 217 380
++ return 0
++ sleep 1.2
++ return 0
++ sleep 0.5
++ basic_ui_open_drawer
++ basic_ui_tap_coords 119 186
++ local x=119 y=186
++ basic_ui_adb_cmd shell input tap 119 186
++ adb -s 192.168.178.43:40491 shell input tap 119 186
++ sleep 1
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ ui_dump
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ read -r x y
+++ tap_text Einstellungen
+++ basic_ui_tap_text Einstellungen
+++ python3 - Einstellungen
++ [[ -n 308 ]]
++ adb_cmd shell input tap 308 1328
++ basic_ui_adb_cmd shell input tap 308 1328
++ adb -s 192.168.178.43:40491 shell input tap 308 1328
++ sleep 2
++ for _ in 1 2 3 4
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ for _ in 1 2 3 4
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ for _ in 1 2 3 4
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ for _ in 1 2 3 4
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ adb_cmd shell input swipe 540 900 540 1500 280
++ basic_ui_adb_cmd shell input swipe 540 900 540 1500 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 900 540 1500 280
++ sleep 0.4
++ ui_dump
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ read -r x y
+++ tap_contains RPC
+++ basic_ui_tap_contains RPC
+++ python3 - RPC
++ [[ -n 257 ]]
++ adb_cmd shell input tap 257 1221
++ basic_ui_adb_cmd shell input tap 257 1221
++ adb -s 192.168.178.43:40491 shell input tap 257 1221
++ sleep 0.35
++ for _ in 1 2
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ for _ in 1 2
++ adb_cmd shell input swipe 540 1500 540 900 280
++ basic_ui_adb_cmd shell input swipe 540 1500 540 900 280
++ adb -s 192.168.178.43:40491 shell input swipe 540 1500 540 900 280
++ sleep 0.35
++ ui_dump
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ read -r x y
+++ tap_contains SSH
+++ basic_ui_tap_contains SSH
+++ python3 - SSH
++ [[ -n 220 ]]
++ adb_cmd shell input tap 220 246
++ basic_ui_adb_cmd shell input tap 220 246
++ adb -s 192.168.178.43:40491 shell input tap 220 246
++ sleep 0.35
++ ui_dump
++ basic_ui_dump
++ basic_ui_adb_cmd shell uiautomator dump /sdcard/ui.xml
++ basic_ui_adb_cmd pull /sdcard/ui.xml /tmp/basic-ui.xml
++ read -r x y
+++ tap_text 'Debug-Kanal schließen'
+++ basic_ui_tap_text 'Debug-Kanal schließen'
+++ python3 - 'Debug-Kanal schließen'

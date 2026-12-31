@@ -17,6 +17,8 @@ data class BasicConnectionStatusReport(
     val server: BasicStatusServer = BasicStatusServer(),
     val events: List<BasicDiagEvent> = emptyList(),
     val menuHu: BasicMenuHuSnapshot? = null,
+    /** Tab Vollbild — eigene `AmMenuClient`-Session (`id5-mirror-lab`). */
+    val mirrorHu: BasicMenuHuSnapshot? = null,
 )
 
 @Serializable

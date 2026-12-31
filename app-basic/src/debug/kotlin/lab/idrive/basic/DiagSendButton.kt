@@ -18,11 +18,13 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import lab.idrive.feature.rhmi.HuMenuState
 
 @Composable
 internal fun DiagSendButton(
     dashboard: Dashboard,
     menu: MenuTab,
+    mirror: HuMenuState? = null,
 ) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
@@ -60,6 +62,7 @@ internal fun DiagSendButton(
                             target,
                             menu.state,
                             menu.selectedProfileId,
+                            mirror = mirror,
                         )
                     }
                     val remote = withContext(Dispatchers.IO) {

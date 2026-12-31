@@ -417,7 +417,10 @@ class CarService : Service() {
         val mirror = mirrorDisplay.value
         if (mirror.phase == MenuPhase.REGISTERING) return
         if (mirror.phase != MenuPhase.IDLE && mirror.phase != MenuPhase.FAILED) return
-        SasProfileSync.applyAsset(applicationContext, profile.sasAppAsset)
+        if (SasProfileSync.applyAsset(applicationContext, profile.sasAppAsset)) {
+            reconnect()
+            return
+        }
         menuJob?.cancel()
         menuDisplay.value = HuMenuState()
         mirrorJob?.cancel()

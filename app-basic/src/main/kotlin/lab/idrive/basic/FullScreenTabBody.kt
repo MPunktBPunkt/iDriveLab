@@ -230,7 +230,7 @@ fun FullScreenTabBody(
         Modifier.fillMaxWidth().padding(top = 20.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        FullScreenDiagFooter(dashboard, diagMenu)
+        FullScreenDiagFooter(dashboard, diagMenu, mirror)
     }
 }
 

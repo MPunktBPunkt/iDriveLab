@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.5
+
+`versionCode` 105. **Vollbild:** SAS-Wechsel auf Spotify vor `id5-mirror-lab` löst wie beim Menü-Tab einen **Tunnel-Reconnect** aus (ohne Re-Auth bleibt ID5-`setResource` an Smartthings-SAS hängen). **Diagnose:** Feld `mirrorHu` für die Mirror-Session.
+
 ## 0.5.4
 
 `versionCode` 104. **Menü Fahrerprofil:** Debug-Dist nutzt wie PiDrive **Spotify-SAS** + **ID5-Referenz** (`id5-fahrerprofil-basic-rhmi`); CDS-Live auf State-24-Shell **447/445/446** (`cdsLiveOnId5Shell`), Preload bei **RHMI READY**. Release weiter minimal DESCRIPTION. Doku: [FAHRERPROFIL.md](FAHRERPROFIL.md).

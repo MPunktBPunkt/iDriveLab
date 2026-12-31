@@ -11,6 +11,8 @@ import lab.idrive.domain.BasicConnectionStatusReports
 import lab.idrive.domain.BasicDiagEvent
 import lab.idrive.domain.BasicStatusServer
 import lab.idrive.feature.rhmi.HuMenuState
+import lab.idrive.feature.rhmi.MenuPhase
+import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.MyBmwLogin
 import lab.idrive.runtime.myBmwInstalled
@@ -29,6 +31,7 @@ internal fun buildBasicStatusReport(
     server: Server,
     menu: HuMenuState? = null,
     menuProfileId: String = "",
+    mirror: HuMenuState? = null,
 ): String {
     val app = context.applicationContext
     val security = OemSecurityBridge(app)
@@ -69,6 +72,8 @@ internal fun buildBasicStatusReport(
         ),
         events = events,
         menuHu = menu?.let { buildMenuHuSnapshot(context, it, menuProfileId) },
+        mirrorHu = mirror?.takeIf { it.phase != MenuPhase.IDLE || it.rhmiPhase != RhmiExperimentPhase.OFF }
+            ?.let { buildMenuHuSnapshot(context, it, BasicRhmiCatalog.PROFILE_ID5_MIRROR_LAB) },
     )
     return BasicConnectionStatusReports.encode(report)
 }
