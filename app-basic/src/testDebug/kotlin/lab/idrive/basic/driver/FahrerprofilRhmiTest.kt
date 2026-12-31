@@ -1,0 +1,47 @@
+package lab.idrive.basic.driver
+
+import lab.idrive.feature.cds.CarTelemetry
+import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
+import lab.idrive.basic.R
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Test
+
+class FahrerprofilRhmiTest {
+    private fun text(id: Int) = when (id) {
+        R.string.gauge_speed -> "Geschw."
+        R.string.gauge_rpm -> "Drehz."
+        R.string.gauge_gear -> "Gang"
+        R.string.gauge_fuel -> "Tank"
+        R.string.menu_vehicle_range -> "Reichw."
+        R.string.driver_avg_consumption -> "Ø Verbr."
+        R.string.gear_reverse_letter -> "R"
+        else -> "?"
+    }
+
+    @Test
+    fun id5RowsTargetState24ShellModels() {
+        val snap = VehicleDataSnapshot(
+            drive = CarTelemetry(
+                speedKmh = 80f,
+                rpm = 2200f,
+                gearCode = 4,
+                tankLiters = 35,
+                rangeKm = 400,
+                consumption1L100 = 6.2f,
+            ),
+        )
+        val rows = snap.fahrerprofilId5Rows(::text)
+        assertEquals(
+            setOf(
+                PidriveDescriptionIds.ShellNowPlaying.TRACK,
+                PidriveDescriptionIds.ShellNowPlaying.ARTIST,
+                PidriveDescriptionIds.ShellNowPlaying.ALBUM,
+            ),
+            rows.keys,
+        )
+        assertTrue(rows.values.all { it.isNotBlank() })
+        assertEquals("Geschw.: 80 km/h", rows[PidriveDescriptionIds.ShellNowPlaying.TRACK])
+    }
+}

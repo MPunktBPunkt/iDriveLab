@@ -62,6 +62,8 @@ data class RhmiMenuProfile(
     val referencePolicy: RhmiReferencePolicy = RhmiReferencePolicy.DEFAULT,
     /** `am_registerApp` + Handler wie AAIdrive Musik (`me.hufman.androidautoidrive.music`), nicht nur `rhmi_create`. */
     val aaidriveMusicAm: Boolean = false,
+    /** [RhmiMenuMode.RHMI_REFERENCE] may pair with [RhmiLiveModels] (Fahrerprofil CDS on ID5 shell). */
+    val cdsLiveOnId5Shell: Boolean = false,
 ) {
     companion object {
         const val DEFAULT_SAS_APP_ASSET = "secrets/sas-app.p7b"

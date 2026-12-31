@@ -241,7 +241,7 @@
     <string name="menu_e22_ready_hint">RHMI ready — open HU menu, correlate with trace/inspector.</string>
     <string name="menu_id5_lab_profile_hint">Lab console: metadata, cover, lists, shell_apply (no separate E22 field export).</string>
     <string name="menu_pidrive_profile_hint">PiDrive is the ID5 music shell demo, not Driver Profile CDS. After READY open the HU entry; use toolbar (Sources/Media) for lists. Default start is MP3 demo cover, not FM Sender 1 only.</string>
-    <string name="menu_fahrerprofil_profile_hint">Drawer Driver Profile = live CDS. Menu RHMI here uses Smartthings SAS (no F20 ID5 upload) — setResource failed is expected. For HU shell use PiDrive or E22.</string>
+    <string name="menu_fahrerprofil_profile_hint">Drawer Driver Profile = full CDS UI on the phone. Menu RHMI (debug): Spotify SAS + ID5 bundle — CDS on shell 447/445/446; wait for Connected after profile switch.</string>
     <string name="menu_setresource_spotify_hint">Spotify SAS: let the link reconnect after a profile switch (green status), then register again. An old tunnel still rejects ID5 upload.</string>
     <string name="menu_setresource_smartthings_hint">Smartthings SAS: custom RHMI DESCRIPTION (Driver Profile, basic-vehicle) is usually rejected on F20 — use the drawer tab or an ID5 profile with Spotify SAS.</string>
     <string name="menu_am_only_profile_hint">Application Manager only — no RHMI bootstrap.</string>

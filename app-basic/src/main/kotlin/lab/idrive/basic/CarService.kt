@@ -22,6 +22,7 @@ import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
 import lab.idrive.basic.driver.DriverProfileTripStore
+import lab.idrive.basic.driver.fahrerprofilId5Rows
 import lab.idrive.basic.driver.fahrerprofilRows
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
@@ -319,7 +320,13 @@ class CarService : Service() {
                 BasicRhmiCatalog.PROFILE_FAHRERPROFIL ->
                     RhmiLiveModels(
                         VEHICLE_REFRESH_ACTION,
-                        driverVehicleSnapshot.map { it.fahrerprofilRows(::getString) },
+                        driverVehicleSnapshot.map { snap ->
+                            if (profile.cdsLiveOnId5Shell) {
+                                snap.fahrerprofilId5Rows(::getString)
+                            } else {
+                                snap.fahrerprofilRows(::getString)
+                            }
+                        },
                     )
                 else -> null
             }

@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.4
+
+`versionCode` 104. **Menü Fahrerprofil:** Debug-Dist nutzt wie PiDrive **Spotify-SAS** + **ID5-Referenz** (`id5-fahrerprofil-basic-rhmi`); CDS-Live auf State-24-Shell **447/445/446** (`cdsLiveOnId5Shell`), Preload bei **RHMI READY**. Release weiter minimal DESCRIPTION. Doku: [FAHRERPROFIL.md](FAHRERPROFIL.md).
+
 ## 0.5.3
 
 `versionCode` 103. **PiDrive:** Demo-Start **MP3** mit eingebautem Cover (nicht FM Sender 1 + blaues Playlist-Placeholder); Shell-`setData` bereits bei **RHMI READY** vor dem HU-Tipp (Listen/Metadaten).

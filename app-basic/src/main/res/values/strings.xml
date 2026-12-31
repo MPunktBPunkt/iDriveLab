@@ -259,7 +259,7 @@
     <string name="menu_e22_ready_hint">RHMI bereit — HU-Menü öffnen, Bedienung mit Trace/Inspector korrelieren.</string>
     <string name="menu_id5_lab_profile_hint">Lab-Konsole: Metadaten, Cover, Listen, shell_apply (kein separater E22-Feldexport).</string>
     <string name="menu_pidrive_profile_hint">PiDrive = ID5-Musik-Shell (Demo), kein Fahrerprofil-CDS. Nach READY Menü am HU öffnen; Toolbar (Quellen/Medien/Diagnose) für Listen. Start jetzt MP3-Demo-Cover statt nur FM Sender 1.</string>
-    <string name="menu_fahrerprofil_profile_hint">Drawer-Tab Fahrerprofil = CDS live. Menü-RHMI hier nutzt Smartthings-SAS (kein ID5-Upload am F20) — setResource failed ist erwartet. Für HU-Shell: PiDrive oder E22.</string>
+    <string name="menu_fahrerprofil_profile_hint">Drawer «Fahrerprofil» = volle CDS-UI am Telefon. Menü-RHMI (Debug): Spotify-SAS + ID5-Bundle — CDS auf Shell 447/445/446; nach Profilwechsel auf Connected warten.</string>
     <string name="menu_setresource_spotify_hint">Spotify-SAS: Nach Profilwechsel Verbindung neu aufbauen lassen (grüner Status), dann erneut anmelden. Läuft die Session noch mit alter SAS, lehnt das HU ID5-Upload ab.</string>
     <string name="menu_setresource_smartthings_hint">Smartthings-SAS: Eigene RHMI-DESCRIPTION (Fahrerprofil, basic-vehicle) wird am F20 typischerweise abgelehnt — CDS-Fahrerprofil im Drawer oder ID5-Profil mit Spotify-SAS.</string>
     <string name="menu_am_only_profile_hint">Nur Application Manager — kein RHMI-Bootstrap.</string>

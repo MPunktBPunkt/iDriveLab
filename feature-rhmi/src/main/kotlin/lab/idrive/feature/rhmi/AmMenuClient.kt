@@ -108,7 +108,8 @@ class AmMenuClient(
     }
 
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
-        if (!profile.canRegister() || liveModels != null) return false
+        if (!profile.canRegister()) return false
+        if (liveModels != null && !profile.cdsLiveOnId5Shell) return false
         if (profile.mode != RhmiMenuMode.RHMI_REFERENCE) return false
         return when (profile.referencePolicy) {
             RhmiReferencePolicy.BASIC_LAB -> {
@@ -276,7 +277,10 @@ class AmMenuClient(
         if (installation.ready) {
             ConnectionDiagLog.event("rhmi", "ready", mapOf("app" to rhmiMeta.appId))
             send(HuMenuEvent.RhmiReady(clock()))
-            installation.handle?.let { preloadMultimediaShell(it) }
+            installation.handle?.let { handle ->
+                preloadMultimediaShell(handle)
+                preloadLiveModels(handle)
+            }
         }
         if (outbound != null) {
             sendRhmiFrame(installation, outbound)
@@ -328,6 +332,13 @@ class AmMenuClient(
         if (liveJob?.isActive == true) return
         ConnectionDiagLog.event("rhmi", "shell_preload", mapOf("handle" to handle.toString()))
         startMultimediaShell(handle)
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.preloadLiveModels(handle: Int) {
+        if (liveModels == null || multimediaShell != null) return
+        if (liveJob?.isActive == true) return
+        ConnectionDiagLog.event("rhmi", "live_preload", mapOf("handle" to handle.toString()))
+        startLiveModels(handle)
     }
 
     private fun ProducerScope<HuMenuEvent>.startMultimediaShell(handle: Int) {

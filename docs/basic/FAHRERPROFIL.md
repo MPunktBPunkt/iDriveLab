@@ -2,7 +2,7 @@
 
 **Profil-ID (Menü):** `id5-fahrerprofil-basic-rhmi`  
 **Drawer-Tab:** **Fahrerprofil** (`BasicSection.FAHRERPROFIL`)  
-**Stand:** 31.12.2026 (App **0.5.1**)  
+**Stand:** 31.12.2026 (App **0.5.4**)  
 **End-to-End-Review:** [driver-profile-end-to-end-review-20261231.md](../lab-results/driver-profile-end-to-end-review-20261231.md)
 
 ## 1. Ziel
@@ -55,7 +55,13 @@ Manuell **FAHRT START/STOP** (keine Auto-Erkennung in 0.5.0 — dokumentierte En
 
 ## 7. RHMI
 
-Profil `id5-fahrerprofil-basic-rhmi`: gleiche **RHMI_MINIMAL**-DESCRIPTION wie `basic-vehicle`, `RhmiLiveModels` mit Action **101**, Textmodelle 41–45. **FACT:** Wire `setData`; **UNKNOWN:** sichtbare HU-Aktualisierung ohne Feldtest. Am F20 mit **Smartthings-SAS** (Default dieses Profils) ist Menü-`setResource failed` **erwartet** — produktive Live-Daten im **Drawer-Tab**; HU-Shell: **PiDrive/E22** mit Spotify-SAS ([DEVELOPER-MENU-RHMI.md](DEVELOPER-MENU-RHMI.md)).
+| Ort | Verhalten |
+|-----|-----------|
+| **Drawer «Fahrerprofil»** | Volle Compose-UI (LIVE/FAHRT/…), CDS wie immer |
+| **Menü `id5-fahrerprofil-basic-rhmi` (Debug ≥0.5.4)** | **Spotify-SAS** + ID5-Referenzbundle (`BASIC_LAB`), **keine** PiDrive-Demo-Listen (`shellBindings=false`); `RhmiLiveModels` schreibt CDS-formatiert auf Shell **447/445/446** (Path A, State 24) — Preload bei **RHMI READY** |
+| **Release / Tests ohne Context** | Weiter **RHMI_MINIMAL** (41–45) + Smartthings-SAS — am F20 **kein** ID5-Upload |
+
+Nach SAS-Wechsel (z. B. von PiDrive) Tunnel-Reconnect abwarten (**Connected**), dann registrieren. Menü-HU zeigt kompakte Kennzahlen in der ID5-Now-Playing-Zeilen, nicht die volle Telefon-UI.
 
 ## 8. Bekannte Grenzen
 

@@ -214,18 +214,20 @@ object BasicRhmiCatalog {
                 BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_vehicle_refresh)),
             ).copy(vehicleFieldRun = false),
         )
-        add(
-            assetProfile(
-                PROFILE_FAHRERPROFIL,
-                text(R.string.menu_fahrerprofil_title),
-                description("rhmi_basic_vehicle_description.xml"),
-                BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_fahrerprofil_refresh)),
-            ).copy(vehicleFieldRun = false),
-        )
         if (launch == MenuLaunch.SIMULATOR) {
             reference?.let { add(it.copy(vehicleFieldRun = false)) }
         }
         if (experiments && context != null) {
+            loadId5MenuBundle(
+                context,
+                launch,
+                PROFILE_FAHRERPROFIL,
+                text(R.string.menu_fahrerprofil_title),
+                sasAppAsset = "secrets/sas-app-spotify.p7b",
+                rhmiMeta = RhmiMeta.BASIC,
+                vehicleFieldRun = false,
+                shellBindings = false,
+            )?.copy(cdsLiveOnId5Shell = true)?.let { add(it) }
             loadId5MenuBundle(
                 context,
                 launch,
@@ -267,6 +269,15 @@ object BasicRhmiCatalog {
                 vehicleFieldRun = false,
                 shellBindings = false,
             )?.let { add(it) }
+        } else {
+            add(
+                assetProfile(
+                    PROFILE_FAHRERPROFIL,
+                    text(R.string.menu_fahrerprofil_title),
+                    description("rhmi_basic_vehicle_description.xml"),
+                    BasicRhmiMinimal.OPEN_BEHAVIOR.copy(labelText = text(R.string.menu_fahrerprofil_refresh)),
+                ).copy(vehicleFieldRun = false),
+            )
         }
     }
 

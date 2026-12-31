@@ -64,7 +64,8 @@ internal fun loadId5MenuBundle(
     val referencePolicy = when {
         vehicleFieldRun -> RhmiReferencePolicy.E22_FIELD
         id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB ||
-            id == BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI -> RhmiReferencePolicy.BASIC_LAB
+            id == BasicRhmiCatalog.PROFILE_ID5_PIDRIVE_BASIC_RHMI ||
+            id == BasicRhmiCatalog.PROFILE_FAHRERPROFIL -> RhmiReferencePolicy.BASIC_LAB
         id == BasicRhmiCatalog.PROFILE_ID5_MIRROR_LAB -> RhmiReferencePolicy.MIRROR
         else -> RhmiReferencePolicy.DEFAULT
     }

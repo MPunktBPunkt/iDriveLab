@@ -473,6 +473,50 @@ class AmMenuClientTest {
     }
 
     @Test
+    fun `live models block basic lab reference unless cds on id5 shell`() = runBlocking {
+        val lab = reference(RhmiMenuProfileSource.F20_EXPERIMENT).copy(
+            referencePolicy = RhmiReferencePolicy.BASIC_LAB,
+        )
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val models = MutableStateFlow(mapOf(41 to "x"))
+        val denied = AmMenuClient(
+            car,
+            menuProfile = lab,
+            liveModels = RhmiLiveModels(101, models),
+            f20ReferenceConfirmed = true,
+        ).register().toList()
+        val failed = denied.filterIsInstance<HuMenuEvent.Failed>().single()
+        assertEquals(MenuStep.CREATE, failed.step)
+        assertEquals("reference_unavailable", failed.reason)
+        assertTrue(car.frames.isEmpty())
+    }
+
+    @Test
+    fun `cds on id5 shell allows basic lab reference with live models`() = runBlocking {
+        val lab = reference(RhmiMenuProfileSource.F20_EXPERIMENT).copy(
+            referencePolicy = RhmiReferencePolicy.BASIC_LAB,
+            cdsLiveOnId5Shell = true,
+        )
+        val car = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val models = MutableStateFlow(mapOf(447 to "speed"))
+        withTimeout(5_000) {
+            coroutineScope {
+                val events = async {
+                    AmMenuClient(
+                        car,
+                        menuProfile = lab,
+                        liveModels = RhmiLiveModels(101, models),
+                        f20ReferenceConfirmed = true,
+                    ).register().toList()
+                }
+                car.awaitFrames(4)
+                car.close()
+                assertFalse(events.await().any { it is HuMenuEvent.Failed })
+            }
+        }
+    }
+
+    @Test
     fun `field reference allows custom am icon with basic identity`() = runBlocking {
         val field = reference(RhmiMenuProfileSource.F20_EXPERIMENT)
         val icon = byteArrayOf(1, 2, 3)
