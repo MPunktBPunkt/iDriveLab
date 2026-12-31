@@ -26,6 +26,11 @@ Auf der **akzeptierten ID5-Spotify-Shell** (oder einem abgeleiteten RHMI-Leaf) *
 
 **Rolle von `id5-basic-lab`:** einmaliges Cover (max. Kante 512 px, JPEG Q=88) auf **456**. Periodischer Loop, VirtualDisplay und Fokuswechsel auf einen Bild-State gehören in **`id5-mirror-lab`**.
 
+## Referenz: BimmerGestalt Add-on (Desk 31.12.2026)
+
+- **Repo:** [IDriveConnectAddons](https://github.com/BimmerGestalt/IDriveConnectAddons) — Modul `screen_mirror/`, Lab-Klon `/home/martin/projects/IDriveConnectAddons` @ **`270032d`**
+- **TA:** [A-2026-199](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectaddons-screenmirror-desk-2026-12) · [lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md](../lab-results/lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md)
+
 ## Referenz: AAIdrive-Quellen (Screen Mirroring)
 
 Pfad auf dem Research-Host: `~/projects/AAIdrive`. Die Pipeline ist **nur in Map-Flavors** verdrahtet (`gmap`, `mapbox`); **`nomap`** baut `MapAppService` / VirtualDisplay nicht — deshalb fehlt in **nomap labdbg** oft `screen-mirror-journal.jsonl`, obwohl `rhmi_bg`/`rhmi_setData` für Musik weiterläuft.

@@ -1,6 +1,6 @@
 # F20 Screen Mirroring — Developer-Evidenz (vier Ebenen)
 
-**Stand:** 30.12.2026 · **Evidence:** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) · Kurzbericht [f20-rhmi-deep-audit-20261230.md](https://github.com/MPunktBPunkt/technology-audit/blob/main/docs/lab-results/f20-rhmi-deep-audit-20261230.md)
+**Stand:** 31.12.2026 · **Evidence:** [A-2026-198](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/f20-rhmi-deep-audit-2026-12) · **Add-on source:** [A-2026-199](https://github.com/MPunktBPunkt/technology-audit/tree/main/audits/idriveconnectaddons-screenmirror-desk-2026-12) (Upstream `IDriveConnectAddons` **`270032d`**, Klon `/home/martin/projects/IDriveConnectAddons`) · Desk-Review [lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md](../lab-results/lab-results-20261231-idriveconnectaddons-screenmirror-desk-review.md)
 
 Dieses Dokument ist die **normative Developer-Zusammenfassung** für Connected-Drive-/Add-on-**Screen Mirroring** am F20. Es ersetzt keine historischen Lab-Reports (§19 Konsolidierungsauftrag).
 
