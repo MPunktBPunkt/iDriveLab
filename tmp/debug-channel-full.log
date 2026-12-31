@@ -1,9 +1,0 @@
-+ . /home/martin/projects/mobile/android-lab/logs/adb-lab.env
-+ export ADB_SERIAL=192.168.178.43:40491
-+ export ADB_TRANSPORT=wlan
-+ export ADB_REVERSE_PORT=18765
-+ export RHMI_DEBUG_QUICK=1
-+ /home/martin/projects/idrivelab/scripts/lab-basic-rhmi-debug-channel.sh
-Package lab.mobile.agent new state: disabled-user
-+ echo EXIT=1
-EXIT=1
