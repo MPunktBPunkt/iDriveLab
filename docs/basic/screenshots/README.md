@@ -40,6 +40,8 @@ HU-Fotos zum Fahrerprofil. Uhrzeit ist die HU-Anzeige. Die Fotos zeigen sichtbar
 
 HU-Fotos zu AAIdrive. Uhrzeit ist die HU-Anzeige. Die Dateien tragen das Datum der Übergabe. Die Fotos zeigen sichtbaren Text und Cover. Sie sind kein Wire-Capture und kein Beleg für iDrive Basic.
 
+**Auswertung (Desk + Basic-Delta):** [lab-results-20261231-gesamtbericht-f20-aaidrive-basic-sim.md](../../lab-results/lab-results-20261231-gesamtbericht-f20-aaidrive-basic-sim.md) · [aaidrive-vs-basic-id5-browse-20261231.md](../../lab-results/aaidrive-vs-basic-id5-browse-20261231.md).
+
 | Datei | HU | Sichtbar |
 |-------|----|----------|
 | [f20-field-20261231-hu-1223-aaidrive-audible-now-playing.jpg](f20-field-20261231-hu-1223-aaidrive-audible-now-playing.jpg) | 12:23 | Kopfzeile `Audible`, Cover, `Kapitel 32`, `Spanisch ganz leicht:`, `2:46` / `10:36`, Audible-Icon |

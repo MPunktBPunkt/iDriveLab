@@ -1,5 +1,6 @@
 # AAIdrive vs iDrive Basic — ID5 Browse & wählbare Listen (Desk, 31.12.2026)
 
+**Gesamtbericht:** [lab-results-20261231-gesamtbericht-f20-aaidrive-basic-sim.md](lab-results-20261231-gesamtbericht-f20-aaidrive-basic-sim.md)  
 **Referenz HU:** [AAIdrive-Fotos 31.12.](../basic/screenshots/README.md#f20--31122026--aaidrive) · [Capture 30.12.](lab-results-20261230-f20-aaidrive-hu-captures.md)  
 **AAIdrive-Quellen:** `/home/martin/projects/AAIdrive` (`BrowsePageView.kt`, `PlaybackView.kt`, `values-de/strings.xml`)
 
