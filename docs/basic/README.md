@@ -28,6 +28,8 @@ UI-Referenz: [mockup-drive-ui.jpg](screenshots/mockup-drive-ui.jpg).
 F20-Live (18.12.2026, **0.1.16** Build): [Tank/Reichweite](screenshots/f20-field-20261218-app-tank.jpg),
 [Instrumente](screenshots/f20-field-20261218-app-gauges.jpg),
 [Kombi](screenshots/f20-field-20261218-cluster.jpg).
+F20-HU (31.12.2026, Fahrerprofil): [Drehzahl/Tank](screenshots/f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg),
+[Geschwindigkeit](screenshots/f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg).
 F20-HU (29.12.2026, **0.4.2**): [PiDrive Lab · DEMO](screenshots/f20-field-20261229-hu-1556-pidrive-lab-demo.jpg),
 [FM Sender 1](screenshots/f20-field-20261229-hu-1556-fm-sender-1-cover.jpg),
 [Aktionen](screenshots/f20-field-20261229-hu-1652-aktionen.jpg)

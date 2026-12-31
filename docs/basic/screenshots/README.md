@@ -26,3 +26,12 @@ Uhrzeit ist die HU-Anzeige. Die Aufnahmen um 15:56 zeigen die PiDrive-Audio-Shel
 | [f20-field-20261229-hu-1556-pidrive-lab-demo.jpg](f20-field-20261229-hu-1556-pidrive-lab-demo.jpg) | 15:56 | Kopfzeile `FM · FM · DEMO · 91.0 MHz`, Zeile `PiDrive Lab · DEMO` mit kleinem blauen Quadrat, roter Pfeil links |
 | [f20-field-20261229-hu-1556-fm-sender-1-cover.jpg](f20-field-20261229-hu-1556-fm-sender-1-cover.jpg) | 15:56 | Großes blaues Cover, Titel `FM Sender 1`, roter Pfeil links |
 | [f20-field-20261229-hu-1652-aktionen.jpg](f20-field-20261229-hu-1652-aktionen.jpg) | 16:52 | Überschrift `Aktionen`, roter Pfeil links, leere Fläche |
+
+## F20 · 31.12.2026 · Fahrerprofil
+
+HU-Fotos zum Fahrerprofil. Uhrzeit ist die HU-Anzeige. Die Fotos zeigen sichtbaren Text. Sie sind kein CDS-Rohcapture und nennen keine App-Version.
+
+| Datei | HU | Sichtbar |
+|-------|----|----------|
+| [f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg](f20-field-20261231-hu-1251-fahrerprofil-drehzahl-tank.jpg) | 12:51 | `Drehzahl: 834 rpm · Gang: 0`, darunter `Tank: 50 l · Reichweite: 782 km`, Statuszeile `ANTENNE 12:51`, roter Pfeil links |
+| [f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg](f20-field-20261231-hu-1252-fahrerprofil-geschwindigkeit.jpg) | 12:52 | `Geschwindigkeit: 0 km/h`, Statuszeile `ANTENNE 12:52`, roter Pfeil links |
