@@ -5,40 +5,56 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 fail=0
 
-check() {
+require() {
+  if ! command -v "$1" >/dev/null 2>&1; then
+    echo "privacy-scan: required tool missing: $1" >&2
+    exit 1
+  fi
+}
+
+require rg
+if command -v exiftool >/dev/null 2>&1; then
+  HAS_EXIF=1
+else
+  HAS_EXIF=0
+  echo "privacy-scan: exiftool not installed — skipping GPS EXIF check" >&2
+fi
+
+check_output() {
   local label="$1"
-  shift
-  if "$@" >/tmp/privacy-scan.out 2>/dev/null && [[ -s /tmp/privacy-scan.out ]]; then
+  local out="$2"
+  if [[ -n "$out" ]]; then
     echo "FAIL: $label"
-    head -20 /tmp/privacy-scan.out
+    echo "$out" | head -20
     fail=1
   fi
 }
 
-# GPS EXIF in Pictures
-if command -v exiftool >/dev/null 2>&1; then
-  if exiftool -r -n -if '$GPSLatitude' -p '$directory/$filename' Pictures/ 2>/dev/null | grep -q .; then
-    echo "FAIL: GPS EXIF in Pictures/"
-    exiftool -r -n -if '$GPSLatitude' -p '$directory/$filename' Pictures/ 2>/dev/null | head -20
-    fail=1
-  fi
+if [[ "$HAS_EXIF" == 1 ]]; then
+  gps_out="$(exiftool -r -n -if '$GPSLatitude' -p '$directory/$filename' Pictures/ 2>/dev/null | grep -v '^$' || true)"
+  check_output "GPS EXIF in Pictures/" "$gps_out"
 fi
 
-# VIN pattern (17-char, excluding documented synthetic test VIN)
-check "unexpected VIN" rg -n --glob '!scripts/privacy-scan.sh' -P 'WBA[A-HJ-NPR-Z0-9]{14}' -- . \
-  | rg -v 'WBATESTSIM0000001' || true
+vin_out="$(rg -n --glob '!scripts/privacy-scan.sh' -P 'WBA[A-HJ-NPR-Z0-9]{14}' -- . 2>/dev/null \
+  | rg -v 'WBATESTSIM0000001|WBAEXAMPLE0000000' || true)"
+check_output "unexpected VIN" "$vin_out"
 
-# Bluetooth MAC literals in lab docs (USB identity / eligibility docs use public fixture MACs)
-if rg -n -P '([0-9A-F]{2}:){5}[0-9A-F]{2}' docs/LAB-PHONE-ADB-CAPABILITIES.md docs/PLAN-BASIC-RHMI-PARITAET-20261225.md fixtures/bmw 2>/dev/null \
-  | rg -v 'AA:BB:CC:DD:EE:FF' | grep -q .; then
-  echo "FAIL: Bluetooth MAC in lab docs"
-  rg -n -P '([0-9A-F]{2}:){5}[0-9A-F]{2}' docs/LAB-PHONE-ADB-CAPABILITIES.md docs/PLAN-BASIC-RHMI-PARITAET-20261225.md fixtures/bmw 2>/dev/null \
-    | rg -v 'AA:BB:CC:DD:EE:FF' | head -20
-  fail=1
+mac_out="$(rg -n -P '([0-9A-F]{2}:){5}[0-9A-F]{2}' docs/LAB-PHONE-ADB-CAPABILITIES.md docs/PLAN-BASIC-RHMI-PARITAET-20261225.md fixtures/bmw 2>/dev/null \
+  | rg -v 'AA:BB:CC:DD:EE:FF' || true)"
+check_output "Bluetooth MAC in lab docs" "$mac_out"
+
+pin_out="$(rg -n 'LAB_DEVICE_PIN=[0-9]+' docs scripts 2>/dev/null || true)"
+check_output "hardcoded LAB_DEVICE_PIN" "$pin_out"
+
+if [[ "${1:-}" == "--selftest" ]]; then
+  tmp="$(mktemp -d)"
+  echo 'WBA12345678901234' >"$tmp/leak.txt"
+  leak="$(rg -n -P 'WBA[A-HJ-NPR-Z0-9]{14}' -- "$tmp" 2>/dev/null | rg -v 'WBATESTSIM0000001|WBAEXAMPLE0000000' || true)"
+  rm -rf "$tmp"
+  [[ -n "$leak" ]] || { echo "privacy-scan selftest failed" >&2; exit 1; }
+  echo "privacy-scan selftest: OK"
+  exit 0
 fi
-
-# Hardcoded lab device PIN assignments (env-only policy)
-check "hardcoded LAB_DEVICE_PIN" rg -n 'LAB_DEVICE_PIN=[0-9]+' docs scripts || true
 
 if [[ "$fail" -ne 0 ]]; then
   echo "privacy-scan: findings above — fix before merge"
