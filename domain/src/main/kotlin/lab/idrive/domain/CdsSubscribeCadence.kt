@@ -26,6 +26,7 @@ object CdsSubscribeCadence {
     /** Position updates on a slow cadence; not a one-shot static property. */
     private val slowExact = setOf(
         "navigation.GPSPosition",
+        "navigation.GPSExtendedInfo",
     )
 
     private val onceExact = setOf(

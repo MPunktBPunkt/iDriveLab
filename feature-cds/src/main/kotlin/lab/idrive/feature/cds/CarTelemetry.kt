@@ -15,6 +15,10 @@ data class CarTelemetry(
     val consumption2L100: Float? = null,
     val gpsLatitude: Double? = null,
     val gpsLongitude: Double? = null,
+    val gpsHeading: Float? = null,
+    val gpsAltitude: Float? = null,
+    val gpsQuality: Int? = null,
+    val gpsUpdatedAtMs: Long? = null,
     val torqueNm: Float? = null,
     val accelLongitudinalMps2: Float? = null,
     val accelLateralMps2: Float? = null,
@@ -25,7 +29,8 @@ data class CarTelemetry(
     val hasAny: Boolean
         get() = rpm != null || speedKmh != null || odometerKm != null || tankLiters != null ||
             rangeKm != null || consumption1L100 != null || consumption2L100 != null ||
-            gpsLatitude != null || gpsLongitude != null || torqueNm != null ||
+            gpsLatitude != null || gpsLongitude != null || gpsHeading != null ||
+            torqueNm != null ||
             accelLongitudinalMps2 != null || accelLateralMps2 != null ||
             gearCode != null || consumptionRaw != null
 
@@ -39,6 +44,10 @@ data class CarTelemetry(
         consumption2L100 = incoming.consumption2L100 ?: consumption2L100,
         gpsLatitude = incoming.gpsLatitude ?: gpsLatitude,
         gpsLongitude = incoming.gpsLongitude ?: gpsLongitude,
+        gpsHeading = incoming.gpsHeading ?: gpsHeading,
+        gpsAltitude = incoming.gpsAltitude ?: gpsAltitude,
+        gpsQuality = incoming.gpsQuality ?: gpsQuality,
+        gpsUpdatedAtMs = incoming.gpsUpdatedAtMs ?: gpsUpdatedAtMs,
         torqueNm = incoming.torqueNm ?: torqueNm,
         accelLongitudinalMps2 = incoming.accelLongitudinalMps2 ?: accelLongitudinalMps2,
         accelLateralMps2 = incoming.accelLateralMps2 ?: accelLateralMps2,
@@ -49,12 +58,12 @@ data class CarTelemetry(
 
 fun CarTelemetry.withCdsEvent(event: CdsEvent, consumptionRate: CounterRate, nowMs: Long): CarTelemetry {
     if (event.quality != Quality.VALUE) return this
-    return withDrivingValue(event.property, event.raw)
+    return withDrivingValue(event.property, event.raw, nowMs)
         ?: withFuelValue(event.property, event.raw, consumptionRate, nowMs)
         ?: this
 }
 
-private fun CarTelemetry.withDrivingValue(property: String, raw: String): CarTelemetry? = when (property) {
+private fun CarTelemetry.withDrivingValue(property: String, raw: String, nowMs: Long): CarTelemetry? = when (property) {
     "engine.RPMSpeed" -> copy(rpm = BasicCdsValues.rpm(raw) ?: rpm)
     "driving.speedActual" -> copy(speedKmh = BasicCdsValues.speedKmh(raw) ?: speedKmh)
     "driving.gear" -> copy(gearCode = BasicCdsValues.gear(raw) ?: gearCode)
@@ -72,6 +81,15 @@ private fun CarTelemetry.withDrivingValue(property: String, raw: String): CarTel
         copy(
             gpsLatitude = position?.latitude ?: gpsLatitude,
             gpsLongitude = position?.longitude ?: gpsLongitude,
+            gpsUpdatedAtMs = nowMs,
+        )
+    }
+    "navigation.GPSExtendedInfo" -> {
+        val info = BasicCdsValues.gpsExtendedInfo(raw)
+        copy(
+            gpsAltitude = info?.altitude ?: gpsAltitude,
+            gpsHeading = info?.heading ?: gpsHeading,
+            gpsQuality = info?.quality ?: gpsQuality,
         )
     }
     else -> null

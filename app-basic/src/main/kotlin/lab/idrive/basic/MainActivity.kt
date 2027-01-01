@@ -16,6 +16,22 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
 class MainActivity : ComponentActivity() {
     private val model by viewModels<BasicViewModel>()
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        handleGeoIntent(intent)
+    }
+
+    private fun handleGeoIntent(intent: Intent?) {
+        val uri = intent?.data ?: return
+        if (uri.scheme != "geo") return
+        val part = uri.schemeSpecificPart?.substringBefore("?") ?: return
+        val coords = part.split(",").map { it.trim().toDoubleOrNull() }
+        val lat = coords.getOrNull(0) ?: return
+        val lon = coords.getOrNull(1) ?: return
+        val label = uri.getQueryParameter("q")
+        model.setNaviDestinationFromGeo(lat, lon, label)
+    }
+
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         if (it.values.all { granted -> granted }) keepConnected() else showPermissionHint()
     }
@@ -23,6 +39,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        handleGeoIntent(intent)
         setContent {
             RhmiDebugLabHostEffect(model)
             val dashboard by model.dashboard.collectAsStateWithLifecycle()
@@ -38,6 +55,9 @@ class MainActivity : ComponentActivity() {
             val driverActiveTrip by model.driverActiveTripState.collectAsStateWithLifecycle()
             val driverHistory by model.driverHistoryState.collectAsStateWithLifecycle()
             val driverObservations by model.driverObservationsState.collectAsStateWithLifecycle()
+            val navPosition by model.navPositionState.collectAsStateWithLifecycle()
+            val navDestination by model.navDestinationState.collectAsStateWithLifecycle()
+            val navPath by model.navPathState.collectAsStateWithLifecycle()
             BasicScreen(
                 state = dashboard,
                 menu = MenuTab(
@@ -65,6 +85,12 @@ class MainActivity : ComponentActivity() {
                 onExpertStopWatch = model::stopExpertWatch,
                 onState12ProbeSend = model::sendState12Probe,
                 onFullScreenCustomSend = model::sendFullScreenCustom,
+                navPosition = navPosition,
+                navDestination = navDestination,
+                navPath = navPath,
+                onNaviDestination = model::setNaviDestination,
+                onNaviSendToCar = model::sendNaviDestinationToCar,
+                onNaviClearPath = model::clearNaviPath,
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = model::registerHuMirror,

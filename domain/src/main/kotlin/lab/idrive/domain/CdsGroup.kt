@@ -17,6 +17,8 @@ enum class CdsGroup(val properties: List<String>) {
     MILEAGE(listOf("driving.odometer")),
     FUEL(listOf("sensors.fuel", "driving.averageConsumption", "engine.consumption")),
     POSITION(listOf("navigation.GPSPosition")),
+    /** Tab Navi: extended GNSS (position/speed come from [POSITION] / [DRIVE] on other tabs). */
+    NAVI(listOf("navigation.GPSExtendedInfo")),
     PARKING(listOf("sensors.PDCStatus", "sensors.PDCRangeFront", "sensors.PDCRangeRear")),
     OPENINGS(listOf("sensors.doors", "sensors.trunk")),
     OCCUPANCY(

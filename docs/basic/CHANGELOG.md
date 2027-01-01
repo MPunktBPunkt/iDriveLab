@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2h
+
+`versionCode` 119. Tab **Navi**: MapLibre/OpenFreeMap (Zustimmung), CDS-GPS+Extended, Ziel an HU-Nav (**571** / linkAction Event **2**). Bericht: [lab-results-20270102-basic-062h.md](../lab-results/lab-results-20270102-basic-062h.md).
+
 ## 0.6.2g
 
 `versionCode` 118. E22-Listenicons (U1–U3): vollständige 48×48-PNGs, Modell **570** rohe Bytes; Vollbild: eigenes Bild → **456**/**528**, Mirror-`onTrace` + HU-Outcome je Wire-Schritt. Bericht: [lab-results-20270102-basic-062g.md](../lab-results/lab-results-20270102-basic-062g.md).

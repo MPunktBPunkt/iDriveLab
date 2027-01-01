@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 118
-        versionName = "0.6.2g"
+        versionCode = 119
+        versionName = "0.6.2h"
         val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) != "false"
         buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }
@@ -72,6 +72,7 @@ dependencies {
     // Real org.json for unit tests (Android SDK stubs JSONObject as not mocked).
     testImplementation("org.json:json:20240303")
     implementation(libs.kotlinx.serialization.json)
+    implementation(libs.maplibre.android)
 }
 
 tasks.withType<Test>().configureEach { useJUnitPlatform() }

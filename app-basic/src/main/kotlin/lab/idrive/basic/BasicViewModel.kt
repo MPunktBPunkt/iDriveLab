@@ -29,6 +29,14 @@ import lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
 import lab.idrive.feature.rhmi.id5.Id5FullscreenImageSend
 import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
+import lab.idrive.feature.rhmi.id5.RhmiAddressWire
+import lab.idrive.feature.rhmi.id5.RhmiNavigateToCarSend
+import lab.idrive.basic.navi.NaviDestination
+import lab.idrive.basic.navi.NaviGpsExportStats
+import lab.idrive.basic.navi.NaviPositionEngine
+import lab.idrive.basic.navi.NaviSendJournal
+import lab.idrive.domain.CarPosition
+import org.maplibre.android.geometry.LatLng
 import lab.idrive.feature.cds.vehicle.TripRecord
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.vehicle.VehiclePropertyObservation
@@ -85,6 +93,55 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private var expertWatchJob: Job? = null
     private var boundContext: Context? = null
     private var service: CarService? = null
+    private val navPosition = MutableStateFlow<CarPosition?>(null)
+    val navPositionState = navPosition.asStateFlow()
+    private val navDestination = MutableStateFlow<NaviDestination?>(null)
+    val navDestinationState = navDestination.asStateFlow()
+    private val navPath = MutableStateFlow<List<LatLng>>(emptyList())
+    val navPathState = navPath.asStateFlow()
+
+    fun setNaviDestination(destination: NaviDestination?) {
+        navDestination.value = destination
+    }
+
+    fun setNaviDestinationFromGeo(lat: Double, lon: Double, label: String?) {
+        navDestination.value = NaviDestination(
+            latitude = lat,
+            longitude = lon,
+            name = label?.takeIf { it.isNotBlank() } ?: "iDrive Basic Ziel",
+        )
+    }
+
+    fun clearNaviPath() {
+        navPath.value = emptyList()
+        NaviPositionEngine.resetSessionHeading()
+    }
+
+    suspend fun sendNaviDestinationToCar(destination: NaviDestination): String =
+        withContext(Dispatchers.IO) {
+            val menuState = menu.value
+            if (menuState.rhmiPhase != RhmiExperimentPhase.READY) {
+                return@withContext "rhmi_not_ready"
+            }
+            val handle = menuState.rhmiHandle ?: return@withContext "rhmi_handle_missing"
+            val speed = dashboard.value.telemetry.speedKmh
+            if (speed == null || speed > 0.5f) return@withContext "vehicle_not_standstill"
+            val address = RhmiAddressWire.formatAddress(
+                latitude = destination.latitude,
+                longitude = destination.longitude,
+                displayName = destination.name,
+            )
+            val result = RhmiNavigateToCarSend.send(handle, address, ::executeLabDebug)
+            NaviSendJournal.record(
+                atMs = System.currentTimeMillis(),
+                ok = result.ok,
+                addressTextLength = result.addressTextLength,
+                setDataOutcome = result.setDataOutcome,
+                triggerOutcome = result.triggerOutcome,
+                error = result.error,
+            )
+            if (result.ok) "check_hu" else (result.error ?: "send_failed")
+        }
 
     private companion object {
         const val EXPERT_MAX_SAMPLES = 180
@@ -560,6 +617,27 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 }
                 launch { service.driverTripActive.collect { driverActiveTrip.value = it } }
                 launch { service.driverTrips().collect { driverHistory.value = it.trips } }
+                launch {
+                    service.telemetry.collect { telemetry ->
+                        val pos = NaviPositionEngine.fromTelemetry(telemetry)
+                        navPosition.value = pos
+                        if (pos != null) {
+                            NaviGpsExportStats.onSample(
+                                quality = pos.quality,
+                                heading = pos.headingDeg,
+                                speedKmh = telemetry.speedKmh,
+                                speedActualKmh = telemetry.speedKmh,
+                                atMs = pos.observedAtMs,
+                            )
+                            val point = LatLng(pos.latitude, pos.longitude)
+                            val prev = navPath.value.lastOrNull()
+                            if (prev == null || prev.latitude != point.latitude || prev.longitude != point.longitude) {
+                                val next = (navPath.value + point).takeLast(2000)
+                                navPath.value = next
+                            }
+                        }
+                    }
+                }
                 combine(
                     service.state,
                     service.background,

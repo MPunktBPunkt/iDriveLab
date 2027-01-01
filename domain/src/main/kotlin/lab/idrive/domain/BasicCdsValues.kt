@@ -146,6 +146,29 @@ object BasicCdsValues {
 
     data class GpsPosition(val latitude: Double, val longitude: Double)
 
+    data class GpsExtendedInfo(
+        val altitude: Float?,
+        val heading: Float?,
+        val quality: Int?,
+        val speedRaw: Long?,
+    )
+
+    fun gpsExtendedInfo(raw: String): GpsExtendedInfo? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["GPSExtendedInfo"] as? JsonObject ?: root
+            GpsExtendedInfo(
+                altitude = block.float("altitude"),
+                heading = block.float("heading"),
+                quality = block.int("quality"),
+                speedRaw = block.get("speed")?.let { el ->
+                    (el as? JsonPrimitive)?.content?.toLongOrNull()
+                },
+            )
+        }.getOrNull()
+    }
+
     fun gpsPosition(raw: String): GpsPosition? {
         if (raw.isBlank()) return null
         return runCatching {

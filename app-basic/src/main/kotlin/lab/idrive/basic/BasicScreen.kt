@@ -54,7 +54,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import lab.idrive.basic.navi.NaviDestination
+import lab.idrive.domain.CarPosition
 import lab.idrive.domain.CdsGroup
+import org.maplibre.android.geometry.LatLng
 import lab.idrive.runtime.ConnectionState
 import lab.idrive.runtime.MyBmwLogin
 
@@ -88,6 +91,7 @@ internal enum class BasicSection(@StringRes val title: Int, @DrawableRes val ico
         setOf(CdsGroup.PARKING, CdsGroup.OPENINGS, CdsGroup.OCCUPANCY, CdsGroup.CLIMATE),
     ),
     EXPERT(R.string.expert_tab, R.drawable.ic_expert, emptySet()),
+    NAVI(R.string.navi_tab, R.drawable.ic_signal, setOf(CdsGroup.NAVI)),
     MENU(R.string.menu_tab, R.drawable.ic_hu_menu, emptySet()),
     FULLSCREEN(R.string.fullscreen_tab, R.drawable.ic_fullscreen, emptySet()),
     LAB(R.string.lab_tab, R.drawable.ic_lab, emptySet()),
@@ -122,6 +126,12 @@ fun BasicScreen(
     onExpertStopWatch: () -> Unit,
     onState12ProbeSend: suspend (lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
+    navPosition: CarPosition?,
+    navDestination: NaviDestination?,
+    navPath: List<LatLng>,
+    onNaviDestination: (NaviDestination?) -> Unit,
+    onNaviSendToCar: suspend (NaviDestination) -> String,
+    onNaviClearPath: () -> Unit,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -176,6 +186,12 @@ fun BasicScreen(
                 onExpertStopWatch = onExpertStopWatch,
                 onState12ProbeSend = onState12ProbeSend,
                 onFullScreenCustomSend = onFullScreenCustomSend,
+                navPosition = navPosition,
+                navDestination = navDestination,
+                navPath = navPath,
+                onNaviDestination = onNaviDestination,
+                onNaviSendToCar = onNaviSendToCar,
+                onNaviClearPath = onNaviClearPath,
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = onMirrorActivate,
@@ -233,6 +249,12 @@ private fun BasicMainScaffold(
     onExpertStopWatch: () -> Unit,
     onState12ProbeSend: suspend (lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
+    navPosition: CarPosition?,
+    navDestination: NaviDestination?,
+    navPath: List<LatLng>,
+    onNaviDestination: (NaviDestination?) -> Unit,
+    onNaviSendToCar: suspend (NaviDestination) -> String,
+    onNaviClearPath: () -> Unit,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -282,6 +304,19 @@ private fun BasicMainScaffold(
                     }
                     BasicSection.VEHICLE -> {
                         VehicleBody(state.vehicle, accent.color, live = state.authenticated)
+                        ConnectionControls(state, retry, toggleBackground)
+                    }
+                    BasicSection.NAVI -> {
+                        lab.idrive.basic.navi.NaviTabBody(
+                            dashboard = state,
+                            menu = menu.state,
+                            position = navPosition,
+                            destination = navDestination,
+                            path = navPath,
+                            onDestination = onNaviDestination,
+                            onSendToCar = onNaviSendToCar,
+                            onClearPath = onNaviClearPath,
+                        )
                         ConnectionControls(state, retry, toggleBackground)
                     }
                     BasicSection.MENU -> {

@@ -23,6 +23,12 @@ class CdsSubscribeCadenceTest {
     }
 
     @Test
+    fun `gps extended slow not once`() {
+        assertEquals(CdsSubscribeCadence.Mode.SLOW, CdsSubscribeCadence.modeFor("navigation.GPSExtendedInfo"))
+        assertTrue(CdsSubscribeCadence.subscribe("navigation.GPSExtendedInfo"))
+    }
+
+    @Test
     fun `once for hmi and static vehicle fields`() {
         assertEquals(CdsSubscribeCadence.Mode.ONCE, CdsSubscribeCadence.modeFor("hmi.displayControl"))
         assertEquals(CdsSubscribeCadence.Mode.ONCE, CdsSubscribeCadence.modeFor("vehicle.language"))

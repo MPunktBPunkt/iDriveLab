@@ -13,6 +13,8 @@ import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.basic.FullScreenTestProfileId
 import lab.idrive.basic.Id5LabImageJournal
 import lab.idrive.basic.Id5MirrorWireJournal
+import lab.idrive.basic.navi.NaviGpsExportStats
+import lab.idrive.basic.navi.NaviSendJournal
 import lab.idrive.basic.Id5State12ProbeJournal
 import lab.idrive.basic.Id5LabTestPattern
 import lab.idrive.basic.ServerStore
@@ -196,6 +198,8 @@ internal class RhmiDebugLabHostImpl(
                 "fieldRunsJson" to runsJson.toString(),
                 "state12ProbeJournal" to Id5State12ProbeJournal.toJsonArray().toString(),
                 "mirrorWireJournal" to Id5MirrorWireJournal.toJsonArray().toString(),
+                "naviGpsStats" to NaviGpsExportStats.toJson().toString(),
+                "naviSendJournal" to NaviSendJournal.toJsonArray().toString(),
                 "imageJournalJson" to images.toString(),
             ),
         )
