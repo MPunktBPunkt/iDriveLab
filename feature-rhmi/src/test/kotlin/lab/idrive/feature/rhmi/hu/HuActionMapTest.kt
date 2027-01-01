@@ -39,6 +39,11 @@ class HuActionMapTest {
         assertTrue(map.isMark(238))
         assertNull(HuActionMap.navigationForProfileId("id5-basic-lab").targetFor(238))
         assertEquals(168, HuActionMap.navigationForProfileId("id5-basic-lab").targetFor(198)?.targetModelId)
+        assertNull(HuActionMap.navigationForProfileId(HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI).targetFor(198))
+        assertEquals(
+            338,
+            HuActionMap.navigationForProfileId(HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI).targetFor(336)?.targetModelId,
+        )
     }
 
     @Test

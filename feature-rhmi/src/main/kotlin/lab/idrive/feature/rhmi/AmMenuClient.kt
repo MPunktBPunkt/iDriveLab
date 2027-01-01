@@ -21,13 +21,14 @@ import lab.idrive.protocol.etch.RhmiInstallation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.etch.menuReplyOutcome
+import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
+import lab.idrive.feature.rhmi.hu.HuActionMap
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
-import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.etch.RhmiTriggerArg
 import lab.idrive.feature.rhmi.pidrive.PidriveExecutionContext
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchConfig
@@ -291,15 +292,42 @@ class AmMenuClient(
         }
     }
 
-    private suspend fun ProducerScope<HuMenuEvent>.sendRuntime(frame: RhmiNamedFrame): Boolean {
+    private suspend fun ProducerScope<HuMenuEvent>.sendRuntime(frame: RhmiNamedFrame): Boolean =
+        sendLiveSetData(frame, awaitHuReply = false).sent
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendLiveSetData(
+        frame: RhmiNamedFrame,
+        awaitHuReply: Boolean,
+    ): RhmiLiveSetDataResult {
         trace?.transmit(frame.operation, frame.requestId, frame.fields)
         val start = monotonicMs()
-        val sent = session.send(frame.bytes)
+        if (awaitHuReply && frame.operation == "rhmi_setData") {
+            val result = session.callCorrelated(frame.bytes, "_result_rhmi_setData", 2_000L, frame.requestId)
+            val replyMs = (monotonicMs() - start).coerceAtLeast(0L)
+            val outcome = when (result) {
+                is CallResult.Reply -> "OK"
+                CallResult.NotSent -> "NOT_SENT"
+                else -> if (session.closeInfo != null) "CLOSED" else "TIMEOUT"
+            }
+            trace?.outcome(frame.requestId, frame.operation, outcome, replyMs)
+            send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, replyMs, outcome))
+            if (result == CallResult.NotSent) {
+                return RhmiLiveSetDataResult(sent = false, replyMs = null)
+            }
+            return RhmiLiveSetDataResult(
+                sent = true,
+                replyMs = if (result is CallResult.Reply) replyMs else null,
+            )
+        }
+        if (!session.send(frame.bytes)) {
+            trace?.outcome(frame.requestId, frame.operation, "NOT_SENT", 0)
+            send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, 0, "NOT_SENT"))
+            return RhmiLiveSetDataResult(sent = false, replyMs = null)
+        }
         val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
-        val outcome = if (sent) "SENT" else "NOT_SENT"
-        trace?.outcome(frame.requestId, frame.operation, outcome, elapsed)
-        send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, elapsed, outcome))
-        return sent
+        trace?.outcome(frame.requestId, frame.operation, "SENT", elapsed)
+        send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, elapsed, "SENT"))
+        return RhmiLiveSetDataResult(sent = true, replyMs = null)
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.respondRhmiOnPress() {
@@ -326,7 +354,9 @@ class AmMenuClient(
         val id5Payload = liveId5Payload
         if (id5Payload != null) {
             liveJob = launch {
-                id5Payload.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
+                id5Payload.publish(session, handle, encoding, sendFrame = { frame, await ->
+                    sendLiveSetData(frame, await)
+                }) { modelId ->
                     send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
                 }
             }
@@ -419,6 +449,9 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.handleHmiEvent(item: StreamItem) {
+        if (menuProfile?.id == HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) {
+            updateFahrerprofilState24Focus(item)
+        }
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
@@ -430,6 +463,22 @@ class AmMenuClient(
             ?: return
         shell.onSearchText(text)
         ConnectionDiagLog.event("rhmi", "shell_search", mapOf("eventId" to eventId.toString()))
+    }
+
+    private fun updateFahrerprofilState24Focus(item: StreamItem) {
+        val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
+        val componentId = item.semantic["componentId"]?.toIntOrNull()
+        if (eventId !in setOf(1, 6, 11)) return
+        if (componentId == null || componentId != PidriveDescriptionIds.AUDIO_HMI_STATE) return
+        val focused = item.semantic["focused"]?.toBooleanStrictOrNull()
+        val visible = item.semantic["visible"]?.toBooleanStrictOrNull()
+        val onScreen = focused == true || visible == true
+        val offScreen = focused == false || visible == false
+        liveId5Payload?.state24Focused = when {
+            onScreen -> true
+            offScreen -> false
+            else -> liveId5Payload?.state24Focused
+        }
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {

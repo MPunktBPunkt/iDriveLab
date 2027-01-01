@@ -64,13 +64,6 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
     }
     val tempC = oilTempC ?: engineTempC
     val tempRatio = tempC?.toFloat()?.div(120f)?.coerceIn(0f, 1f)
-    val pedalExport = buildString {
-        append("brk=")
-        append(brakeContactRaw?.toString() ?: "—")
-        append(" clutch=")
-        append(clutchPedalRaw?.toString() ?: "—")
-    }
-
     val strings = buildMap {
         put(PidriveDescriptionIds.ShellNowPlaying.TRACK, "$speed · $rpm")
         put(
@@ -103,7 +96,7 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
         )
         put(
             PidriveDescriptionIds.MultimediaInfoPath.TEXT2,
-            "Odo $odometer · $pedalExport",
+            "Odo $odometer",
         )
         val tankLow = drive.tankLiters
         if (tankLow != null && tankLow < 5) {
@@ -149,5 +142,8 @@ internal fun VehicleDataSnapshot.fahrerprofilId5LivePayload(
         coverPreviewSmall = chart,
         pedalSignature = fahrerprofilPedalSignature(),
         motionSignature = fahrerprofilMotionSignature(),
+        brakePressed = brakePressed,
+        clutchPressed = clutchPressed,
+        lastCdsEventMs = lastCdsEventMs,
     )
 }

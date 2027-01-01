@@ -68,10 +68,12 @@ data class HuActionMap(
 
         fun navigationForProfileId(profileId: String): HuMenuNavigation = when (profileId) {
             PROFILE_PIDRIVE_BASIC_RHMI -> HuMenuNavigation(PIDRIVE_PRESS)
+            PROFILE_FAHRERPROFIL_BASIC_RHMI -> HuMenuNavigation(FAHRERPROFIL_PRESS)
             else -> HuMenuNavigation(ID5_SPOTIFY_PRESS)
         }
 
         const val PROFILE_PIDRIVE_BASIC_RHMI = "id5-pidrive-basic-rhmi"
+        const val PROFILE_FAHRERPROFIL_BASIC_RHMI = "id5-fahrerprofil-basic-rhmi"
 
         private fun sha256(bytes: ByteArray): String =
             MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
@@ -85,6 +87,10 @@ data class HuActionMap(
             207 to HuNavigationTarget(180, 18),
             300 to HuNavigationTarget(302, 15),
             257 to HuNavigationTarget(259, 24),
+        )
+
+        val FAHRERPROFIL_PRESS: Map<Int, HuNavigationTarget> = mapOf(
+            336 to HuNavigationTarget(338, 24),
         )
 
         val PIDRIVE_PRESS: Map<Int, HuNavigationTarget> = mapOf(
