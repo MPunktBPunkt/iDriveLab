@@ -3,9 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
-## 0.5.7
+## 0.6.0
 
-`versionCode` 108. **Vollbild FS-2/FS-2b/FS-3:** `Id5RaImageSlot` (nur `raImageModel`), automatische `setProperty` vor IMAGEDATA, `triggerEvent(6→state)` für 441/453/528/615, Event-11-Fokus-Gate + „ungesichert senden“; Korrektur **443**=`imageIdModel` in [ID5-MIRROR-LAB-PROFILE-CONCEPT](ID5-MIRROR-LAB-PROFILE-CONCEPT.md). **F20-MEASURED:** ausstehend (`lab-results-20270101-f20-vollbild-fs3-model-*.md`).
+`versionCode` 109. **RHMI-Protokoll (Teil A, Desk):** `args`-Dekodierung → `listIndex` / `visible` / `requestFrom` / `requestCount` / `focused` / `arg99` ([`ResearchStreamDecoder`](../../protocol/src/main/kotlin/lab/idrive/protocol/stream/ResearchStreamDecoder.kt)); Event **11** nutzt `componentId` als `hmiState`; Navigation `combinedAction` als **`rhmi_setData` Int**; **`HuActionMap`** (Drücken vs. Markieren, Browse **554** Aktionen / **556** Inhalte); `RHMIDataTable` mit `virtualTable`/`fromRow`/`total*`; ACK nicht mehr an `AmAppSpec.BASIC` gekoppelt; Shell-Bindings ohne falsch gemappte Listen-Aktionen **272/315/334**. **F20-Feld:** List UX, PiDrive-Tab, HuAppHost, CDS-Ausbau, Vollbild-Leiter, UI I2 — **ausstehend** (siehe Cursor-Prompt 0.6.0).
+
+## 0.5.8
+
+`versionCode` 108. Gradle-/Dist-Version angeglichen (zuvor fälschlich unter 0.5.7). **Vollbild FS-2/FS-2b/FS-3:** `Id5RaImageSlot` (nur `raImageModel`), automatische `setProperty` vor IMAGEDATA, `triggerEvent(6→state)` für 441/453/528/615, Event-11-Fokus-Gate + „ungesichert senden“; Korrektur **443**=`imageIdModel` in [ID5-MIRROR-LAB-PROFILE-CONCEPT](ID5-MIRROR-LAB-PROFILE-CONCEPT.md). **F20-MEASURED:** ausstehend (`lab-results-20270101-f20-vollbild-fs3-model-*.md`).
 
 `versionCode` 107. **SOURCE-CODE-FACT:** PiDrive Toolbar **240/241** ↔ Screens **Aktionen** / **Aktuelle Wiedergabe** korrigiert; Suche nur noch über **`searchActionId`** (298), `searchEventIds` geleert. **PiDrive:** dynamische Screen-Titel, IMAGEDB-Toolbar-Icons (1006/1007/1009), NOT_IMPLEMENTED-Aktionen aus Wire-Liste, Diagnose zeigt letzten **LISTINDEX**. **Fahrerprofil:** CDS-Dashboard auf State-24-Modellen **451/452/462/463/455/456** plus G-Kraft-JPEG (`TelemetryGForceChart`) und Debug-Zeilen **636/637/638** — **F20-MEASURED** erst nach [FIELD-VERIFY-RHMI-DYNAMIC](FIELD-VERIFY-RHMI-DYNAMIC-20270101.md). **INFERENCE:** Tank-%-Balken nutzt **52 l** Kapazitätskonstante.
 

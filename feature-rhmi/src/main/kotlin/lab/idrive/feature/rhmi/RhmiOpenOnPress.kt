@@ -18,7 +18,17 @@ internal fun EtchSession.dataFrame(handle: Int, modelId: Int, text: String, enco
         "rhmi_setData",
         RhmiCalls.rhmiSetDataString(requestId, handle, modelId, text, encoding),
         requestId,
-        mapOf("handle" to "$handle", "modelId" to "$modelId"),
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "valueType" to "string"),
+    )
+}
+
+internal fun EtchSession.intDataFrame(handle: Int, modelId: Int, value: Int, encoding: LinkEncoding): RhmiNamedFrame {
+    val requestId = nextId()
+    return RhmiNamedFrame(
+        "rhmi_setData",
+        RhmiCalls.rhmiSetDataInt(requestId, handle, modelId, value, encoding),
+        requestId,
+        mapOf("handle" to "$handle", "modelId" to "$modelId", "valueType" to "int", "intValue" to "$value"),
     )
 }
 

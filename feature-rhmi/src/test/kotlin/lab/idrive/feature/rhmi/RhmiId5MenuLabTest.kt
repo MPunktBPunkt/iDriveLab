@@ -3,6 +3,7 @@ package lab.idrive.feature.rhmi
 import lab.idrive.protocol.etch.RhmiDataTable
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -11,8 +12,8 @@ class RhmiId5MenuLabTest {
     fun entireLabCatalogContainsAllDestinations() {
         val catalog = RhmiId5MenuLab.entireLabCatalog()
         assertEquals(10, catalog[515]?.size)
-        assertEquals(6, catalog[554]?.size)
         assertEquals(2, catalog[RhmiId5MenuLab.BROWSE_ACTIONS_LIST]?.size)
+        assertEquals(6, catalog[RhmiId5MenuLab.BROWSE_CONTENT_LIST]?.size)
         assertEquals(10, catalog[530]?.size)
         assertEquals(10, catalog[570]?.size)
         assertEquals(5, RhmiId5MenuLab.STATE_11_LIST_MODELS.count { catalog.containsKey(it) })
@@ -20,13 +21,14 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun combinedActionNavigationTargets() {
-        val browse = RhmiId5MenuLab.navigationTargetFor(239)
+        val browse = RhmiId5MenuLab.navigationTargetFor(201)
         assertEquals(172, browse?.targetModelId)
         assertEquals(16, browse?.stateId)
-        val apps = RhmiId5MenuLab.navigationTargetFor(238)
+        assertNull(RhmiId5MenuLab.navigationTargetFor(238))
+        val apps = RhmiId5MenuLab.navigationTargetFor(198)
         assertEquals(168, apps?.targetModelId)
         assertEquals(11, apps?.stateId)
-        val actions = RhmiId5MenuLab.navigationTargetFor(241)
+        val actions = RhmiId5MenuLab.navigationTargetFor(207)
         assertEquals(180, actions?.targetModelId)
         assertEquals(18, actions?.stateId)
     }
@@ -147,12 +149,12 @@ class RhmiId5MenuLabTest {
             id5MenuLab = true,
         )
         val shell = RhmiMultimediaShell(bindings, emptyList())
-        shell.onAction(239)
+        shell.onAction(201)
         val snap = shell.currentSnapshot()
         assertEquals("Durchsuchen", snap.strings[550])
-        assertEquals(6, snap.listLabels(554)?.size)
-        assertEquals("Guten Tag", snap.listLabels(554)?.first())
-        assertTrue(snap.dataTables.containsKey(554))
+        assertEquals(6, snap.listLabels(RhmiId5MenuLab.BROWSE_CONTENT_LIST)?.size)
+        assertEquals("Guten Tag", snap.listLabels(RhmiId5MenuLab.BROWSE_CONTENT_LIST)?.first())
+        assertTrue(snap.dataTables.containsKey(RhmiId5MenuLab.BROWSE_CONTENT_LIST))
         assertEquals(2, snap.listLabels(RhmiId5MenuLab.BROWSE_ACTIONS_LIST)?.size)
         assertTrue(snap.dataTables.containsKey(RhmiId5MenuLab.BROWSE_ACTIONS_LIST))
     }
@@ -174,7 +176,7 @@ class RhmiId5MenuLabTest {
             id5MenuLab = true,
         )
         val shell = RhmiMultimediaShell(bindings, emptyList())
-        shell.onAction(241)
+        shell.onAction(207)
         val snap = shell.currentSnapshot()
         assertEquals("Aktionen", snap.strings[569])
         assertTrue(snap.dataTables.containsKey(570))

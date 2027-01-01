@@ -154,15 +154,21 @@ class RhmiObservedStateStore(
                 }
             }
         }
-        val stateFromWire = semantic["state"]?.toIntOrNull()
-        if (stateFromWire != null && name.startsWith("rhmi_on")) {
-            observeHuState(
-                stateFromWire,
-                RhmiObservationSource.RHMI_EVENT,
-                RhmiObservationConfidence.WIRE_OBSERVED,
-                timestampMs,
-                eventId = semantic["eventId"]?.toIntOrNull(),
+        if (name.startsWith("rhmi_on")) {
+            val componentId = semantic["componentId"]?.toIntOrNull()
+            val stateFromWire = Id5DescriptionCatalog.resolveObservedStateId(
+                componentId,
+                semantic["state"]?.toIntOrNull(),
             )
+            if (stateFromWire != null) {
+                observeHuState(
+                    stateFromWire,
+                    RhmiObservationSource.RHMI_EVENT,
+                    RhmiObservationConfidence.WIRE_OBSERVED,
+                    timestampMs,
+                    eventId = semantic["eventId"]?.toIntOrNull(),
+                )
+            }
         }
     }
 
@@ -213,7 +219,20 @@ class RhmiObservedStateStore(
                 if (visible != null) {
                     visibility = if (visible) RhmiVisibilityObservation.VISIBLE else RhmiVisibilityObservation.NOT_VISIBLE
                     if (visible) {
-                        val eventState = semantic["state"]?.toIntOrNull() ?: huState.stateId
+                        val componentId = semantic["componentId"]?.toIntOrNull()
+                        val eventState = Id5DescriptionCatalog.resolveObservedStateId(
+                            componentId,
+                            semantic["state"]?.toIntOrNull(),
+                        ) ?: huState.stateId
+                        if (eventState != null) {
+                            observeHuState(
+                                eventState,
+                                RhmiObservationSource.RHMI_EVENT,
+                                RhmiObservationConfidence.WIRE_OBSERVED,
+                                timestampMs,
+                                eventId = 11,
+                            )
+                        }
                         if (focusVisiblePendingStateId != null && eventState == focusVisiblePendingStateId) {
                             focusVisibleConfirmedStateId = eventState
                         }

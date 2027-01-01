@@ -231,6 +231,25 @@ object RhmiCalls {
         encoding,
     )
 
+    fun rhmiSetDataInt(
+        messageId: Long,
+        rhmiHandle: Int,
+        modelId: Int,
+        value: Int,
+        encoding: LinkEncoding = LinkEncoding.BCL_RFCOMM,
+    ): ByteArray = etchData(
+        EtchStruct.encodeTop(
+            EtchSdbm.bmwRemoting("rhmi_setData"),
+            listOf(
+                EtchFields.messageId to EtchInts.encodeMessageId(messageId),
+                EtchFields.handle to EtchInts.encode(rhmiHandle.toLong()),
+                EtchFields.modelId to EtchInts.encode(modelId.toLong()),
+                EtchFields.value to EtchInts.encode(value.toLong()),
+            ),
+        ),
+        encoding,
+    )
+
     fun rhmiSetDataString(
         messageId: Long,
         rhmiHandle: Int,

@@ -34,7 +34,7 @@ class RhmiPidriveLabTest {
 
     @Test
     fun combinedActionNavigationTargets() {
-        val media = RhmiPidriveLab.navigationTargetFor(239)
+        val media = RhmiPidriveLab.navigationTargetFor(201)
         assertEquals(172, media?.targetModelId)
         assertEquals(16, media?.stateId)
         val diag = RhmiPidriveLab.navigationTargetFor(210)

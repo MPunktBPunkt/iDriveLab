@@ -21,13 +21,22 @@ object Id5DescriptionCatalog {
         const val ARTIST = 539
     }
 
+    val knownHmiStateIds: Set<Int> = setOf(
+        9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 24,
+    )
+
     val listModelToHmiState: Map<Int, Int> = mapOf(
         515 to 11, 517 to 11, 519 to 11, 521 to 11, 523 to 11,
-        554 to 16,
+        554 to 16, 556 to 16,
         530 to 12,
         570 to 18,
         458 to 24,
     )
+
+    fun resolveObservedStateId(componentId: Int?, semanticState: Int?): Int? {
+        componentId?.let { if (it in knownHmiStateIds) return it }
+        return semanticState
+    }
 
     fun hmiStateForListModel(modelId: Int): Int? = listModelToHmiState[modelId]
 

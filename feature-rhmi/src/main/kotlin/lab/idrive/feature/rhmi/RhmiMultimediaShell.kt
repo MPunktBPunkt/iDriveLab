@@ -79,11 +79,13 @@ class RhmiMultimediaShell(
                 publish()
                 return true
             }
-            RhmiId5MenuLab.destinationFor(actionId)?.let { destination ->
-                id5MenuDestination = destination
-                id5ListFocusIndex = 0
-                publish()
-                return true
+            if (!RhmiId5MenuLab.actionMap.isMark(actionId)) {
+                RhmiId5MenuLab.destinationForPress(actionId)?.let { destination ->
+                    id5MenuDestination = destination
+                    id5ListFocusIndex = 0
+                    publish()
+                    return true
+                }
             }
             if (actionId in RhmiId5MenuLab.LIST_SCROLL_ACTION_IDS) {
                 if (listIndex != null) {

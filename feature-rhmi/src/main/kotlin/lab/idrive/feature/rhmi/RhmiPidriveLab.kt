@@ -117,29 +117,29 @@ object RhmiPidriveLab {
             467,
             RhmiDataTable.Id5SpotifyImageId.SONG,
         ),
+        NOW_PLAYING(
+            "Warteschlange",
+            524,
+            530,
+            12,
+            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
+            "Queue state 12 / list 530",
+            setOf(204, 240),
+            468,
+            469,
+            1009,
+        ),
         ACTIONS(
             "Aktionen",
             569,
             570,
             18,
             PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
-            "Structurally similar to CustomActionsView — not proven 1:1 on F20",
-            setOf(207, 240),
-            468,
-            469,
-            1007,
-        ),
-        NOW_PLAYING(
-            "Aktuelle Wiedergabe",
-            524,
-            530,
-            12,
-            PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST,
-            "Queue state 12 / list 530 — Enqueued-style table encoder",
-            setOf(204, 241),
+            "Custom actions state 18 / list 570",
+            setOf(207, 241),
             470,
             471,
-            1009,
+            1007,
         ),
         DIAGNOSTICS(
             "Diagnose",
@@ -183,14 +183,18 @@ object RhmiPidriveLab {
 
     /** OEM `combinedAction` → `raIntModel` + Ziel-`hmiState` (wie E22 / ui_description.xml). */
     fun navigationTargetFor(actionId: Int): RhmiId5MenuLab.NavigationTarget? =
-        when (screenFor(actionId)) {
-            Screen.SOURCES -> RhmiId5MenuLab.NavigationTarget(168, 11)
-            Screen.MEDIA -> RhmiId5MenuLab.NavigationTarget(172, 16)
-            Screen.NOW_PLAYING -> RhmiId5MenuLab.NavigationTarget(176, 12)
-            Screen.ACTIONS -> RhmiId5MenuLab.NavigationTarget(180, 18)
-            Screen.DIAGNOSTICS -> RhmiId5MenuLab.NavigationTarget(184, 11)
-            Screen.SETTINGS -> RhmiId5MenuLab.NavigationTarget(188, 11)
-            null -> null
+        if (RhmiId5MenuLab.actionMap.isMark(actionId)) {
+            null
+        } else {
+            when (screenFor(actionId)) {
+                Screen.SOURCES -> RhmiId5MenuLab.NavigationTarget(168, 11)
+                Screen.MEDIA -> RhmiId5MenuLab.NavigationTarget(172, 16)
+                Screen.NOW_PLAYING -> RhmiId5MenuLab.NavigationTarget(176, 12)
+                Screen.ACTIONS -> RhmiId5MenuLab.NavigationTarget(180, 18)
+                Screen.DIAGNOSTICS -> RhmiId5MenuLab.NavigationTarget(184, 11)
+                Screen.SETTINGS -> RhmiId5MenuLab.NavigationTarget(188, 11)
+                null -> null
+            }
         }
 
     fun defaultScreen(): Screen = Screen.SOURCES

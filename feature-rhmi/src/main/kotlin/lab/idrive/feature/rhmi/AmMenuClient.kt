@@ -418,7 +418,6 @@ class AmMenuClient(
 
     private suspend fun ProducerScope<HuMenuEvent>.ackAction(item: StreamItem) {
         if (item.unknown || !item.semantic["exceptionText"].isNullOrBlank()) return
-        if (spec != AmAppSpec.BASIC || rhmiMeta != RhmiMeta.BASIC) return
         val installation = rhmi?.takeIf { it.ready } ?: return
         val handle = installation.handle ?: return
         val target = item.semantic["handle"]
@@ -426,15 +425,8 @@ class AmMenuClient(
         val actionId = item.semantic["actionId"]?.toIntOrNull() ?: return
         if (ident != null && ident != rhmiMeta.eventIdent) return
         if (target != null && target.toIntOrNull() != handle) return
-        if (target == null && ident == null) {
-            when (menuProfile?.mode) {
-                RhmiMenuMode.RHMI_REFERENCE -> {
-                    val shell = multimediaShell ?: return
-                    if (actionId !in shell.bindings.trackedActionIds()) return
-                }
-                else -> return
-            }
-        }
+        val ownHandle = target == null || target.toIntOrNull() == handle
+        if (!ownHandle) return
         when (menuProfile?.mode) {
             null, RhmiMenuMode.RHMI_MINIMAL -> {
                 val refresh = actionId == 101 && actionId == liveModels?.refreshActionId && liveJob?.isActive == true
@@ -530,7 +522,7 @@ class AmMenuClient(
         nav: RhmiId5MenuLab.NavigationTarget,
     ): Boolean {
         val id = session.nextId()
-        val frame = session.dataFrame(handle, nav.targetModelId, nav.stateId.toString(), encoding)
+        val frame = session.intDataFrame(handle, nav.targetModelId, nav.stateId, encoding)
         trace?.transmit("rhmi_setData", id, mapOf("handle" to "$handle", "modelId" to "${nav.targetModelId}"))
         if (!sendRuntime(frame)) return false
         send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))

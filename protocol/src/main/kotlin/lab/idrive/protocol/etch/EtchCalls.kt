@@ -46,6 +46,7 @@ object EtchFields {
     val state: UInt = EtchSdbm.hash("state")
     val eventId: UInt = EtchSdbm.hash("eventId")
     val componentId: UInt = EtchSdbm.hash("componentId")
+    val args: UInt = EtchSdbm.hash("args")
 }
 
 object EtchStruct {

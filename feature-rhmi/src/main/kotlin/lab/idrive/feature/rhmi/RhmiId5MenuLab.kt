@@ -1,5 +1,6 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.feature.rhmi.hu.HuActionMap
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
@@ -9,6 +10,8 @@ import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
  * Model IDs from [`ui_description.xml`](../../../app-basic/src/main/assets/rhmi/id5/ui_description.xml).
  */
 object RhmiId5MenuLab {
+    val actionMap: HuActionMap = HuActionMap.ID5_SPOTIFY_MEASURED
+
     const val DUMMY_ROW_COUNT = 10
 
     /** Rotating IMAGEDB ids for lab list rows (field-visible variety, toolbar defaults 154–157). */
@@ -49,7 +52,8 @@ object RhmiId5MenuLab {
     fun navigationTarget(destination: Destination): NavigationTarget? = navigationByTitle[destination.title]
 
     fun navigationTargetFor(actionId: Int): NavigationTarget? =
-        destinationFor(actionId)?.let { navigationTarget(it) }
+        actionMap.navigationForPress(actionId)
+            ?: destinationForPress(actionId)?.let { navigationTarget(it) }
 
     /** Toolbar tooltips on `audioHmiState` 24 (PlaybackView.initWidgetsLater in AAIdrive). */
     val TOOLBAR_TOOLTIPS: Map<Int, String> = mapOf(
@@ -100,20 +104,28 @@ object RhmiId5MenuLab {
     }
 
     /** Opens an `hmiState` with a `raListModel` — not shuffle/repeat toggles. */
-    val DESTINATIONS: List<Destination> = listOf(
-        Destination(setOf(198, 238, 336), 511, 515, "Apps"),
-        Destination(setOf(201, 239, 298), 550, 554, "Durchsuchen"),
+  val DESTINATIONS: List<Destination> = listOf(
+        Destination(setOf(198, 238), 511, 515, "Apps"),
+        Destination(setOf(201, 239, 298), 550, 556, "Durchsuchen"),
         Destination(setOf(204, 240), 524, 530, "Warteschlange"),
         Destination(setOf(207, 241), 569, 570, "Aktionen"),
     )
 
-    private val byAction: Map<Int, Destination> = buildMap {
-        for (destination in DESTINATIONS) {
-            for (id in destination.actionIds) put(id, destination)
+    private val byPressAction: Map<Int, Destination> = buildMap {
+        DESTINATIONS.forEach { dest ->
+            dest.actionIds.filter { !actionMap.isMark(it) && it != 298 }.forEach { put(it, dest) }
         }
+        put(336, DESTINATIONS.first())
     }
 
-    fun destinationFor(actionId: Int): Destination? = byAction[actionId]
+    private val byAnyAction: Map<Int, Destination> = buildMap {
+        DESTINATIONS.forEach { dest -> dest.actionIds.forEach { put(it, dest) } }
+        put(336, DESTINATIONS.first())
+    }
+
+    fun destinationFor(actionId: Int): Destination? = byAnyAction[actionId]
+
+    fun destinationForPress(actionId: Int): Destination? = byPressAction[actionId]
 
     fun defaultDestination(): Destination = DESTINATIONS.first()
 
@@ -179,46 +191,28 @@ object RhmiId5MenuLab {
 
     fun toolbarAckActionIds(): Set<Int> = buildSet {
         DESTINATIONS.flatMap { it.actionIds }.forEach { add(it) }
+        add(336)
         addAll(SHUFFLE_ACTIONS)
         addAll(REPEAT_ACTIONS)
         addAll(TOOLBAR_PRESS)
         addAll(TOOLBAR_SELECT)
-        addAll(LIST_NAV_ACTION_IDS)
+        addAll(actionMap.listPressActionIds)
+        addAll(actionMap.markActionIds)
     }
 
-    /** List row focus / scroll actions seen in AAIdrive labdbg (App switcher + browse). */
-    private val LIST_NAV_ACTION_IDS = setOf(
-        256, 257, 260, 263, 266, 269,
-        272, 273, 274, 275, 276,
-        277, 278,
-        299, 303, 306, 309, 312,
-        315, 316, 317, 318, 319,
-        324, 328, 333, 334,
-        339, 355,
-        381, 397,
-    )
+    /** Browse state 16 — F20: **554** = Aktionen (Suche/Filter), **556** = Inhalte. */
+    const val BROWSE_ACTIONS_LIST = 554
+    const val BROWSE_CONTENT_LIST = 556
 
-    /** `selectAction` on list models — row commit (AAIdrive: e.g. 272 → App switch). */
-    val LIST_SELECT_ACTION_TO_MODEL: Map<Int, Int> = mapOf(
-        272 to 515,
-        273 to 517,
-        274 to 519,
-        275 to 521,
-        276 to 523,
-        278 to 530,
-        280 to PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY,
-        282 to PidriveDescriptionIds.PopupOverlay.LIST_SECONDARY,
-        315 to 554,
-        316 to 556,
-        317 to 558,
-        318 to 560,
-        319 to 562,
-        334 to 570,
-    )
+    val LIST_SELECT_ACTION_TO_MODEL: Map<Int, Int>
+        get() = actionMap.markToListModel +
+            mapOf(
+                280 to PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY,
+                282 to PidriveDescriptionIds.PopupOverlay.LIST_SECONDARY,
+            )
 
-    /** Browse state 16 — AAIdrive: actions column + content column (Foto Durchsuchen 31.12.). */
-    const val BROWSE_CONTENT_LIST = 554
-    const val BROWSE_ACTIONS_LIST = 556
+    val LIST_SCROLL_ACTION_IDS: Set<Int>
+        get() = actionMap.listPressActionIds
 
     private val BROWSE_DEMO_ROWS: List<Pair<String, Int>> = listOf(
         "Guten Tag" to RhmiDataTable.Id5SpotifyImageId.SONG,
@@ -234,17 +228,11 @@ object RhmiId5MenuLab {
         "Filter" to RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
     )
 
-    /** List focus movement (no commit) — lab rotates highlighted row index. */
-    val LIST_SCROLL_ACTION_IDS: Set<Int> = setOf(
-        256, 257, 260, 263, 266, 269, 277,
-        299, 303, 306, 309, 312, 324, 328,
-    )
-
     fun allAckActionIds(): Set<Int> = toolbarAckActionIds()
 
     fun usesConfirmId(actionId: Int): Boolean =
-        actionId in byAction.keys || actionId in SHUFFLE_ACTIONS || actionId in REPEAT_ACTIONS ||
-            actionId in LIST_NAV_ACTION_IDS ||
+        actionId in byAnyAction.keys || actionId in SHUFFLE_ACTIONS || actionId in REPEAT_ACTIONS ||
+            actionId in actionMap.listPressActionIds || actionId in actionMap.markActionIds ||
             actionId in TOOLBAR_PRESS || actionId in TOOLBAR_SELECT
 
     private val TOOLBAR_PRESS = setOf(198, 201, 204, 207, 210, 213)

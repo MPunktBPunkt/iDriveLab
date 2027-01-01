@@ -14,6 +14,11 @@ object RhmiDataTable {
     private val tableType: UInt = EtchSdbm.bmwRemoting("RHMIDataTable")
     private val fieldData: UInt = EtchSdbm.hash("data")
     private val fieldNumRows: UInt = EtchSdbm.hash("numRows")
+    private val fieldVirtualTable: UInt = EtchSdbm.hash("virtualTable")
+    private val fieldFromRow: UInt = EtchSdbm.hash("fromRow")
+    private val fieldTotalRows: UInt = EtchSdbm.hash("totalRows")
+    private val fieldNumColumns: UInt = EtchSdbm.hash("numColumns")
+    private val fieldTotalColumns: UInt = EtchSdbm.hash("totalColumns")
 
     /** ID5 Spotify-shell skip icons (`MusicImageIDsSpotify`). */
     object Id5SpotifyImageId {
@@ -51,15 +56,15 @@ object RhmiDataTable {
 
     /** Phone-source menu (`Zurück` + Zeilen) — 3 columns per row. */
     fun encodePhoneMenuRows(rows: List<IconMenuRow>): ByteArray =
-        encodeTable(rows.map { encodePhoneMenuRow(it) })
+        encodeTable(rows.map { encodePhoneMenuRow(it) }, numColumns = 3)
 
     /** CustomActionsView-style row (AAIdrive reference): [IMAGEDATA, empty, text]. */
     fun encodeCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
-        encodeTable(rows.map { encodeCustomActionsRow(it) })
+        encodeTable(rows.map { encodeCustomActionsRow(it) }, numColumns = 3)
 
     /** AppSwitcherView-style row (AAIdrive reference): [IMAGEID check, icon, text]. */
     fun encodeAppSwitcherRows(rows: List<StructuredListRow>): ByteArray =
-        encodeTable(rows.map { encodeAppSwitcherRow(it) })
+        encodeTable(rows.map { encodeAppSwitcherRow(it) }, numColumns = 3)
 
     fun encodePhoneMenuTextRows(labels: List<String>): ByteArray =
         encodePhoneMenuRows(labels.map { IconMenuRow(it) })
@@ -91,7 +96,7 @@ object RhmiDataTable {
                 firstText = options.skipNextLabel,
             ),
         )
-        return encodeTable(rows)
+        return encodeTable(rows, numColumns = 10)
     }
 
     /** @deprecated Use [encodePhoneMenuTextRows] — same wire shape. */
@@ -215,13 +220,19 @@ object RhmiDataTable {
     private fun phoneMenuPlaceholderIcon(): ByteArray =
         byteArrayOf(EtchConstants.TC_BYTES) + EtchInts.encode(3) + byteArrayOf(1, 2, 3)
 
-    private fun encodeTable(rowCells: List<ByteArray>): ByteArray {
+    private fun encodeTable(rowCells: List<ByteArray>, numColumns: Int): ByteArray {
         val dataArray = encodeRowArray(rowCells)
+        val numRows = rowCells.size
         return EtchNested.encodeCustom(
             tableType,
             listOf(
                 fieldData to dataArray,
-                fieldNumRows to EtchInts.encode(rowCells.size.toLong()),
+                fieldNumRows to EtchInts.encode(numRows.toLong()),
+                fieldVirtualTable to EtchNested.encodeBool(false),
+                fieldFromRow to EtchInts.encode(0),
+                fieldTotalRows to EtchInts.encode(numRows.toLong()),
+                fieldNumColumns to EtchInts.encode(numColumns.toLong()),
+                fieldTotalColumns to EtchInts.encode(numColumns.toLong()),
             ),
         )
     }

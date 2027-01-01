@@ -3,9 +3,6 @@
   "id5MenuLab": true,
   "actions": {
     "entry": 100,
-    "prev": 272,
-    "next": 334,
-    "playPause": 315,
     "search": 298,
     "appSwitcher": 336
   },

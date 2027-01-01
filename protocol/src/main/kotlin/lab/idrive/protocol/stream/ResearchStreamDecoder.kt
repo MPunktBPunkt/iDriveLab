@@ -13,6 +13,7 @@ import lab.idrive.protocol.etch.EtchResultField
 import lab.idrive.protocol.etch.EtchResultKind
 import lab.idrive.protocol.etch.EtchPiece
 import lab.idrive.protocol.etch.EtchReassembler
+import lab.idrive.protocol.etch.RhmiCallbackSemantics
 import lab.idrive.protocol.etch.RhmiCapabilitiesDecoder
 import lab.idrive.protocol.etch.SasCertificateResult
 import lab.idrive.protocol.etch.SasLoginResult
@@ -244,10 +245,19 @@ class ResearchStreamDecoder(
                         }
                         fields.result?.let { semantic["amEventCode"] = it.toString() }
                     }
-                    if (message.method == "rhmi_onHmiEvent") {
+                    if (message.method == "rhmi_onActionEvent" || message.method == "rhmi_onHmiEvent") {
                         val tokens = EtchStrings.collectAll(message.body)
-                        if (tokens.isNotEmpty()) {
+                        if (tokens.isNotEmpty() && message.method == "rhmi_onHmiEvent") {
                             semantic["hmiEventDetail"] = tokens.take(6).joinToString(" · ")
+                        }
+                        RhmiCallbackSemantics.decodeArgsField(message.body)?.let { argMap ->
+                            semantic.putAll(
+                                RhmiCallbackSemantics.fromArgs(
+                                    message.method,
+                                    fields.eventId?.toInt(),
+                                    argMap,
+                                ),
+                            )
                         }
                     }
                     if (message.method == "_result_rhmi_getCapabilities") {
