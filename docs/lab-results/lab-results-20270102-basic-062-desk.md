@@ -1,6 +1,6 @@
 # iDrive Basic 0.6.2a — Desk-Abnahme
 
-**Commit:** *(nach Push)* · **APK:** `0.6.2` / `versionCode` **112**  
+**Commit:** `45999cc` · **APK:** `0.6.2` / `versionCode` **112**  
 **Basis:** Prompt 2027-01-02 · iDriveLab `dffcd8c` → 0.6.2a
 
 ## Blocker (Feld / Vertrag)
