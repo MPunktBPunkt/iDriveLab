@@ -3,7 +3,11 @@
 basic_ui_adb_cmd() { adb -s "${ADB_SERIAL:?ADB_SERIAL not set}" "$@"; }
 
 basic_ui_unlock() {
-  local pin="${LAB_DEVICE_PIN:-200781}"
+  if [[ -z "${LAB_DEVICE_PIN:-}" ]]; then
+    echo "LAB_DEVICE_PIN ist nicht gesetzt (kein Vorgabewert im Repo)." >&2
+    return 1
+  fi
+  local pin="$LAB_DEVICE_PIN"
   basic_ui_adb_cmd shell input keyevent KEYCODE_WAKEUP
   sleep 0.4
   basic_ui_adb_cmd shell input swipe 540 1800 540 800 280

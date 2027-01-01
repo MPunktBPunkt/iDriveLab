@@ -4,7 +4,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERIAL="${ADB_SERIAL:-}"
-LAB_PIN="${LAB_DEVICE_PIN:-200781}"
+: "${LAB_DEVICE_PIN:?Set LAB_DEVICE_PIN in der Umgebung (kein Vorgabewert im Repo)}"
+LAB_PIN="$LAB_DEVICE_PIN"
 AUTH_WAIT_SEC="${AUTH_WAIT_SEC:-90}"
 READY_WAIT_SEC="${READY_WAIT_SEC:-90}"
 SIM_BASE="${IDRIVESIM_URL:-http://127.0.0.1:38304}"

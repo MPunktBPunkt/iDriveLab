@@ -18,7 +18,8 @@ if ! adb devices 2>/dev/null | grep -qE 'e095fdd8[[:space:]]+device|192\.168\.17
   source "$ADB_ENV"
 fi
 SERIAL="${ADB_SERIAL:-}"
-LAB_PIN="${LAB_DEVICE_PIN:-200781}"
+: "${LAB_DEVICE_PIN:?Set LAB_DEVICE_PIN in der Umgebung (kein Vorgabewert im Repo)}"
+LAB_PIN="$LAB_DEVICE_PIN"
 APK="${BASIC_APK:-$HOME/idrive-lab/dist/iDriveBasic-debug.apk}"
 PACKAGE=lab.idrive.basic
 ACTIVITY=lab.idrive.basic/.MainActivity

@@ -38,7 +38,7 @@ Die Simulation verhält sich damit wie geplant **toleranter** als die HU für ni
 ## Wiederholung
 
 ```bash
-export ADB_SERIAL=e095fdd8 LAB_DEVICE_PIN=200781
+export ADB_SERIAL=e095fdd8 LAB_DEVICE_PIN='(aus Umgebung / Keystore, nicht im Repo)'
 systemctl --user is-active idrivesim-web
 cd /home/martin/projects/idrivelab
 ./scripts/lab-basic-idrivesim-rhmi-menu.sh

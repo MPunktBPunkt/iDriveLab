@@ -5,7 +5,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SERIAL="${ADB_SERIAL:-}"
-LAB_PIN="${LAB_DEVICE_PIN:-200781}"
+: "${LAB_DEVICE_PIN:?Set LAB_DEVICE_PIN in der Umgebung (kein Vorgabewert im Repo)}"
+LAB_PIN="$LAB_DEVICE_PIN"
 AUTH_WAIT_SEC="${AUTH_WAIT_SEC:-45}"
 APK="${BASIC_APK:-$HOME/idrive-lab/dist/iDriveBasic-debug.apk}"
 PACKAGE=lab.idrive.basic

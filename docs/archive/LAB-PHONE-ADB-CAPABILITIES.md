@@ -70,13 +70,13 @@ adb -s "$DEV" shell am start -n lab.idrive.console/.MainActivity
 ### BT vor HU-Test
 
 ```bash
-LAB_DEVICE_PIN=200781 /home/martin/projects/mobile/android-lab/scripts/adb-bt-bmw-pair.sh
+LAB_DEVICE_PIN='(gesetzt)' /home/martin/projects/mobile/android-lab/scripts/adb-bt-bmw-pair.sh
 ```
 
 ---
 
 ## Lab-Zugang & Pflege
 
-PIN **`200781`** (Entsperren/SIM) — nur Lab; siehe Mobile `CAPABILITIES.md` §7.
+Entsperr-PIN nur über Umgebungsvariable **`LAB_DEVICE_PIN`** — kein Vorgabewert im Repo; siehe Mobile `CAPABILITIES.md` §7.
 
 Neue **TESTED**-Fähigkeiten zuerst in `mobile/android-lab/CAPABILITIES.md`; dieses Dokument verlinkt und ergänzt **iDriveLab-Kontext**.
