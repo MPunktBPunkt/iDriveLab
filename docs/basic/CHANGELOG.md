@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2f
+
+`versionCode` 117. Tab **Vollbild** (`id5-mirror-lab`): **State-12-Probe** — Event-1-Fokus Gate, Chrome ausblenden (Variante A/B für Liste 70), Layout **71** Stufen 1–5, Raster-JPEG, Journal/Export; `rhmi_setProperty` **9/10/20/21** als Etch-**int**; kein Auto-Cover-456 beim Mirror-Register. Bericht: [lab-results-20270102-basic-062f.md](../lab-results/lab-results-20270102-basic-062f.md).
+
 ## 0.6.2e
 
 `versionCode` 116. **E22 Spotify (`id5-spotify-basic-rhmi`):** Tabellen **515/530/554/556/570** erst nach HU **Event 1** Fokus auf State **11/12/16/18** (Properties → Überschrift → Tabelle); AAIdrive-messige Spalten für **530** (4×) und **570** (PNG 48×48); kein Start-Broadcast der Listen; Markieren aktualisiert **447/445/446** nicht ohne Zeilendruck. PiDrive/id5-basic-lab unverändert. Bericht: [lab-results-20270101-basic-062e.md](../lab-results/lab-results-20270101-basic-062e.md).

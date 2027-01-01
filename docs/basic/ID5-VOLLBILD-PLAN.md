@@ -1,6 +1,6 @@
 # Plan — Tab „Vollbild“ (Neuplanung 29.12.2026)
 
-**Stand:** 01.01.2027 · **Status:** FS-0/FS-1 **implementiert**; FS-2/FS-2b/FS-3 **implementiert**, F20-Verifikation **ausstehend** (kein Merge-Gate ohne Foto für ≥1 Modell **441**)  
+**Stand:** 02.01.2027 · **Status:** FS-0/FS-1 **implementiert**; Wire FS-2/FS-3 (Cover + Property-Pfad) **implementiert** — **Vergrößern** von Image-Komponenten (Layout 9/10/20/21) war bis **0.6.2e** nicht Feld-getestet; **0.6.2f** = State-12-Probe (528/@12, Komponente 71). F20-Fotos **ausstehend**.  
 **Ersetzt/ergänzt UI-Flow:** [ID5-VOLLBILD-UI-SPEC.md](ID5-VOLLBILD-UI-SPEC.md) (26.12.) bleibt Referenz für Journal/Wire; dieser Plan definiert **Session, Menüeintrag und Phasen** neu.
 
 ---

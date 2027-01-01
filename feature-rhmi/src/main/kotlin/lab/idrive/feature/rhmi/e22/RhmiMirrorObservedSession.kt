@@ -66,6 +66,12 @@ object RhmiMirrorObservedSession {
         return isFocusVisibleConfirmed(stateId)
     }
 
+    fun recentFocusEventLines(limit: Int = 12): List<String> =
+        store.snapshot().transitions
+            .filter { it.eventId == 1 }
+            .takeLast(limit)
+            .map { t -> "${t.kind} ${t.detail.orEmpty()}".trim() }
+
     fun noteAckLifecycle(
         actionId: Int,
         targetModelId: Int?,

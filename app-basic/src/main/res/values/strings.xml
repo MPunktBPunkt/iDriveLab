@@ -172,6 +172,19 @@
     <string name="fullscreen_status_idle">Sende-Status: —</string>
     <string name="fullscreen_file_read_fail">Datei konnte nicht gelesen werden.</string>
     <string name="fullscreen_diag_credentials_hint">Diagnose: SSH-Zugang unter Einstellungen hinterlegen.</string>
+    <string name="state12_probe_hint">State-12-Probe (Modell 528, Komponente 71): HU-Taste 204 öffnet State 12; danach Stufe senden. Profil id5-mirror-lab.</string>
+    <string name="state12_probe_open_hint">HU: Eintrag öffnen, dritte Symbolleisten-Taste (204) für State 12.</string>
+    <string name="state12_probe_stage_heading">Stufe (Raster-JPEG)</string>
+    <string name="state12_probe_variant_heading">Listenzeile 70 (Variante)</string>
+    <string name="state12_probe_variant_hide">A — ausblenden (VISIBLE=false)</string>
+    <string name="state12_probe_variant_push">B — sichtbar, X = −50000</string>
+    <string name="state12_probe_unsafe_send">Ungesichert senden (ohne Event-1-Fokus auf State 12)</string>
+    <string name="state12_probe_send">Stufe senden</string>
+    <string name="state12_probe_need_focus">Fokus State %1$d: Event 1 (focused=true) fehlt — Taste 204 auf der HU oder „ungesichert“.</string>
+    <string name="state12_probe_focus_confirmed">Fokus bestätigt · State %1$d (Event 1)</string>
+    <string name="state12_probe_focus_pending">Fokus ausstehend · Ziel %1$d · beobachtet %2$s</string>
+    <string name="state12_probe_focus_unsafe">Fokus · unsicherer Modus (ohne Event 1)</string>
+    <string name="state12_probe_status_sent">OK · Stufe %1$d · %2$d B · %3$d ms</string>
     <string name="gauge_rpm">Drehzahl</string>
     <string name="gauge_speed">Geschwindigkeit</string>
     <string name="gauge_fuel">Tank</string>

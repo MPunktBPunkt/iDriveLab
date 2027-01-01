@@ -49,8 +49,6 @@ import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
-import lab.idrive.feature.rhmi.id5.Id5FullscreenImageSend
-import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
@@ -522,11 +520,9 @@ class CarService : Service() {
                     if (BuildConfig.DEBUG) RhmiMirrorObservedSession.ingestMenuEvent(event)
                     val handle = mirrorDisplay.value.rhmiHandle
                     if (event is HuMenuEvent.RhmiReady) {
-                        RhmiMirrorObservedSession.beginFocusVisibleWait(24)
-                    }
-                    if (handle != null && (event is HuMenuEvent.RhmiReady || event is HuMenuEvent.Pressed)) {
-                        val tag = if (event is HuMenuEvent.RhmiReady) "MIRROR_READY" else "MIRROR_PRESS"
-                        launch { publishMirrorLabCover(handle, tag) }
+                        RhmiMirrorObservedSession.beginFocusVisibleWait(
+                            lab.idrive.feature.rhmi.id5.Id5State12ProbeSend.HMI_STATE_ID,
+                        )
                     }
                 }
             } finally {
@@ -554,31 +550,6 @@ class CarService : Service() {
     suspend fun executeMirrorDebug(op: lab.idrive.feature.rhmi.RhmiDebugOp): lab.idrive.feature.rhmi.RhmiDebugOpResult {
         val port = mirrorDebugPort ?: return lab.idrive.feature.rhmi.RhmiDebugOpResult(false, "mirror_inactive")
         return port.execute(op)
-    }
-
-    /** ID5 cover slot (456) — mirror has no playlist shell preload like PiDrive. */
-    private suspend fun publishMirrorLabCover(handle: Int, provenance: String) {
-        val jpeg = Id5LabTestPattern.jpeg(
-            frame = (System.currentTimeMillis() % 1000).toInt(),
-            width = 512,
-            height = 288,
-            modelId = Id5RaImageSlot.CoverState24.modelId,
-        )
-        val result = Id5FullscreenImageSend.send(
-            handle = handle,
-            slot = Id5RaImageSlot.CoverState24,
-            jpeg = jpeg,
-            openStateId = 24,
-            execute = ::executeMirrorDebug,
-            waitFocusVisible = { _, _ -> true },
-            unsafeWithoutVisible = true,
-            provenance = provenance,
-        )
-        ConnectionDiagLog.event(
-            "rhmi",
-            "mirror_cover",
-            mapOf("ok" to result.ok.toString(), "bytes" to jpeg.size.toString(), "tag" to provenance),
-        )
     }
 
     fun retry() {

@@ -128,6 +128,19 @@
     <string name="fullscreen_status_idle">Send status: —</string>
     <string name="fullscreen_file_read_fail">Could not read file.</string>
     <string name="fullscreen_diag_credentials_hint">Diagnostics: configure SSH under Settings.</string>
+    <string name="state12_probe_hint">State 12 probe (model 528, component 71): HU key 204 opens state 12, then send a stage. Profile id5-mirror-lab.</string>
+    <string name="state12_probe_open_hint">HU: open entry, third toolbar key (204) for state 12.</string>
+    <string name="state12_probe_stage_heading">Stage (grid JPEG)</string>
+    <string name="state12_probe_variant_heading">List row 70 (variant)</string>
+    <string name="state12_probe_variant_hide">A — hide (VISIBLE=false)</string>
+    <string name="state12_probe_variant_push">B — visible, X = −50000</string>
+    <string name="state12_probe_unsafe_send">Unsafe send (without Event 1 focus on state 12)</string>
+    <string name="state12_probe_send">Send stage</string>
+    <string name="state12_probe_need_focus">Focus state %1$d: Event 1 (focused=true) missing — press 204 on HU or enable unsafe.</string>
+    <string name="state12_probe_focus_confirmed">Focus confirmed · state %1$d (Event 1)</string>
+    <string name="state12_probe_focus_pending">Focus pending · target %1$d · observed %2$s</string>
+    <string name="state12_probe_focus_unsafe">Focus · unsafe mode (no Event 1)</string>
+    <string name="state12_probe_status_sent">OK · stage %1$d · %2$d B · %3$d ms</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
     <string name="rhmi_debug_title">RHMI Debug</string>
     <string name="rhmi_debug_hint">Lab channel: Cursor → Basic → HU. No token by default (home LAN/VPN). Optional token below.</string>

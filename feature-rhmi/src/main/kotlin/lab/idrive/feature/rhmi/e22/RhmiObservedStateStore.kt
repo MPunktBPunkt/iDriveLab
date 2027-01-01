@@ -534,6 +534,9 @@ class RhmiObservedStateStore(
             visibleByState[focusState] = true
             lastBecameVisibleStateId = focusState
             visibility = RhmiVisibilityObservation.VISIBLE
+            if (focusVisiblePendingStateId == focusState) {
+                focusVisibleConfirmedStateId = focusState
+            }
             focusStack.removeAll { it == focusState }
             focusStack.addLast(focusState)
             observeHuState(

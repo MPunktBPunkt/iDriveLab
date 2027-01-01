@@ -1,9 +1,6 @@
 package lab.idrive.basic
 
-import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -18,6 +15,7 @@ import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
@@ -31,7 +29,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 import lab.idrive.feature.rhmi.HuMenuState
@@ -39,7 +36,9 @@ import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
-import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
+import lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant
+import lab.idrive.feature.rhmi.id5.Id5State12ProbeSend
+import lab.idrive.feature.rhmi.id5.Id5State12ProbeStage
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,44 +49,37 @@ fun FullScreenTabBody(
     live: Boolean,
     onActivate: () -> Unit,
     onStop: () -> Unit,
-    onSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
+    onProbeSend: suspend (Id5State12ProbeStage, Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     diagMenu: MenuTab,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<String?>(null) }
-    var fileUri by remember { mutableStateOf<Uri?>(null) }
-    var fileName by remember { mutableStateOf<String?>(null) }
-    var profileExpanded by remember { mutableStateOf(false) }
-    var targetExpanded by remember { mutableStateOf(false) }
-    var selectedProfile by remember { mutableStateOf(FullScreenTestProfileId.STANDARD_512_288) }
-    var selectedTarget by remember { mutableStateOf<Id5RaImageSlot>(Id5RaImageSlot.CoverState24) }
+    var stageExpanded by remember { mutableStateOf(false) }
+    var selectedStage by remember { mutableStateOf(Id5State12ProbeStage.STAGE_1) }
+    var chromeVariant by remember { mutableStateOf(Id5State12ChromeVariant.HIDE_TOOLBAR_LIST) }
     var unsafeSend by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
 
-    LaunchedEffect(selectedTarget.hmiStateId) {
-        RhmiMirrorObservedSession.beginFocusVisibleWait(selectedTarget.hmiStateId)
+    LaunchedEffect(mirror.phase, mirror.rhmiPhase) {
+        if (mirror.phase == MenuPhase.REGISTERED && mirror.rhmiPhase == RhmiExperimentPhase.READY) {
+            RhmiMirrorObservedSession.beginFocusVisibleWait(Id5State12ProbeSend.HMI_STATE_ID)
+        }
     }
 
     val mirrorActive = mirror.phase != MenuPhase.IDLE
     val registering = mirror.phase == MenuPhase.REGISTERING
     val ready = mirror.phase == MenuPhase.REGISTERED && mirror.rhmiPhase == RhmiExperimentPhase.READY
-    val focusConfirmed = mirrorObserved.focusVisibleConfirmedStateId == selectedTarget.hmiStateId
+    val focusStateId = Id5State12ProbeSend.HMI_STATE_ID
+    val focusConfirmed = mirrorObserved.focusVisibleConfirmedStateId == focusStateId
     val maySend = ready && (focusConfirmed || unsafeSend)
     val controlsEnabled = maySend && !sending && live
-
-    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            fileUri = uri
-            fileName = uri.lastPathSegment?.substringAfterLast('/') ?: uri.toString()
-        }
-    }
 
     BasicCard(Modifier.fillMaxWidth()) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.fullscreen_tab_title), style = MaterialTheme.typography.titleMedium)
             Text(
-                stringResource(R.string.fullscreen_mirror_hint),
+                stringResource(R.string.state12_probe_hint),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -106,7 +98,7 @@ fun FullScreenTabBody(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.fullscreen_activate)) }
             } else {
-                MirrorStatusLines(mirror, mirrorObserved, selectedTarget, focusConfirmed, unsafeSend)
+                MirrorStatusLines(mirror, mirrorObserved, focusStateId, focusConfirmed, unsafeSend)
                 mirror.failure?.let {
                     Text(
                         stringResource(R.string.menu_failure, it),
@@ -133,163 +125,87 @@ fun FullScreenTabBody(
 
             if (mirrorActive && ready && !focusConfirmed && !unsafeSend) {
                 Text(
-                    stringResource(
-                        R.string.fullscreen_need_visible,
-                        selectedTarget.hmiStateId,
-                    ),
+                    stringResource(R.string.state12_probe_need_focus, focusStateId),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.tertiary,
                 )
             }
 
             if (mirrorActive) {
-                Text(stringResource(R.string.fullscreen_target_heading), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.state12_probe_open_hint), style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.state12_probe_stage_heading), style = MaterialTheme.typography.labelLarge)
                 ExposedDropdownMenuBox(
-                    expanded = targetExpanded,
-                    onExpandedChange = { if (ready) targetExpanded = it },
+                    expanded = stageExpanded,
+                    onExpandedChange = { if (ready) stageExpanded = it },
                 ) {
                     TextField(
-                        value = targetLabel(selectedTarget),
+                        value = stageLabel(selectedStage),
                         onValueChange = {},
                         readOnly = true,
-                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(targetExpanded) },
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(stageExpanded) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                     )
                     ExposedDropdownMenu(
-                        expanded = targetExpanded,
-                        onDismissRequest = { targetExpanded = false },
+                        expanded = stageExpanded,
+                        onDismissRequest = { stageExpanded = false },
                     ) {
-                        Id5RaImageSlot.fullscreenChoices.forEach { slot ->
+                        Id5State12ProbeStage.entries.forEach { stage ->
                             DropdownMenuItem(
-                                text = { Text(targetLabel(slot), maxLines = 2) },
+                                text = { Text(stageLabel(stage)) },
                                 onClick = {
-                                    selectedTarget = slot
-                                    targetExpanded = false
+                                    selectedStage = stage
+                                    stageExpanded = false
                                 },
                             )
                         }
                     }
                 }
-                if (selectedTarget != Id5RaImageSlot.CoverState24) {
+
+                Text(stringResource(R.string.state12_probe_variant_heading), style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = chromeVariant == Id5State12ChromeVariant.HIDE_TOOLBAR_LIST,
+                        onClick = { chromeVariant = Id5State12ChromeVariant.HIDE_TOOLBAR_LIST },
+                        enabled = ready,
+                    )
                     Text(
-                        stringResource(R.string.fullscreen_target_unverified_f20, selectedTarget.modelId),
+                        stringResource(R.string.state12_probe_variant_hide),
                         style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Checkbox(checked = unsafeSend, onCheckedChange = { unsafeSend = it }, enabled = ready)
+                    RadioButton(
+                        selected = chromeVariant == Id5State12ChromeVariant.PUSH_TOOLBAR_LIST_OFFSCREEN,
+                        onClick = { chromeVariant = Id5State12ChromeVariant.PUSH_TOOLBAR_LIST_OFFSCREEN },
+                        enabled = ready,
+                    )
                     Text(
-                        stringResource(R.string.fullscreen_unsafe_send),
+                        stringResource(R.string.state12_probe_variant_push),
                         style = MaterialTheme.typography.bodySmall,
                     )
                 }
 
-                Text(stringResource(R.string.fullscreen_file_heading), style = MaterialTheme.typography.labelLarge)
-                TextField(
-                    value = fileName ?: stringResource(R.string.fullscreen_file_none),
-                    onValueChange = {},
-                    readOnly = true,
-                    modifier = Modifier.fillMaxWidth(),
-                    singleLine = true,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = { pickFile.launch(arrayOf("image/*")) },
-                        enabled = controlsEnabled,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.fullscreen_pick_file)) }
-                    Button(
-                        onClick = {
-                            val uri = fileUri ?: return@Button
-                            scope.launch {
-                                sending = true
-                                val bytes = runCatching {
-                                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
-                                }.getOrNull()
-                                if (bytes == null || bytes.isEmpty()) {
-                                    Toast.makeText(context, R.string.fullscreen_file_read_fail, Toast.LENGTH_SHORT).show()
-                                    sending = false
-                                    return@launch
-                                }
-                                val result = onSend(
-                                    FullScreenImageRequest(
-                                        source = FullScreenImageSource.FILE,
-                                        payload = bytes,
-                                        target = selectedTarget,
-                                        unsafeWithoutVisible = unsafeSend,
-                                        originalFileName = fileName,
-                                    ),
-                                )
-                                status = fullscreenStatusLine(context, result)
-                                sending = false
-                            }
-                        },
-                        enabled = controlsEnabled && fileUri != null,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.fullscreen_send_file)) }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = unsafeSend, onCheckedChange = { unsafeSend = it }, enabled = ready)
+                    Text(
+                        stringResource(R.string.state12_probe_unsafe_send),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
                 }
 
-                Text(stringResource(R.string.fullscreen_profile_heading), style = MaterialTheme.typography.labelLarge)
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    ExposedDropdownMenuBox(
-                        expanded = profileExpanded,
-                        onExpandedChange = { if (controlsEnabled) profileExpanded = it },
-                        modifier = Modifier.weight(1f),
-                    ) {
-                        TextField(
-                            value = profileLabel(selectedProfile),
-                            onValueChange = {},
-                            readOnly = true,
-                            trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(profileExpanded) },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                        )
-                        ExposedDropdownMenu(
-                            expanded = profileExpanded,
-                            onDismissRequest = { profileExpanded = false },
-                        ) {
-                            FullScreenTestProfileId.entries.forEach { profile ->
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(profileLabel(profile), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    },
-                                    onClick = {
-                                        selectedProfile = profile
-                                        profileExpanded = false
-                                    },
-                                )
-                            }
+                Button(
+                    onClick = {
+                        scope.launch {
+                            sending = true
+                            val result = onProbeSend(selectedStage, chromeVariant, unsafeSend)
+                            status = probeStatusLine(context, result)
+                            sending = false
                         }
-                    }
-                    Button(
-                        onClick = {
-                            scope.launch {
-                                sending = true
-                                val bytes = Id5LabTestPattern.jpeg(
-                                    frame = (System.currentTimeMillis() % 10_000).toInt(),
-                                    width = selectedProfile.width,
-                                    height = selectedProfile.height,
-                                    modelId = selectedTarget.modelId,
-                                )
-                                val result = onSend(
-                                    FullScreenImageRequest(
-                                        source = FullScreenImageSource.TEST_PATTERN,
-                                        payload = bytes,
-                                        target = selectedTarget,
-                                        profile = selectedProfile,
-                                        unsafeWithoutVisible = unsafeSend,
-                                    ),
-                                )
-                                status = fullscreenStatusLine(context, result)
-                                sending = false
-                            }
-                        },
-                        enabled = controlsEnabled,
-                        modifier = Modifier.weight(1f),
-                    ) { Text(stringResource(R.string.fullscreen_send_profile)) }
-                }
+                    },
+                    enabled = controlsEnabled,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(stringResource(R.string.state12_probe_send)) }
 
                 Text(
                     status ?: context.getString(R.string.fullscreen_status_idle),
@@ -312,7 +228,7 @@ fun FullScreenTabBody(
 private fun MirrorStatusLines(
     mirror: HuMenuState,
     observed: ObservedRhmiSnapshot,
-    target: Id5RaImageSlot,
+    focusStateId: Int,
     focusConfirmed: Boolean,
     unsafeSend: Boolean,
 ) {
@@ -329,11 +245,11 @@ private fun MirrorStatusLines(
         RhmiExperimentPhase.FAILED -> stringResource(R.string.menu_rhmi_failed, mirror.rhmiFailure.orEmpty())
     }
     val focus = when {
-        focusConfirmed -> stringResource(R.string.fullscreen_focus_confirmed, target.hmiStateId)
-        unsafeSend -> stringResource(R.string.fullscreen_focus_unsafe)
+        focusConfirmed -> stringResource(R.string.state12_probe_focus_confirmed, focusStateId)
+        unsafeSend -> stringResource(R.string.state12_probe_focus_unsafe)
         else -> stringResource(
-            R.string.fullscreen_focus_pending,
-            target.hmiStateId,
+            R.string.state12_probe_focus_pending,
+            focusStateId,
             observed.observedHuState.stateId?.toString() ?: "?",
         )
     }
@@ -342,34 +258,19 @@ private fun MirrorStatusLines(
     Text(focus, style = MaterialTheme.typography.bodySmall)
 }
 
-@Composable
-private fun targetLabel(slot: Id5RaImageSlot): String = when (slot) {
-    Id5RaImageSlot.CoverState24 -> stringResource(R.string.fullscreen_target_cover_456)
-    Id5RaImageSlot.Image441State10 -> stringResource(R.string.fullscreen_target_image_441)
-    Id5RaImageSlot.Image453State10 -> stringResource(R.string.fullscreen_target_image_453)
-    Id5RaImageSlot.Image528State12 -> stringResource(R.string.fullscreen_target_image_528)
-    Id5RaImageSlot.Image615State23 -> stringResource(R.string.fullscreen_target_image_615)
-}
+private fun stageLabel(stage: Id5State12ProbeStage): String =
+    "S${stage.level} · ${stage.layoutWidth}×${stage.layoutHeight} @ ${stage.positionX},${stage.positionY}"
 
-@Composable
-private fun profileLabel(profile: FullScreenTestProfileId): String = when (profile) {
-    FullScreenTestProfileId.STANDARD_512_288 -> stringResource(R.string.fullscreen_profile_standard)
-    FullScreenTestProfileId.DISPLAY_800_480 -> stringResource(R.string.fullscreen_profile_display)
-    FullScreenTestProfileId.SMALL_256_144 -> stringResource(R.string.fullscreen_profile_small)
-    FullScreenTestProfileId.MINIMAL_128_72 -> stringResource(R.string.fullscreen_profile_minimal)
-}
-
-private fun fullscreenStatusLine(context: android.content.Context, result: FullScreenSendResult): String =
+private fun probeStatusLine(context: android.content.Context, result: State12ProbeSendResult): String =
     if (result.ok) {
         val extra = buildString {
-            if (result.visibleWaitSkipped) append(" unsafe-visible")
-            result.failedStep?.let { append(" step=$it") }
+            if (result.focusWaitSkipped) append(" unsafe-focus")
         }
         context.getString(
-            R.string.fullscreen_status_sent,
+            R.string.state12_probe_status_sent,
+            result.stageLevel,
             result.jpegBytes,
             result.sendDurationMs,
-            result.wireRequestId ?: -1L,
         ) + extra
     } else {
         val step = result.failedStep?.let { " [$it]" }.orEmpty()

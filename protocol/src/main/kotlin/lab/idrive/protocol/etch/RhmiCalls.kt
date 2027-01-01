@@ -197,6 +197,11 @@ object RhmiCalls {
                 val bool = value.equals("true", ignoreCase = true) || value == "1"
                 EtchNested.encodeIntKeyedMap(mapOf(0 to EtchNested.encodeBool(bool)))
             }
+            in RhmiPropertyId.numericLayoutPropertyIds -> {
+                val intVal = value.toIntOrNull()
+                    ?: error("rhmi_setProperty property $propertyId expects int, got: $value")
+                EtchNested.encodeIntKeyedMap(mapOf(0 to EtchInts.encode(intVal.toLong())))
+            }
             else -> EtchNested.encodeIntKeyedMap(mapOf(0 to EtchStrings.encode(value)))
         }
         return etchData(

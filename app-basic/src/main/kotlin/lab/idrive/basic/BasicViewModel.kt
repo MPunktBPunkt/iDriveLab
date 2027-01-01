@@ -32,6 +32,7 @@ import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.feature.cds.vehicle.TripRecord
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.vehicle.VehiclePropertyObservation
+import lab.idrive.runtime.ConnectionDiagLog
 import lab.idrive.runtime.ConnectionState
 
 data class Dashboard(
@@ -313,6 +314,59 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     suspend fun executeMirrorDebug(op: RhmiDebugOp): RhmiDebugOpResult =
         withContext(Dispatchers.IO) {
             service?.executeMirrorDebug(op) ?: RhmiDebugOpResult(false, "service_unbound")
+        }
+
+    suspend fun sendState12Probe(
+        stage: lab.idrive.feature.rhmi.id5.Id5State12ProbeStage,
+        chromeVariant: lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant,
+        unsafeWithoutFocus: Boolean,
+    ): State12ProbeSendResult =
+        withContext(Dispatchers.IO) {
+            val mirrorState = mirrorMenu.value
+            if (mirrorState.rhmiPhase != RhmiExperimentPhase.READY) {
+                return@withContext State12ProbeSendResult(false, "rhmi_not_ready")
+            }
+            val handle = mirrorState.rhmiHandle
+                ?: return@withContext State12ProbeSendResult(false, "rhmi_handle_missing")
+            RhmiMirrorObservedSession.beginFocusVisibleWait(
+                lab.idrive.feature.rhmi.id5.Id5State12ProbeSend.HMI_STATE_ID,
+            )
+            val jpeg = Id5State12ProbePattern.jpeg(stage)
+            val started = android.os.SystemClock.elapsedRealtime()
+            val pipeline = lab.idrive.feature.rhmi.id5.Id5State12ProbeSend.send(
+                handle = handle,
+                stage = stage,
+                chromeVariant = chromeVariant,
+                jpeg = jpeg,
+                execute = ::executeMirrorDebug,
+                waitStateFocus = { stateId, timeoutMs ->
+                    RhmiMirrorObservedSession.waitFocusVisible(stateId, timeoutMs)
+                },
+                focusEventLog = { RhmiMirrorObservedSession.recentFocusEventLines() },
+                unsafeWithoutFocus = unsafeWithoutFocus,
+            )
+            val elapsed = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)
+            Id5State12ProbeJournal.record(pipeline, elapsed)
+            ConnectionDiagLog.event(
+                "rhmi",
+                "state12_probe",
+                mapOf(
+                    "ok" to pipeline.ok.toString(),
+                    "stage" to stage.level.toString(),
+                    "variant" to chromeVariant.name,
+                    "bytes" to pipeline.jpegBytes.toString(),
+                    "ms" to elapsed.toString(),
+                ),
+            )
+            State12ProbeSendResult(
+                ok = pipeline.ok,
+                error = pipeline.error,
+                failedStep = pipeline.failedStep?.name,
+                focusWaitSkipped = pipeline.focusWaitSkipped,
+                jpegBytes = pipeline.jpegBytes,
+                sendDurationMs = elapsed,
+                stageLevel = stage.level,
+            )
         }
 
     suspend fun sendFullScreenImage(request: FullScreenImageRequest): FullScreenSendResult =

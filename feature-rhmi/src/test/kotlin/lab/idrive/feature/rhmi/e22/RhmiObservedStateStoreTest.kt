@@ -40,6 +40,19 @@ class RhmiObservedStateStoreTest {
     }
 
     @Test
+    fun focusEvent1ConfirmsArmedVisibleWait() {
+        store.beginFocusVisibleWait(12)
+        assertNull(store.snapshot().focusVisibleConfirmedStateId)
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=1 componentId=12 focused=true",
+            11L,
+            mapOf("eventId" to "1", "componentId" to "12", "focused" to "true"),
+        )
+        assertEquals(12, store.snapshot().focusVisibleConfirmedStateId)
+    }
+
+    @Test
     fun visibleEventSetsVisibilityNotReady() {
         store.ingestWireItem(
             "rhmi_onHmiEvent",
