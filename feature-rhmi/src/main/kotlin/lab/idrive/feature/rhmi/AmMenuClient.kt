@@ -25,6 +25,7 @@ import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.protocol.stream.inReplyTo
 import lab.idrive.runtime.CallResult
+import lab.idrive.feature.rhmi.e22.E22SpotifyField
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.hu.HuActionMap
@@ -64,8 +65,9 @@ class AmMenuClient(
     private val observationRouting: RhmiObservationRouting = RhmiObservationRouting.PRIMARY,
     private val fahrerprofilToolbar: FahrerprofilToolbarHandler? = null,
 ) {
-    private var e22ListVisibilitySent = false
     private var fahrerprofilChromeSent = false
+    private var e22LastPageFocusSendMs = 0L
+    private var e22LastPageFocusState: Int? = null
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
@@ -399,7 +401,6 @@ class AmMenuClient(
         val shell = multimediaShell ?: return
         shell.publish()
         liveJob = launch {
-            ensureE22ListVisibility(handle)
             publisher.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
@@ -457,6 +458,9 @@ class AmMenuClient(
         if (menuProfile?.id == HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) {
             updateFahrerprofilState24Focus(item)
         }
+        if (menuProfile?.id == E22SpotifyField.PROFILE_ID) {
+            handleE22SpotifyPageFocus(item)
+        }
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
@@ -502,19 +506,53 @@ class AmMenuClient(
         ConnectionDiagLog.event("rhmi", "fahrerprofil_chrome", mapOf("image471" to imageId.toString()))
     }
 
-    private suspend fun ProducerScope<HuMenuEvent>.ensureE22ListVisibility(handle: Int) {
-        if (e22ListVisibilitySent) return
-        if (menuProfile?.id != "id5-spotify-basic-rhmi") return
-        if (multimediaShell?.bindings?.id5MenuLab != true) return
-        val components = listOf(60, 82, 84)
-        for (componentId in components) {
-            if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.VISIBLE, "true")) return
+    private suspend fun ProducerScope<HuMenuEvent>.handleE22SpotifyPageFocus(item: StreamItem) {
+        val shell = multimediaShell?.takeIf { it.e22SpotifyField } ?: return
+        val installation = rhmi?.takeIf { it.ready } ?: return
+        val handle = installation.handle ?: return
+        val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
+        val stateId = item.semantic["componentId"]?.toIntOrNull()
+            ?: item.semantic["state"]?.toIntOrNull()
+        if (eventId == 1) {
+            val focused = item.semantic["focused"]?.toBooleanStrictOrNull() ?: return
+            if (stateId != null && stateId !in E22SpotifyField.PAGE_STATE_IDS) return
+            shell.setE22SubpageFocused(focused && stateId != null)
+            if (!focused || stateId == null) {
+                if (!focused) e22LastPageFocusState = null
+                return
+            }
+            val now = monotonicMs()
+            if (e22LastPageFocusState == stateId && now - e22LastPageFocusSendMs < 300L) return
+            e22LastPageFocusState = stateId
+            e22LastPageFocusSendMs = now
+            sendE22PageOpen(handle, stateId, shell)
+            return
         }
-        listOf(70 to "57,0,*", 94 to "57,0,*").forEach { (componentId, width) ->
-            if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.LIST_COLUMNWIDTH, width)) return
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendE22PageOpen(
+        handle: Int,
+        stateId: Int,
+        shell: RhmiMultimediaShell,
+    ) {
+        val plan = E22SpotifyField.pagePlanFor(stateId) ?: return
+        shell.syncId5DestinationForHmiState(stateId)
+        val snap = shell.currentSnapshot()
+        for ((componentId, propertyId, value) in plan.properties) {
+            if (!sendRhmiProperty(handle, componentId, propertyId, value)) return
         }
-        e22ListVisibilitySent = true
-        ConnectionDiagLog.event("rhmi", "e22_list_visible", mapOf("components" to components.joinToString(",")))
+        for (titleModel in plan.titleModels) {
+            val text = snap.strings[titleModel] ?: continue
+            if (!sendRuntime(session.dataFrame(handle, titleModel, text, encoding))) return
+            send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
+        }
+        for (listModel in plan.listModelIds) {
+            val rows = shell.listRowsForModel(listModel) ?: continue
+            val table = E22SpotifyField.encodeTable(listModel, rows)
+            if (!sendRuntime(session.audioPlaylistFrame(handle, listModel, table, encoding))) return
+            send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
+        }
+        ConnectionDiagLog.event("rhmi", "e22_page_lists", mapOf("state" to stateId.toString()))
     }
 
     private fun updateFahrerprofilState24Focus(item: StreamItem) {

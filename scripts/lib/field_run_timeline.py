@@ -159,7 +159,7 @@ def markdown_report(runs: list[tuple[str, RunAnalysis]]) -> str:
         row = [label, r.profile.split("-")[-2] if r.profile else "—"]
         for aid in LIST_ACTIONS:
             vals = r.list_index.get(aid)
-            row.append(",".join(vals[:6]) + ("…" if vals and len(vals) > 6 else "") if vals else "—")
+            row.append(",".join(vals) if vals else "—")
         lines.append("| " + " | ".join(row) + " |")
 
     lines.append("")

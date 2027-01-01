@@ -67,6 +67,14 @@ internal class MenuTrace(
             item.protocol["bodyLength"]?.toIntOrNull()?.let { put("bodyLength", it.toString()) }
             if (operation == "UNKNOWN" || operation == "DECODER_FAULT") return@buildMap
             putIdentifiers(item.semantic)
+            if (operation == "rhmi_onHmiEvent") {
+                item.semantic["focused"]?.toBooleanStrictOrNull()?.let {
+                    put("focused", if (it) "Ja" else "Nein")
+                }
+                item.semantic["visible"]?.toBooleanStrictOrNull()?.let {
+                    put("visible", if (it) "Ja" else "Nein")
+                }
+            }
             if (operation.startsWith("_result_")) {
                 val value = item.semantic["result"]
                 val kind = when (val declared = item.semantic["resultKind"]) {

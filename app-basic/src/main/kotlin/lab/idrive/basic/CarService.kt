@@ -375,7 +375,11 @@ class CarService : Service() {
             }
             val shellBindings = profile.shellBindings
             val shell = shellBindings?.let { bindings ->
-                RhmiMultimediaShell(bindings, MultimediaDemoPlaylist.load(applicationContext))
+                RhmiMultimediaShell(
+                    bindings,
+                    MultimediaDemoPlaylist.load(applicationContext),
+                    e22SpotifyField = profile.id == BasicRhmiCatalog.E22_FIELD_PROFILE_ID,
+                )
             }
             val recorder = if (BuildConfig.DEBUG) {
                 app.fieldJournal.begin(menuLaunch, profile, spec, phone = app.phoneField)

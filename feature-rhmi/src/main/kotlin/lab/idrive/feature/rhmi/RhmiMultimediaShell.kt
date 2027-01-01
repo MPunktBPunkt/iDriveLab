@@ -7,12 +7,15 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.update
 import lab.idrive.feature.rhmi.pidrive.PidriveListEncoder
 import lab.idrive.feature.rhmi.pidrive.PidriveListLayout
+import lab.idrive.feature.rhmi.e22.E22SpotifyField
 import lab.idrive.protocol.etch.RhmiDataTable
 
 /** Local demo queue for the ID5 reference shell — metadata only, no AV session. */
 class RhmiMultimediaShell(
     val bindings: RhmiShellBindings,
     tracks: List<RhmiMultimediaTrack>,
+    /** E22 Spotify field: defer list tables until HU page focus (not id5-basic-lab). */
+    val e22SpotifyField: Boolean = false,
 ) {
     private val allTracks = tracks.ifEmpty {
         listOf(
@@ -29,6 +32,7 @@ class RhmiMultimediaShell(
     private var id5RepeatMode = RhmiId5MenuLab.RepeatMode.OFF
     private val id5ListRowOverrides: MutableMap<Int, List<RhmiDataTable.IconMenuRow>> = mutableMapOf()
     private var id5ListFocusIndex = 0
+    private var e22SubpageFocused = false
     private val pidriveSession = RhmiPidriveLab.SessionState()
     private val snapshot = MutableSharedFlow<RhmiMultimediaSnapshot>(replay = 1, extraBufferCapacity = 1)
 
@@ -67,7 +71,9 @@ class RhmiMultimediaShell(
                     if (bindings.id5MenuLab) id5ListFocusIndex = index
                     if (bindings.pidriveMenu) pidriveSession.listFocusIndex = index
                 }
-                publish()
+                if (!(e22SpotifyField && e22SubpageFocused)) {
+                    publish()
+                }
                 return true
             }
         }
@@ -189,6 +195,27 @@ class RhmiMultimediaShell(
     }
 
     fun pidriveState(): RhmiPidriveLab.SessionState = pidriveSession
+
+    fun setE22SubpageFocused(focused: Boolean) {
+        if (!e22SpotifyField) return
+        e22SubpageFocused = focused
+    }
+
+    fun syncId5DestinationForHmiState(stateId: Int) {
+        if (!bindings.id5MenuLab) return
+        val dest = RhmiId5MenuLab.DESTINATIONS.firstOrNull { dest ->
+            RhmiId5MenuLab.navigationTarget(dest)?.stateId == stateId
+        } ?: return
+        id5MenuDestination = dest
+    }
+
+    fun listRowsForModel(modelId: Int): List<RhmiDataTable.IconMenuRow>? {
+        id5ListRowOverrides[modelId]?.let { return it }
+        if (!bindings.id5MenuLab) return null
+        val destination = id5MenuDestination ?: RhmiId5MenuLab.defaultDestination()
+        return RhmiId5MenuLab.allListPayloads(destination)[modelId]
+            ?: RhmiId5MenuLab.entireLabCatalog()[modelId]
+    }
 
     fun pidriveDiagnostics() = RhmiPidriveLab.diagnosticsView(pidriveSession)
 
@@ -333,7 +360,13 @@ class RhmiMultimediaShell(
             menus.putAll(RhmiId5MenuLab.allListPayloads(destination))
             id5ListRowOverrides.forEach { (modelId, rows) -> menus[modelId] = rows }
             val listTables = menus.mapValues { (modelId, rows) ->
-                Id5ListWire.encodeRows(modelId, rows)
+                if (e22SpotifyField && modelId in E22SpotifyField.DEFERRED_TABLE_MODELS) {
+                    ByteArray(0)
+                } else if (e22SpotifyField) {
+                    E22SpotifyField.encodeTable(modelId, rows)
+                } else {
+                    Id5ListWire.encodeRows(modelId, rows)
+                }
             }
             val tables = buildMap {
                 bindings.playListModelId?.let { playListId ->
@@ -352,7 +385,9 @@ class RhmiMultimediaShell(
                         ),
                     )
                 }
-                putAll(listTables)
+                listTables.forEach { (modelId, bytes) ->
+                    if (bytes.isNotEmpty()) put(modelId, bytes)
+                }
             }
             val imageIds = mapOf(
                 RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL to RhmiId5MenuLab.shuffleImageId(id5ShuffleOn),

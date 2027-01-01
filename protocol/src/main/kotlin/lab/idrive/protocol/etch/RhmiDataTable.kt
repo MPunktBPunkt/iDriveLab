@@ -62,6 +62,18 @@ object RhmiDataTable {
     fun encodeCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
         encodeTable(rows.map { encodeCustomActionsRow(it) }, numColumns = 3)
 
+    /** E22 field measured: [IMAGEDATA, empty, text] without 1,2,3 placeholder bytes. */
+    fun encodeE22MeasuredCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
+        encodeTable(rows.map { encodeE22MeasuredCustomActionsRow(it) }, numColumns = 3)
+
+    /** E22 Apps state 11 column: [empty text, IMAGEDATA 48×48, text]. */
+    fun encodeE22AppsColumnRows(rows: List<StructuredListRow>): ByteArray =
+        encodeTable(rows.map { encodeE22AppsColumnRow(it) }, numColumns = 3)
+
+    /** E22 Warteschlange: four columns — title image id or empty, empty, empty, text. */
+    fun encodeE22QueueRows(rows: List<StructuredListRow>): ByteArray =
+        encodeTable(rows.map { encodeE22QueueRow(it) }, numColumns = 4)
+
     /** AppSwitcherView-style row (AAIdrive reference): [IMAGEID check, icon, text]. */
     fun encodeAppSwitcherRows(rows: List<StructuredListRow>): ByteArray =
         encodeTable(rows.map { encodeAppSwitcherRow(it) }, numColumns = 3)
@@ -183,6 +195,57 @@ object RhmiDataTable {
             ),
         )
     }
+
+    private fun encodeE22MeasuredCustomActionsRow(row: StructuredListRow): ByteArray {
+        val iconCell = when {
+            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
+            else -> emptyListCell()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                iconCell,
+                EtchStrings.encode(""),
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
+
+    private fun encodeE22AppsColumnRow(row: StructuredListRow): ByteArray {
+        val iconCell = when {
+            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
+            else -> emptyListCell()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                EtchStrings.encode(""),
+                iconCell,
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
+
+    private fun encodeE22QueueRow(row: StructuredListRow): ByteArray {
+        val firstCell = when {
+            row.leadingImageId != null && row.leadingImageId != 0 ->
+                RhmiResourceWire.encodeImageId(row.leadingImageId!!)
+            else -> emptyListCell()
+        }
+        return encodeArray(
+            dimensions = 1,
+            cells = listOf(
+                firstCell,
+                EtchStrings.encode(""),
+                EtchStrings.encode(""),
+                EtchStrings.encode(row.label),
+            ),
+        )
+    }
+
+    private fun emptyListCell(): ByteArray = EtchStrings.encode("")
 
     private fun encodeAppSwitcherRow(row: StructuredListRow): ByteArray {
         val checkId = row.leadingImageId ?: if (row.selected) Id5SpotifyImageId.SONG else 0

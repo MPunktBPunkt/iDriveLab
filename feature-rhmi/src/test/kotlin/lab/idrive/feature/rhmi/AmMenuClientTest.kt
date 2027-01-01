@@ -21,6 +21,10 @@ import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 import lab.idrive.protocol.stream.StreamItem
 import lab.idrive.runtime.CallResult
+import lab.idrive.feature.rhmi.e22.E22ListSymbolPng
+import lab.idrive.feature.rhmi.e22.E22SpotifyField
+import lab.idrive.protocol.etch.RhmiDataTable
+import lab.idrive.protocol.etch.RhmiPropertyId
 import lab.idrive.runtime.EtchSession
 import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -803,6 +807,112 @@ class AmMenuClientTest {
         assertTrue(ackIdx > setIdx, "ACK must follow navigation setData")
     }
 
+    @Test
+    fun `e22 register skips deferred list tables`() = runBlocking {
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val shell = RhmiMultimediaShell(TestShellBindings.id5Lab(), emptyList(), e22SpotifyField = true)
+        val profile = e22Profile(shell.bindings)
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async { e22Client(session, shell, profile).register().toList() }
+                rhmiReadyReference(session, profile)
+                session.idle()
+                val payloads = listOf(515, 530, 554, 556, 570).mapNotNull { model ->
+                    shell.listRowsForModel(model)?.let { model to E22SpotifyField.encodeTable(model, it) }
+                }
+                assertFalse(
+                    session.frames.any { frame ->
+                        payloads.any { (model, bytes) -> frameMatchesTable(frame, model, bytes) }
+                    },
+                )
+                session.close()
+                done.await()
+            }
+        }
+    }
+
+    @Test
+    fun `e22 state 18 focus sends table 570 after event 1`() = runBlocking {
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val shell = RhmiMultimediaShell(TestShellBindings.id5Lab(), emptyList(), e22SpotifyField = true)
+        shell.onAction(207)
+        val profile = e22Profile(shell.bindings)
+        val payload570 = E22SpotifyField.encodeTable(570, shell.listRowsForModel(570)!!)
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async { e22Client(session, shell, profile).register().toList() }
+                rhmiReadyReference(session, profile)
+                val before = session.frames.size
+                session.emit("rhmi_onHmiEvent", mapOf("eventId" to "11", "componentId" to "18", "visible" to "true"))
+                session.emit("rhmi_onHmiEvent", mapOf("eventId" to "1", "componentId" to "18", "focused" to "true"))
+                session.idle()
+                assertTrue(session.frames.size > before)
+                assertTrue(session.frames.any { frameMatchesTable(it, 570, payload570) })
+                session.close()
+                done.await()
+            }
+        }
+    }
+
+    @Test
+    fun `e22 opening actions page twice sends 570 twice`() = runBlocking {
+        var mono = 0L
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val shell = RhmiMultimediaShell(TestShellBindings.id5Lab(), emptyList(), e22SpotifyField = true)
+        shell.onAction(207)
+        val profile = e22Profile(shell.bindings)
+        val payload570 = E22SpotifyField.encodeTable(570, shell.listRowsForModel(570)!!)
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async { e22Client(session, shell, profile, monotonicMs = { mono }).register().toList() }
+                rhmiReadyReference(session, profile)
+                repeat(2) {
+                    session.emit("rhmi_onHmiEvent", mapOf("eventId" to "1", "componentId" to "18", "focused" to "false"))
+                    mono += 400
+                    session.emit("rhmi_onHmiEvent", mapOf("eventId" to "1", "componentId" to "18", "focused" to "true"))
+                    session.idle()
+                }
+                assertEquals(2, session.frames.count { frameMatchesTable(it, 570, payload570) })
+                session.close()
+                done.await()
+            }
+        }
+    }
+
+    @Test
+    fun `e22 state 12 sends queue width properties and four column table`() = runBlocking {
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val shell = RhmiMultimediaShell(TestShellBindings.id5Lab(), emptyList(), e22SpotifyField = true)
+        shell.onAction(204)
+        val profile = e22Profile(shell.bindings)
+        val payload530 = E22SpotifyField.encodeTable(530, shell.listRowsForModel(530)!!)
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async { e22Client(session, shell, profile).register().toList() }
+                rhmiReadyReference(session, profile)
+                session.emit("rhmi_onHmiEvent", mapOf("eventId" to "1", "componentId" to "12", "focused" to "true"))
+                session.idle()
+                assertTrue(frameMatchesProperty(session.frames, 70, RhmiPropertyId.LIST_COLUMNWIDTH, "57,0,10,*"))
+                assertTrue(frameMatchesProperty(session.frames, 70, RhmiPropertyId.ENABLED, "true"))
+                assertTrue(frameMatchesProperty(session.frames, 70, RhmiPropertyId.SELECTABLE, "true"))
+                assertTrue(session.frames.any { frameMatchesTable(it, 530, payload530) })
+                assertEquals(4, payload530.tableNumColumns())
+                session.close()
+                done.await()
+            }
+        }
+    }
+
+    @Test
+    fun `e22 table 570 uses png row icons not placeholder bytes`() {
+        val rows = RhmiId5MenuLab.dummyRows(
+            RhmiId5MenuLab.DESTINATIONS.first { it.title == "Aktionen" },
+        )
+        val table = E22SpotifyField.encodeTable(570, rows)
+        assertTrue(table.indexOfSlice(E22ListSymbolPng.ROW_1) >= 0)
+        assertTrue(table.size > 80)
+    }
+
     private fun referenceProfile(bindings: RhmiShellBindings) = RhmiMenuProfile(
         "multimedia-reference",
         "Reference",
@@ -912,5 +1022,68 @@ class AmMenuClientTest {
             }
             items.emit(StreamItem(name, null, protocol, semantic, "TEST", false))
         }
+    }
+
+    private fun e22Profile(bindings: RhmiShellBindings) = RhmiMenuProfile(
+        E22SpotifyField.PROFILE_ID,
+        "E22",
+        "1",
+        RhmiMenuMode.RHMI_REFERENCE,
+        RhmiResourceType.entries.associateWith { byteArrayOf(1) },
+        RhmiOpenBehavior(9, 72),
+        shellBindings = bindings,
+        referencePolicy = RhmiReferencePolicy.E22_FIELD,
+        vehicleFieldRun = true,
+        rhmiMeta = RhmiMeta.BASIC,
+        huActionMap = bindings.huActionMap,
+        huNavigation = bindings.huNavigation,
+    )
+
+    private fun e22Client(
+        session: FakeSession,
+        shell: RhmiMultimediaShell,
+        profile: RhmiMenuProfile,
+        monotonicMs: () -> Long = { 0L },
+    ) = AmMenuClient(
+        session,
+        AmAppSpec.BASIC,
+        menuProfile = profile,
+        multimediaShell = shell,
+        f20ReferenceConfirmed = true,
+        clock = { 0 },
+        monotonicMs = monotonicMs,
+        encoding = LinkEncoding.TCP_ETCH,
+    )
+
+    private fun frameMatchesTable(frame: ByteArray, modelId: Int, payload: ByteArray): Boolean =
+        (1L..80L).any { id ->
+            frame.contentEquals(RhmiCalls.rhmiSetDataValue(id, 21, modelId, payload, LinkEncoding.TCP_ETCH))
+        }
+
+    private fun frameMatchesProperty(
+        frames: List<ByteArray>,
+        componentId: Int,
+        propertyId: Int,
+        value: String,
+    ): Boolean = frames.any { frame ->
+        (1L..80L).any { id ->
+            frame.contentEquals(
+                RhmiCalls.rhmiSetProperty(id, 21, componentId, propertyId, value, LinkEncoding.TCP_ETCH),
+            )
+        }
+    }
+
+    private fun ByteArray.tableNumColumns(): Int {
+        val s = joinToString("") { "%02x".format(it) }
+        val m = Regex("""1c0{6}03(\d{2})""").findAll(s).lastOrNull() ?: return 0
+        return m.groupValues[1].toInt(16)
+    }
+
+    private fun ByteArray.indexOfSlice(needle: ByteArray): Int {
+        if (needle.isEmpty()) return 0
+        for (i in 0..size - needle.size) {
+            if (needle.indices.all { j -> this[i + j] == needle[j] }) return i
+        }
+        return -1
     }
 }

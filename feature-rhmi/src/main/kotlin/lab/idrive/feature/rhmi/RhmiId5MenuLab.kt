@@ -12,7 +12,7 @@ import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
  */
 object RhmiId5MenuLab {
     const val DUMMY_ROW_COUNT = 10
-    private const val FIELD_DEMO_ROW_COUNT = 3
+    const val FIELD_DEMO_ROW_COUNT = 3
 
     /** Rotating IMAGEDB ids for lab list rows (field-visible variety, toolbar defaults 154–157). */
     private val DUMMY_LIST_ICON_IDS = intArrayOf(
@@ -135,19 +135,28 @@ object RhmiId5MenuLab {
         else -> destination.rowPrefix
     }
 
-    fun dummyRows(destination: Destination, count: Int = DUMMY_ROW_COUNT): List<IconMenuRow> {
-        val rows = when (destination.title) {
-            "Warteschlange" -> (1..FIELD_DEMO_ROW_COUNT).map { i -> "Titel $i" }
-            "Aktionen" -> (1..FIELD_DEMO_ROW_COUNT).map { i -> "Aktionen $i" }
+    fun dummyRows(destination: Destination, count: Int = FIELD_DEMO_ROW_COUNT): List<IconMenuRow> {
+        val rowCount = when (destination.title) {
+            "Apps", "Warteschlange", "Aktionen", "Durchsuchen" -> FIELD_DEMO_ROW_COUNT
+            else -> count
+        }
+        val labels = when (destination.title) {
+            "Warteschlange" -> (1..rowCount).map { i -> "Titel $i" }
+            "Aktionen" -> (1..rowCount).map { i -> "Aktion $i" }
+            "Durchsuchen" -> listOf("Guten Tag", "Deine Bibliothek", "Durchsuchen").take(rowCount)
             else -> {
                 val prefix = rowLabelPrefix(destination)
-                (1..count).map { index -> "$prefix $index" }
+                (1..rowCount).map { index -> "$prefix $index" }
             }
         }
-        return rows.mapIndexed { index, label ->
+        return labels.mapIndexed { index, label ->
             IconMenuRow(
                 label = label,
-                iconImageId = dummyRowIconId(index + 1),
+                iconImageId = if (destination.title == "Durchsuchen") {
+                    dummyRowIconId(index + 1)
+                } else {
+                    null
+                },
             )
         }
     }
@@ -156,12 +165,12 @@ object RhmiId5MenuLab {
     fun allListPayloads(destination: Destination): Map<Int, List<IconMenuRow>> {
         if (destination.title == "Durchsuchen") {
             return mapOf(
-                BROWSE_CONTENT_LIST to BROWSE_DEMO_ROWS.map { (label, icon) ->
-                    IconMenuRow(label, iconImageId = icon)
-                },
-                BROWSE_ACTIONS_LIST to BROWSE_ACTION_ROWS.map { (label, icon) ->
-                    IconMenuRow(label, iconImageId = icon)
-                },
+                BROWSE_CONTENT_LIST to dummyRows(destination),
+                BROWSE_ACTIONS_LIST to listOf(
+                    IconMenuRow("Suche"),
+                    IconMenuRow("Filter"),
+                    IconMenuRow("Sortieren"),
+                ),
             )
         }
         if (destination.title != "Apps") {
@@ -169,10 +178,9 @@ object RhmiId5MenuLab {
         }
         return STATE_11_LIST_MODELS.associateWith { modelId ->
             val column = STATE_11_LIST_MODELS.indexOf(modelId) + 1
-            (1..DUMMY_ROW_COUNT).map { index ->
+            (1..FIELD_DEMO_ROW_COUNT).map { index ->
                 IconMenuRow(
                     label = "App $index ($column)",
-                    iconImageId = dummyRowIconId(index),
                 )
             }
         }

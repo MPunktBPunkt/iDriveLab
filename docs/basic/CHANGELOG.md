@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2e
+
+`versionCode` 116. **E22 Spotify (`id5-spotify-basic-rhmi`):** Tabellen **515/530/554/556/570** erst nach HU **Event 1** Fokus auf State **11/12/16/18** (Properties → Überschrift → Tabelle); AAIdrive-messige Spalten für **530** (4×) und **570** (PNG 48×48); kein Start-Broadcast der Listen; Markieren aktualisiert **447/445/446** nicht ohne Zeilendruck. PiDrive/id5-basic-lab unverändert. Bericht: [lab-results-20270101-basic-062e.md](../lab-results/lab-results-20270101-basic-062e.md).
+
 ## 0.6.2a
 
 `versionCode` 112. **Desk (vor F1–F13):** `HuActionXmlParser` liest alle `*Action`-Attribute + `combinedAction` (u. a. **336**, **234**, **298**); `ACTION_UNKNOWN`-Spur; Fokus aus HU-Event **1** + Stapel (`RhmiObservedStateStore`, Event **6** nur Legacy-Journal); PiDrive **210/213** → **184/188** (State **11**); **329** ohne Nav-`setData` auf **331**; `MenuTrace`-Export: `confirmId`, `listIndex`, `requestFrom`/`requestCount`, ACK-`success`; G-Kraft-Label in **g** (÷ 9,80665). **Offen in 0.6.2b:** Listen/`setProperty` (B4), Hu-Teardown/Tunnel (B6), Fahrerprofil-Grafik B7c–d, `f20-rhmi-contract.json`, Rohbytes-Export. Plan: [lab-results-20270102-basic-062-plan.md](../lab-results/lab-results-20270102-basic-062-plan.md).

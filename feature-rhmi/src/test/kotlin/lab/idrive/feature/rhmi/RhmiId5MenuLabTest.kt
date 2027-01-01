@@ -11,9 +11,9 @@ class RhmiId5MenuLabTest {
     @Test
     fun entireLabCatalogContainsAllDestinations() {
         val catalog = RhmiId5MenuLab.entireLabCatalog()
-        assertEquals(10, catalog[515]?.size)
-        assertEquals(2, catalog[RhmiId5MenuLab.BROWSE_ACTIONS_LIST]?.size)
-        assertEquals(6, catalog[RhmiId5MenuLab.BROWSE_CONTENT_LIST]?.size)
+        assertEquals(3, catalog[515]?.size)
+        assertEquals(3, catalog[RhmiId5MenuLab.BROWSE_ACTIONS_LIST]?.size)
+        assertEquals(3, catalog[RhmiId5MenuLab.BROWSE_CONTENT_LIST]?.size)
         assertEquals(3, catalog[530]?.size)
         assertEquals(3, catalog[570]?.size)
         assertEquals(5, RhmiId5MenuLab.STATE_11_LIST_MODELS.count { catalog.containsKey(it) })
@@ -36,12 +36,12 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun dummyRowsRotateListIconImageIds() {
-        val dest = RhmiId5MenuLab.DESTINATIONS.first()
-        val rows = RhmiId5MenuLab.dummyRows(dest, 4)
+        val dest = RhmiId5MenuLab.DESTINATIONS.first { it.title == "Durchsuchen" }
+        val rows = RhmiId5MenuLab.dummyRows(dest, 3)
+        assertEquals(3, rows.size)
         assertEquals(RhmiDataTable.Id5SpotifyImageId.SONG, rows[0].iconImageId)
         assertEquals(RhmiDataTable.Id5SpotifyImageId.SKIP_BACK, rows[1].iconImageId)
         assertEquals(RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT, rows[2].iconImageId)
-        assertEquals(154, rows[3].iconImageId)
         assertNotEquals(rows[0].iconImageId, rows[1].iconImageId)
     }
 
@@ -50,7 +50,7 @@ class RhmiId5MenuLabTest {
         val bindings = TestShellBindings.id5Lab()
         val shell = RhmiMultimediaShell(bindings, emptyList())
         val snap0 = shell.currentSnapshot()
-        assertEquals(10, snap0.listLabels(515)?.size)
+        assertEquals(3, snap0.listLabels(515)?.size)
         assertEquals("App 1 (1)", snap0.listLabels(515)?.first())
         assertTrue(snap0.dataTables.containsKey(458))
         assertTrue(snap0.dataTables.containsKey(515))
@@ -58,7 +58,7 @@ class RhmiId5MenuLabTest {
         val snap = shell.currentSnapshot()
         assertEquals("Apps", snap.strings[511])
         assertEquals("Aktionspunkt", snap.strings[513])
-        assertEquals(10, snap.listLabels(515)?.size)
+        assertEquals(3, snap.listLabels(515)?.size)
         assertTrue(snap.dataTables.containsKey(515))
         assertTrue(snap.phoneMenus.containsKey(554))
         assertTrue(snap.phoneMenus.containsKey(570))
@@ -77,7 +77,7 @@ class RhmiId5MenuLabTest {
         shell.onAction(210)
         val after = shell.currentSnapshot()
         assertEquals("Apps", after.strings[511])
-        assertEquals(10, after.listLabels(515)?.size)
+        assertEquals(3, after.listLabels(515)?.size)
         assertEquals("Zufallswiedergabe deaktivieren", after.strings[RhmiId5MenuLab.TOOLTIP_SHUFFLE_MODEL])
         assertEquals(RhmiId5MenuLab.ToolbarImage.SHUFFLE_ON, after.imageIds[RhmiId5MenuLab.ToolbarImage.SHUFFLE_MODEL])
     }
@@ -102,10 +102,10 @@ class RhmiId5MenuLabTest {
         shell.onAction(201)
         val snap = shell.currentSnapshot()
         assertEquals("Durchsuchen", snap.strings[550])
-        assertEquals(6, snap.listLabels(RhmiId5MenuLab.BROWSE_CONTENT_LIST)?.size)
+        assertEquals(3, snap.listLabels(RhmiId5MenuLab.BROWSE_CONTENT_LIST)?.size)
         assertEquals("Guten Tag", snap.listLabels(RhmiId5MenuLab.BROWSE_CONTENT_LIST)?.first())
         assertTrue(snap.dataTables.containsKey(RhmiId5MenuLab.BROWSE_CONTENT_LIST))
-        assertEquals(2, snap.listLabels(RhmiId5MenuLab.BROWSE_ACTIONS_LIST)?.size)
+        assertEquals(3, snap.listLabels(RhmiId5MenuLab.BROWSE_ACTIONS_LIST)?.size)
         assertTrue(snap.dataTables.containsKey(RhmiId5MenuLab.BROWSE_ACTIONS_LIST))
     }
 

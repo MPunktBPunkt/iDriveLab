@@ -33,8 +33,8 @@ Vollständige Folgen (Inbox 2027-01-01, `scripts/lib/field_run_timeline.py`): **
 
 | Modell | AAIdrive 161554 (Forensik) | Basic E22 (Lab) |
 |--------|---------------------------|-----------------|
-| **530** | Mehrspaltige Icon-Liste (Queue), PNG-Zellen | 3 Demo-Zeilen, Tabellen-Encoder + Property 3 visible |
-| **570** | 6+ Aktionszeilen mit Hintergrund-JPEG | 3 Demo-Zeilen (`RhmiId5MenuLab`), Property 6 `57,0,*` auf Spalte 70/94 |
+| **530** | 4 Spalten: IMAGEID 150 oder leer, leer, leer, Text; Breite `57,0,10,*` + Property 1/2 auf 70 | 0.6.2d: 3 Spalten beim Start (superseded durch **0.6.2e**) |
+| **570** | 3 Spalten: **PNG 48×48**, leerer Text, Text; kein Spaltenbreite auf 94 | 0.6.2d: Bild-IDs + Breite `57,0,*` beim Start (superseded durch **0.6.2e**) |
 
 ## Lab T2–T8 / Sim
 

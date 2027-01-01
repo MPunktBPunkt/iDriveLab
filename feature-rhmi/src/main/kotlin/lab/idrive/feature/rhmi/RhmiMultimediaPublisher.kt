@@ -77,6 +77,7 @@ internal class RhmiMultimediaPublisher(
                 }
             }
             for ((id, bytes) in changedTables) {
+                if (bytes.isEmpty()) continue
                 if (!sendFrame(session.audioPlaylistFrame(handle, id, bytes, encoding))) {
                     onFailure(id)
                     return@takeWhile false
