@@ -395,9 +395,9 @@ class AmMenuClient(
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
-        // Action IDs (e.g. 298) are not HMI event IDs — old searchEventIds config was a category error.
-        if (eventId == shell.bindings.searchActionId) return
+        // Search text is delivered via rhmi_ackActionEvent + searchActionId (see ackAction), not HMI events.
         if (eventId in shell.bindings.trackedActionIds()) return
+        if (eventId !in shell.bindings.searchEventIds) return
         val text = item.semantic["text"]?.takeIf { it.isNotBlank() }
             ?: item.semantic["hmiEventDetail"]?.takeIf { it.isNotBlank() }
             ?: return
