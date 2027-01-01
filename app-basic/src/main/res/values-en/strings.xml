@@ -141,6 +141,8 @@
     <string name="state12_probe_focus_pending">Focus pending · target %1$d · observed %2$s</string>
     <string name="state12_probe_focus_unsafe">Focus · unsafe mode (no Event 1)</string>
     <string name="state12_probe_status_sent">OK · stage %1$d · %2$d B · %3$d ms</string>
+    <string name="fullscreen_custom_target_cover">Custom image → cover 456</string>
+    <string name="fullscreen_custom_target_probe">Custom image → probe 528 (current stage)</string>
     <string name="storage_failed">Protected storage unavailable. No settings were applied.</string>
     <string name="rhmi_debug_title">RHMI Debug</string>
     <string name="rhmi_debug_hint">Lab channel: Cursor → Basic → HU. No token by default (home LAN/VPN). Optional token below.</string>

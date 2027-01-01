@@ -121,6 +121,7 @@ fun BasicScreen(
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     onState12ProbeSend: suspend (lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
+    onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -174,6 +175,7 @@ fun BasicScreen(
                 onExpertStartWatch = onExpertStartWatch,
                 onExpertStopWatch = onExpertStopWatch,
                 onState12ProbeSend = onState12ProbeSend,
+                onFullScreenCustomSend = onFullScreenCustomSend,
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = onMirrorActivate,
@@ -230,6 +232,7 @@ private fun BasicMainScaffold(
     onExpertStartWatch: (String, Long) -> Unit,
     onExpertStopWatch: () -> Unit,
     onState12ProbeSend: suspend (lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
+    onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -294,6 +297,7 @@ private fun BasicMainScaffold(
                             onActivate = onMirrorActivate,
                             onStop = onMirrorStop,
                             onProbeSend = onState12ProbeSend,
+                            onCustomSend = onFullScreenCustomSend,
                             diagMenu = menu,
                         )
                         ConnectionControls(state, retry, toggleBackground)

@@ -910,7 +910,9 @@ class AmMenuClientTest {
         )
         val table = E22SpotifyField.encodeTable(570, rows)
         assertTrue(table.indexOfSlice(E22ListSymbolPng.ROW_1) >= 0)
-        assertTrue(table.size > 80)
+        assertTrue(table.indexOfSlice(E22ListSymbolPng.ROW_2) >= 0)
+        assertTrue(table.indexOfSlice(E22ListSymbolPng.ROW_3) >= 0)
+        assertTrue(table.size > 200)
     }
 
     private fun referenceProfile(bindings: RhmiShellBindings) = RhmiMenuProfile(

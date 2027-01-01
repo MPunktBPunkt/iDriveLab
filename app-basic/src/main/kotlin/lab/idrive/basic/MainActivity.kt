@@ -64,6 +64,7 @@ class MainActivity : ComponentActivity() {
                 onExpertStartWatch = model::startExpertWatch,
                 onExpertStopWatch = model::stopExpertWatch,
                 onState12ProbeSend = model::sendState12Probe,
+                onFullScreenCustomSend = model::sendFullScreenCustom,
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = model::registerHuMirror,

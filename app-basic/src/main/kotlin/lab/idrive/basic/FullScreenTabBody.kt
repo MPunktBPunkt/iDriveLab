@@ -1,6 +1,9 @@
 package lab.idrive.basic
 
+import android.net.Uri
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,16 +53,27 @@ fun FullScreenTabBody(
     onActivate: () -> Unit,
     onStop: () -> Unit,
     onProbeSend: suspend (Id5State12ProbeStage, Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
+    onCustomSend: suspend (ByteArray, FullScreenCustomTarget, Id5State12ProbeStage, Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     diagMenu: MenuTab,
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf<String?>(null) }
+    var fileUri by remember { mutableStateOf<Uri?>(null) }
+    var fileName by remember { mutableStateOf<String?>(null) }
+    var customTarget by remember { mutableStateOf(FullScreenCustomTarget.COVER_456) }
     var stageExpanded by remember { mutableStateOf(false) }
     var selectedStage by remember { mutableStateOf(Id5State12ProbeStage.STAGE_1) }
     var chromeVariant by remember { mutableStateOf(Id5State12ChromeVariant.HIDE_TOOLBAR_LIST) }
     var unsafeSend by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
+
+    val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            fileUri = uri
+            fileName = uri.lastPathSegment?.substringAfterLast('/') ?: uri.toString()
+        }
+    }
 
     LaunchedEffect(mirror.phase, mirror.rhmiPhase) {
         if (mirror.phase == MenuPhase.REGISTERED && mirror.rhmiPhase == RhmiExperimentPhase.READY) {
@@ -192,6 +206,59 @@ fun FullScreenTabBody(
                         stringResource(R.string.state12_probe_unsafe_send),
                         style = MaterialTheme.typography.bodySmall,
                     )
+                }
+
+                Text(stringResource(R.string.fullscreen_file_heading), style = MaterialTheme.typography.labelLarge)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = customTarget == FullScreenCustomTarget.COVER_456,
+                        onClick = { customTarget = FullScreenCustomTarget.COVER_456 },
+                        enabled = ready,
+                    )
+                    Text(stringResource(R.string.fullscreen_custom_target_cover), style = MaterialTheme.typography.bodySmall)
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RadioButton(
+                        selected = customTarget == FullScreenCustomTarget.PROBE_528,
+                        onClick = { customTarget = FullScreenCustomTarget.PROBE_528 },
+                        enabled = ready,
+                    )
+                    Text(stringResource(R.string.fullscreen_custom_target_probe), style = MaterialTheme.typography.bodySmall)
+                }
+                TextField(
+                    value = fileName ?: stringResource(R.string.fullscreen_file_none),
+                    onValueChange = {},
+                    readOnly = true,
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    OutlinedButton(
+                        onClick = { pickFile.launch(arrayOf("image/*")) },
+                        enabled = ready && !sending && live,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.fullscreen_pick_file)) }
+                    Button(
+                        onClick = {
+                            val uri = fileUri ?: return@Button
+                            scope.launch {
+                                sending = true
+                                val bytes = runCatching {
+                                    context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                }.getOrNull()
+                                if (bytes == null || bytes.isEmpty()) {
+                                    Toast.makeText(context, R.string.fullscreen_file_read_fail, Toast.LENGTH_SHORT).show()
+                                    sending = false
+                                    return@launch
+                                }
+                                val result = onCustomSend(bytes, customTarget, selectedStage, chromeVariant, unsafeSend)
+                                status = probeStatusLine(context, result)
+                                sending = false
+                            }
+                        },
+                        enabled = controlsEnabled && fileUri != null,
+                        modifier = Modifier.weight(1f),
+                    ) { Text(stringResource(R.string.fullscreen_send_file)) }
                 }
 
                 Button(

@@ -369,6 +369,86 @@ class BasicViewModel : ViewModel(), ServiceConnection {
             )
         }
 
+    suspend fun sendFullScreenCustom(
+        payload: ByteArray,
+        target: FullScreenCustomTarget,
+        stage: lab.idrive.feature.rhmi.id5.Id5State12ProbeStage,
+        chromeVariant: lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant,
+        unsafeWithoutFocus: Boolean,
+    ): State12ProbeSendResult =
+        withContext(Dispatchers.IO) {
+            val mirrorState = mirrorMenu.value
+            if (mirrorState.rhmiPhase != RhmiExperimentPhase.READY) {
+                return@withContext State12ProbeSendResult(false, "rhmi_not_ready")
+            }
+            val handle = mirrorState.rhmiHandle
+                ?: return@withContext State12ProbeSendResult(false, "rhmi_handle_missing")
+            if (payload.isEmpty()) return@withContext State12ProbeSendResult(false, "empty_payload")
+            val started = android.os.SystemClock.elapsedRealtime()
+            val okResult: State12ProbeSendResult = when (target) {
+                FullScreenCustomTarget.COVER_456 -> {
+                    val jpeg = FullScreenImageScaling.fitJpeg(payload, 512, 288)
+                    RhmiMirrorObservedSession.beginFocusVisibleWait(24)
+                    val pipeline = Id5FullscreenImageSend.send(
+                        handle = handle,
+                        slot = Id5RaImageSlot.CoverState24,
+                        jpeg = jpeg,
+                        openStateId = 24,
+                        execute = ::executeMirrorDebug,
+                        waitFocusVisible = { stateId, timeoutMs ->
+                            RhmiMirrorObservedSession.waitFocusVisible(stateId, timeoutMs)
+                        },
+                        unsafeWithoutVisible = unsafeWithoutFocus,
+                        provenance = "FULLSCREEN_CUSTOM",
+                    )
+                    State12ProbeSendResult(
+                        ok = pipeline.ok,
+                        error = pipeline.error,
+                        failedStep = pipeline.failedStep?.name,
+                        focusWaitSkipped = pipeline.visibleWaitSkipped,
+                        jpegBytes = jpeg.size,
+                        sendDurationMs = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L),
+                        stageLevel = 0,
+                    )
+                }
+                FullScreenCustomTarget.PROBE_528 -> {
+                    val jpeg = FullScreenImageScaling.fitJpeg(
+                        payload,
+                        stage.layoutWidth,
+                        stage.layoutHeight,
+                    )
+                    RhmiMirrorObservedSession.beginFocusVisibleWait(
+                        lab.idrive.feature.rhmi.id5.Id5State12ProbeSend.HMI_STATE_ID,
+                    )
+                    val pipeline = lab.idrive.feature.rhmi.id5.Id5State12ProbeSend.send(
+                        handle = handle,
+                        stage = stage,
+                        chromeVariant = chromeVariant,
+                        jpeg = jpeg,
+                        execute = ::executeMirrorDebug,
+                        waitStateFocus = { stateId, timeoutMs ->
+                            RhmiMirrorObservedSession.waitFocusVisible(stateId, timeoutMs)
+                        },
+                        focusEventLog = { RhmiMirrorObservedSession.recentFocusEventLines() },
+                        unsafeWithoutFocus = unsafeWithoutFocus,
+                        provenance = "FULLSCREEN_CUSTOM",
+                    )
+                    val elapsed = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)
+                    Id5State12ProbeJournal.record(pipeline, elapsed)
+                    State12ProbeSendResult(
+                        ok = pipeline.ok,
+                        error = pipeline.error,
+                        failedStep = pipeline.failedStep?.name,
+                        focusWaitSkipped = pipeline.focusWaitSkipped,
+                        jpegBytes = pipeline.jpegBytes,
+                        sendDurationMs = elapsed,
+                        stageLevel = stage.level,
+                    )
+                }
+            }
+            okResult
+        }
+
     suspend fun sendFullScreenImage(request: FullScreenImageRequest): FullScreenSendResult =
         withContext(Dispatchers.IO) {
             val mirrorState = mirrorMenu.value

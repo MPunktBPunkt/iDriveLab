@@ -498,7 +498,10 @@ class CarService : Service() {
         val attempt = attempts.value
         mirrorJob = scope.launch {
             mirrorDisplay.update { HuMenuState().withProfile(profile) }
-            if (BuildConfig.DEBUG) RhmiMirrorObservedSession.reset(profile.id)
+            if (BuildConfig.DEBUG) {
+                RhmiMirrorObservedSession.reset(profile.id)
+                Id5MirrorWireJournal.reset()
+            }
             val spec = profile.basicAmSpec(applicationContext)
             val referenceConfirmed = !session.simulatorOnly
             val debugPort = app.rhmiDebug.createMenuDebugPort()
@@ -513,6 +516,11 @@ class CarService : Service() {
                 debugPort = debugPort,
                 rawEtchEnabled = { app.rhmiDebug.rawEtchEnabled() },
                 observationRouting = RhmiObservationRouting.MIRROR,
+                onTrace = if (BuildConfig.DEBUG) {
+                    { event -> Id5MirrorWireJournal.ingest(event) }
+                } else {
+                    null
+                },
             )
             try {
                 client.register().collect { event ->

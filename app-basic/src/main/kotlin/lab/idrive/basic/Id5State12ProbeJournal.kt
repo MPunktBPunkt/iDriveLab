@@ -82,7 +82,8 @@ object Id5State12ProbeJournal {
                     .put("value", s.value)
                     .put("ok", s.ok)
                     .put("wireRequestId", s.wireRequestId)
-                    .put("error", s.error),
+                    .put("error", s.error)
+                    .put("huOutcome", s.huOutcome),
             )
         }
         return arr

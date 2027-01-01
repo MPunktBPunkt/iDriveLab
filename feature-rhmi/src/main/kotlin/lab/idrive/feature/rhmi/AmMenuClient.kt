@@ -1161,6 +1161,11 @@ class AmMenuClient(
         provenance: String,
     ): RhmiDebugOpResult {
         trace?.debugProvenance(provenance, frame.operation, frame.fields["handle"]?.toIntOrNull() ?: -1, null, null)
+        if (provenance in DEBUG_AWAIT_HU_PROVENANCE &&
+            frame.operation in DEBUG_AWAIT_HU_OPERATIONS
+        ) {
+            return sendDebugRuntimeAwait(frame, provenance)
+        }
         val sent = sendRuntime(frame)
         return RhmiDebugOpResult(
             ok = sent,
@@ -1168,7 +1173,46 @@ class AmMenuClient(
             error = if (sent) null else "not_sent",
         )
     }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendDebugRuntimeAwait(
+        frame: RhmiNamedFrame,
+        provenance: String,
+    ): RhmiDebugOpResult {
+        trace?.transmit(frame.operation, frame.requestId, frame.fields)
+        val start = monotonicMs()
+        val resultName = "_result_${frame.operation}"
+        val result = session.callCorrelated(frame.bytes, resultName, 5_000L, frame.requestId)
+        val elapsed = (monotonicMs() - start).coerceAtLeast(0L)
+        val reply = (result as? lab.idrive.runtime.CallResult.Reply)?.item
+        val outcome = when {
+            result == lab.idrive.runtime.CallResult.NotSent -> "NOT_SENT"
+            reply == null -> if (session.closeInfo != null) "CLOSED" else "TIMEOUT"
+            reply.name == "ServiceException" || reply.name == "SecurityException" -> "EXCEPTION"
+            !reply.semantic["exceptionText"].isNullOrBlank() -> "EXCEPTION"
+            else -> "OK"
+        }
+        trace?.outcome(frame.requestId, frame.operation, outcome, elapsed)
+        send(HuMenuEvent.RhmiMeasurement(clock(), frame.operation, elapsed, outcome))
+        return RhmiDebugOpResult(
+            ok = outcome == "OK",
+            wireRequestId = frame.requestId,
+            error = if (outcome == "OK") null else outcome.lowercase(),
+            detail = mapOf("huOutcome" to outcome, "elapsedMs" to elapsed.toString()),
+        )
+    }
 }
+
+private val DEBUG_AWAIT_HU_PROVENANCE = setOf(
+    "STATE12_PROBE",
+    "FULLSCREEN_TAB",
+    "FULLSCREEN_CUSTOM",
+    "NAVI_TAB",
+)
+private val DEBUG_AWAIT_HU_OPERATIONS = setOf(
+    "rhmi_setProperty",
+    "rhmi_setData",
+    "rhmi_triggerEvent",
+)
 
 private val logFields = listOf(
     "result", "resultKind", "handle", "ident", "amAppId", "amEventDetail", "amEventCode",

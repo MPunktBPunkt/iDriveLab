@@ -62,7 +62,7 @@ object RhmiDataTable {
     fun encodeCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
         encodeTable(rows.map { encodeCustomActionsRow(it) }, numColumns = 3)
 
-    /** E22 field measured: [IMAGEDATA, empty, text] without 1,2,3 placeholder bytes. */
+    /** Measured in capture 161554 (model 570): [raw PNG bytes, empty, text]. */
     fun encodeE22MeasuredCustomActionsRows(rows: List<StructuredListRow>): ByteArray =
         encodeTable(rows.map { encodeE22MeasuredCustomActionsRow(it) }, numColumns = 3)
 
@@ -198,7 +198,7 @@ object RhmiDataTable {
 
     private fun encodeE22MeasuredCustomActionsRow(row: StructuredListRow): ByteArray {
         val iconCell = when {
-            row.iconJpeg != null -> RhmiResourceWire.encodeImageData(row.iconJpeg)
+            row.iconJpeg != null -> EtchBytes.encode(row.iconJpeg)
             row.iconImageId != null -> RhmiResourceWire.encodeImageId(row.iconImageId)
             else -> emptyListCell()
         }

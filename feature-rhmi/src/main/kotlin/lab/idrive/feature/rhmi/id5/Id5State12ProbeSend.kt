@@ -28,6 +28,8 @@ object Id5State12ProbeSend {
         val ok: Boolean,
         val wireRequestId: Long? = null,
         val error: String? = null,
+        /** HU reply: OK, TIMEOUT, EXCEPTION, NOT_SENT, or legacy SENT when not awaited. */
+        val huOutcome: String? = null,
     )
 
     data class ProbeResult(
@@ -94,16 +96,19 @@ object Id5State12ProbeSend {
                     provenance = provenance,
                 ),
             )
+            val outcome = r.detail["huOutcome"]
+            val stepOk = outcome == "OK" || (outcome == null && r.ok)
             steps += WireStep(
                 kind = kind,
                 componentId = componentId,
                 propertyId = propertyId,
                 value = value,
-                ok = r.ok,
+                ok = stepOk,
                 wireRequestId = r.wireRequestId,
                 error = r.error,
+                huOutcome = outcome,
             )
-            return r.ok
+            return stepOk
         }
 
         for (componentId in CHROME_COMPONENT_IDS) {
@@ -123,15 +128,18 @@ object Id5State12ProbeSend {
         val title = execute(
             RhmiDebugOp.SetDataString(handle, TITLE_MODEL_ID, "", provenance),
         )
+        val titleOutcome = title.detail["huOutcome"]
+        val titleOk = titleOutcome == "OK" || (titleOutcome == null && title.ok)
         steps += WireStep(
             kind = "title_clear",
             modelId = TITLE_MODEL_ID,
             value = "",
-            ok = title.ok,
+            ok = titleOk,
             wireRequestId = title.wireRequestId,
             error = title.error,
+            huOutcome = titleOutcome,
         )
-        if (!title.ok) {
+        if (!titleOk) {
             return fail(Step.TITLE, steps, stage, chromeVariant, focusSkipped, focusEventLog(), jpeg.size)
         }
 
@@ -153,14 +161,17 @@ object Id5State12ProbeSend {
         val data = execute(
             RhmiDebugOp.SetDataImage(handle, IMAGE_MODEL_ID, jpeg, provenance),
         )
+        val dataOutcome = data.detail["huOutcome"]
+        val dataOk = dataOutcome == "OK" || (dataOutcome == null && data.ok)
         steps += WireStep(
             kind = "set_data_image",
             modelId = IMAGE_MODEL_ID,
-            ok = data.ok,
+            ok = dataOk,
             wireRequestId = data.wireRequestId,
             error = data.error,
+            huOutcome = dataOutcome,
         )
-        return if (data.ok) {
+        return if (dataOk) {
             ProbeResult(
                 true,
                 focusWaitSkipped = focusSkipped,

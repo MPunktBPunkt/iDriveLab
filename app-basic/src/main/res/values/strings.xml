@@ -185,6 +185,8 @@
     <string name="state12_probe_focus_pending">Fokus ausstehend · Ziel %1$d · beobachtet %2$s</string>
     <string name="state12_probe_focus_unsafe">Fokus · unsicherer Modus (ohne Event 1)</string>
     <string name="state12_probe_status_sent">OK · Stufe %1$d · %2$d B · %3$d ms</string>
+    <string name="fullscreen_custom_target_cover">Eigenes Bild → Cover 456</string>
+    <string name="fullscreen_custom_target_probe">Eigenes Bild → Probe 528 (aktuelle Stufe)</string>
     <string name="gauge_rpm">Drehzahl</string>
     <string name="gauge_speed">Geschwindigkeit</string>
     <string name="gauge_fuel">Tank</string>
