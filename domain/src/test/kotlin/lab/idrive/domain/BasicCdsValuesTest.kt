@@ -35,6 +35,13 @@ class BasicCdsValuesTest {
     }
 
     @Test
+    fun `r1e accelerator uses position only not ecoPosition`() {
+        val raw = """{"acceleratorPedal":{"position":32,"ecoPosition":99}}"""
+        assertEquals(32f, BasicCdsValues.acceleratorPedalPercent(raw))
+        assertEquals(null, BasicCdsValues.acceleratorPedalPercent("""{"acceleratorPedal":{"ecoPosition":40}}"""))
+    }
+
+    @Test
     fun parsesGearCodeAndConsumptionCounter() {
         assertEquals(0, BasicCdsValues.gear("""{"gear":0}"""))
         assertEquals(2, BasicCdsValues.gear("""{"gear":2}"""))

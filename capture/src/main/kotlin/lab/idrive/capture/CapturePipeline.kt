@@ -194,7 +194,7 @@ class CapturePipeline(
             null
         }
         for (item in items) {
-            val semantic = enrichCdsSemantic(item)
+            val semantic = captureRecordingSemantic(item)
             val saved = recording.append(
                 SessionEventDraft(
                     timestamp = now,
@@ -204,38 +204,13 @@ class CapturePipeline(
                     evidence = item.evidence,
                     protocol = item.protocol,
                     semantic = semantic,
-                    rawHex = item.inlineHex(),
+                    rawHex = captureRecordingRawHex(item),
                     packetSeq = packetSeq,
                 ),
             )
             onEvent(saved)
             maybeStoreCapabilities(item, now)
         }
-    }
-
-    private fun enrichCdsSemantic(item: StreamItem): Map<String, String> {
-        if (!item.name.startsWith("cds_") && !item.name.startsWith("_result_cds_")) {
-            return item.semantic
-        }
-        val semantic = item.semantic.toMutableMap()
-        when (item.name) {
-            "cds_onPropertyChangedEvent" -> {
-                if (!semantic.containsKey("outcome")) {
-                    val ident = semantic["ident"]
-                    semantic["outcome"] = when {
-                        ident == "0" -> CdsOutcome.PLACEHOLDER
-                        !semantic["propertyValue"].isNullOrBlank() || ident != null -> CdsOutcome.RESPONSE
-                        else -> CdsOutcome.UNKNOWN
-                    }
-                }
-            }
-            "_result_cds_getPropertyAsync" -> {
-                if (!semantic.containsKey("outcome")) {
-                    semantic["outcome"] = CdsOutcome.NO_RESPONSE
-                }
-            }
-        }
-        return semantic
     }
 
     private fun maybeStoreCapabilities(item: lab.idrive.protocol.stream.StreamItem, capturedAt: Instant) {
@@ -264,4 +239,51 @@ class CapturePipeline(
             ),
         )
     }
+}
+
+/** Visible for unit tests — session recording must never store speller/search plaintext. */
+internal fun captureRecordingSemantic(item: StreamItem): Map<String, String> {
+    val base = if (item.name.startsWith("cds_") || item.name.startsWith("_result_cds_")) {
+        enrichCdsSemanticForRecording(item)
+    } else {
+        item.semantic
+    }
+    if (item.name != "rhmi_onActionEvent" && item.name != "rhmi_onHmiEvent") {
+        return base
+    }
+    val out = base.toMutableMap()
+    out.remove("spellerText")
+    if (item.name == "rhmi_onActionEvent") {
+        out.remove("text")
+    }
+    return out
+}
+
+internal fun captureRecordingRawHex(item: StreamItem): String? {
+    if (item.name == "rhmi_onActionEvent" && item.semantic["actionId"] == "298") {
+        return null
+    }
+    return item.inlineHex()
+}
+
+private fun enrichCdsSemanticForRecording(item: StreamItem): Map<String, String> {
+    val semantic = item.semantic.toMutableMap()
+    when (item.name) {
+        "cds_onPropertyChangedEvent" -> {
+            if (!semantic.containsKey("outcome")) {
+                val ident = semantic["ident"]
+                semantic["outcome"] = when {
+                    ident == "0" -> CdsOutcome.PLACEHOLDER
+                    !semantic["propertyValue"].isNullOrBlank() || ident != null -> CdsOutcome.RESPONSE
+                    else -> CdsOutcome.UNKNOWN
+                }
+            }
+        }
+        "_result_cds_getPropertyAsync" -> {
+            if (!semantic.containsKey("outcome")) {
+                semantic["outcome"] = CdsOutcome.NO_RESPONSE
+            }
+        }
+    }
+    return semantic
 }

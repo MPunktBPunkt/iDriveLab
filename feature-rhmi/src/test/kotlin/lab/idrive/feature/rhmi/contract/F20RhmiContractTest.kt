@@ -29,4 +29,20 @@ class F20RhmiContractTest {
             assertTrue(actionMap.isKnown(id), "actionId $id from F20 contract must parse from ui_description.xml")
         }
     }
+
+    @Test
+  fun `r1f ack steps retain confirmId success and property metadata`() {
+        val ackStep = contract.actionCases
+            .flatMap { it.steps }
+            .firstOrNull { it.method == "rhmi_ackActionEvent" && it.confirmId != null }
+        requireNotNull(ackStep) { "fixture must contain an ack step with confirmId" }
+        assertEquals(1, ackStep.confirmId)
+        assertEquals(true, ackStep.success)
+        val tableStep = contract.actionCases
+            .flatMap { it.steps }
+            .firstOrNull { it.totalRows != null && it.numColumns != null }
+        requireNotNull(tableStep) { "fixture must contain virtual table step headers" }
+        assertTrue(tableStep.totalRows!! > 0)
+        assertTrue(tableStep.numColumns!! > 0)
+    }
 }

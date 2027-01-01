@@ -39,7 +39,7 @@ object BasicCdsValues {
             val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
             val block = root["acceleratorPedal"] as? JsonObject
             if (block != null) {
-                block.float("position") ?: block.float("ecoPosition")
+                block.float("position")
             } else {
                 numberField(raw, "acceleratorPedal")
             }

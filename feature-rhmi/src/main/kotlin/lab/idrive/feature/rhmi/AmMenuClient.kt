@@ -487,9 +487,10 @@ class AmMenuClient(
                 }
                 val pidrive = bindings.pidriveMenu
                 val pidriveSourcesPress = pidrive && actionId == 198
-                val pressListModel =
-                    (actionMap.binding(actionId) as? lab.idrive.feature.rhmi.hu.HuActionBinding.Press)?.listModelId
-                if (pressListModel != null && (listIndex == null || listIndex < 0)) {
+                val pressBinding = actionMap.binding(actionId) as? lab.idrive.feature.rhmi.hu.HuActionBinding.Press
+                val pressListModel = pressBinding?.listModelId
+                val needsListIndex = pressBinding?.label?.startsWith("press list") == true
+                if (needsListIndex && pressListModel != null && (listIndex == null || listIndex < 0)) {
                     ConnectionDiagLog.event(
                         "rhmi",
                         "list_press_no_index",
@@ -517,9 +518,9 @@ class AmMenuClient(
                     dismissPidriveSourcePopup(handle)
                 }
                 if (actionId == bindings.searchActionId) {
-                    item.semantic["spellerText"]?.takeIf { it.isNotBlank() }
+                    val searchText = item.semantic["spellerText"]?.takeIf { it.isNotBlank() }
                         ?: item.semantic["text"]?.takeIf { it.isNotBlank() }
-                        ?.let { shell.onSearchText(it) }
+                    searchText?.let { shell.onSearchText(it) }
                 }
                 val ackDeferred = pidrive &&
                     shell.pidriveState().lastWirePlan?.ackStep?.actionId == actionId

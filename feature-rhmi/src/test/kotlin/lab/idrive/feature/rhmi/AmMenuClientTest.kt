@@ -707,6 +707,72 @@ class AmMenuClientTest {
     }
 
     @Test
+    fun `r1b action 298 forwards spellerText to shell search`() = runBlocking {
+        val bindings = TestShellBindings.id5Lab()
+        val tracks = listOf(
+            RhmiMultimediaTrack("A", "Xyz", MinimalJpeg.ONE_BY_ONE),
+            RhmiMultimediaTrack("B", "abc song", MinimalJpeg.ONE_BY_ONE),
+        )
+        val shell = RhmiMultimediaShell(bindings, tracks)
+        val profile = referenceProfile(bindings)
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val client = AmMenuClient(session, menuProfile = profile, multimediaShell = shell, f20ReferenceConfirmed = true, clock = { 0 })
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async(start = CoroutineStart.UNDISPATCHED) { client.register().toList() }
+                rhmiReadyReference(session, profile)
+                session.emit(
+                    "rhmi_onActionEvent",
+                    mapOf("handle" to "21", "actionId" to "298", "spellerText" to "abc"),
+                )
+                session.idle()
+                session.close()
+                done.await()
+            }
+        }
+        assertEquals("B", shell.currentTrack().title)
+    }
+
+    @Test
+    fun `r1d action 336 id5 lab sends 338 equals 24 before ack`() = runBlocking {
+        assert336Navigation(TestShellBindings.id5Lab(pidrive = false))
+    }
+
+    @Test
+    fun `r1d action 336 pidrive sends 338 equals 24 before ack`() = runBlocking {
+        assert336Navigation(TestShellBindings.id5Lab(pidrive = true))
+    }
+
+    private suspend fun assert336Navigation(bindings: RhmiShellBindings) {
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        val profile = referenceProfile(bindings)
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val client = AmMenuClient(session, menuProfile = profile, multimediaShell = shell, f20ReferenceConfirmed = true, clock = { 0 })
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async(start = CoroutineStart.UNDISPATCHED) { client.register().toList() }
+                rhmiReadyReference(session, profile)
+                session.emit("rhmi_onActionEvent", mapOf("handle" to "21", "actionId" to "336"))
+                session.idle()
+                session.close()
+                done.await()
+            }
+        }
+        val setIdx = session.frames.indexOfFirst { frame ->
+            (1L..60L).any { id ->
+                frame.contentEquals(RhmiCalls.rhmiSetDataInt(id, 21, 338, 24, LinkEncoding.TCP_ETCH))
+            }
+        }
+        val ackIdx = session.frames.indexOfFirst { frame ->
+            (1L..60L).any { id ->
+                frame.contentEquals(RhmiCalls.rhmiAckActionEvent(id, 21, 336, true, 1, LinkEncoding.TCP_ETCH))
+            }
+        }
+        assertTrue(setIdx >= 0, "missing setData 338=24 for 336")
+        assertTrue(ackIdx > setIdx, "ACK must follow 336 navigation setData")
+    }
+
+    @Test
     fun `t7 browse toolbar sends int 16 then ack confirmId 1`() = runBlocking {
         val bindings = TestShellBindings.id5Lab()
         val shell = RhmiMultimediaShell(bindings, emptyList())

@@ -1,10 +1,9 @@
 package lab.idrive.feature.rhmi.contract
 
-import org.json.JSONArray
 import org.json.JSONObject
 import java.io.InputStream
 
-/** Parsed `fixtures/f20/f20-rhmi-contract.json` (F20-MEASURED capture steps). */
+/** Test-only parser for `fixtures/f20/f20-rhmi-contract.json`. */
 data class F20RhmiContract(
     val schema: Int,
     val actionCases: List<ActionCase>,
@@ -25,6 +24,17 @@ data class F20RhmiContract(
         val eventId: Int? = null,
         val componentId: Int? = null,
         val modelId: Int? = null,
+        val propertyId: Int? = null,
+        val valueType: String? = null,
+        val intValue: Int? = null,
+        val confirmId: Int? = null,
+        val success: Boolean? = null,
+        val virtualTable: Int? = null,
+        val fromRow: Int? = null,
+        val numRows: Int? = null,
+        val totalRows: Int? = null,
+        val numColumns: Int? = null,
+        val totalColumns: Int? = null,
         val args: Map<String, Arg> = emptyMap(),
     )
 
@@ -57,6 +67,11 @@ data class F20RhmiContract(
                             }
                         }
                     }
+                    val valueRaw = s.opt("value")
+                    val intValue = when (valueRaw) {
+                        is Number -> valueRaw.toInt()
+                        else -> null
+                    }
                     steps += Step(
                         seq = s.getInt("seq"),
                         direction = s.getString("dir"),
@@ -65,6 +80,20 @@ data class F20RhmiContract(
                         eventId = s.optInt("eventId", -1).takeIf { it >= 0 },
                         componentId = s.optInt("componentId", -1).takeIf { it >= 0 },
                         modelId = s.optInt("modelId", -1).takeIf { it >= 0 },
+                        propertyId = s.optInt("propertyId", -1).takeIf { it >= 0 },
+                        valueType = s.optString("type", null),
+                        intValue = intValue,
+                        confirmId = s.optInt("confirmId", -1).takeIf { it >= 0 },
+                        success = when {
+                            !s.has("success") -> null
+                            else -> s.getBoolean("success")
+                        },
+                        virtualTable = s.optInt("virtualTable", -1).takeIf { it >= 0 },
+                        fromRow = s.optInt("fromRow", -1).takeIf { it >= 0 },
+                        numRows = s.optInt("numRows", -1).takeIf { it >= 0 },
+                        totalRows = s.optInt("totalRows", -1).takeIf { it >= 0 },
+                        numColumns = s.optInt("numColumns", -1).takeIf { it >= 0 },
+                        totalColumns = s.optInt("totalColumns", -1).takeIf { it >= 0 },
                         args = args,
                     )
                 }
