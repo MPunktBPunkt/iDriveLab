@@ -9,7 +9,7 @@
     "search": 298,
     "appSwitcher": 336
   },
-  "searchEventIds": [298],
+  "searchEventIds": [],
   "modelPatterns": {
     "title": ["title", "track", "song", "metadata"],
     "artist": ["artist", "subtitle", "albumartist"],

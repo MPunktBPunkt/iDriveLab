@@ -32,6 +32,8 @@ Menüpunkt (Operator)
 | Medien | `IMAGEID` / `IMAGEDATA` | Spaltenlayout je View | `570-IMAGEDATA-001` (Actions-Liste) |
 | Aktionen | `ACK_TARGET_STATE` | POPUP, VISIBLE, IC, Statusbar | `E22-ACK-TARGET-STATE`, `POPUP-001/005` |
 | Aktuelle Wiedergabe | Path A | 447/445/446/456/455/458 | *(MEASURED baseline)* |
+
+**Changelog-Hinweis (0.5.7, SOURCE-CODE-FACT):** Bis **0.5.6** waren die State-24-Toolbar-`selectAction`-IDs **240/241** für **Aktionen** vs. **Aktuelle Wiedergabe** vertauscht — HU-Navigation wich von den Tooltip-Labels ab. Alte Lab-Reports mit „Aktionen öffnet Warteschlange“ beziehen sich auf diesen Bug, nicht auf aktuelle `main`.
 | Diagnose | `EVENT_EXPLORER` | Event 11, 7, 8, IC A/B | `E22-VISIBLE-001`, `E22-MULTIMEDIA-001`, … |
 | PiDrive | `FULLSCREEN_IMAGE` | FS / Stream / Map | `FS-IMAGE-001`, `FS-STREAM-001`, `MAP-001` |
 

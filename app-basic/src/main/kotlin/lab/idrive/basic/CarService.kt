@@ -22,7 +22,7 @@ import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
 import lab.idrive.basic.driver.DriverProfileTripStore
-import lab.idrive.basic.driver.fahrerprofilId5Rows
+import lab.idrive.basic.driver.fahrerprofilId5LivePayload
 import lab.idrive.basic.driver.fahrerprofilRows
 import lab.idrive.feature.cds.CarTelemetry
 import lab.idrive.feature.cds.VehicleState
@@ -33,6 +33,7 @@ import lab.idrive.feature.cds.vehicle.VehicleDataProvider
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.RhmiLiveId5Payload
 import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
@@ -315,21 +316,33 @@ class CarService : Service() {
                 }
             }
             val spec = profile.basicAmSpec(applicationContext)
-            val models = when (profile.id) {
-                BasicRhmiCatalog.PROFILE_VEHICLE ->
-                    RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
+            val models: RhmiLiveModels?
+            val liveId5Payload: RhmiLiveId5Payload?
+            when (profile.id) {
+                BasicRhmiCatalog.PROFILE_VEHICLE -> {
+                    models = RhmiLiveModels(VEHICLE_REFRESH_ACTION, telemetry.map { it.vehicleRows(::getString) })
+                    liveId5Payload = null
+                }
                 BasicRhmiCatalog.PROFILE_FAHRERPROFIL ->
-                    RhmiLiveModels(
-                        VEHICLE_REFRESH_ACTION,
-                        driverVehicleSnapshot.map { snap ->
-                            if (profile.cdsLiveOnId5Shell) {
-                                snap.fahrerprofilId5Rows(::getString)
-                            } else {
-                                snap.fahrerprofilRows(::getString)
-                            }
-                        },
-                    )
-                else -> null
+                    if (profile.cdsLiveOnId5Shell) {
+                        models = null
+                        liveId5Payload = RhmiLiveId5Payload(
+                            VEHICLE_REFRESH_ACTION,
+                            driverVehicleSnapshot.map { snap ->
+                                snap.fahrerprofilId5LivePayload(::getString, System.currentTimeMillis())
+                            },
+                        )
+                    } else {
+                        models = RhmiLiveModels(
+                            VEHICLE_REFRESH_ACTION,
+                            driverVehicleSnapshot.map { snap -> snap.fahrerprofilRows(::getString) },
+                        )
+                        liveId5Payload = null
+                    }
+                else -> {
+                    models = null
+                    liveId5Payload = null
+                }
             }
             val shellBindings = profile.shellBindings
             val shell = shellBindings?.let { bindings ->
@@ -361,6 +374,7 @@ class CarService : Service() {
                 menuProfile = profile,
                 rhmiMeta = profile.rhmiMeta,
                 liveModels = models,
+                liveId5Payload = liveId5Payload,
                 multimediaShell = shell,
                 f20ReferenceConfirmed = referenceConfirmed,
                 onTrace = { event ->

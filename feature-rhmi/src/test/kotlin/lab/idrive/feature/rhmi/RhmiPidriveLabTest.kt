@@ -13,6 +13,25 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class RhmiPidriveLabTest {
+    /** SOURCE-CODE-FACT: audioHmiState 24 toolbar buttons in F20 ui_description.xml. */
+    private val state24ToolbarBySelectAction: List<Triple<Int, Int, Int>> = listOf(
+        Triple(238, 464, 465),
+        Triple(239, 466, 467),
+        Triple(240, 468, 469),
+        Triple(241, 470, 471),
+        Triple(242, 472, 473),
+        Triple(243, 474, 475),
+    )
+
+    @Test
+    fun state24ToolbarSelectActionMapsToMatchingScreenTooltips() {
+        state24ToolbarBySelectAction.forEach { (selectAction, tooltipModel, imageModel) ->
+            val screen = RhmiPidriveLab.Screen.entries.single { selectAction in it.actionIds }
+            assertEquals(tooltipModel, screen.toolbarTooltipModel, "selectAction=$selectAction tooltip")
+            assertEquals(imageModel, screen.toolbarImageModel, "selectAction=$selectAction image")
+        }
+    }
+
     @Test
     fun combinedActionNavigationTargets() {
         val media = RhmiPidriveLab.navigationTargetFor(239)

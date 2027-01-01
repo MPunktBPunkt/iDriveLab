@@ -53,6 +53,7 @@ class AmMenuClient(
     private val rhmiMeta: RhmiMeta = RhmiMeta.BASIC,
     private val openRhmiOnPress: Boolean = true,
     private val liveModels: RhmiLiveModels? = null,
+    private val liveId5Payload: RhmiLiveId5Payload? = null,
     private val multimediaShell: RhmiMultimediaShell? = null,
     private val f20ReferenceConfirmed: Boolean = false,
     private val monotonicMs: () -> Long = { System.nanoTime() / 1_000_000L },
@@ -111,7 +112,7 @@ class AmMenuClient(
 
     private fun referenceAllowed(profile: RhmiMenuProfile): Boolean {
         if (!profile.canRegister()) return false
-        if (liveModels != null && !profile.cdsLiveOnId5Shell) return false
+        if ((liveModels != null || liveId5Payload != null) && !profile.cdsLiveOnId5Shell) return false
         if (profile.mode != RhmiMenuMode.RHMI_REFERENCE) return false
         return when (profile.referencePolicy) {
             RhmiReferencePolicy.BASIC_LAB -> {
@@ -321,6 +322,15 @@ class AmMenuClient(
     }
 
     private fun ProducerScope<HuMenuEvent>.startLiveModels(handle: Int) {
+        val id5Payload = liveId5Payload
+        if (id5Payload != null) {
+            liveJob = launch {
+                id5Payload.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
+                    send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
+                }
+            }
+            return
+        }
         val models = liveModels ?: return
         liveJob = launch {
             models.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
@@ -337,7 +347,8 @@ class AmMenuClient(
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.preloadLiveModels(handle: Int) {
-        if (liveModels == null || multimediaShell != null) return
+        if (liveModels == null && liveId5Payload == null) return
+        if (multimediaShell != null) return
         if (liveJob?.isActive == true) return
         ConnectionDiagLog.event("rhmi", "live_preload", mapOf("handle" to handle.toString()))
         startLiveModels(handle)
@@ -395,9 +406,9 @@ class AmMenuClient(
         val shell = multimediaShell ?: return
         if (menuProfile?.mode != RhmiMenuMode.RHMI_REFERENCE) return
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
-        // Action IDs (e.g. 298) are not HMI event IDs — old searchEventIds config was a category error.
-        if (eventId == shell.bindings.searchActionId) return
+        // Search text is delivered via rhmi_ackActionEvent + searchActionId (see ackAction), not HMI events.
         if (eventId in shell.bindings.trackedActionIds()) return
+        if (eventId !in shell.bindings.searchEventIds) return
         val text = item.semantic["text"]?.takeIf { it.isNotBlank() }
             ?: item.semantic["hmiEventDetail"]?.takeIf { it.isNotBlank() }
             ?: return
