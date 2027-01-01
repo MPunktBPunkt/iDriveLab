@@ -46,6 +46,13 @@ Beispiel: `driving.acceleration` enthält in B neben einem Messwert auch `65535`
 | `sensors.seatbelt` | Sitze | MEASURED | B | — |
 | `sensors.temperatureInterior` | Klima | MEASURED | B | — |
 | `sensors.temperatureExterior` | Klima | MEASURED | B | — |
+| `driving.speedDisplayed` | Fahrt | UNKNOWN | — | — |
+| `driving.averageSpeed` | Fahrt | MEASURED | B | — |
+| `driving.mode` | Fahrt | MEASURED | A | — |
+| `driving.acceleratorPedal` | Fahrt | MEASURED | B | — |
+| `driving.brakeContact` | Fahrt | MEASURED | B | — |
+| `driving.clutchPedal` | Fahrt | MEASURED | B | — |
+| `engine.temperature` | Fahrt | MEASURED | B | — |
 
 Für Basic separat ergänzen: Request gesendet, erster Wert, Typ, JSON-Form, Updates, beobachtetes Intervall, Fehler und Session.
 

@@ -57,14 +57,18 @@ class CdsReferenceTest(unittest.TestCase):
         names = set(re.findall(r'"(\w+\.\w+)"', groups))
         corpus = (root / "docs/basic/CDS-CORPUS.md").read_text()
         rows = re.findall(r"^\| `(\w+\.\w+)` \| [^|]+ \| MEASURED \| ([AB]) \|", corpus, re.M)
-        self.assertEqual(names, {name for name, _ in rows})
-        self.assertEqual(len(names), len(rows))
+        open_rows = re.findall(r"^\| `(\w+\.\w+)` \| [^|]+ \| UNKNOWN \|", corpus, re.M)
+        documented = {name for name, _ in rows} | set(open_rows)
+        self.assertEqual(names, documented)
+        self.assertEqual(len(documented), len(rows) + len(open_rows))
         sources = {"A": "session-20261216-080626", "B": "session-20261217-074424"}
         catalog = json.loads(sync["OUT_JSON"].read_bytes())
         props = {p["propertyName"]: p for p in catalog["properties"]}
         for name, source in rows:
             self.assertEqual(sources[source], props[name]["measuredSource"], name)
             self.assertEqual("VALUE", props[name]["measuredClass"], name)
+        for name in open_rows:
+            self.assertEqual("OPEN", props[name]["measuredClass"], name)
 
 
 if __name__ == "__main__":

@@ -65,6 +65,7 @@ class AmMenuClient(
     private val fahrerprofilToolbar: FahrerprofilToolbarHandler? = null,
 ) {
     private var e22ListVisibilitySent = false
+    private var fahrerprofilChromeSent = false
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
@@ -356,6 +357,7 @@ class AmMenuClient(
         val id5Payload = liveId5Payload
         if (id5Payload != null) {
             liveJob = launch {
+                sendFahrerprofilToolbarChrome(handle)
                 id5Payload.publish(session, handle, encoding, sendFrame = { frame, await ->
                     sendLiveSetData(frame, await)
                 }) { modelId ->
@@ -468,27 +470,48 @@ class AmMenuClient(
         ConnectionDiagLog.event("rhmi", "shell_search", mapOf("eventId" to eventId.toString()))
     }
 
+    private suspend fun ProducerScope<HuMenuEvent>.sendRhmiProperty(
+        handle: Int,
+        componentId: Int,
+        propertyId: Int,
+        value: String,
+    ): Boolean {
+        val id = session.nextId()
+        val frame = RhmiNamedFrame(
+            "rhmi_setProperty",
+            RhmiCalls.rhmiSetProperty(id, handle, componentId, propertyId, value, encoding),
+            id,
+            mapOf(
+                "handle" to "$handle",
+                "componentId" to "$componentId",
+                "property" to RhmiPropertyId.label(propertyId),
+            ),
+        )
+        return sendRuntime(frame)
+    }
+
+    private suspend fun ProducerScope<HuMenuEvent>.sendFahrerprofilToolbarChrome(handle: Int) {
+        if (fahrerprofilChromeSent) return
+        if (menuProfile?.id != HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) return
+        listOf(644, 646, 648, 649).forEach { componentId ->
+            if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.ENABLED, "false")) return
+        }
+        val imageId = fahrerprofilToolbar?.recordingToolbarImageId() ?: 1002
+        if (!sendRuntime(session.imageIdFrame(handle, 471, imageId, encoding))) return
+        fahrerprofilChromeSent = true
+        ConnectionDiagLog.event("rhmi", "fahrerprofil_chrome", mapOf("image471" to imageId.toString()))
+    }
+
     private suspend fun ProducerScope<HuMenuEvent>.ensureE22ListVisibility(handle: Int) {
         if (e22ListVisibilitySent) return
         if (menuProfile?.id != "id5-spotify-basic-rhmi") return
         if (multimediaShell?.bindings?.id5MenuLab != true) return
         val components = listOf(60, 82, 84)
         for (componentId in components) {
-            val id = session.nextId()
-            val frame = RhmiNamedFrame(
-                "rhmi_setProperty",
-                RhmiCalls.rhmiSetProperty(
-                    id,
-                    handle,
-                    componentId,
-                    RhmiPropertyId.VISIBLE,
-                    "true",
-                    encoding,
-                ),
-                id,
-                mapOf("handle" to "$handle", "componentId" to "$componentId", "property" to "VISIBLE"),
-            )
-            if (!sendRuntime(frame)) return
+            if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.VISIBLE, "true")) return
+        }
+        listOf(70 to "57,0,*", 94 to "57,0,*").forEach { (componentId, width) ->
+            if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.LIST_COLUMNWIDTH, width)) return
         }
         e22ListVisibilitySent = true
         ConnectionDiagLog.event("rhmi", "e22_list_visible", mapOf("components" to components.joinToString(",")))
@@ -550,6 +573,10 @@ class AmMenuClient(
                 if (shell == null || bindings == null) {
                     if (menuProfile?.id == HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) {
                         fahrerprofilToolbar?.onToolbarPress(actionId)
+                        if (actionId == 207) {
+                            val imageId = fahrerprofilToolbar?.recordingToolbarImageId() ?: 1002
+                            sendRuntime(session.imageIdFrame(handle, 471, imageId, encoding))
+                        }
                         if (!sendActionAck(handle, actionId, confirmId = 1)) return
                         return
                     }

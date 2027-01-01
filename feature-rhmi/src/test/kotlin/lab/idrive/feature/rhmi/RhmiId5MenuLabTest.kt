@@ -117,6 +117,6 @@ class RhmiId5MenuLabTest {
         val snap = shell.currentSnapshot()
         assertEquals("Aktionen", snap.strings[569])
         assertTrue(snap.dataTables.containsKey(570))
-        assertEquals(10, snap.listLabels(570)?.size)
+        assertEquals(3, snap.listLabels(570)?.size)
     }
 }

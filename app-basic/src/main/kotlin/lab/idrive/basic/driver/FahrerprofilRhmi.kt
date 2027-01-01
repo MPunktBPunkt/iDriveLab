@@ -3,7 +3,10 @@ package lab.idrive.basic.driver
 import java.util.Locale
 import kotlin.math.roundToInt
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
+import lab.idrive.feature.rhmi.FahrerprofilChartBytes
+import lab.idrive.feature.rhmi.FahrerprofilChartRenderer
 import lab.idrive.feature.rhmi.Id5LivePayload
+import lab.idrive.feature.rhmi.Id5LiveScene
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.feature.rhmi.telemetry.DriverGForcePanel
 import lab.idrive.feature.rhmi.telemetry.DriverGForcePanelState
@@ -132,19 +135,25 @@ internal fun VehicleDataSnapshot.fahrerprofilId5LivePayload(
     invertLongitudinal: Boolean = false,
     chartRenderer: DriverGForceRenderer,
 ): Id5LivePayload {
-    val strings = fahrerprofilId5Strings(text, nowMs)
-    val chart = DriverGForcePanel.renderJpeg(
-        chartRenderer,
-        fahrerprofilGForceState(nowMs, invertLateral, invertLongitudinal),
-    )
+    val strings = FahrerprofilHuOverlay.mergeShellStrings(fahrerprofilId5Strings(text, nowMs), nowMs)
+    val base = fahrerprofilGForceState(nowMs, invertLateral, invertLongitudinal)
+    val renderer = FahrerprofilChartRenderer { displayBrake, displayClutch, motionStale ->
+        val state = base.copy(
+            brakePressed = displayBrake,
+            clutchPressed = displayClutch,
+            motionStale = motionStale,
+        )
+        val jpeg = DriverGForcePanel.renderJpeg(chartRenderer, state)
+        FahrerprofilChartBytes(jpeg, jpeg)
+    }
     return Id5LivePayload(
-        strings = strings,
-        images = mapOf(PidriveDescriptionIds.ShellNowPlaying.COVER_BIG to chart),
-        coverPreviewSmall = chart,
-        pedalSignature = fahrerprofilPedalSignature(),
-        motionSignature = fahrerprofilMotionSignature(),
-        brakePressed = brakePressed,
-        clutchPressed = clutchPressed,
-        lastCdsEventMs = lastCdsEventMs,
+        scene = Id5LiveScene(
+            strings = strings,
+            motionSignature = fahrerprofilMotionSignature(),
+            brakePressed = brakePressed,
+            clutchPressed = clutchPressed,
+            lastCdsEventMs = lastCdsEventMs,
+        ),
+        renderChart = renderer,
     )
 }

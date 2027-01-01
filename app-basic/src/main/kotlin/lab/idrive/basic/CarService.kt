@@ -21,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
+import lab.idrive.basic.driver.FahrerprofilHuOverlay
 import lab.idrive.basic.driver.DriverHuController
 import lab.idrive.basic.driver.DriverProfileTripStore
 import lab.idrive.basic.driver.fahrerprofilId5LivePayload
@@ -384,12 +385,22 @@ class CarService : Service() {
                 val ctrl = DriverHuController(
                     onToggleView = { ConnectionDiagLog.event("driver", "hu_view_toggle", emptyMap()) },
                     onTripToggle = {
-                        if (driverTripRecorder.active == null) startDriverTrip() else stopDriverTrip()
+                        val now = System.currentTimeMillis()
+                        if (driverTripRecorder.active == null) {
+                            startDriverTrip()
+                            FahrerprofilHuOverlay.pulseRecordingFeedback(now, true)
+                        } else {
+                            stopDriverTrip()
+                            FahrerprofilHuOverlay.pulseRecordingFeedback(now, false)
+                        }
                     },
                     onZeroG = { ConnectionDiagLog.event("driver", "hu_zero_g", emptyMap()) },
                     onClearPeak = { ConnectionDiagLog.event("driver", "hu_clear_peak", emptyMap()) },
                 )
-                FahrerprofilToolbarHandler { actionId -> ctrl.onPress(actionId) }
+                object : FahrerprofilToolbarHandler {
+                    override suspend fun onToolbarPress(actionId: Int): Boolean = ctrl.onPress(actionId)
+                    override fun recordingToolbarImageId(): Int = FahrerprofilHuOverlay.recordingImageId()
+                }
             } else {
                 null
             }

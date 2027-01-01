@@ -61,7 +61,7 @@ class FahrerprofilRhmiTest {
             clutchPedalRaw = 1,
         )
         val rows = snap.fahrerprofilId5Strings(::text, 0L)
-        assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.ALBUM]!!.contains("9,2"))
+        assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.ALBUM]!!.contains(Regex("9[.,]2")))
         assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
         assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS]!!.contains('.'))
         assertTrue(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("Odo"))

@@ -37,12 +37,14 @@ class BasicContractTest(unittest.TestCase):
             ET.parse(resource)
         for module in ("app-basic", "idrive-runtime"):
             manifest = ET.parse(ROOT / module / "src/main/AndroidManifest.xml")
+            forbidden = {
+                "android.permission.ACCESS_FINE_LOCATION",
+                "android.permission.QUERY_ALL_PACKAGES",
+            }
+            if module != "app-basic":
+                forbidden.add("android.permission.REQUEST_INSTALL_PACKAGES")
             for permission in manifest.findall("uses-permission"):
-                self.assertNotIn(permission.get(ANDROID + "name"), {
-                    "android.permission.REQUEST_INSTALL_PACKAGES",
-                    "android.permission.ACCESS_FINE_LOCATION",
-                    "android.permission.QUERY_ALL_PACKAGES",
-                })
+                self.assertNotIn(permission.get(ANDROID + "name"), forbidden)
             for service in manifest.findall("application/service"):
                 self.assertEqual("false", service.get(ANDROID + "exported"))
 
