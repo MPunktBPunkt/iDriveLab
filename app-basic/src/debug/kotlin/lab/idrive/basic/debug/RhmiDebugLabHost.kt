@@ -11,6 +11,7 @@ internal interface RhmiDebugLabHost {
     suspend fun logsSnapshot(maxImageJournal: Int): RhmiDebugOpResult
     suspend fun fullscreenSend(profile: String?, imageBase64: String?, modelId: Int): RhmiDebugOpResult
     suspend fun rhmiDiagnose(): RhmiDebugOpResult
+    suspend fun driverTripsDump(): RhmiDebugOpResult
 }
 
 internal object RhmiDebugLabHosts {

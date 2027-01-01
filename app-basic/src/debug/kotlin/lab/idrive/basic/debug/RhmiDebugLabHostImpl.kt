@@ -15,7 +15,10 @@ import lab.idrive.basic.Id5LabImageJournal
 import lab.idrive.basic.Id5LabTestPattern
 import lab.idrive.basic.ServerStore
 import lab.idrive.basic.BasicViewModel
+import lab.idrive.basic.driver.DriverProfileTripStore
 import lab.idrive.basic.menuLogText
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import lab.idrive.basic.syncRhmiProfilesFromSftp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
@@ -121,6 +124,19 @@ internal class RhmiDebugLabHostImpl(
             )
         }
 
+    override suspend fun driverTripsDump(): RhmiDebugOpResult = withContext(Dispatchers.IO) {
+        val store = DriverProfileTripStore(context)
+        val history = store.load()
+        val encoded = tripExportJson.encodeToString(history)
+        RhmiDebugOpResult(
+            ok = true,
+            detail = mapOf(
+                "tripCount" to history.trips.size.toString(),
+                "tripsJson" to encoded,
+            ),
+        )
+    }
+
     override suspend fun rhmiDiagnose(): RhmiDebugOpResult = withContext(Dispatchers.Main) {
         val menu = model.menuState.value
         val profileId = model.menuProfileIdState.value
@@ -219,6 +235,10 @@ internal class RhmiDebugLabHostImpl(
                 },
             )
         }
+
+    private companion object {
+        private val tripExportJson = Json { ignoreUnknownKeys = true; encodeDefaults = true }
+    }
 
     private fun parseTestProfile(raw: String): FullScreenTestProfileId? {
         val key = raw.trim().lowercase().replace('×', 'x').replace(" ", "_")

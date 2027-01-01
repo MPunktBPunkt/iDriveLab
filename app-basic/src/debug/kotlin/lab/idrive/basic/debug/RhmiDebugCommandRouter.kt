@@ -30,6 +30,7 @@ internal object RhmiDebugCommandRouter {
         "lab_logs_snapshot",
         "fullscreen_send",
         "lab_rhmi_diagnose",
+        "lab_driver_trips_dump",
     )
 
     val rawOnly = setOf("raw_etch_send")
@@ -187,6 +188,7 @@ internal object RhmiDebugCommandRouter {
             host.fullscreenSend(args["profile"], args["imageBase64"], modelId)
         }
         "lab_rhmi_diagnose" -> host.rhmiDiagnose()
+        "lab_driver_trips_dump" -> host.driverTripsDump()
         else -> RhmiDebugOpResult(false, "command_not_allowed")
     }
 
