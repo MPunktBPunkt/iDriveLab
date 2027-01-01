@@ -13,12 +13,7 @@ require() {
 }
 
 require rg
-if command -v exiftool >/dev/null 2>&1; then
-  HAS_EXIF=1
-else
-  HAS_EXIF=0
-  echo "privacy-scan: exiftool not installed — skipping GPS EXIF check" >&2
-fi
+require exiftool
 
 check_output() {
   local label="$1"
@@ -30,10 +25,8 @@ check_output() {
   fi
 }
 
-if [[ "$HAS_EXIF" == 1 ]]; then
-  gps_out="$(exiftool -r -n -if '$GPSLatitude' -p '$directory/$filename' Pictures/ 2>/dev/null | grep -v '^$' || true)"
-  check_output "GPS EXIF in Pictures/" "$gps_out"
-fi
+gps_out="$(find docs -type f \( -name '*.jpg' -o -name '*.png' \) -print0 2>/dev/null | xargs -0 -r exiftool -n -if '$GPSLatitude' -p '$directory/$filename' 2>/dev/null | grep -v '^$' || true)"
+check_output "GPS EXIF in docs/**/*.jpg|*.png" "$gps_out"
 
 vin_out="$(rg -n --glob '!scripts/privacy-scan.sh' -P 'WBA[A-HJ-NPR-Z0-9]{14}' -- . 2>/dev/null \
   | rg -v 'WBATESTSIM0000001|WBAEXAMPLE0000000' || true)"
