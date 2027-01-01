@@ -25,6 +25,10 @@ import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugOpResult
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import lab.idrive.feature.rhmi.RhmiMenuProfile
+import lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot
+import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
+import lab.idrive.feature.rhmi.id5.Id5FullscreenImageSend
+import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.feature.cds.vehicle.TripRecord
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.vehicle.VehiclePropertyObservation
@@ -65,6 +69,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val menuState = menu.asStateFlow()
     private val mirrorMenu = MutableStateFlow(HuMenuState())
     val mirrorMenuState = mirrorMenu.asStateFlow()
+    val mirrorObservedState = RhmiMirrorObservedSession.snapshot
     private val ticket = MutableStateFlow<Any?>(null)
     val fieldTicket = ticket.asStateFlow()
     private val driverSnapshot = MutableStateFlow(VehicleDataSnapshot())
@@ -321,23 +326,34 @@ class BasicViewModel : ViewModel(), ServiceConnection {
             if (request.payload.isEmpty()) {
                 return@withContext FullScreenSendResult(false, "empty_payload")
             }
+            val openStateId = 24 // ID5 focus.json default for id5-mirror-lab
             val frameId = (System.nanoTime() % 100_000).toInt()
             val started = android.os.SystemClock.elapsedRealtime()
-            val result = executeMirrorDebug(
-                RhmiDebugOp.SetDataImage(
-                    handle = handle,
-                    modelId = request.target.modelId,
-                    imageJpeg = request.payload,
-                    provenance = "FULLSCREEN_TAB",
-                ),
+            RhmiMirrorObservedSession.beginFocusVisibleWait(request.target.hmiStateId)
+            val pipeline = Id5FullscreenImageSend.send(
+                handle = handle,
+                slot = request.target,
+                jpeg = request.payload,
+                openStateId = openStateId,
+                execute = ::executeMirrorDebug,
+                waitFocusVisible = { stateId, timeoutMs ->
+                    RhmiMirrorObservedSession.waitFocusVisible(stateId, timeoutMs)
+                },
+                unsafeWithoutVisible = request.unsafeWithoutVisible,
             )
             val elapsed = (android.os.SystemClock.elapsedRealtime() - started).coerceAtLeast(0L)
+            val debugResult = RhmiDebugOpResult(
+                ok = pipeline.ok,
+                error = pipeline.error,
+                wireRequestId = pipeline.wireRequestId,
+            )
             val quality = if (request.source == FullScreenImageSource.TEST_PATTERN) {
                 Id5LabImageJournal.DEFAULT_QUALITY
             } else {
                 0
             }
-            val dims = request.profile?.let { it.width to it.height } ?: (0 to 0)
+            val dims = request.profile?.let { it.width to it.height }
+                ?: (request.target.layoutWidth.coerceAtLeast(0) to request.target.layoutHeight.coerceAtLeast(0))
             Id5LabImageJournal.record(
                 frameId = frameId,
                 modelId = request.target.modelId,
@@ -346,16 +362,23 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 jpegQuality = quality,
                 jpegBytes = request.payload.size,
                 sendDurationMs = elapsed,
-                result = result,
+                result = debugResult,
             )
             FullScreenSendResult(
-                ok = result.ok,
-                error = result.error,
-                wireRequestId = result.wireRequestId,
+                ok = pipeline.ok,
+                error = pipeline.error,
+                wireRequestId = pipeline.wireRequestId,
                 jpegBytes = request.payload.size,
                 sendDurationMs = elapsed,
+                failedStep = pipeline.failedStep?.name,
+                visibleWaitSkipped = pipeline.visibleWaitSkipped,
             )
         }
+
+    fun mirrorFocusVisibleConfirmedFor(target: Id5RaImageSlot): Boolean =
+        RhmiMirrorObservedSession.isFocusVisibleConfirmed(target.hmiStateId)
+
+    fun mirrorObserved(): ObservedRhmiSnapshot = RhmiMirrorObservedSession.snapshot.value
 
     fun exportId5LabEvidence(
         context: Context,

@@ -21,6 +21,8 @@ class RhmiObservedStateStore(
         timestampMs = 0L,
     )
     private var visibility = RhmiVisibilityObservation.UNKNOWN
+    private var focusVisiblePendingStateId: Int? = null
+    private var focusVisibleConfirmedStateId: Int? = null
     private var interaction = RhmiInteractionObservation.IDLE
     private var requestedState: RhmiRequestedState? = null
     private var lastEvent: RhmiEventRecord? = null
@@ -39,6 +41,8 @@ class RhmiObservedStateStore(
         connection = RhmiConnectionObservation.DISCONNECTED
         huState = unknownHuState(timestampMs)
         visibility = RhmiVisibilityObservation.UNKNOWN
+        focusVisiblePendingStateId = null
+        focusVisibleConfirmedStateId = null
         interaction = RhmiInteractionObservation.IDLE
         requestedState = null
         lastEvent = null
@@ -208,6 +212,12 @@ class RhmiObservedStateStore(
                 val visible = parseVisible(semantic, detail)
                 if (visible != null) {
                     visibility = if (visible) RhmiVisibilityObservation.VISIBLE else RhmiVisibilityObservation.NOT_VISIBLE
+                    if (visible) {
+                        val eventState = semantic["state"]?.toIntOrNull() ?: huState.stateId
+                        if (focusVisiblePendingStateId != null && eventState == focusVisiblePendingStateId) {
+                            focusVisibleConfirmedStateId = eventState
+                        }
+                    }
                     journalTransition(
                         timestampMs,
                         RhmiObservationSource.RHMI_EVENT,
@@ -254,6 +264,28 @@ class RhmiObservedStateStore(
             // never promote to product capability
         }
     }
+
+    fun beginFocusVisibleWait(stateId: Int, timestampMs: Long = System.currentTimeMillis()) {
+        focusVisiblePendingStateId = stateId
+        focusVisibleConfirmedStateId = null
+        if (huState.stateId == stateId && visibility == RhmiVisibilityObservation.VISIBLE) {
+            focusVisibleConfirmedStateId = stateId
+        }
+        journalTransition(
+            timestampMs,
+            RhmiObservationSource.DEBUG_RPC,
+            "FOCUS_VISIBLE_ARM",
+            huState.stateId,
+            huState.stateId,
+            visibility,
+            RhmiObservationConfidence.APP_SENT,
+            targetStateId = stateId,
+            detail = "pendingVisible=$stateId",
+        )
+    }
+
+    fun isFocusVisibleConfirmed(stateId: Int): Boolean =
+        focusVisibleConfirmedStateId == stateId
 
     fun noteDebugSetStateRequest(stateId: Int, timestampMs: Long = System.currentTimeMillis()) {
         requestedState = RhmiRequestedState(stateId, timestampMs, RhmiObservationSource.DEBUG_RPC)
@@ -410,6 +442,8 @@ class RhmiObservedStateStore(
         observedHuState = huState,
         descriptionOnlyStateForModel = null,
         visibility = visibility,
+        focusVisiblePendingStateId = focusVisiblePendingStateId,
+        focusVisibleConfirmedStateId = focusVisibleConfirmedStateId,
         interaction = interaction,
         requestedHuState = requestedState,
         lastEvent = lastEvent,
@@ -475,6 +509,9 @@ class RhmiObservedStateStore(
                 confidence,
                 eventId = eventId,
             )
+        }
+        if (focusVisiblePendingStateId == stateId && visibility == RhmiVisibilityObservation.VISIBLE) {
+            focusVisibleConfirmedStateId = stateId
         }
     }
 

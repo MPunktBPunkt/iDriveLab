@@ -1,12 +1,15 @@
 package lab.idrive.basic
 
+import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
+
 /** Neutral fullscreen-image experiment; transport/target can change without UI rework. */
 data class FullScreenImageRequest(
     val source: FullScreenImageSource,
     val payload: ByteArray,
-    val target: FullScreenImageTarget = FullScreenImageTarget.IMAGE_456,
+    val target: Id5RaImageSlot = Id5RaImageSlot.CoverState24,
     val profile: FullScreenTestProfileId? = null,
     val originalFileName: String? = null,
+    val unsafeWithoutVisible: Boolean = false,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -15,7 +18,8 @@ data class FullScreenImageRequest(
             payload.contentEquals(other.payload) &&
             target == other.target &&
             profile == other.profile &&
-            originalFileName == other.originalFileName
+            originalFileName == other.originalFileName &&
+            unsafeWithoutVisible == other.unsafeWithoutVisible
     }
 
     override fun hashCode(): Int {
@@ -24,6 +28,7 @@ data class FullScreenImageRequest(
         result = 31 * result + target.hashCode()
         result = 31 * result + (profile?.hashCode() ?: 0)
         result = 31 * result + (originalFileName?.hashCode() ?: 0)
+        result = 31 * result + unsafeWithoutVisible.hashCode()
         return result
     }
 }
@@ -31,11 +36,6 @@ data class FullScreenImageRequest(
 enum class FullScreenImageSource {
     FILE,
     TEST_PATTERN,
-}
-
-/** Internal RHMI slot; not exposed in the Vollbild tab UI. */
-enum class FullScreenImageTarget(val modelId: Int) {
-    IMAGE_456(456),
 }
 
 enum class FullScreenTestProfileId(val width: Int, val height: Int) {
@@ -51,4 +51,6 @@ data class FullScreenSendResult(
     val wireRequestId: Long? = null,
     val jpegBytes: Int = 0,
     val sendDurationMs: Long = 0,
+    val failedStep: String? = null,
+    val visibleWaitSkipped: Boolean = false,
 )

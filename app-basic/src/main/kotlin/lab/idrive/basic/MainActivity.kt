@@ -30,6 +30,7 @@ class MainActivity : ComponentActivity() {
             val expertRead by model.expertReadState.collectAsStateWithLifecycle()
             val menu by model.menuState.collectAsStateWithLifecycle()
             val mirrorMenu by model.mirrorMenuState.collectAsStateWithLifecycle()
+            val mirrorObserved by model.mirrorObservedState.collectAsStateWithLifecycle()
             val menuProfiles by model.menuProfilesState.collectAsStateWithLifecycle()
             val menuProfileId by model.menuProfileIdState.collectAsStateWithLifecycle()
             val fieldTicket by model.fieldTicket.collectAsStateWithLifecycle()
@@ -64,6 +65,7 @@ class MainActivity : ComponentActivity() {
                 onExpertStopWatch = model::stopExpertWatch,
                 onFullScreenSend = model::sendFullScreenImage,
                 mirrorMenu = mirrorMenu,
+                mirrorObserved = mirrorObserved,
                 onMirrorActivate = model::registerHuMirror,
                 onMirrorStop = model::stopHuMirror,
                 retry = model::retry,

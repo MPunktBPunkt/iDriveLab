@@ -44,6 +44,8 @@ import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiDebugOp
 import lab.idrive.feature.rhmi.RhmiDebugPort
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
+import lab.idrive.feature.rhmi.id5.Id5FullscreenImageSend
+import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
@@ -463,6 +465,9 @@ class CarService : Service() {
                     mirrorDisplay.update { state -> state.withEvent(event) }
                     if (BuildConfig.DEBUG) RhmiMirrorObservedSession.ingestMenuEvent(event)
                     val handle = mirrorDisplay.value.rhmiHandle
+                    if (event is HuMenuEvent.RhmiReady) {
+                        RhmiMirrorObservedSession.beginFocusVisibleWait(24)
+                    }
                     if (handle != null && (event is HuMenuEvent.RhmiReady || event is HuMenuEvent.Pressed)) {
                         val tag = if (event is HuMenuEvent.RhmiReady) "MIRROR_READY" else "MIRROR_PRESS"
                         launch { publishMirrorLabCover(handle, tag) }
@@ -501,15 +506,17 @@ class CarService : Service() {
             frame = (System.currentTimeMillis() % 1000).toInt(),
             width = 512,
             height = 288,
-            modelId = FullScreenImageTarget.IMAGE_456.modelId,
+            modelId = Id5RaImageSlot.CoverState24.modelId,
         )
-        val result = executeMirrorDebug(
-            RhmiDebugOp.SetDataImage(
-                handle = handle,
-                modelId = FullScreenImageTarget.IMAGE_456.modelId,
-                imageJpeg = jpeg,
-                provenance = provenance,
-            ),
+        val result = Id5FullscreenImageSend.send(
+            handle = handle,
+            slot = Id5RaImageSlot.CoverState24,
+            jpeg = jpeg,
+            openStateId = 24,
+            execute = ::executeMirrorDebug,
+            waitFocusVisible = { _, _ -> true },
+            unsafeWithoutVisible = true,
+            provenance = provenance,
         )
         ConnectionDiagLog.event(
             "rhmi",
