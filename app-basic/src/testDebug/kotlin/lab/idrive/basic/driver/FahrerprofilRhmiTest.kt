@@ -33,15 +33,25 @@ class FahrerprofilRhmiTest {
             ),
         )
         val rows = snap.fahrerprofilId5Rows(::text)
-        assertEquals(
+        assertTrue(
             setOf(
                 PidriveDescriptionIds.ShellNowPlaying.TRACK,
                 PidriveDescriptionIds.ShellNowPlaying.ARTIST,
                 PidriveDescriptionIds.ShellNowPlaying.ALBUM,
-            ),
-            rows.keys,
+            ).all { it in rows.keys },
         )
         assertTrue(rows.values.all { it.isNotBlank() })
-        assertEquals("Geschw.: 80 km/h", rows[PidriveDescriptionIds.ShellNowPlaying.TRACK])
+        assertEquals("80 km/h · 2200 rpm", rows[PidriveDescriptionIds.ShellNowPlaying.TRACK])
+        assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
+    }
+
+    @Test
+    fun id5StringsIncludeProgressBarsAndInstrumentClusterDebug() {
+        val snap = VehicleDataSnapshot(
+            drive = CarTelemetry(speedKmh = 50f, tankLiters = 26),
+        )
+        val rows = snap.fahrerprofilId5Strings(::text, 0L)
+        assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
+        assertTrue(PidriveDescriptionIds.MultimediaInfoPath.TEXT2 in rows.keys)
     }
 }

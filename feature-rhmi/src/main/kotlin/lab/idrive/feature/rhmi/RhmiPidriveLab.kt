@@ -127,7 +127,7 @@ object RhmiPidriveLab {
             setOf(207, 240),
             468,
             469,
-            RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
+            1007,
         ),
         NOW_PLAYING(
             "Aktuelle Wiedergabe",
@@ -139,7 +139,7 @@ object RhmiPidriveLab {
             setOf(204, 241),
             470,
             471,
-            RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
+            1009,
         ),
         DIAGNOSTICS(
             "Diagnose",
@@ -151,7 +151,7 @@ object RhmiPidriveLab {
             setOf(210, 242),
             472,
             473,
-            159,
+            1006,
         ),
         SETTINGS(
             "PiDrive",
@@ -247,14 +247,22 @@ object RhmiPidriveLab {
 
     fun actionRows(source: SourceId): List<IconMenuRow> =
         actionsFor(source).map { action ->
-            // Phone-menu fallback path only; wire uses [listEncodedPayloads] CustomActions encoder.
-            IconMenuRow(label = action.title, iconImageId = action.iconImageId)
+            val label = if (action.implementation == ImplementationState.NOT_IMPLEMENTED) {
+                "${action.title} (in Entwicklung)"
+            } else {
+                action.title
+            }
+            IconMenuRow(label = label, iconImageId = action.iconImageId)
         }
 
-    fun diagnosticsRows(): List<IconMenuRow> =
+    fun diagnosticsRows(session: SessionState): List<IconMenuRow> =
         PidriveResearchConfig.diagnosticEntries.mapIndexed { index, entry ->
             IconMenuRow(entry.userLabel, iconImageId = 154 + (index % 4))
-        }
+        } + listOfNotNull(
+            session.lastListSelection?.let { sel ->
+                IconMenuRow("letzter Listenindex: ${sel.rowIndex} (Modell ${sel.listModelId})")
+            },
+        )
 
     fun settingsRows(): List<IconMenuRow> =
         PidriveResearchConfig.advancedLabEntries.map { IconMenuRow(it.userLabel) }
@@ -284,7 +292,7 @@ object RhmiPidriveLab {
         put(Screen.MEDIA.listModelId, mediaRows(session.selectedSource))
         put(Screen.ACTIONS.listModelId, actionRows(session.selectedSource))
         put(Screen.NOW_PLAYING.listModelId, nowPlayingPlaylistRows(playbackState(session)))
-        put(Screen.DIAGNOSTICS.listModelId, diagnosticsRows())
+        put(Screen.DIAGNOSTICS.listModelId, diagnosticsRows(session))
         put(Screen.SETTINGS.listModelId, settingsRows())
     }
 
@@ -305,13 +313,15 @@ object RhmiPidriveLab {
                     PidriveListEncoder.encode(PidriveListLayout.APP_SWITCHER_CHECKMARK_ICON_TEXT, structured)
                 }
                 Screen.ACTIONS.listModelId -> {
-                    val structured = actionsFor(session.selectedSource).map { action ->
-                        PidriveListRow(
-                            label = action.title,
-                            iconJpeg = actionIconPlaceholder(),
-                            iconImageId = null,
-                        )
-                    }
+                    val structured = actionsFor(session.selectedSource)
+                        .filter { it.implementation != ImplementationState.NOT_IMPLEMENTED }
+                        .map { action ->
+                            PidriveListRow(
+                                label = action.title,
+                                iconJpeg = actionIconPlaceholder(),
+                                iconImageId = null,
+                            )
+                        }
                     PidriveListEncoder.encode(PidriveListLayout.CUSTOM_ACTIONS_IMAGEDATA_FIRST, structured)
                 }
                 Screen.MEDIA.listModelId -> {
@@ -359,7 +369,20 @@ object RhmiPidriveLab {
             put(PidriveDescriptionIds.ShellNowPlaying.TRACK, title)
             put(PidriveDescriptionIds.ShellNowPlaying.ARTIST, artist)
             put(PidriveDescriptionIds.ShellNowPlaying.ALBUM, album)
-            put(session.activeScreen.titleModelId, session.activeScreen.title)
+            put(session.activeScreen.titleModelId, screenTitleLine(session))
+        }
+    }
+
+    private fun screenTitleLine(session: SessionState): String {
+        val screen = session.activeScreen
+        return when (screen) {
+            Screen.ACTIONS -> "${screen.title} · ${actionRows(session.selectedSource).size} verfügbar"
+            Screen.DIAGNOSTICS -> buildString {
+                append(screen.title)
+                session.lastListSelection?.let { append(" · Listenindex ").append(it.rowIndex) }
+            }
+            Screen.MEDIA -> "${screen.title} · ${mediaRows(session.selectedSource).size} Einträge"
+            else -> screen.title
         }
     }
 

@@ -62,6 +62,16 @@ Zeilenaufbau (`RHMIListAdapter`, 3 Zellen, **0-basiert**):
 - Nicht-Dwell: `FocusEvent.triggerEvent(mapOf(0.toByte() to playbackView.state.id))` (Ziel-**State-ID** in Arg **0**)
 - `CustomActionDwell`: `throw RHMIActionAbort()` — Navigation unterdrücken, Liste offen lassen
 
+## PiDrive Lab: drei `PidriveListLayout`-Varianten (SOURCE-CODE-FACT)
+
+| Layout | Screens | Semantik | Warum nicht ein Encoder |
+|--------|---------|----------|-------------------------|
+| `APP_SWITCHER_CHECKMARK_ICON_TEXT` | **Quellen** (515) | Checkmark-**IMAGEID** · Icon · Text | Entspricht AAIdrive App-Switcher (**DESCRIPTION-FACT**); Quellenwahl mit Haken |
+| `CUSTOM_ACTIONS_IMAGEDATA_FIRST` | **Medien**, **Aktionen**, **Aktuelle Wiedergabe** | **IMAGEDATA** · leer · Text (`57,0,*`) | CustomActions/Enqueued-Muster; Cover-Zeilen in Medien/Warteschlange |
+| `PHONE_MENU_ICON_MID` | **Diagnose**, **PiDrive** | Icon in **mittlerer** Spalte (Phone-Menu-Stil) | Forschungs-/Einstellungslisten ohne 48×48-IMAGEDATA-Pflicht |
+
+Einheitlicher Encoder würde F20-strukturanaloge Views vermischen und LISTINDEX-ACKs falsch zuordnen (**INFERENCE** — siehe `PidriveListLayout.kt`).
+
 **Spalten sind view-spezifisch:** `AppSwitcherView` nutzt dieselben drei Zellen **anders** (Spalte 0 = Checkmark-**IMAGEID**, Spalte 1 = **IMAGEDATA** 48×48, Spalte 2 = Name). `EnqueuedView` setzt `LIST_COLUMNWIDTH` auf `"57,90,10,*"`. Es gibt **keinen** globalen RHMI-Vertrag „immer Icon / leer / Text“.
 
 ---

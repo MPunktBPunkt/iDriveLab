@@ -24,6 +24,12 @@ object PidriveDescriptionIds {
         const val COVER_SMALL = 455
         const val PLAYLIST = 458
         const val STATUS_BAR_IMAGE_IN_SHELL = 461
+        /** F20-MEASURED on Spotify shell (wire); reused for telemetry bars in Fahrerprofil lab. */
+        const val CURRENT_TIME = 451
+        const val ELAPSING_TIME = 452
+        const val PLAYBACK_PROGRESS = 462
+        const val DOWNLOAD_PROGRESS = 463
+        const val PROVIDER_LOGO = 457
     }
 
     object PopupOverlay {

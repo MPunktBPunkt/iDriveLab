@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.5.7
+
+`versionCode` 107. **SOURCE-CODE-FACT:** PiDrive Toolbar **240/241** ↔ Screens **Aktionen** / **Aktuelle Wiedergabe** korrigiert; Suche nur noch über **`searchActionId`** (298), `searchEventIds` geleert. **PiDrive:** dynamische Screen-Titel, IMAGEDB-Toolbar-Icons (1006/1007/1009), NOT_IMPLEMENTED-Aktionen aus Wire-Liste, Diagnose zeigt letzten **LISTINDEX**. **Fahrerprofil:** CDS-Dashboard auf State-24-Modellen **451/452/462/463/455/456** plus G-Kraft-JPEG (`TelemetryGForceChart`) und Debug-Zeilen **636/637/638** — **F20-MEASURED** erst nach [FIELD-VERIFY-RHMI-DYNAMIC](FIELD-VERIFY-RHMI-DYNAMIC-20270101.md). **INFERENCE:** Tank-%-Balken nutzt **52 l** Kapazitätskonstante.
+
 ## 0.5.6
 
 `versionCode` 106. **E22:** Browse **Durchsuchen** mit AAIdrive-ähnlichen Demo-Zeilen auf **554** plus Aktionen **556** (Suche/Filter); Zeilenwahl aktualisiert Shell-Metadaten **447/445/446**. **PiDrive:** Toolbar **Quellen** öffnet Popup (State **13**, Liste **532**) mit FM/DAB/Webradio/MP3/Airband/Scanner; Wahl setzt Quelle + Metadaten. **Wire:** `LIST_SELECT` **280→532**, **316→556**; Scroll nutzt `listIndex` vom HU. Desk: [aaidrive-vs-basic-id5-browse-20261231.md](../lab-results/aaidrive-vs-basic-id5-browse-20261231.md).
