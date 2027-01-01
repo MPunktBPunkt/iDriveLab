@@ -54,7 +54,10 @@
 
 ## CI / Push
 
-Wird nach Commit auf `main` ergänzt (SHA, Workflow-Ergebnis).
+| | |
+|--|--|
+| Commit | `2e88a10` |
+| Workflow | [Android run 53209179338](https://github.com/MPunktBPunkt/iDriveLab/actions/runs/53209179338) — **success** (`test`, `runtime-cds-tests`) |
 
 ## Offen (2c)
 
