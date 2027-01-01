@@ -470,11 +470,15 @@ class AmMenuClient(
                     return
                 }
                 if (shell == null || bindings == null) {
-                    sendActionAck(handle, actionId, confirmId = 1)
+                    navigation?.targetFor(actionId)?.let { t ->
+                        val nav = RhmiId5MenuLab.NavigationTarget(t.targetModelId, t.stateId)
+                        if (!sendCombinedActionTarget(handle, actionId, nav)) return
+                    }
+                    if (!sendActionAck(handle, actionId, confirmId = 1)) return
                     return
                 }
                 val listIndex = item.semantic["listIndex"]?.toIntOrNull()
-                if (actionMap.isMark(actionId)) {
+                if (actionMap.isMark(actionId) || actionMap.isValueChange(actionId)) {
                     shell.onAction(actionId, listIndex)
                     if (!sendActionAck(handle, actionId, confirmId = 1)) return
                     shell.publish()
@@ -513,7 +517,9 @@ class AmMenuClient(
                     dismissPidriveSourcePopup(handle)
                 }
                 if (actionId == bindings.searchActionId) {
-                    item.semantic["text"]?.takeIf { it.isNotBlank() }?.let { shell.onSearchText(it) }
+                    item.semantic["spellerText"]?.takeIf { it.isNotBlank() }
+                        ?: item.semantic["text"]?.takeIf { it.isNotBlank() }
+                        ?.let { shell.onSearchText(it) }
                 }
                 val ackDeferred = pidrive &&
                     shell.pidriveState().lastWirePlan?.ackStep?.actionId == actionId

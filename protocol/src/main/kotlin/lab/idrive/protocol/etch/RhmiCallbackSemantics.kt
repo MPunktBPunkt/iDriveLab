@@ -17,7 +17,10 @@ object RhmiCallbackSemantics {
         when (method) {
             "rhmi_onActionEvent" -> {
                 intArg(1)?.let { out["listIndex"] = it.toString() }
-                strArg(8)?.let { out["spellerTextLen"] = it.length.toString() }
+                strArg(8)?.let {
+                    out["spellerTextLen"] = it.length.toString()
+                    out["spellerText"] = it
+                }
                 boolArg(99)?.let { out["arg99"] = it.toString() }
                     ?: intArg(99)?.let { out["arg99"] = it.toString() }
             }

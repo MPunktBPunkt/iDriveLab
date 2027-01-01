@@ -36,7 +36,7 @@ internal object HuActionXmlParser {
                 attrName == "selectAction" || attrName.endsWith("selectAction") ->
                     bindings[wire] = HuActionBinding.Mark(componentId, listModel, label(componentId, listModel, "mark"))
                 attrName == "changeAction" ->
-                    bindings[wire] = HuActionBinding.Mark(componentId, listModel, label(componentId, listModel, "change"))
+                    bindings[wire] = HuActionBinding.ValueChange(componentId, listModel, label(componentId, listModel, "change"))
                 else ->
                     bindings[wire] = HuActionBinding.Press(componentId, listModel, label(componentId, listModel, kind))
             }

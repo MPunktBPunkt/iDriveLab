@@ -33,7 +33,18 @@ object BasicCdsValues {
     /** Raw HU code; mode labels are not F20-verified in Basic. */
     fun drivingModeCode(raw: String): Int? = numberField(raw, "mode")?.takeIf { it % 1f == 0f }?.toInt()
 
-    fun acceleratorPedalPercent(raw: String): Float? = numberField(raw, "acceleratorPedal")
+    fun acceleratorPedalPercent(raw: String): Float? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["acceleratorPedal"] as? JsonObject
+            if (block != null) {
+                block.float("position") ?: block.float("ecoPosition")
+            } else {
+                numberField(raw, "acceleratorPedal")
+            }
+        }.getOrNull()
+    }
 
     data class EngineTemperature(val engineC: Int?, val oilC: Int?)
 

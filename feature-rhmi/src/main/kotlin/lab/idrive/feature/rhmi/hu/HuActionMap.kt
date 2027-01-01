@@ -18,6 +18,12 @@ sealed class HuActionBinding {
         override val listModelId: Int?,
         override val label: String,
     ) : HuActionBinding()
+
+    data class ValueChange(
+        override val componentId: Int,
+        override val listModelId: Int?,
+        override val label: String,
+    ) : HuActionBinding()
 }
 
 data class HuNavigationTarget(val targetModelId: Int, val stateId: Int)
@@ -38,6 +44,8 @@ data class HuActionMap(
     fun binding(actionId: Int): HuActionBinding? = bindings[actionId]
 
     fun isMark(actionId: Int): Boolean = bindings[actionId] is HuActionBinding.Mark
+
+    fun isValueChange(actionId: Int): Boolean = bindings[actionId] is HuActionBinding.ValueChange
 
     fun isPress(actionId: Int): Boolean = bindings[actionId] is HuActionBinding.Press
 

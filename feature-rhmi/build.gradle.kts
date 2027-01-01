@@ -13,6 +13,8 @@ android {
         minSdk = libs.versions.minSdk.get().toInt()
     }
 
+    sourceSets.getByName("test").resources.srcDir(rootProject.file("fixtures/f20"))
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
