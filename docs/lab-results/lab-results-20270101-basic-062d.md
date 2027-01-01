@@ -42,4 +42,4 @@ Vollständige Folgen (Inbox 2027-01-01, `scripts/lib/field_run_timeline.py`): **
 
 ## CI
 
-Nach Push ergänzen.
+[Android run 53209453560](https://github.com/MPunktBPunkt/iDriveLab/actions/runs/53209453560) — **success** · Commit `35d43fb`
