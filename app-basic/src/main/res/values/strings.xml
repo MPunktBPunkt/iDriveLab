@@ -29,7 +29,7 @@
     <string name="driver_trip_distance">Strecke: %1$s</string>
     <string name="driver_trip_max_speed">Max: %1$s</string>
     <string name="driver_consumption_now">Aktuell: %1$s</string>
-    <string name="driver_consumption_avg">Ø Fahrt: %1$s</string>
+    <string name="driver_consumption_avg">Aktuelle Fahrt: %1$s</string>
     <string name="driver_chart_waiting">Mindestens zwei Messpunkte für den Verlauf …</string>
     <string name="driver_chart_need_trip">Fahrt starten für Verbrauchsverlauf.</string>
     <string name="driver_chart_axis">Strecke (km) → Verbrauch (l/100 km), APP-CALCULATED</string>

@@ -21,6 +21,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CdsGroup
 import lab.idrive.domain.CounterRate
+import lab.idrive.basic.driver.DriverHuController
 import lab.idrive.basic.driver.DriverProfileTripStore
 import lab.idrive.basic.driver.fahrerprofilId5LivePayload
 import lab.idrive.basic.driver.fahrerprofilRows
@@ -33,6 +34,7 @@ import lab.idrive.feature.cds.vehicle.VehicleDataProvider
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.withCdsEvent
 import lab.idrive.feature.rhmi.AmMenuClient
+import lab.idrive.feature.rhmi.FahrerprofilToolbarHandler
 import lab.idrive.feature.rhmi.RhmiLiveId5Payload
 import lab.idrive.feature.rhmi.HuMenuEvent
 import lab.idrive.feature.rhmi.HuMenuState
@@ -50,6 +52,7 @@ import lab.idrive.feature.rhmi.e22.RhmiObservationRouting
 import lab.idrive.feature.rhmi.e22.RhmiObservedSession
 import lab.idrive.feature.rhmi.pidrive.PidriveCapabilityLabExecutor
 import lab.idrive.feature.rhmi.pidrive.PidriveResearchJournal
+import lab.idrive.feature.rhmi.telemetry.DriverGForceRenderer
 import lab.idrive.feature.rhmi.withEvent
 import lab.idrive.feature.rhmi.withProfile
 import lab.idrive.runtime.CdsEvent
@@ -86,6 +89,7 @@ class CarService : Service() {
     private val driverTripStore by lazy { DriverProfileTripStore(applicationContext) }
     private val driverTripHistory by lazy { MutableStateFlow(driverTripStore.load()) }
     private val driverSnapshotFlow = MutableStateFlow(VehicleDataSnapshot())
+    private val driverHuChartRenderer = DriverGForceRenderer()
     private var lastConsumptionLogMs: Long? = null
     private val tripDistance = MutableStateFlow(0f)
     private val telemetryDisplay = MutableStateFlow(CarTelemetry())
@@ -331,7 +335,13 @@ class CarService : Service() {
                         liveId5Payload = RhmiLiveId5Payload(
                             VEHICLE_REFRESH_ACTION,
                             driverVehicleSnapshot.map { snap ->
-                                snap.fahrerprofilId5LivePayload(::getString, System.currentTimeMillis())
+                                snap.fahrerprofilId5LivePayload(
+                                    ::getString,
+                                    System.currentTimeMillis(),
+                                    invertLateral = BasicPrefs.driverInvertLateral(applicationContext),
+                                    invertLongitudinal = BasicPrefs.driverInvertLongitudinal(applicationContext),
+                                    chartRenderer = driverHuChartRenderer,
+                                )
                             },
                         )
                     } else {
@@ -370,6 +380,19 @@ class CarService : Service() {
             val debugPort = app.rhmiDebug.createMenuDebugPort()
             menuDebugPort = debugPort
             app.rhmiDebug.attachMenuPort(debugPort)
+            val fahrerToolbar = if (profile.id == BasicRhmiCatalog.PROFILE_FAHRERPROFIL) {
+                val ctrl = DriverHuController(
+                    onToggleView = { ConnectionDiagLog.event("driver", "hu_view_toggle", emptyMap()) },
+                    onTripToggle = {
+                        if (driverTripRecorder.active == null) startDriverTrip() else stopDriverTrip()
+                    },
+                    onZeroG = { ConnectionDiagLog.event("driver", "hu_zero_g", emptyMap()) },
+                    onClearPeak = { ConnectionDiagLog.event("driver", "hu_clear_peak", emptyMap()) },
+                )
+                FahrerprofilToolbarHandler { actionId -> ctrl.onPress(actionId) }
+            } else {
+                null
+            }
             val client = AmMenuClient(
                 session,
                 spec,
@@ -379,6 +402,7 @@ class CarService : Service() {
                 liveId5Payload = liveId5Payload,
                 multimediaShell = shell,
                 f20ReferenceConfirmed = referenceConfirmed,
+                fahrerprofilToolbar = fahrerToolbar,
                 onTrace = { event ->
                     recorder?.trace(event)
                     app.rhmiDebug.onFieldEvent(event)

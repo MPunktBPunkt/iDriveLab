@@ -62,6 +62,7 @@ data class TripStatistics(
                 else -> null
             }
             val consumptions = trip.samples.mapNotNull { it.consumptionL100?.takeIf { v -> v > 0f } }
+            val lastConsumption = consumptions.lastOrNull()
             val oil = trip.samples.mapNotNull { it.oilTempC }
             val rpms = trip.samples.mapNotNull { it.rpm }
             return TripStatistics(
@@ -69,7 +70,7 @@ data class TripStatistics(
                 distanceKm = distance,
                 averageSpeedKmh = avgSpeed,
                 maxSpeedKmh = speeds.maxOrNull(),
-                averageConsumptionL100 = consumptions.average().takeIf { consumptions.isNotEmpty() }?.toFloat(),
+                averageConsumptionL100 = lastConsumption,
                 minOilTempC = oil.minOrNull(),
                 maxOilTempC = oil.maxOrNull(),
                 minExteriorC = exteriorSamples.minOrNull(),

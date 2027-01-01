@@ -7,6 +7,7 @@ import lab.idrive.feature.rhmi.Id5LivePayload
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.feature.rhmi.telemetry.DriverGForcePanel
 import lab.idrive.feature.rhmi.telemetry.DriverGForcePanelState
+import lab.idrive.feature.rhmi.telemetry.DriverGForceRenderer
 import lab.idrive.basic.R
 import lab.idrive.basic.VEHICLE_REFRESH_ACTION
 
@@ -53,8 +54,7 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
     val gear = f.dash(f.gear(this, text(R.string.gear_reverse_letter)))
     val fuel = f.dash(f.liters(drive.tankLiters))
     val range = f.dash(f.rangeKm(drive.rangeKm))
-    val consumption = f.dash(f.l100(drive.consumption1L100))
-    val consumption2 = f.dash(f.l100(drive.consumption2L100))
+    val consumptionTrip = f.dash(f.l100(drive.consumption2L100))
     val pedal = acceleratorPedalPercent?.let { "${it.roundToInt()}%" } ?: "—"
     val tankL = drive.tankLiters?.toFloat()
     val tankRatio = if (tankL != null && tankL >= 0f) {
@@ -72,8 +72,7 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
         )
         put(
             PidriveDescriptionIds.ShellNowPlaying.ALBUM,
-            "Ø $consumption · $range · ${text(R.string.gauge_fuel)} $fuel" +
-                (consumption2.takeIf { it != "—" }?.let { " · Ø2 $it" } ?: ""),
+            "Ø $consumptionTrip · $range · ${text(R.string.gauge_fuel)} $fuel",
         )
         tankRatio?.let {
             put(
@@ -131,9 +130,11 @@ internal fun VehicleDataSnapshot.fahrerprofilId5LivePayload(
     nowMs: Long,
     invertLateral: Boolean = false,
     invertLongitudinal: Boolean = false,
+    chartRenderer: DriverGForceRenderer,
 ): Id5LivePayload {
     val strings = fahrerprofilId5Strings(text, nowMs)
     val chart = DriverGForcePanel.renderJpeg(
+        chartRenderer,
         fahrerprofilGForceState(nowMs, invertLateral, invertLongitudinal),
     )
     return Id5LivePayload(

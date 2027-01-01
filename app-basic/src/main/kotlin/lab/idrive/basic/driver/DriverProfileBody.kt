@@ -12,7 +12,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SecondaryTabRow
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -29,7 +31,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.platform.LocalContext
+import lab.idrive.basic.BasicPrefs
 import lab.idrive.basic.R
+import lab.idrive.feature.rhmi.telemetry.DriverGForceRenderer
 import lab.idrive.feature.cds.vehicle.ConsumptionSeries
 import lab.idrive.feature.cds.vehicle.TripRecord
 import lab.idrive.feature.cds.vehicle.TripStatistics
@@ -68,9 +73,13 @@ fun DriverProfileBody(
         if (!live) {
             Text(stringResource(R.string.driver_offline_hint), style = MaterialTheme.typography.bodyMedium)
         }
-        SecondaryTabRow(selectedTabIndex = tab) {
+        ScrollableTabRow(selectedTabIndex = tab, edgePadding = 8.dp) {
             tabs.forEachIndexed { index, item ->
-                Tab(selected = tab == index, onClick = { tab = index }, text = { Text(stringResource(item.titleRes)) })
+                Tab(
+                    selected = tab == index,
+                    onClick = { tab = index },
+                    text = { Text(stringResource(item.titleRes), maxLines = 1) },
+                )
             }
         }
         when (tabs[tab]) {
@@ -86,16 +95,18 @@ fun DriverProfileBody(
 
 @Composable
 private fun LiveTab(snapshot: VehicleDataSnapshot, exteriorTempC: Float?) {
-    var invertLong by rememberSaveable { mutableStateOf(false) }
-    var invertLat by rememberSaveable { mutableStateOf(false) }
+    val context = LocalContext.current
+    var invertLong by remember { mutableStateOf(BasicPrefs.driverInvertLongitudinal(context)) }
+    var invertLat by remember { mutableStateOf(BasicPrefs.driverInvertLateral(context)) }
+    val previewRenderer = remember { DriverGForceRenderer() }
     val gBitmap = remember(snapshot, invertLong, invertLat) {
         val state = snapshot.fahrerprofilGForceState(System.currentTimeMillis(), invertLat, invertLong)
-        DriverGForcePanel.renderBitmap(state).asImageBitmap()
+        DriverGForcePanel.renderBitmap(previewRenderer, state).asImageBitmap()
     }
     val f = DriverProfileFormats
     val rows = listOf(
         R.string.gauge_speed to f.kmh(snapshot.drive.speedKmh),
-        R.string.driver_avg_consumption to f.l100(snapshot.drive.consumption1L100),
+        R.string.driver_avg_consumption to f.l100(snapshot.drive.consumption2L100),
         R.string.gauge_rpm to f.rpm(snapshot.drive.rpm),
         R.string.gauge_gear to f.gear(snapshot, stringResource(R.string.gear_reverse_letter)),
         R.string.driver_oil_temp to f.tempC(snapshot.oilTempC),
@@ -112,11 +123,17 @@ private fun LiveTab(snapshot: VehicleDataSnapshot, exteriorTempC: Float?) {
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.driver_g_invert_lat))
-            Switch(checked = invertLat, onCheckedChange = { invertLat = it })
+            Switch(checked = invertLat, onCheckedChange = {
+                invertLat = it
+                BasicPrefs.setDriverInvertLateral(context, it)
+            })
         }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(stringResource(R.string.driver_g_invert_long))
-            Switch(checked = invertLong, onCheckedChange = { invertLong = it })
+            Switch(checked = invertLong, onCheckedChange = {
+                invertLong = it
+                BasicPrefs.setDriverInvertLongitudinal(context, it)
+            })
         }
         rows.forEach { (label, value) ->
             MetricCard(stringResource(label), f.dash(value))
@@ -171,7 +188,7 @@ private fun ConsumptionTab(snapshot: VehicleDataSnapshot, active: TripRecord?) {
     val f = DriverProfileFormats
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(stringResource(R.string.driver_consumption_now, f.dash(f.l100(snapshot.instantConsumptionL100))))
-        Text(stringResource(R.string.driver_consumption_avg, f.dash(f.l100(snapshot.drive.consumption1L100))))
+        Text(stringResource(R.string.driver_consumption_avg, f.dash(f.l100(snapshot.drive.consumption2L100))))
         active?.let { trip ->
             val points = remember(trip.samples.size) { ConsumptionSeries.fromTrip(trip) }
             if (points.size >= 2) {

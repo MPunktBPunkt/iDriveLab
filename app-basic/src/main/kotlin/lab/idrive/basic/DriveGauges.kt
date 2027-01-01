@@ -45,7 +45,7 @@ fun DriveGauges(
         MileageCard(
             odometerKm = telemetry.odometerKm,
             tripDistanceKm = tripDistanceKm,
-            consumptionL100 = telemetry.consumption1L100,
+            consumptionL100 = telemetry.consumption2L100,
             live = live,
             accent = tone,
             onResetTrip = onResetTrip,

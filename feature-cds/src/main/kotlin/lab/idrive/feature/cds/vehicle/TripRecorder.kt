@@ -17,7 +17,7 @@ class TripRecorder(
             id = UUID.randomUUID().toString(),
             startedMs = nowMs,
             startOdometerKm = snapshot.drive.odometerKm,
-            startAverageConsumptionL100 = snapshot.drive.consumption1L100,
+            startAverageConsumptionL100 = snapshot.drive.consumption2L100,
             startAverageSpeedKmh = snapshot.averageSpeedKmh,
             manual = manual,
         )
@@ -46,7 +46,7 @@ class TripRecorder(
             speedKmh = snapshot.drive.speedKmh,
             rpm = snapshot.drive.rpm,
             gearCode = snapshot.drive.gearCode,
-            consumptionL100 = snapshot.drive.consumption1L100 ?: snapshot.instantConsumptionL100,
+            consumptionL100 = snapshot.drive.consumption2L100,
             oilTempC = snapshot.oilTempC,
             engineTempC = snapshot.engineTempC,
             acceleratorPercent = snapshot.acceleratorPedalPercent,

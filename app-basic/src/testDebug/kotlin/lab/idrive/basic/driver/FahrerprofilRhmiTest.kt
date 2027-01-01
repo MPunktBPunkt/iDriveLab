@@ -31,6 +31,7 @@ class FahrerprofilRhmiTest {
                 tankLiters = 35,
                 rangeKm = 400,
                 consumption1L100 = 6.2f,
+                consumption2L100 = 9.2f,
             ),
         )
         val rows = snap.fahrerprofilId5Rows(::text)
@@ -55,14 +56,16 @@ class FahrerprofilRhmiTest {
     @Test
     fun id5StringsIncludeProgressBarsAndInstrumentClusterDebug() {
         val snap = VehicleDataSnapshot(
-            drive = CarTelemetry(speedKmh = 50f, tankLiters = 26),
+            drive = CarTelemetry(speedKmh = 50f, tankLiters = 26, consumption2L100 = 9.2f),
             brakeContactRaw = 23,
             clutchPedalRaw = 1,
         )
         val rows = snap.fahrerprofilId5Strings(::text, 0L)
+        assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.ALBUM]!!.contains("9,2"))
         assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
         assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS]!!.contains('.'))
-        assertTrue(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("brk=23"))
+        assertTrue(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("Odo"))
+        assertFalse(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("brk="))
         assertEquals("", rows[PidriveDescriptionIds.ShellNowPlaying.CURRENT_TIME])
         assertFalse(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("GPS"))
     }

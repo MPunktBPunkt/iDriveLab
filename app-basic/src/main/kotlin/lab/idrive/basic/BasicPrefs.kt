@@ -27,4 +27,21 @@ internal object BasicPrefs {
             .putString("menu_profile_id", id)
             .apply()
     }
+
+    fun driverInvertLateral(context: Context): Boolean =
+        prefs(context).getBoolean("driver_g_invert_lat", false)
+
+    fun setDriverInvertLateral(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("driver_g_invert_lat", value).apply()
+    }
+
+    fun driverInvertLongitudinal(context: Context): Boolean =
+        prefs(context).getBoolean("driver_g_invert_long", false)
+
+    fun setDriverInvertLongitudinal(context: Context, value: Boolean) {
+        prefs(context).edit().putBoolean("driver_g_invert_long", value).apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }

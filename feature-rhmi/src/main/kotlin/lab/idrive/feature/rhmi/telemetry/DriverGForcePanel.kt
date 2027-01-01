@@ -55,7 +55,7 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
                 canvas.drawRoundRect(rect, r, r, fill)
                 text.color = Color.WHITE
                 text.textSize = 22f
-                canvas.drawText(label, rect.left + 10f, rect.centerY() + 8f, text)
+                drawCenteredText(label, rect, text)
             }
             false -> {
                 stroke.color = Color.GRAY
@@ -63,7 +63,7 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
                 canvas.drawRoundRect(rect, r, r, stroke)
                 text.color = Color.GRAY
                 text.textSize = 22f
-                canvas.drawText(label, rect.left + 10f, rect.centerY() + 8f, text)
+                drawCenteredText(label, rect, text)
             }
             null -> {
                 stroke.color = Color.DKGRAY
@@ -87,8 +87,13 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
         canvas.drawCircle(cx, cy, 54f, stroke)
         text.color = Color.GRAY
         text.textSize = 16f
-        canvas.drawText("1,0 g", cx - 16f, cy - 108f - 4f, text)
-        canvas.drawText("0,5 g", cx - 16f, cy - 54f - 4f, text)
+        canvas.drawText("1,0 g", cx + 108f - 44f, cy + 108f - 6f, text)
+        canvas.drawText("0,5 g", cx + 54f - 44f, cy + 54f - 6f, text)
+    }
+
+    private fun drawCenteredText(label: String, rect: RectF, paint: Paint) {
+        val width = paint.measureText(label)
+        canvas.drawText(label, rect.centerX() - width / 2f, rect.centerY() + 8f, paint)
     }
 
     private fun drawGas(gasPercent: Float?) {
@@ -110,7 +115,8 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
         }
         val gasText = gasPercent?.let { "${it.roundToInt()} %" } ?: "–"
         text.textSize = 20f
-        canvas.drawText(gasText, left, bottom + 22f, text)
+        val gasWidth = text.measureText(gasText)
+        canvas.drawText(gasText, (left + right) / 2f - gasWidth / 2f, bottom + 22f, text)
     }
 
     private fun segmentColor(seg: Int): Int = when (seg) {
@@ -174,25 +180,33 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
 }
 
 object DriverGForcePanel {
-    private val shared = DriverGForceRenderer()
+    fun renderJpeg(
+        renderer: DriverGForceRenderer,
+        state: DriverGForcePanelState,
+        quality: Int = DriverGForceRenderer.JPEG_QUALITY,
+    ): ByteArray {
+        renderer.draw(state)
+        return renderer.toJpeg(quality)
+    }
 
     fun renderJpeg(
         state: DriverGForcePanelState,
         quality: Int = DriverGForceRenderer.JPEG_QUALITY,
-    ): ByteArray {
-        shared.draw(state)
-        return shared.toJpeg(quality)
-    }
+    ): ByteArray = renderJpeg(DriverGForceRenderer(), state, quality)
 
     fun renderArgb(state: DriverGForcePanelState): DriverGForceRenderer {
-        shared.draw(state)
-        return shared
+        val renderer = DriverGForceRenderer()
+        renderer.draw(state)
+        return renderer
     }
 
-    fun renderBitmap(state: DriverGForcePanelState): Bitmap {
-        shared.draw(state)
-        return shared.bitmap()
+    fun renderBitmap(renderer: DriverGForceRenderer, state: DriverGForcePanelState): Bitmap {
+        renderer.draw(state)
+        return renderer.bitmap().copy(renderer.bitmap().config ?: Bitmap.Config.ARGB_8888, false)
     }
+
+    fun renderBitmap(state: DriverGForcePanelState): Bitmap =
+        renderBitmap(DriverGForceRenderer(), state)
 
     fun motionStale(lastCdsEventMs: Long?, nowMs: Long): Boolean {
         if (lastCdsEventMs == null) return false
