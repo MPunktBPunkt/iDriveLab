@@ -1,0 +1,17 @@
+{
+  "attempts": [
+    {
+      "events": [
+        {"operation": "rhmi_onActionEvent", "fields": {"actionId": "238"}},
+        {"operation": "rhmi_onHmiEvent", "fields": {"eventId": "11", "componentId": "24"}},
+        {"operation": "rhmi_ackActionEvent", "fields": {"actionId": "238"}}
+      ]
+    },
+    {
+      "events": [
+        {"actionId": 272},
+        {"operation": "rhmi_onActionEvent", "fields": {"actionId": "300"}}
+      ]
+    }
+  ]
+}
