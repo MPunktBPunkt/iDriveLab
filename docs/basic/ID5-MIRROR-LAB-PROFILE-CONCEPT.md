@@ -131,6 +131,16 @@ Bildmodelle laut DESCRIPTION (IDs der `raImageModel`, Komponenten-IDs stehen in 
 | **10** | `toolbarHmiState` | **441**, **442**, **453** | **441**: 320×320; **453**: 200×200; **442**: 200×50 | Fokus am F20 ungemessen; sichtbare Shell bleibt State 24 |
 | **23** | `toolbarHmiState` | **615** | 240×110 | zweite Toolbar; Fokus am F20 ungemessen |
 
+**SOURCE-CODE-FACT — Modell 443 ungeeignet:** In `ui_description.xml` steht `<imageIdModel id="443"/>` (nur feste IMAGEDB-`imageId`, kein JPEG/IMAGEDATA). Property 9×10 in der XML bezieht sich auf Layout der Komponente, **nicht** auf `rhmi_setData`-Bytes. Feld 25.12.: JPEG auf `imageIdModel` **465–475** → Toolbar leer, RX `MALFORMED` — dieselbe Modellklasse wie **443**.
+
+| Modell | State | Komponente (`<image id=…>`) | WIDTH×HEIGHT | Wire |
+|--------|-------|------------------------------|--------------|------|
+| **456** | 24 | (Shell `coverImageModel`) | HU-Widget | FS-1 |
+| **441** | 10 | **27** | 320×320 | FS-3 |
+| **453** | 10 | **38** | 200×200 | FS-3 |
+| **528** | 12 | **71** | 180×180 | FS-3 |
+| **615** | 23 | **137** | 240×110 | FS-3 |
+
 - **441/442/453** liegen in State **10**. Cover **456** liegt in State **24**. State **12** nutzt **528/529**.
 - Die größte `raImageModel`-Fläche in der bestehenden DESCRIPTION ist **441** (320×320) in State 10. **528** ist 180×180. **529** ist ein 3 px breiter Streifen.
 - Ob Basic State 12, 10 oder 23 am F20 fokussieren kann: zuerst Sim, dann F20.

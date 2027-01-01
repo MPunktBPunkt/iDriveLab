@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenu
@@ -20,11 +21,13 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -34,12 +37,16 @@ import kotlinx.coroutines.launch
 import lab.idrive.feature.rhmi.HuMenuState
 import lab.idrive.feature.rhmi.MenuPhase
 import lab.idrive.feature.rhmi.RhmiExperimentPhase
+import lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot
+import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
+import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FullScreenTabBody(
     dashboard: Dashboard,
     mirror: HuMenuState,
+    mirrorObserved: ObservedRhmiSnapshot,
     live: Boolean,
     onActivate: () -> Unit,
     onStop: () -> Unit,
@@ -52,13 +59,22 @@ fun FullScreenTabBody(
     var fileUri by remember { mutableStateOf<Uri?>(null) }
     var fileName by remember { mutableStateOf<String?>(null) }
     var profileExpanded by remember { mutableStateOf(false) }
+    var targetExpanded by remember { mutableStateOf(false) }
     var selectedProfile by remember { mutableStateOf(FullScreenTestProfileId.STANDARD_512_288) }
+    var selectedTarget by remember { mutableStateOf<Id5RaImageSlot>(Id5RaImageSlot.CoverState24) }
+    var unsafeSend by remember { mutableStateOf(false) }
     var sending by remember { mutableStateOf(false) }
+
+    LaunchedEffect(selectedTarget.hmiStateId) {
+        RhmiMirrorObservedSession.beginFocusVisibleWait(selectedTarget.hmiStateId)
+    }
 
     val mirrorActive = mirror.phase != MenuPhase.IDLE
     val registering = mirror.phase == MenuPhase.REGISTERING
     val ready = mirror.phase == MenuPhase.REGISTERED && mirror.rhmiPhase == RhmiExperimentPhase.READY
-    val controlsEnabled = ready && !sending && live
+    val focusConfirmed = mirrorObserved.focusVisibleConfirmedStateId == selectedTarget.hmiStateId
+    val maySend = ready && (focusConfirmed || unsafeSend)
+    val controlsEnabled = maySend && !sending && live
 
     val pickFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -90,7 +106,7 @@ fun FullScreenTabBody(
                     modifier = Modifier.fillMaxWidth(),
                 ) { Text(stringResource(R.string.fullscreen_activate)) }
             } else {
-                MirrorStatusLine(mirror)
+                MirrorStatusLines(mirror, mirrorObserved, selectedTarget, focusConfirmed, unsafeSend)
                 mirror.failure?.let {
                     Text(
                         stringResource(R.string.menu_failure, it),
@@ -115,7 +131,61 @@ fun FullScreenTabBody(
                 )
             }
 
+            if (mirrorActive && ready && !focusConfirmed && !unsafeSend) {
+                Text(
+                    stringResource(
+                        R.string.fullscreen_need_visible,
+                        selectedTarget.hmiStateId,
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.tertiary,
+                )
+            }
+
             if (mirrorActive) {
+                Text(stringResource(R.string.fullscreen_target_heading), style = MaterialTheme.typography.labelLarge)
+                ExposedDropdownMenuBox(
+                    expanded = targetExpanded,
+                    onExpandedChange = { if (ready) targetExpanded = it },
+                ) {
+                    TextField(
+                        value = targetLabel(selectedTarget),
+                        onValueChange = {},
+                        readOnly = true,
+                        trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(targetExpanded) },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                    )
+                    ExposedDropdownMenu(
+                        expanded = targetExpanded,
+                        onDismissRequest = { targetExpanded = false },
+                    ) {
+                        Id5RaImageSlot.fullscreenChoices.forEach { slot ->
+                            DropdownMenuItem(
+                                text = { Text(targetLabel(slot), maxLines = 2) },
+                                onClick = {
+                                    selectedTarget = slot
+                                    targetExpanded = false
+                                },
+                            )
+                        }
+                    }
+                }
+                if (selectedTarget != Id5RaImageSlot.CoverState24) {
+                    Text(
+                        stringResource(R.string.fullscreen_target_unverified_f20, selectedTarget.modelId),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Checkbox(checked = unsafeSend, onCheckedChange = { unsafeSend = it }, enabled = ready)
+                    Text(
+                        stringResource(R.string.fullscreen_unsafe_send),
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+
                 Text(stringResource(R.string.fullscreen_file_heading), style = MaterialTheme.typography.labelLarge)
                 TextField(
                     value = fileName ?: stringResource(R.string.fullscreen_file_none),
@@ -147,6 +217,8 @@ fun FullScreenTabBody(
                                     FullScreenImageRequest(
                                         source = FullScreenImageSource.FILE,
                                         payload = bytes,
+                                        target = selectedTarget,
+                                        unsafeWithoutVisible = unsafeSend,
                                         originalFileName = fileName,
                                     ),
                                 )
@@ -199,13 +271,15 @@ fun FullScreenTabBody(
                                     frame = (System.currentTimeMillis() % 10_000).toInt(),
                                     width = selectedProfile.width,
                                     height = selectedProfile.height,
-                                    modelId = FullScreenImageTarget.IMAGE_456.modelId,
+                                    modelId = selectedTarget.modelId,
                                 )
                                 val result = onSend(
                                     FullScreenImageRequest(
                                         source = FullScreenImageSource.TEST_PATTERN,
                                         payload = bytes,
+                                        target = selectedTarget,
                                         profile = selectedProfile,
+                                        unsafeWithoutVisible = unsafeSend,
                                     ),
                                 )
                                 status = fullscreenStatusLine(context, result)
@@ -218,7 +292,7 @@ fun FullScreenTabBody(
                 }
 
                 Text(
-                    status ?: mirrorStatusDefault(context, mirror, ready),
+                    status ?: context.getString(R.string.fullscreen_status_idle),
                     style = MaterialTheme.typography.bodySmall,
                     fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                 )
@@ -235,31 +309,47 @@ fun FullScreenTabBody(
 }
 
 @Composable
-private fun MirrorStatusLine(mirror: HuMenuState) {
+private fun MirrorStatusLines(
+    mirror: HuMenuState,
+    observed: ObservedRhmiSnapshot,
+    target: Id5RaImageSlot,
+    focusConfirmed: Boolean,
+    unsafeSend: Boolean,
+) {
     val phase = when (mirror.phase) {
         MenuPhase.IDLE -> stringResource(R.string.menu_phase_idle)
         MenuPhase.REGISTERING -> stringResource(R.string.menu_phase_registering)
         MenuPhase.REGISTERED -> stringResource(R.string.menu_phase_registered)
         MenuPhase.FAILED -> stringResource(R.string.menu_phase_failed)
     }
-  val rhmi = when (mirror.rhmiPhase) {
+    val rhmi = when (mirror.rhmiPhase) {
         RhmiExperimentPhase.OFF -> "RHMI · —"
         RhmiExperimentPhase.BOOTSTRAPPING -> stringResource(R.string.menu_rhmi_bootstrap)
         RhmiExperimentPhase.READY -> stringResource(R.string.menu_rhmi_ready)
         RhmiExperimentPhase.FAILED -> stringResource(R.string.menu_rhmi_failed, mirror.rhmiFailure.orEmpty())
     }
-    Text(
-        stringResource(R.string.fullscreen_entry_status, phase, rhmi),
-        style = MaterialTheme.typography.bodyMedium,
-    )
+    val focus = when {
+        focusConfirmed -> stringResource(R.string.fullscreen_focus_confirmed, target.hmiStateId)
+        unsafeSend -> stringResource(R.string.fullscreen_focus_unsafe)
+        else -> stringResource(
+            R.string.fullscreen_focus_pending,
+            target.hmiStateId,
+            observed.observedHuState.stateId?.toString() ?: "?",
+        )
+    }
+    Text(stringResource(R.string.fullscreen_status_am, phase), style = MaterialTheme.typography.bodySmall)
+    Text(stringResource(R.string.fullscreen_status_rhmi, rhmi), style = MaterialTheme.typography.bodySmall)
+    Text(focus, style = MaterialTheme.typography.bodySmall)
 }
 
-private fun mirrorStatusDefault(context: android.content.Context, mirror: HuMenuState, ready: Boolean): String =
-    when {
-        ready -> context.getString(R.string.fullscreen_status_ready)
-        mirror.phase == MenuPhase.REGISTERING -> context.getString(R.string.fullscreen_status_registering)
-        else -> context.getString(R.string.fullscreen_status_inactive)
-    }
+@Composable
+private fun targetLabel(slot: Id5RaImageSlot): String = when (slot) {
+    Id5RaImageSlot.CoverState24 -> stringResource(R.string.fullscreen_target_cover_456)
+    Id5RaImageSlot.Image441State10 -> stringResource(R.string.fullscreen_target_image_441)
+    Id5RaImageSlot.Image453State10 -> stringResource(R.string.fullscreen_target_image_453)
+    Id5RaImageSlot.Image528State12 -> stringResource(R.string.fullscreen_target_image_528)
+    Id5RaImageSlot.Image615State23 -> stringResource(R.string.fullscreen_target_image_615)
+}
 
 @Composable
 private fun profileLabel(profile: FullScreenTestProfileId): String = when (profile) {
@@ -271,12 +361,17 @@ private fun profileLabel(profile: FullScreenTestProfileId): String = when (profi
 
 private fun fullscreenStatusLine(context: android.content.Context, result: FullScreenSendResult): String =
     if (result.ok) {
+        val extra = buildString {
+            if (result.visibleWaitSkipped) append(" unsafe-visible")
+            result.failedStep?.let { append(" step=$it") }
+        }
         context.getString(
             R.string.fullscreen_status_sent,
             result.jpegBytes,
             result.sendDurationMs,
             result.wireRequestId ?: -1L,
-        )
+        ) + extra
     } else {
-        context.getString(R.string.fullscreen_status_failed, result.error ?: "?")
+        val step = result.failedStep?.let { " [$it]" }.orEmpty()
+        context.getString(R.string.fullscreen_status_failed, (result.error ?: "?") + step)
     }

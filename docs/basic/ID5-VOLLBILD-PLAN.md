@@ -1,6 +1,6 @@
 # Plan — Tab „Vollbild“ (Neuplanung 29.12.2026)
 
-**Stand:** 29.12.2026 · **Status:** Planung (kein Code-Zwang in diesem Schritt)  
+**Stand:** 01.01.2027 · **Status:** FS-0/FS-1 **implementiert**; FS-2/FS-2b/FS-3 **implementiert**, F20-Verifikation **ausstehend** (kein Merge-Gate ohne Foto für ≥1 Modell **441**)  
 **Ersetzt/ergänzt UI-Flow:** [ID5-VOLLBILD-UI-SPEC.md](ID5-VOLLBILD-UI-SPEC.md) (26.12.) bleibt Referenz für Journal/Wire; dieser Plan definiert **Session, Menüeintrag und Phasen** neu.
 
 ---
@@ -145,9 +145,9 @@ flowchart TB
 |-------|--------|------|-------------|
 | **FS-0** | Tab-owned Register, `id5-mirror-lab`, eigener Client/State | wie Lab (ID5-Bytes), Handle getrennt | Eintrag sichtbar + READY |
 | **FS-1 (M1)** | Statisches JPEG → **456** (ggf. **455**) | `setData` IMAGEDATA, Provenance `FULLSCREEN_TAB` | Operator-Matrix (setDataOk, HU-Fläche) |
-| **FS-2 (M1.2)** | `rhmi_set_property` 9/10/20/21/3 auf Image-Komponente | Nutzt 0.3.15 RPC + später App-Pfad | Nach [DEVELOPER-RHMI-GRAPHICS.md](../DEVELOPER-RHMI-GRAPHICS.md) |
-| **FS-2b** | Fokus + Event **11** | `rhmi_triggerEvent(6→…)` / programmatischer Fokus; wait VISIBLE | A-2026-194 P0.2 |
-| **FS-3 (Phase B)** | Größere Slots **441@10**, **528@12**, **615@23** | State-Wechsel ggf. **combinedAction**-Kette | [ID5-MIRROR-LAB-PROFILE-CONCEPT](ID5-MIRROR-LAB-PROFILE-CONCEPT.md) § Phase B |
+| **FS-2 (M1.2)** | `rhmi_set_property` 9/10/20/21/3 auf Image-Komponente | `Id5FullscreenImageSend` vor jedem Frame (**SOURCE-CODE-FACT**) | F20-Wirkung **UNKNOWN** |
+| **FS-2b** | Fokus + Event **11** | `RhmiMirrorObservedSession.beginFocusVisibleWait` + Tab-UI „ungesichert“ | F20-MEASURED **ausstehend** |
+| **FS-3 (Phase B)** | **441/453/528/615** + `triggerEvent(6→state)` | `Id5RaImageSlot` (nur `raImageModel`) | F20 pro Modell: `lab-results-*-f20-vollbild-fs3-model-*.md` |
 | **FS-4 (Phase C)** | Smartthings-artige DESCRIPTION + optional VirtualDisplay | Eigenes Leaf / SAS-Risiko E6/E18 | Forensic Review § B.1 |
 
 **Nicht parallel:** E22-ACK-Feldtest (#39) und FS-3-State-Wechsel auf **demselben** Handle ohne Mission-Trennung.

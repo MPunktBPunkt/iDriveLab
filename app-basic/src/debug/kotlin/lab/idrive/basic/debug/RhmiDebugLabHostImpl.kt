@@ -9,7 +9,7 @@ import lab.idrive.basic.MenuLaunch
 import lab.idrive.basic.FieldConfirmation
 import lab.idrive.basic.FullScreenImageRequest
 import lab.idrive.basic.FullScreenImageSource
-import lab.idrive.basic.FullScreenImageTarget
+import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
 import lab.idrive.basic.FullScreenTestProfileId
 import lab.idrive.basic.Id5LabImageJournal
 import lab.idrive.basic.Id5LabTestPattern
@@ -183,8 +183,7 @@ internal class RhmiDebugLabHostImpl(
 
     override suspend fun fullscreenSend(profile: String?, imageBase64: String?, modelId: Int): RhmiDebugOpResult =
         withContext(Dispatchers.IO) {
-            val target = FullScreenImageTarget.entries.find { it.modelId == modelId }
-                ?: FullScreenImageTarget.IMAGE_456
+            val target = Id5RaImageSlot.fromModelId(modelId) ?: Id5RaImageSlot.CoverState24
             val bytes = when {
                 !imageBase64.isNullOrBlank() -> runCatching {
                     java.util.Base64.getDecoder().decode(imageBase64.trim())

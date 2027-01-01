@@ -452,6 +452,16 @@ capabilities:
   category: rendering
   name: Full-screen or maximal image region via runtime assignment
   status: UNKNOWN
+  notes: FS-2/FS-3 wire path in Basic 0.5.8 (setProperty + raImageModel 441/453/528/615); F20-HU effect not verified
+- id: rendering.fullscreen.mirror_entry
+  category: rendering
+  name: Mirror tab registers id5-mirror-lab AM/RHMI session (FS-0)
+  status: SOURCE-CODE-FACT
+- id: interaction.fullscreen.focus_visible
+  category: interaction
+  name: Event 11 VISIBLE gates fullscreen send (FS-2b)
+  status: UNKNOWN
+  notes: Observed via RhmiMirrorObservedSession; F20 correlation open
 - id: rendering.performance.image_refresh_rate
   category: performance
   name: Sustained image update rate on HU

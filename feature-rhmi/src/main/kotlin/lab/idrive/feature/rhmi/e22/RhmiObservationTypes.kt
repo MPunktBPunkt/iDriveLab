@@ -137,6 +137,9 @@ data class ObservedRhmiSnapshot(
     val observedHuState: ObservedRhmiHuState,
     val descriptionOnlyStateForModel: Pair<Int, Int>?,
     val visibility: RhmiVisibilityObservation,
+    /** Event 11 / VISIBLE confirmed for [focusVisibleConfirmedStateId] after [beginFocusVisibleWait]. */
+    val focusVisiblePendingStateId: Int? = null,
+    val focusVisibleConfirmedStateId: Int? = null,
     val interaction: RhmiInteractionObservation,
     val requestedHuState: RhmiRequestedState?,
     val lastEvent: RhmiEventRecord?,

@@ -5,6 +5,8 @@ Zeilen; vollständige Git-Historie auf `main`.
 
 ## 0.5.7
 
+`versionCode` 108. **Vollbild FS-2/FS-2b/FS-3:** `Id5RaImageSlot` (nur `raImageModel`), automatische `setProperty` vor IMAGEDATA, `triggerEvent(6→state)` für 441/453/528/615, Event-11-Fokus-Gate + „ungesichert senden“; Korrektur **443**=`imageIdModel` in [ID5-MIRROR-LAB-PROFILE-CONCEPT](ID5-MIRROR-LAB-PROFILE-CONCEPT.md). **F20-MEASURED:** ausstehend (`lab-results-20270101-f20-vollbild-fs3-model-*.md`).
+
 `versionCode` 107. **SOURCE-CODE-FACT:** PiDrive Toolbar **240/241** ↔ Screens **Aktionen** / **Aktuelle Wiedergabe** korrigiert; Suche nur noch über **`searchActionId`** (298), `searchEventIds` geleert. **PiDrive:** dynamische Screen-Titel, IMAGEDB-Toolbar-Icons (1006/1007/1009), NOT_IMPLEMENTED-Aktionen aus Wire-Liste, Diagnose zeigt letzten **LISTINDEX**. **Fahrerprofil:** CDS-Dashboard auf State-24-Modellen **451/452/462/463/455/456** plus G-Kraft-JPEG (`TelemetryGForceChart`) und Debug-Zeilen **636/637/638** — **F20-MEASURED** erst nach [FIELD-VERIFY-RHMI-DYNAMIC](FIELD-VERIFY-RHMI-DYNAMIC-20270101.md). **INFERENCE:** Tank-%-Balken nutzt **52 l** Kapazitätskonstante.
 
 ## 0.5.6

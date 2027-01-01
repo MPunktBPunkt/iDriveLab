@@ -122,6 +122,7 @@ fun BasicScreen(
     onExpertStopWatch: () -> Unit,
     onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
+    mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
     onMirrorStop: () -> Unit,
     retry: () -> Unit,
@@ -174,6 +175,7 @@ fun BasicScreen(
                 onExpertStopWatch = onExpertStopWatch,
                 onFullScreenSend = onFullScreenSend,
                 mirrorMenu = mirrorMenu,
+                mirrorObserved = mirrorObserved,
                 onMirrorActivate = onMirrorActivate,
                 onMirrorStop = {
                     onMirrorStop()
@@ -229,6 +231,7 @@ private fun BasicMainScaffold(
     onExpertStopWatch: () -> Unit,
     onFullScreenSend: suspend (FullScreenImageRequest) -> FullScreenSendResult,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
+    mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
     onMirrorStop: () -> Unit,
     retry: () -> Unit,
@@ -286,6 +289,7 @@ private fun BasicMainScaffold(
                         FullScreenTabBody(
                             dashboard = state,
                             mirror = mirrorMenu,
+                            mirrorObserved = mirrorObserved,
                             live = state.authenticated,
                             onActivate = onMirrorActivate,
                             onStop = onMirrorStop,

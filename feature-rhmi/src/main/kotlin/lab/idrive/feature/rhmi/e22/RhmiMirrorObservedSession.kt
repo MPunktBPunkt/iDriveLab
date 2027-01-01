@@ -47,6 +47,25 @@ object RhmiMirrorObservedSession {
         publish()
     }
 
+    fun beginFocusVisibleWait(stateId: Int) {
+        if (activeProfileId != MIRROR_PROFILE_ID) return
+        store.beginFocusVisibleWait(stateId)
+        publish()
+    }
+
+    fun isFocusVisibleConfirmed(stateId: Int): Boolean =
+        if (activeProfileId != MIRROR_PROFILE_ID) false else store.isFocusVisibleConfirmed(stateId)
+
+    suspend fun waitFocusVisible(stateId: Int, timeoutMs: Long): Boolean {
+        if (isFocusVisibleConfirmed(stateId)) return true
+        val deadline = System.currentTimeMillis() + timeoutMs
+        while (System.currentTimeMillis() < deadline) {
+            if (isFocusVisibleConfirmed(stateId)) return true
+            kotlinx.coroutines.delay(50)
+        }
+        return isFocusVisibleConfirmed(stateId)
+    }
+
     fun noteAckLifecycle(
         actionId: Int,
         targetModelId: Int?,
