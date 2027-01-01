@@ -1,6 +1,7 @@
 package lab.idrive.feature.rhmi.hu
 
 import org.w3c.dom.Element
+import org.w3c.dom.Node
 import javax.xml.parsers.DocumentBuilderFactory
 
 internal object HuActionXmlParser {
@@ -29,49 +30,65 @@ internal object HuActionXmlParser {
             val raw = attr.toIntOrNull() ?: return null
             return combinedToRa[raw] ?: raw.takeIf { raw !in combinedToRa.keys }
         }
-        doc.getElementsByTagName("list").let { nodes ->
-            for (i in 0 until nodes.length) {
-                val el = nodes.item(i) as Element
-                val listModel = el.getAttribute("model").toIntOrNull()
-                val componentId = el.getAttribute("id").toIntOrNull() ?: 0
-                el.getAttribute("selectAction").toIntOrNull()?.let { mark ->
-                    bindings[mark] = HuActionBinding.Mark(
-                        componentId,
-                        listModel,
-                        label(componentId, listModel, "mark"),
-                    )
-                }
-                el.getAttribute("action").toIntOrNull()?.let { actionAttr ->
-                    wireId(actionAttr.toString())?.let { press ->
-                        bindings[press] = HuActionBinding.Press(
-                            componentId,
-                            listModel,
-                            label(componentId, listModel, "press list"),
-                        )
-                    }
-                }
+        fun register(attrName: String, raw: String, componentId: Int, listModel: Int?, kind: String) {
+            val wire = wireId(raw) ?: raw.toIntOrNull() ?: return
+            when {
+                attrName == "selectAction" || attrName.endsWith("selectAction") ->
+                    bindings[wire] = HuActionBinding.Mark(componentId, listModel, label(componentId, listModel, "mark"))
+                attrName == "changeAction" ->
+                    bindings[wire] = HuActionBinding.Mark(componentId, listModel, label(componentId, listModel, "change"))
+                else ->
+                    bindings[wire] = HuActionBinding.Press(componentId, listModel, label(componentId, listModel, kind))
             }
         }
-        doc.getElementsByTagName("button").let { nodes ->
-            for (i in 0 until nodes.length) {
-                val el = nodes.item(i) as Element
-                val componentId = el.getAttribute("id").toIntOrNull() ?: 0
-                el.getAttribute("selectAction").toIntOrNull()?.let { mark ->
-                    bindings[mark] = HuActionBinding.Mark(componentId, null, label(componentId, null, "mark button"))
-                }
-                el.getAttribute("action").toIntOrNull()?.let { actionAttr ->
-                    wireId(actionAttr.toString())?.let { press ->
-                        bindings[press] = HuActionBinding.Press(
-                            componentId,
-                            null,
-                            label(componentId, null, "press button"),
-                        )
+        walkElements(doc.documentElement) { el ->
+            val tag = el.tagName
+            val componentId = el.getAttribute("id").toIntOrNull() ?: 0
+            val listModel = el.getAttribute("model").toIntOrNull()
+                ?: el.getAttribute("listModel").toIntOrNull()
+            when (tag) {
+                "list", "button", "entryButton", "gauge", "instrumentCluster", "input", "audioHmiState" -> {
+                    for (i in 0 until el.attributes.length) {
+                        val attr = el.attributes.item(i) as org.w3c.dom.Attr
+                        val name = attr.name
+                        if (!isActionAttribute(name)) continue
+                        val value = attr.value
+                        if (value.isBlank()) continue
+                        val kind = when (tag) {
+                            "list" -> if (name == "selectAction") "mark list" else "press list"
+                            "entryButton" -> "press entry"
+                            "input" -> when (name) {
+                                "action" -> "search"
+                                "suggestAction" -> "suggest"
+                                "resultAction" -> "result"
+                                else -> "press input"
+                            }
+                            "audioHmiState" -> "press audio"
+                            "instrumentCluster" -> "press ic"
+                            "gauge" -> "press gauge"
+                            else -> "press $tag"
+                        }
+                        register(name, value, componentId, listModel, kind)
                     }
                 }
             }
         }
         val wireIds = bindings.keys.toSet()
         return HuActionMap(bindings, hmiStates, wireIds, combinedToRa.keys)
+    }
+
+    private fun isActionAttribute(name: String): Boolean =
+        name == "action" ||
+            name == "selectAction" ||
+            name == "changeAction" ||
+            name.endsWith("Action") && name != "linkAction"
+
+    private fun walkElements(root: Node, visit: (Element) -> Unit) {
+        if (root is Element) visit(root)
+        val children = root.childNodes
+        for (i in 0 until children.length) {
+            walkElements(children.item(i), visit)
+        }
     }
 
     private fun firstChildId(parent: Element, tag: String): Int? {

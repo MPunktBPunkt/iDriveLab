@@ -29,7 +29,8 @@ Fahrerprofil-Menü unter **0.6.1** am F20: **REGISTRIERT + READY**, CDS-Live dom
 3. **198 (Quellen):** nur ACK — **kein** Popup (**531/532**, `triggerEvent` **1**) — korrekt, weil kein `RhmiMultimediaShell`/Quellen-Popup im Fahrerprofil-Profil.
 4. **Shuffle/Repeat (242/243, 210/213):** nur ACK + laufende CDS-Updates; **kein** erneutes `setData` auf **473/475** nach dem Ereignis (**F2-kompatibel**).
 5. **Keine** Listen-Aktionen **277/278/329** in dieser Session — Listen-Paging/`listIndex` hier **nicht** getestet.
-6. Gemeinsame Export-Lücken mit PiDrive **74:** **`confirmId`** fehlt in allen ACK-TX, **`listIndex`** nicht in RX-Feldern, **0× `rhmi_setProperty`**.
+6. Gemeinsame Export-Lücken mit PiDrive **74:** **`confirmId`** und **`listIndex`** fehlen nur im **Menü-Export** (`MenuTrace`), nicht zwingend auf der Leitung — Korrektur **0.6.2** B5/B7a. **0× `rhmi_setProperty`** (Listen A5, Ziel **0.6.2b**).
+7. **G-Kraft auf 456 (HU):** Stand-Foto 2027-01-01 ~16:11 — Bild sichtbar; `EXP-FAHRERPROFIL-GMETER` für **456** = **HUMAN-OBSERVED** (Einheit/Skala in **0.6.2** B7b). Foto-Ablage: [screenshots/README](../basic/screenshots/README.md).
 
 **Status-Snapshot (15:12:53Z, `status-20270101-151253Z`):** `AUTHENTICATED`, `menuHu` **READY** Handle **22**, Profil `id5-fahrerprofil-basic-rhmi`, CDS live (`consumption_sample` / `engine.RPMSpeed` im Event-Ring). Vorangegangener Snapshot `151120Z` (16:11 lokal) gleiches Profil **READY**.
 

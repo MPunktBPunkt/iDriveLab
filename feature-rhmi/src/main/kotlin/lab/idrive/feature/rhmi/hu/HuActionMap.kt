@@ -77,7 +77,6 @@ data class HuActionMap(
             207 to HuNavigationTarget(180, 18),
             300 to HuNavigationTarget(302, 15),
             257 to HuNavigationTarget(259, 24),
-            329 to HuNavigationTarget(331, 18),
         )
 
         val PIDRIVE_PRESS: Map<Int, HuNavigationTarget> = mapOf(
@@ -88,7 +87,8 @@ data class HuActionMap(
             207 to HuNavigationTarget(180, 18),
             300 to HuNavigationTarget(302, 15),
             257 to HuNavigationTarget(259, 24),
-            329 to HuNavigationTarget(331, 18),
+            210 to HuNavigationTarget(184, 11),
+            213 to HuNavigationTarget(188, 11),
         )
 
         val TOOLBAR_SHUFFLE_PRESS = 210

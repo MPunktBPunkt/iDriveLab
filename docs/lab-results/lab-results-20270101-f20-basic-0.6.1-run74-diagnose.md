@@ -24,10 +24,10 @@ Gleicher Zeitblock: Connection `AUTHENTICATED`, SAS `login_result=accepted`, Pro
 
 Teil A **0.6.1** verbessert auf der Leitung: **Drücken vs. Markieren**, Toolbar-Navigation (**201→172**, **204→176**, **207→180**), **PiDrive-Quellen-Popup** nur bei **Druck 198**, **329** mit `success=false` wie in den Captures. Blocker für den geplanten Feldtest bleiben:
 
-1. **`listIndex` fehlt im Export** bei allen 50 `rhmi_onActionEvent` — Zeilenwahl (F4) ist aus dem JSON **nicht belegbar** (Decoder/RX-Anreicherung oder HU liefert keinen Index).
-2. **`confirmId` fehlt** in allen 48 `rhmi_ackActionEvent`-TX-Feldern (Ziel war stets `1`).
+1. **`listIndex` fehlt im Export** bei allen 50 `rhmi_onActionEvent` — in **0.6.1** filtert `MenuTrace` den Decoder-Wert heraus (**Exportfehler**, kein Wire-Befund; AAIdrive sieht `args[1]` am selben F20). Ab **0.6.2** im Export.
+2. **`confirmId` fehlt** in allen 48 `rhmi_ackActionEvent`-TX-Feldern — **Exportfehler** (`sendActionAck(…, confirmId = 1)` im Code; Etch-Frame unverändert). Ab **0.6.2** im Export.
 3. **`rhmi_setProperty`:** 0× TX — Listen-Sichtbarkeit vor Tabellen (A5) weiterhin **nicht** sichtbar im Wire-Log.
-4. **Aktion 234** (2× RX) **ohne ACK** — nicht in `HuActionMap` aus XML; klären oder bewusst ignorieren.
+4. **Aktion 234** (2× RX) **ohne ACK** — **geklärt:** `audioHmiState` 24 `playListAction` → XML **233** / Wire **234** (`playListAction` auf der Startseiten-Playlist). Fix in **0.6.2** (Parser B1 + ACK).
 5. Export-Felder (`valueType`, `intValue`, Zeilen metadaten) in der Timeline noch **dünn** (A10 offen).
 
 ---

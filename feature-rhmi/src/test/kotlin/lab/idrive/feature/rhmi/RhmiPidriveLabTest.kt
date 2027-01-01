@@ -39,7 +39,9 @@ class RhmiPidriveLabTest {
         val media = RhmiPidriveLab.navigationTargetFor(201, bindings)
         assertEquals(172, media?.targetModelId)
         assertEquals(16, media?.stateId)
-        assertNull(RhmiPidriveLab.navigationTargetFor(210, bindings), "210 is shuffle press, not navigation")
+        val diag = RhmiPidriveLab.navigationTargetFor(210, bindings)
+        assertEquals(184, diag?.targetModelId)
+        assertEquals(11, diag?.stateId)
     }
 
     @Test

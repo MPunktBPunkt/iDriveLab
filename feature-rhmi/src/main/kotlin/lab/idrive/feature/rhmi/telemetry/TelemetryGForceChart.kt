@@ -12,6 +12,7 @@ import kotlin.math.hypot
  */
 object TelemetryGForceChart {
     const val DEFAULT_SIZE_PX = 200
+    private const val GRAVITY_MPS2 = 9.80665f
 
     fun renderJpeg(
         lateralMps2: Float?,
@@ -43,8 +44,8 @@ object TelemetryGForceChart {
             color = Color.LTGRAY
             textSize = sizePx * 0.08f
         }
-        val mag = hypot(lat.toDouble(), lon.toDouble()).toFloat()
-        canvas.drawText(String.format("%.2f g", mag), sizePx * 0.08f, sizePx * 0.92f, label)
+        val magG = hypot(lat.toDouble(), lon.toDouble()).toFloat() / GRAVITY_MPS2
+        canvas.drawText(String.format("%.2f g", magG), sizePx * 0.08f, sizePx * 0.92f, label)
         val out = ByteArrayOutputStream()
         bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)
         bitmap.recycle()

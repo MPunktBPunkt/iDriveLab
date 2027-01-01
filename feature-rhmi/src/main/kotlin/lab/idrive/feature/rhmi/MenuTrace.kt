@@ -19,6 +19,9 @@ internal class MenuTrace(
                 fields["ident"]?.takeIf { it.isNotBlank() }?.let { put("ident", it) }
             }
             fields["success"]?.toBooleanStrictOrNull()?.let { put("success", it.toString()) }
+            fields["confirmId"]?.toIntOrNull()?.let { put("confirmId", it.toString()) }
+            fields["valueType"]?.takeIf { it.isNotBlank() }?.let { put("valueType", it) }
+            fields["intValue"]?.takeIf { it.isNotBlank() }?.let { put("intValue", it) }
             RhmiResourceType.entries.firstOrNull { it.name == fields["resource"] }?.let { put("resource", it.name) }
         }
         emit(BasicFieldEvent(clock(), "TX", operation, safeFields, requestId = id))
@@ -31,6 +34,11 @@ internal class MenuTrace(
     fun actionAccepted(handle: Int, actionId: Int) {
         val fields = mapOf("handle" to handle.toString(), "actionId" to actionId.toString())
         emit(BasicFieldEvent(clock(), "LOCAL", "ACTION_ACCEPTED", fields))
+    }
+
+    fun actionUnknown(handle: Int, actionId: Int) {
+        val fields = mapOf("handle" to handle.toString(), "actionId" to actionId.toString())
+        emit(BasicFieldEvent(clock(), "LOCAL", "ACTION_UNKNOWN", fields))
     }
 
     fun earlyPress() {
@@ -88,6 +96,10 @@ internal class MenuTrace(
 
     private companion object {
         val TYPE_HASH = Regex("0x[0-9a-fA-F]{8}")
-        val NUMERIC_FIELDS = listOf("handle", "modelId", "state", "actionId", "eventId", "componentId", "amEventCode")
+        val NUMERIC_FIELDS = listOf(
+            "handle", "modelId", "state", "actionId", "eventId", "componentId", "amEventCode",
+            "confirmId", "listIndex", "requestFrom", "requestCount", "propertyId", "fromRow",
+            "totalRows", "columnCount", "intValue", "arg99", "spellerTextLen",
+        )
     }
 }

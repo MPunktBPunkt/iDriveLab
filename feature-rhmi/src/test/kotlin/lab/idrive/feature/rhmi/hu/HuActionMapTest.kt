@@ -47,4 +47,16 @@ class HuActionMapTest {
         assertTrue(19 in map.hmiStateIds)
         assertTrue(24 in map.hmiStateIds)
     }
+
+    /** B1: combinedAction and *Action attributes resolve to wire ids (spot-check against F20 contract table). */
+    @Test
+    fun b1_contractActionIdsKnown() {
+        val required = listOf(336, 234, 298, 222, 226, 230, 237, 291, 295)
+        required.forEach { id ->
+            assertTrue(map.isKnown(id), "actionId $id must be known from ui_description.xml")
+        }
+        assertTrue(map.isPress(336))
+        assertTrue(map.isPress(234))
+        assertTrue(map.isPress(298))
+    }
 }

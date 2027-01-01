@@ -27,17 +27,16 @@ class RhmiObservedStateStoreTest {
     }
 
     @Test
-    fun stateTransitionJournalRecordsWireState() {
+    fun focusEvent1SetsObservedState() {
         store.ingestWireItem(
             "rhmi_onHmiEvent",
-            "eventId=6  state=24",
+            "eventId=1 componentId=24 focused=true",
             10L,
-            mapOf("eventId" to "6", "state" to "24"),
+            mapOf("eventId" to "1", "componentId" to "24", "focused" to "true"),
         )
+        assertEquals(24, store.snapshot().observedHuState.stateId)
         val t = store.snapshot().transitions.last()
-        assertEquals("HU_STATE", t.kind)
-        assertEquals(24, t.stateAfter)
-        assertEquals(RhmiObservationConfidence.WIRE_OBSERVED, t.confidence)
+        assertEquals("FOCUS_GAINED", t.kind)
     }
 
     @Test
@@ -113,8 +112,8 @@ class RhmiObservedStateStoreTest {
     }
 
     @Test
-    fun popupEventsJournalWithoutAssumingState13() {
-        store.ingestWireItem("rhmi_onHmiEvent", "eventId=1", 1L, mapOf("eventId" to "1"))
+    fun popupEvent5JournalWithoutAssumingState13() {
+        store.ingestWireItem("rhmi_onHmiEvent", "eventId=5", 1L, mapOf("eventId" to "5"))
         val t = store.snapshot().transitions.last()
         assertEquals("POPUP_EVENT", t.kind)
         assertNull(t.stateAfter)

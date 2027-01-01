@@ -2,8 +2,7 @@
 # Fetch lab.idrive.basic Fahrerprofil trips.json (ADB run-as or RHMI debug lab_driver_trips_dump).
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-OUT="${1:-$ROOT/docs/examples/f20-field-20270101-basic-driver-trips/trips.json}"
-HOST="${RHMI_DEBUG_HOST:-192.168.178.205}"
+OUT="${1:-$HOME/idrive-lab/inbox/basic-driver-trips/trips.json}"
 TOKEN="${RHMI_DEBUG_TOKEN:--}"
 ADB_SERIAL="${ADB_SERIAL:-}"
 
@@ -29,12 +28,16 @@ while read -r serial _; do
   fi
 done < <(adb devices 2>/dev/null)
 
+if [[ -z "${RHMI_DEBUG_HOST:-}" ]]; then
+  echo "No ADB device: set RHMI_DEBUG_HOST (lab phone IP) for RHMI debug pull" >&2
+  exit 1
+fi
 if [[ ! -x "$ROOT/scripts/rhmi-debug-cmd.sh" ]]; then
   echo "No ADB device and rhmi-debug-cmd.sh missing" >&2
   exit 1
 fi
 
-RAW="$("$ROOT/scripts/rhmi-debug-cmd.sh" "$HOST" "$TOKEN" lab_driver_trips_dump 2>/dev/null | tail -1)"
+RAW="$("$ROOT/scripts/rhmi-debug-cmd.sh" "$RHMI_DEBUG_HOST" "$TOKEN" lab_driver_trips_dump 2>/dev/null | tail -1)"
 export TRIPS_DEBUG_LINE="$RAW"
 python3 - "$OUT" <<'PY'
 import json, os, sys

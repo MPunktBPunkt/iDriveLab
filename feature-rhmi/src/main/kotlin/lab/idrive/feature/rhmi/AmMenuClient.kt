@@ -458,7 +458,17 @@ class AmMenuClient(
                 val bindings = shell?.bindings
                 val actionMap = bindings?.huActionMap ?: menuProfile?.huActionMap
                 val navigation = bindings?.huNavigation ?: menuProfile?.huNavigation
-                if (actionMap == null || !actionMap.isKnown(actionId)) return
+                val navOnly = navigation?.targetFor(actionId)
+                if (actionMap == null || (!actionMap.isKnown(actionId) && navOnly == null)) {
+                    trace?.actionUnknown(handle, actionId)
+                    return
+                }
+                if (!actionMap.isKnown(actionId) && navOnly != null) {
+                    val nav = RhmiId5MenuLab.NavigationTarget(navOnly.targetModelId, navOnly.stateId)
+                    if (!sendCombinedActionTarget(handle, actionId, nav)) return
+                    if (!sendActionAck(handle, actionId, confirmId = 1)) return
+                    return
+                }
                 if (shell == null || bindings == null) {
                     sendActionAck(handle, actionId, confirmId = 1)
                     return

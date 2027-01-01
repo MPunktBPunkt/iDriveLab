@@ -23,6 +23,8 @@ class RhmiObservedStateStore(
     private var visibility = RhmiVisibilityObservation.UNKNOWN
     private val visibleByState = mutableMapOf<Int, Boolean>()
     private val focusedByState = mutableMapOf<Int, Boolean>()
+    private val focusStack = ArrayDeque<Int>()
+    private var lastBecameVisibleStateId: Int? = null
     private var focusVisiblePendingStateId: Int? = null
     private var focusVisibleConfirmedStateId: Int? = null
     private var interaction = RhmiInteractionObservation.IDLE
@@ -45,6 +47,8 @@ class RhmiObservedStateStore(
         visibility = RhmiVisibilityObservation.UNKNOWN
         visibleByState.clear()
         focusedByState.clear()
+        focusStack.clear()
+        lastBecameVisibleStateId = null
         focusVisiblePendingStateId = null
         focusVisibleConfirmedStateId = null
         interaction = RhmiInteractionObservation.IDLE
@@ -212,6 +216,7 @@ class RhmiObservedStateStore(
                     if (eventState != null) {
                         visibleByState[eventState] = visible
                         if (visible) {
+                            lastBecameVisibleStateId = eventState
                             observeHuState(
                                 eventState,
                                 RhmiObservationSource.RHMI_EVENT,
@@ -246,7 +251,8 @@ class RhmiObservedStateStore(
                     )
                 }
             }
-            1, 5 -> {
+            1 -> ingestFocusEvent(semantic, detail, timestampMs)
+            5 -> {
                 journalTransition(
                     timestampMs,
                     RhmiObservationSource.RHMI_EVENT,
@@ -273,26 +279,18 @@ class RhmiObservedStateStore(
                 )
             }
             6 -> {
-                interaction = RhmiInteractionObservation.FOCUS_REQUESTED
-                val focusState = Id5DescriptionCatalog.resolveObservedStateId(
-                    semantic["componentId"]?.toIntOrNull(),
-                    semantic["state"]?.toIntOrNull(),
+                // triggerEvent(6) focus — not the same as rhmi_onHmiEvent eventId 1 (F20 focus).
+                journalTransition(
+                    timestampMs,
+                    RhmiObservationSource.RHMI_EVENT,
+                    "LEGACY_FOCUS_EVENT_6",
+                    huState.stateId,
+                    huState.stateId,
+                    visibility,
+                    RhmiObservationConfidence.UNKNOWN,
+                    eventId = 6,
+                    detail = "ignored_for_observed_state",
                 )
-                val focused = parseVisible(semantic, detail) ?: true
-                if (focusState != null) {
-                    focusedByState[focusState] = focused
-                    if (focused) {
-                        observeHuState(
-                            focusState,
-                            RhmiObservationSource.RHMI_EVENT,
-                            RhmiObservationConfidence.WIRE_OBSERVED,
-                            timestampMs,
-                            eventId = 6,
-                        )
-                    } else {
-                        recomputeObservedState(timestampMs, eventId = 6)
-                    }
-                }
             }
         }
         if (eventId in Id5DescriptionCatalog.structuralLinkActionEventIds) {
@@ -518,10 +516,55 @@ class RhmiObservedStateStore(
         return lines
     }
 
+    private fun ingestFocusEvent(
+        semantic: Map<String, String>,
+        detail: String,
+        timestampMs: Long,
+    ) {
+        val focusState = Id5DescriptionCatalog.resolveObservedStateId(
+            semantic["componentId"]?.toIntOrNull(),
+            semantic["state"]?.toIntOrNull(),
+        ) ?: return
+        val focused = semantic["focused"]?.toBooleanStrictOrNull()
+            ?: semantic["param4"]?.toBooleanStrictOrNull()
+            ?: parseVisible(semantic, detail)
+            ?: return
+        focusedByState[focusState] = focused
+        if (focused) {
+            focusStack.removeAll { it == focusState }
+            focusStack.addLast(focusState)
+            observeHuState(
+                focusState,
+                RhmiObservationSource.RHMI_EVENT,
+                RhmiObservationConfidence.WIRE_OBSERVED,
+                timestampMs,
+                eventId = 1,
+            )
+        } else {
+            while (focusStack.isNotEmpty() && focusStack.last() == focusState) {
+                focusStack.removeLast()
+            }
+            focusStack.removeAll { it == focusState }
+            recomputeObservedState(timestampMs, eventId = 1)
+        }
+        journalTransition(
+            timestampMs,
+            RhmiObservationSource.RHMI_EVENT,
+            if (focused) "FOCUS_GAINED" else "FOCUS_LOST",
+            huState.stateId,
+            focusStack.lastOrNull(),
+            visibility,
+            RhmiObservationConfidence.WIRE_OBSERVED,
+            eventId = 1,
+            detail = "state=$focusState focused=$focused",
+        )
+    }
+
     private fun recomputeObservedState(timestampMs: Long, eventId: Int?) {
-        val focused = focusedByState.filterValues { it }.keys.maxOrNull()
+        val candidate = focusStack.lastOrNull()
+            ?: lastBecameVisibleStateId?.takeIf { visibleByState[it] == true }
+            ?: visibleByState.filterValues { it }.keys.maxOrNull()
         val visible = visibleByState.filterValues { it }.keys
-        val candidate = focused ?: visible.maxOrNull()
         visibility = when {
             visible.isEmpty() -> RhmiVisibilityObservation.NOT_VISIBLE
             candidate != null -> RhmiVisibilityObservation.VISIBLE

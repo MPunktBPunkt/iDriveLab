@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2a
+
+`versionCode` 112. **Desk (vor F1–F13):** `HuActionXmlParser` liest alle `*Action`-Attribute + `combinedAction` (u. a. **336**, **234**, **298**); `ACTION_UNKNOWN`-Spur; Fokus aus HU-Event **1** + Stapel (`RhmiObservedStateStore`, Event **6** nur Legacy-Journal); PiDrive **210/213** → **184/188** (State **11**); **329** ohne Nav-`setData` auf **331**; `MenuTrace`-Export: `confirmId`, `listIndex`, `requestFrom`/`requestCount`, ACK-`success`; G-Kraft-Label in **g** (÷ 9,80665). **Offen in 0.6.2b:** Listen/`setProperty` (B4), Hu-Teardown/Tunnel (B6), Fahrerprofil-Grafik B7c–d, `f20-rhmi-contract.json`, Rohbytes-Export. Plan: [lab-results-20270102-basic-062-plan.md](../lab-results/lab-results-20270102-basic-062-plan.md).
+
 ## 0.6.1
 
 `versionCode` 111. **Debug:** RHMI-RPC **`lab_driver_trips_dump`** + [`scripts/pull-basic-driver-trips.sh`](../../scripts/pull-basic-driver-trips.sh) (ADB `run-as` oder Debug) für Fahrerprofil-`trips.json` ins Repo ([Beispiel-README](../examples/f20-field-20270101-basic-driver-trips/README.md)).

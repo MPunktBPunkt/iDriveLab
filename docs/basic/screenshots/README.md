@@ -51,3 +51,7 @@ HU-Fotos zu AAIdrive. Uhrzeit ist die HU-Anzeige. Die Dateien tragen das Datum d
 | [f20-field-20261231-hu-1225-aaidrive-apps.jpg](f20-field-20261231-hu-1225-aaidrive-apps.jpg) | 12:25 | Überschrift `Apps`, Zeilen `Audible`, `Bluetooth`, markiert `Spotify` mit Haken, `YouTube` |
 | [f20-field-20261231-hu-1225-aaidrive-durchsuchen.jpg](f20-field-20261231-hu-1225-aaidrive-durchsuchen.jpg) | 12:25 | Überschrift `Durchsuchen`, Status `Spotify 12:25`, Zeilen `Spotify`, `Suche`, `Filter`, markiert `Guten Tag`, `Deine Bibliothek`, `Durchsuchen` |
 | [f20-field-20261231-hu-1228-aaidrive-bluetooth-playlist.jpg](f20-field-20261231-hu-1228-aaidrive-bluetooth-playlist.jpg) | 12:28 | Kopfzeile `Bluetooth: OnePlus 12`, `The White Stripes · Lossless`, `Get Behind Me Satan`, `Vorheriger Titel`, markiert `Blue Orchid`, `Nächster Titel` |
+
+## F20 · 01.01.2027 · Fahrerprofil 0.6.1 (Run #75)
+
+Noch nicht im Repo (bitte ohne EXIF einchecken): Stand ~16:11 — G-Kraft auf Modell **456**, `0,24 g` / Tankbalken. Zielgrafik **0.6.2** B7c: `fahrerprofil-grafik-vorschau.png`. Auswertung: [run 75](../../lab-results/lab-results-20270101-f20-basic-0.6.1-run75-fahrerprofil-diagnose.md).
