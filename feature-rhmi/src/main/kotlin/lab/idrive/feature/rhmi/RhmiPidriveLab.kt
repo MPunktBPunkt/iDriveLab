@@ -169,33 +169,21 @@ object RhmiPidriveLab {
 
     val TOOLBAR_TOOLTIPS: Map<Int, String> = Screen.entries.associate { it.toolbarTooltipModel to it.title }
 
-    val LIST_SELECT_ACTION_TO_MODEL: Map<Int, Int> = RhmiId5MenuLab.LIST_SELECT_ACTION_TO_MODEL
+    private val toolbarPressToScreen: Map<Int, Screen> = mapOf(
+        198 to Screen.SOURCES,
+        201 to Screen.MEDIA,
+        204 to Screen.NOW_PLAYING,
+        207 to Screen.ACTIONS,
+        210 to Screen.DIAGNOSTICS,
+        213 to Screen.SETTINGS,
+    )
 
-    val LIST_SCROLL_ACTION_IDS: Set<Int> = RhmiId5MenuLab.LIST_SCROLL_ACTION_IDS
+    fun screenForToolbarPress(actionId: Int): Screen? = toolbarPressToScreen[actionId]
 
-    private val byAction: Map<Int, Screen> = buildMap {
-        Screen.entries.forEach { screen ->
-            screen.actionIds.forEach { put(it, screen) }
-        }
-    }
+    fun screenFor(actionId: Int): Screen? = screenForToolbarPress(actionId)
 
-    fun screenFor(actionId: Int): Screen? = byAction[actionId]
-
-    /** OEM `combinedAction` → `raIntModel` + Ziel-`hmiState` (wie E22 / ui_description.xml). */
-    fun navigationTargetFor(actionId: Int): RhmiId5MenuLab.NavigationTarget? =
-        if (RhmiId5MenuLab.actionMap.isMark(actionId)) {
-            null
-        } else {
-            when (screenFor(actionId)) {
-                Screen.SOURCES -> RhmiId5MenuLab.NavigationTarget(168, 11)
-                Screen.MEDIA -> RhmiId5MenuLab.NavigationTarget(172, 16)
-                Screen.NOW_PLAYING -> RhmiId5MenuLab.NavigationTarget(176, 12)
-                Screen.ACTIONS -> RhmiId5MenuLab.NavigationTarget(180, 18)
-                Screen.DIAGNOSTICS -> RhmiId5MenuLab.NavigationTarget(184, 11)
-                Screen.SETTINGS -> RhmiId5MenuLab.NavigationTarget(188, 11)
-                null -> null
-            }
-        }
+    fun navigationTargetFor(actionId: Int, bindings: RhmiShellBindings): RhmiId5MenuLab.NavigationTarget? =
+        RhmiId5MenuLab.navigationTargetFor(actionId, bindings)
 
     fun defaultScreen(): Screen = Screen.SOURCES
 
@@ -592,16 +580,8 @@ object RhmiPidriveLab {
         observation = observation.copy(lastWirePhase = PidriveWirePhase.IDLE)
     }
 
-    fun allAckActionIds(): Set<Int> = buildSet {
-        Screen.entries.forEach { addAll(it.actionIds) }
-        addAll(LIST_SCROLL_ACTION_IDS)
-        addAll(LIST_SELECT_ACTION_TO_MODEL.keys)
-    }
-
-    fun usesConfirmId(actionId: Int): Boolean =
-        actionId in byAction.keys ||
-            actionId in LIST_SCROLL_ACTION_IDS ||
-            actionId in LIST_SELECT_ACTION_TO_MODEL.keys
+    fun usesConfirmId(actionId: Int, bindings: RhmiShellBindings): Boolean =
+        RhmiId5MenuLab.usesConfirmId(actionId, bindings.huActionMap)
 
     private fun actionIconPlaceholder(): ByteArray = RhmiPidriveCovers.COVER_01
 

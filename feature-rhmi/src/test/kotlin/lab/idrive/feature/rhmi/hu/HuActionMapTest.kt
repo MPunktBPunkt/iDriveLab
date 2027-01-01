@@ -1,40 +1,50 @@
 package lab.idrive.feature.rhmi.hu
 
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
-import java.io.File
+import java.nio.charset.StandardCharsets
 
 class HuActionMapTest {
-    private val map = HuActionMap.ID5_SPOTIFY_MEASURED
+    private val xml: String = requireNotNull(
+        javaClass.getResourceAsStream("/id5/ui_description.xml"),
+    ) { "bundled test resource id5/ui_description.xml missing" }.readBytes().toString(StandardCharsets.UTF_8)
+
+    private val map = HuActionMap.fromDescriptionXml(xml)
 
     @Test
-    fun button644PressMarkAndTarget() {
-        assertEquals(168, map.navigationForPress(198)?.targetModelId)
-        assertEquals(11, map.navigationForPress(198)?.stateId)
-        assertEquals(true, map.isMark(238))
-        assertNull(map.navigationForPress(238))
+    fun t1_wirePressAndMarkFromXml() {
+        assertTrue(map.isPress(257))
+        assertTrue(map.isPress(277))
+        assertTrue(map.isPress(300))
+        assertTrue(map.isPress(304))
+        assertTrue(map.isPress(329))
+        assertTrue(map.isMark(272))
+        assertTrue(map.isMark(278))
+        assertTrue(map.isMark(315))
+        assertTrue(map.isMark(316))
+        assertTrue(map.isMark(334))
+        assertFalse(map.isKnown(256))
+        assertFalse(map.isKnown(299))
+        assertFalse(map.isKnown(303))
+        assertFalse(map.isKnown(328))
     }
 
     @Test
-    fun list70ScrollMark() {
-        assertEquals(true, map.listPressActionIds.contains(277))
-        assertEquals(530, map.markToListModel[278])
+    fun button644PressMark() {
+        assertTrue(map.isPress(198))
+        assertTrue(map.isMark(238))
+        assertNull(HuActionMap.navigationForProfileId("id5-basic-lab").targetFor(238))
+        assertEquals(168, HuActionMap.navigationForProfileId("id5-basic-lab").targetFor(198)?.targetModelId)
     }
 
     @Test
-    fun browseLists554Actions556Content() {
-        assertEquals(554, map.markToListModel[315])
-        assertEquals(556, map.markToListModel[316])
-        assertEquals(302, map.navigationForPress(300)?.targetModelId)
-    }
-
-    @Test
-    fun parsesBundledUiDescription() {
-        val xml = File("app-basic/src/main/assets/rhmi/id5/ui_description.xml")
-        if (!xml.isFile) return
-        val parsed = HuActionMap.parse(xml.readText())
-        assertEquals(168, parsed.navigationForPress(198)?.targetModelId)
-        assertEquals(278, parsed.markToListModel[278]?.let { 530 } ?: parsed.markToListModel[278])
+    fun hmiStatesIncludePopupStates() {
+        assertTrue(13 in map.hmiStateIds)
+        assertTrue(19 in map.hmiStateIds)
+        assertTrue(24 in map.hmiStateIds)
     }
 }

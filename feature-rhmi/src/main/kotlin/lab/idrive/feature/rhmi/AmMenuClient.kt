@@ -256,6 +256,7 @@ class AmMenuClient(
         if (trip.operation == "rhmi_create") {
             installation.handle?.let { handle ->
                 ConnectionDiagLog.event("rhmi", "handle", mapOf("id" to handle.toString()))
+                shellPublisher?.reset()
                 send(HuMenuEvent.RhmiHandle(clock(), handle))
             }
         }
@@ -354,6 +355,11 @@ class AmMenuClient(
         startLiveModels(handle)
     }
 
+    private fun ProducerScope<HuMenuEvent>.ensureMultimediaShellPublishing(handle: Int) {
+        if (liveJob?.isActive == true) return
+        startMultimediaShell(handle)
+    }
+
     private fun ProducerScope<HuMenuEvent>.startMultimediaShell(handle: Int) {
         val publisher = shellPublisher ?: return
         val shell = multimediaShell ?: return
@@ -363,6 +369,16 @@ class AmMenuClient(
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
         }
+    }
+
+    private fun referenceAckSuccess(
+        actionId: Int,
+        pressListModel: Int?,
+        navigationTarget: RhmiId5MenuLab.NavigationTarget?,
+    ): Boolean {
+        if (actionId == 329 && pressListModel != null) return false
+        if (navigationTarget != null) return true
+        return true
     }
 
     private suspend fun ProducerScope<HuMenuEvent>.runPidriveResearchPlan(
@@ -438,28 +454,55 @@ class AmMenuClient(
                 }
             }
             RhmiMenuMode.RHMI_REFERENCE -> {
-                val shell = multimediaShell ?: return
-                if (actionId !in shell.bindings.trackedActionIds()) return
-                val pidrive = shell.bindings.pidriveMenu
-                val pidriveSourcesToolbar = shell.bindings.pidriveMenu &&
-                    actionId in RhmiPidriveLab.Screen.SOURCES.actionIds
+                val shell = multimediaShell
+                val bindings = shell?.bindings
+                val actionMap = bindings?.huActionMap ?: menuProfile?.huActionMap
+                val navigation = bindings?.huNavigation ?: menuProfile?.huNavigation
+                if (actionMap == null || !actionMap.isKnown(actionId)) return
+                if (shell == null || bindings == null) {
+                    sendActionAck(handle, actionId, confirmId = 1)
+                    return
+                }
+                val listIndex = item.semantic["listIndex"]?.toIntOrNull()
+                if (actionMap.isMark(actionId)) {
+                    shell.onAction(actionId, listIndex)
+                    if (!sendActionAck(handle, actionId, confirmId = 1)) return
+                    shell.publish()
+                    ensureMultimediaShellPublishing(handle)
+                    return
+                }
+                val pidrive = bindings.pidriveMenu
+                val pidriveSourcesPress = pidrive && actionId == 198
+                val pressListModel =
+                    (actionMap.binding(actionId) as? lab.idrive.feature.rhmi.hu.HuActionBinding.Press)?.listModelId
+                if (pressListModel != null && (listIndex == null || listIndex < 0)) {
+                    ConnectionDiagLog.event(
+                        "rhmi",
+                        "list_press_no_index",
+                        mapOf("actionId" to actionId.toString()),
+                    )
+                    sendActionAck(handle, actionId, confirmId = 1)
+                    return
+                }
                 val navigationTarget = when {
-                    pidriveSourcesToolbar -> null
-                    shell.bindings.id5MenuLab -> RhmiId5MenuLab.navigationTargetFor(actionId)
-                    shell.bindings.pidriveMenu -> RhmiPidriveLab.navigationTargetFor(actionId)
+                    pidriveSourcesPress -> null
+                    bindings.id5MenuLab -> RhmiId5MenuLab.navigationTargetFor(actionId, bindings)
+                    pidrive -> RhmiPidriveLab.navigationTargetFor(actionId, bindings)
+                    navigation != null -> navigation.targetFor(actionId)?.let {
+                        RhmiId5MenuLab.NavigationTarget(it.targetModelId, it.stateId)
+                    }
                     else -> null
                 }
                 navigationTarget?.let { nav ->
                     if (!sendCombinedActionTarget(handle, actionId, nav)) return
                 }
-                val listIndex = item.semantic["listIndex"]?.toIntOrNull()
                 shell.onAction(actionId, listIndex)
-                if (pidriveSourcesToolbar) {
+                if (pidriveSourcesPress) {
                     presentPidriveSourcePopup(handle)
-                } else if (shell.bindings.pidriveMenu && actionId == 280) {
+                } else if (bindings.pidriveMenu && actionId == 280) {
                     dismissPidriveSourcePopup(handle)
                 }
-                if (actionId == shell.bindings.searchActionId) {
+                if (actionId == bindings.searchActionId) {
                     item.semantic["text"]?.takeIf { it.isNotBlank() }?.let { shell.onSearchText(it) }
                 }
                 val ackDeferred = pidrive &&
@@ -467,14 +510,10 @@ class AmMenuClient(
                 if (pidrive) {
                     runPidriveResearchPlan(handle, actionId, item.semantic)
                 }
-                val confirmId = when {
-                    pidrive -> 1
-                    shell.bindings.id5MenuLab && RhmiId5MenuLab.usesConfirmId(actionId) -> 1
-                    else -> null
-                }
-                if (!ackDeferred && !sendActionAck(handle, actionId, confirmId)) return
-                liveJob?.cancelAndJoin()
-                startMultimediaShell(handle)
+                val ackSuccess = referenceAckSuccess(actionId, pressListModel, navigationTarget)
+                if (!ackDeferred && !sendActionAck(handle, actionId, confirmId = 1, success = ackSuccess)) return
+                shell.publish()
+                ensureMultimediaShellPublishing(handle)
             }
             else -> return
         }
@@ -523,7 +562,6 @@ class AmMenuClient(
     ): Boolean {
         val id = session.nextId()
         val frame = session.intDataFrame(handle, nav.targetModelId, nav.stateId, encoding)
-        trace?.transmit("rhmi_setData", id, mapOf("handle" to "$handle", "modelId" to "${nav.targetModelId}"))
         if (!sendRuntime(frame)) return false
         send(HuMenuEvent.RhmiStep(clock(), "rhmi_setData"))
         observationRouting.noteAckLifecycle(
@@ -540,6 +578,7 @@ class AmMenuClient(
         handle: Int,
         actionId: Int,
         confirmId: Int? = null,
+        success: Boolean = true,
         provenance: String = "BASIC",
     ): Boolean {
         trace?.actionAccepted(handle, actionId)
@@ -551,13 +590,13 @@ class AmMenuClient(
         val fields = buildMap {
             put("handle", "$handle")
             put("actionId", "$actionId")
-            put("success", "true")
+            put("success", success.toString())
             confirmId?.let { put("confirmId", it.toString()) }
             if (provenance != "BASIC") put("source", provenance)
         }
         val frame = RhmiNamedFrame(
             "rhmi_ackActionEvent",
-            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, true, confirmId, encoding),
+            RhmiCalls.rhmiAckActionEvent(id, handle, actionId, success, confirmId, encoding),
             id,
             fields,
         )
@@ -702,7 +741,12 @@ class AmMenuClient(
                         op.provenance,
                     )
                 }
-                val sent = sendActionAck(op.handle, op.actionId, op.confirmId, op.provenance)
+                val sent = sendActionAck(
+                    op.handle,
+                    op.actionId,
+                    confirmId = op.confirmId,
+                    provenance = op.provenance,
+                )
                 observationRouting.noteAckLifecycle(
                     op.actionId,
                     op.targetModelId,

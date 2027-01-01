@@ -637,6 +637,138 @@ class AmMenuClientTest {
         assertEquals(1, session.frames.size)
     }
 
+    @Test
+    fun `t2 mark list 278 only acks without setData`() = runBlocking {
+        val bindings = TestShellBindings.id5Lab()
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        val profile = referenceProfile(bindings)
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val trace = mutableListOf<BasicFieldEvent>()
+        val client = AmMenuClient(
+            session,
+            menuProfile = profile,
+            multimediaShell = shell,
+            f20ReferenceConfirmed = true,
+            clock = { 0 },
+            monotonicMs = { 0 },
+            onTrace = { trace += it },
+        )
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async(start = CoroutineStart.UNDISPATCHED) { client.register().toList() }
+                rhmiReadyReference(session, profile)
+                for (index in 0..18) {
+                    session.emit(
+                        "rhmi_onActionEvent",
+                        mapOf("handle" to "21", "actionId" to "278", "listIndex" to index.toString()),
+                    )
+                    session.idle()
+                }
+                session.close()
+                done.await()
+            }
+        }
+        val acks = trace.count { it.direction == "TX" && it.operation == "rhmi_ackActionEvent" }
+        assertEquals(19, acks)
+        assertTrue(trace.none { it.operation == "rhmi_setData" && it.fields["modelId"] == "172" })
+    }
+
+    @Test
+    fun `t3 press list 277 selects row 2`() = runBlocking {
+        val bindings = TestShellBindings.id5Lab()
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        shell.onAction(204)
+        val profile = referenceProfile(bindings)
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val trace = mutableListOf<BasicFieldEvent>()
+        val client = AmMenuClient(
+            session,
+            menuProfile = profile,
+            multimediaShell = shell,
+            f20ReferenceConfirmed = true,
+            clock = { 0 },
+            onTrace = { trace += it },
+        )
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async(start = CoroutineStart.UNDISPATCHED) { client.register().toList() }
+                rhmiReadyReference(session, profile)
+                session.emit(
+                    "rhmi_onActionEvent",
+                    mapOf("handle" to "21", "actionId" to "277", "listIndex" to "2"),
+                )
+                session.idle()
+                session.close()
+                done.await()
+            }
+        }
+        assertEquals(1, trace.count { it.direction == "TX" && it.operation == "rhmi_ackActionEvent" })
+        assertEquals("Titel 3", shell.currentSnapshot().strings[447])
+    }
+
+    @Test
+    fun `t7 browse toolbar sends int 16 then ack confirmId 1`() = runBlocking {
+        val bindings = TestShellBindings.id5Lab()
+        val shell = RhmiMultimediaShell(bindings, emptyList())
+        val profile = referenceProfile(bindings)
+        val session = FakeSession(mapOf("_result_am_create" to mapOf("result" to "1")))
+        val client = AmMenuClient(session, menuProfile = profile, multimediaShell = shell, f20ReferenceConfirmed = true, clock = { 0 })
+        withTimeout(8_000) {
+            coroutineScope {
+                val done = async(start = CoroutineStart.UNDISPATCHED) { client.register().toList() }
+                rhmiReadyReference(session, profile)
+                session.emit("rhmi_onActionEvent", mapOf("handle" to "21", "actionId" to "201"))
+                session.idle()
+                session.close()
+                done.await()
+            }
+        }
+        val setIdx = session.frames.indexOfFirst { frame ->
+            (1L..60L).any { id ->
+                frame.contentEquals(RhmiCalls.rhmiSetDataInt(id, 21, 172, 16, LinkEncoding.TCP_ETCH))
+            }
+        }
+        val ackIdx = session.frames.indexOfFirst { frame ->
+            (1L..60L).any { id ->
+                frame.contentEquals(RhmiCalls.rhmiAckActionEvent(id, 21, 201, true, 1, LinkEncoding.TCP_ETCH))
+            }
+        }
+        assertTrue(setIdx >= 0, "missing setData 172=16")
+        assertTrue(ackIdx > setIdx, "ACK must follow navigation setData")
+    }
+
+    private fun referenceProfile(bindings: RhmiShellBindings) = RhmiMenuProfile(
+        "multimedia-reference",
+        "Reference",
+        "1",
+        RhmiMenuMode.RHMI_REFERENCE,
+        RhmiResourceType.entries.associateWith { byteArrayOf(1) },
+        RhmiOpenBehavior(9, 72),
+        shellBindings = bindings,
+        referencePolicy = RhmiReferencePolicy.BASIC_LAB,
+        vehicleFieldRun = true,
+        huActionMap = bindings.huActionMap,
+        huNavigation = bindings.huNavigation,
+    )
+
+    private suspend fun rhmiReadyReference(session: FakeSession, profile: RhmiMenuProfile) {
+        session.awaitFrames(4)
+        session.emit("_result_rhmi_create", mapOf("result" to "21"))
+        var frameCount = 5
+        for (type in RhmiResourceType.entries) {
+            check(profile.resources.containsKey(type)) { "missing resource $type" }
+            session.awaitFrames(frameCount++)
+            session.emit("_result_rhmi_checkResource", mapOf("result" to "false", "resultKind" to "BOOL"))
+            session.awaitFrames(frameCount++)
+            session.emit("_result_rhmi_setResource", emptyMap())
+        }
+        for (step in listOf("initialize", "addHmiEventHandler", "addActionEventHandler")) {
+            session.awaitFrames(frameCount++)
+            session.emit("_result_rhmi_$step", emptyMap())
+        }
+        session.idle()
+    }
+
     private suspend fun run(session: FakeSession, drive: suspend () -> Unit): List<HuMenuEvent> =
         withTimeout(5_000) {
             coroutineScope {

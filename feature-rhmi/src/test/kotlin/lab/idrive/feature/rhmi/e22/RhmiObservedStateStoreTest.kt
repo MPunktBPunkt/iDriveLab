@@ -164,4 +164,92 @@ class RhmiObservedStateStoreTest {
             RhmiObservedStateStore.connectionFromMenu(RhmiExperimentPhase.READY, lab.idrive.feature.rhmi.MenuPhase.REGISTERED),
         )
     }
+
+    @Test
+    fun t8_openPlaybackState24() {
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=24 visible=true",
+            1L,
+            mapOf("eventId" to "11", "componentId" to "24", "visible" to "true"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=6 componentId=24",
+            2L,
+            mapOf("eventId" to "6", "componentId" to "24"),
+        )
+        store.ingestWireItem(
+            "rhmi_onActionEvent",
+            "actionId=238",
+            3L,
+            mapOf("actionId" to "238"),
+        )
+        assertEquals(24, store.snapshot().observedHuState.stateId)
+    }
+
+    @Test
+    fun t8_queueToolbar204() {
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=24 visible=true",
+            1L,
+            mapOf("eventId" to "11", "componentId" to "24", "visible" to "true"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=6 componentId=24 visible=false",
+            2L,
+            mapOf("eventId" to "6", "componentId" to "24", "visible" to "false"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=12 visible=true",
+            3L,
+            mapOf("eventId" to "11", "componentId" to "12", "visible" to "true"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=6 componentId=12",
+            4L,
+            mapOf("eventId" to "6", "componentId" to "12"),
+        )
+        store.ingestWireItem(
+            "rhmi_onActionEvent",
+            "actionId=278 listIndex=0",
+            5L,
+            mapOf("actionId" to "278", "listIndex" to "0"),
+        )
+        assertEquals(12, store.snapshot().observedHuState.stateId)
+    }
+
+    @Test
+    fun t8_delayedVisibleState11After24Hidden() {
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=11 visible=true",
+            1L,
+            mapOf("eventId" to "11", "componentId" to "11", "visible" to "true"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=24 visible=false",
+            2L,
+            mapOf("eventId" to "11", "componentId" to "24", "visible" to "false"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=11 componentId=11 visible=true",
+            3L,
+            mapOf("eventId" to "11", "componentId" to "11", "visible" to "true"),
+        )
+        store.ingestWireItem(
+            "rhmi_onHmiEvent",
+            "eventId=6 componentId=11",
+            4L,
+            mapOf("eventId" to "6", "componentId" to "11"),
+        )
+        assertEquals(11, store.snapshot().observedHuState.stateId)
+        assertEquals(RhmiVisibilityObservation.VISIBLE, store.snapshot().visibility)
+    }
 }

@@ -3,6 +3,10 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.1
+
+`versionCode` 110. **Teil A (Desk, vor F1–F7):** `HuActionMap` aus installierter `ui_description.xml` (DOM-Parser, Cache je SHA-256); Drücken vs. Markieren in `AmMenuClient`/`RhmiMultimediaShell` (ACK `confirmId=1`, Navigation **336→24**, **300→15**, **257→24**); ACK auch ohne Shell bei bekannter Aktion; Debug-Shell-Overlay entfernt; Publisher behält Snapshot-Deltas über Neustarts (`RhmiMultimediaPublisher.reset` bei neuem Handle); E22-Sichtbarkeit je State (Event 11/6, kein globales `rhmi_on*`-State). Tests: `HuActionMapTest` (T1), `AmMenuClientTest` t2/t3/t7, `RhmiObservedStateStoreTest` t8. **Noch nicht in diesem Build:** typisiertes `setProperty`/Listen-Paging (A5–A6), Export-Schema A10, Hu-Teardown A7/A11, Decoder-T13, Sim `f20-field`, F1–F7. Details: [lab-results-20270101-basic-0.6.1-part-a.md](../lab-results/lab-results-20270101-basic-0.6.1-part-a.md).
+
 ## 0.6.0
 
 `versionCode` 109. **RHMI-Protokoll (Teil A, Desk):** `args`-Dekodierung → `listIndex` / `visible` / `requestFrom` / `requestCount` / `focused` / `arg99` ([`ResearchStreamDecoder`](../../protocol/src/main/kotlin/lab/idrive/protocol/stream/ResearchStreamDecoder.kt)); Event **11** nutzt `componentId` als `hmiState`; Navigation `combinedAction` als **`rhmi_setData` Int**; **`HuActionMap`** (Drücken vs. Markieren, Browse **554** Aktionen / **556** Inhalte); `RHMIDataTable` mit `virtualTable`/`fromRow`/`total*`; ACK nicht mehr an `AmAppSpec.BASIC` gekoppelt; Shell-Bindings ohne falsch gemappte Listen-Aktionen **272/315/334**. **F20-Feld:** List UX, PiDrive-Tab, HuAppHost, CDS-Ausbau, Vollbild-Leiter, UI I2 — **ausstehend** (siehe Cursor-Prompt 0.6.0).

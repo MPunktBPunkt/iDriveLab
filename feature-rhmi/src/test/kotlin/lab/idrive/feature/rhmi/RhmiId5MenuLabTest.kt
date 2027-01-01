@@ -21,14 +21,15 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun combinedActionNavigationTargets() {
-        val browse = RhmiId5MenuLab.navigationTargetFor(201)
+        val bindings = TestShellBindings.id5Lab()
+        val browse = RhmiId5MenuLab.navigationTargetFor(201, bindings)
         assertEquals(172, browse?.targetModelId)
         assertEquals(16, browse?.stateId)
-        assertNull(RhmiId5MenuLab.navigationTargetFor(238))
-        val apps = RhmiId5MenuLab.navigationTargetFor(198)
+        assertNull(RhmiId5MenuLab.navigationTargetFor(238, bindings))
+        val apps = RhmiId5MenuLab.navigationTargetFor(198, bindings)
         assertEquals(168, apps?.targetModelId)
         assertEquals(11, apps?.stateId)
-        val actions = RhmiId5MenuLab.navigationTargetFor(207)
+        val actions = RhmiId5MenuLab.navigationTargetFor(207, bindings)
         assertEquals(180, actions?.targetModelId)
         assertEquals(18, actions?.stateId)
     }
@@ -46,20 +47,7 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun toolbarPressOpensDummyList() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = 446,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = 458,
-            prevActionId = 1,
-            nextActionId = 2,
-            playPauseActionId = 3,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            id5MenuLab = true,
-        )
+        val bindings = TestShellBindings.id5Lab()
         val shell = RhmiMultimediaShell(bindings, emptyList())
         val snap0 = shell.currentSnapshot()
         assertEquals(10, snap0.listLabels(515)?.size)
@@ -80,20 +68,7 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun shuffleToggleUpdatesTooltipWithoutListNavigation() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = null,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = null,
-            prevActionId = 1,
-            nextActionId = 2,
-            playPauseActionId = 3,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            id5MenuLab = true,
-        )
+        val bindings = TestShellBindings.id5Lab(playListModelId = null, albumModelId = null)
         val shell = RhmiMultimediaShell(bindings, emptyList())
         shell.onAction(198)
         val before = shell.currentSnapshot()
@@ -109,45 +84,20 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun listSelectAppliesRowToShellMetadata() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = null,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = 458,
-            prevActionId = 1,
-            nextActionId = 2,
-            playPauseActionId = 3,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            id5MenuLab = true,
-        )
+        val bindings = TestShellBindings.id5Lab(albumModelId = null)
         val shell = RhmiMultimediaShell(bindings, emptyList())
-        shell.onAction(198)
-        shell.setPhoneMenuRows(515, listOf(RhmiDataTable.IconMenuRow("Punkt Nord")))
-        shell.onAction(272)
+        shell.onAction(204)
+        shell.setPhoneMenuRows(530, listOf(RhmiDataTable.IconMenuRow("Punkt Nord")))
+        shell.onAction(278, 0)
+        shell.onAction(277, 0)
         val snap = shell.currentSnapshot()
         assertEquals("Punkt Nord", snap.strings[447])
-        assertEquals("Apps", snap.strings[445])
+        assertEquals("Warteschlange", snap.strings[445])
     }
 
     @Test
     fun browseUsesDurchsuchenTitle() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = null,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = null,
-            prevActionId = 1,
-            nextActionId = 2,
-            playPauseActionId = 3,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            id5MenuLab = true,
-        )
+        val bindings = TestShellBindings.id5Lab(playListModelId = null, albumModelId = null)
         val shell = RhmiMultimediaShell(bindings, emptyList())
         shell.onAction(201)
         val snap = shell.currentSnapshot()
@@ -161,20 +111,7 @@ class RhmiId5MenuLabTest {
 
     @Test
     fun customActionsListUsesTableEncoder() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = null,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = null,
-            prevActionId = 1,
-            nextActionId = 2,
-            playPauseActionId = 3,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            id5MenuLab = true,
-        )
+        val bindings = TestShellBindings.id5Lab(playListModelId = null, albumModelId = null)
         val shell = RhmiMultimediaShell(bindings, emptyList())
         shell.onAction(207)
         val snap = shell.currentSnapshot()

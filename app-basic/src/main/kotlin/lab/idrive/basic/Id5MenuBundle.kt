@@ -6,6 +6,8 @@ import lab.idrive.feature.rhmi.RhmiMenuProfile
 import lab.idrive.feature.rhmi.RhmiMenuProfileSource
 import lab.idrive.feature.rhmi.RhmiOpenBehavior
 import lab.idrive.feature.rhmi.RhmiReferencePolicy
+import lab.idrive.feature.rhmi.ShellBindingsLoad
+import lab.idrive.feature.rhmi.hu.HuActionMap
 import lab.idrive.feature.rhmi.RhmiShellBindings
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
@@ -53,14 +55,24 @@ internal fun loadId5MenuBundle(
     }
     val description = resources.getValue(RhmiResourceType.DESCRIPTION)
     val shell = if (shellBindings && BuildConfig.DEBUG) {
-        runCatching {
-            context.assets.open(shellBindingsAsset).bufferedReader().use {
-                RhmiShellBindings.fromJson(description, JSONObject(it.readText()))
+        context.assets.open(shellBindingsAsset).bufferedReader().use { reader ->
+            when (val loaded = RhmiShellBindings.load(description, JSONObject(reader.readText()), id)) {
+                is ShellBindingsLoad.Ok -> loaded.bindings
+                is ShellBindingsLoad.Invalid -> {
+                    ConnectionDiagLog.event(
+                        "rhmi",
+                        "shell_bindings_invalid",
+                        mapOf("id" to id, "reason" to loaded.reason),
+                    )
+                    null
+                }
             }
-        }.getOrNull()
+        }
     } else {
         null
     }
+    val huActionMap = HuActionMap.fromDescriptionXml(description.decodeToString())
+    val huNavigation = HuActionMap.navigationForProfileId(id)
     val referencePolicy = when {
         vehicleFieldRun -> RhmiReferencePolicy.E22_FIELD
         id == BasicRhmiCatalog.PROFILE_ID5_BASIC_LAB ||
@@ -83,6 +95,8 @@ internal fun loadId5MenuBundle(
         rhmiMeta = rhmiMeta,
         vehicleFieldRun = vehicleFieldRun,
         referencePolicy = referencePolicy,
+        huActionMap = huActionMap,
+        huNavigation = huNavigation,
     )
 }.onFailure {
     ConnectionDiagLog.event("rhmi", "id5_bundle_failed", mapOf("id" to id, "error" to it.javaClass.simpleName))

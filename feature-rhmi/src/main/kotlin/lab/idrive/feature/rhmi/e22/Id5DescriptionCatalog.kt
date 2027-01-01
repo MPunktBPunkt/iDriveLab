@@ -22,7 +22,7 @@ object Id5DescriptionCatalog {
     }
 
     val knownHmiStateIds: Set<Int> = setOf(
-        9, 10, 11, 12, 14, 15, 16, 17, 18, 20, 21, 22, 24,
+        9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 24,
     )
 
     val listModelToHmiState: Map<Int, Int> = mapOf(

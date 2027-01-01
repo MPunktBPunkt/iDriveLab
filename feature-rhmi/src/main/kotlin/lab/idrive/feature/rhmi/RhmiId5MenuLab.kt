@@ -1,6 +1,7 @@
 package lab.idrive.feature.rhmi
 
 import lab.idrive.feature.rhmi.hu.HuActionMap
+import lab.idrive.feature.rhmi.hu.HuMenuNavigation
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.protocol.etch.RhmiDataTable
 import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
@@ -10,8 +11,6 @@ import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
  * Model IDs from [`ui_description.xml`](../../../app-basic/src/main/assets/rhmi/id5/ui_description.xml).
  */
 object RhmiId5MenuLab {
-    val actionMap: HuActionMap = HuActionMap.ID5_SPOTIFY_MEASURED
-
     const val DUMMY_ROW_COUNT = 10
 
     /** Rotating IMAGEDB ids for lab list rows (field-visible variety, toolbar defaults 154–157). */
@@ -51,9 +50,12 @@ object RhmiId5MenuLab {
 
     fun navigationTarget(destination: Destination): NavigationTarget? = navigationByTitle[destination.title]
 
-    fun navigationTargetFor(actionId: Int): NavigationTarget? =
-        actionMap.navigationForPress(actionId)
-            ?: destinationForPress(actionId)?.let { navigationTarget(it) }
+    fun navigationTargetFor(actionId: Int, actionMap: HuActionMap, nav: HuMenuNavigation): NavigationTarget? =
+        nav.targetFor(actionId)?.let { NavigationTarget(it.targetModelId, it.stateId) }
+            ?: destinationForPress(actionId, actionMap)?.let { navigationTarget(it) }
+
+    fun navigationTargetFor(actionId: Int, bindings: RhmiShellBindings): NavigationTarget? =
+        navigationTargetFor(actionId, bindings.huActionMap, bindings.huNavigation)
 
     /** Toolbar tooltips on `audioHmiState` 24 (PlaybackView.initWidgetsLater in AAIdrive). */
     val TOOLBAR_TOOLTIPS: Map<Int, String> = mapOf(
@@ -77,8 +79,8 @@ object RhmiId5MenuLab {
     const val TOOLTIP_SHUFFLE_MODEL = 472
     const val TOOLTIP_REPEAT_MODEL = 474
 
-    val SHUFFLE_ACTIONS = setOf(210, 242)
-    val REPEAT_ACTIONS = setOf(213, 243)
+    val SHUFFLE_PRESS = setOf(HuActionMap.TOOLBAR_SHUFFLE_PRESS)
+    val REPEAT_PRESS = setOf(HuActionMap.TOOLBAR_REPEAT_PRESS)
 
     enum class RepeatMode { OFF, ALL, ONE }
 
@@ -111,21 +113,13 @@ object RhmiId5MenuLab {
         Destination(setOf(207, 241), 569, 570, "Aktionen"),
     )
 
-    private val byPressAction: Map<Int, Destination> = buildMap {
-        DESTINATIONS.forEach { dest ->
-            dest.actionIds.filter { !actionMap.isMark(it) && it != 298 }.forEach { put(it, dest) }
-        }
-        put(336, DESTINATIONS.first())
-    }
+    fun destinationFor(actionId: Int, actionMap: HuActionMap): Destination? =
+        DESTINATIONS.firstOrNull { actionId in it.actionIds }
 
-    private val byAnyAction: Map<Int, Destination> = buildMap {
-        DESTINATIONS.forEach { dest -> dest.actionIds.forEach { put(it, dest) } }
-        put(336, DESTINATIONS.first())
-    }
-
-    fun destinationFor(actionId: Int): Destination? = byAnyAction[actionId]
-
-    fun destinationForPress(actionId: Int): Destination? = byPressAction[actionId]
+    fun destinationForPress(actionId: Int, actionMap: HuActionMap): Destination? =
+        DESTINATIONS.firstOrNull { dest ->
+            dest.actionIds.any { it == actionId && !actionMap.isMark(it) && it != 298 }
+        } ?: if (actionId == 336 && !actionMap.isMark(336)) DESTINATIONS.first() else null
 
     fun defaultDestination(): Destination = DESTINATIONS.first()
 
@@ -189,30 +183,21 @@ object RhmiId5MenuLab {
         else -> true to true
     }
 
-    fun toolbarAckActionIds(): Set<Int> = buildSet {
-        DESTINATIONS.flatMap { it.actionIds }.forEach { add(it) }
-        add(336)
-        addAll(SHUFFLE_ACTIONS)
-        addAll(REPEAT_ACTIONS)
-        addAll(TOOLBAR_PRESS)
-        addAll(TOOLBAR_SELECT)
-        addAll(actionMap.listPressActionIds)
-        addAll(actionMap.markActionIds)
-    }
+    fun toolbarAckActionIds(actionMap: HuActionMap): Set<Int> = actionMap.trackedActionIds(
+        setOf(336, 298, HuActionMap.TOOLBAR_SHUFFLE_PRESS, HuActionMap.TOOLBAR_REPEAT_PRESS),
+    )
 
     /** Browse state 16 — F20: **554** = Aktionen (Suche/Filter), **556** = Inhalte. */
     const val BROWSE_ACTIONS_LIST = 554
     const val BROWSE_CONTENT_LIST = 556
 
-    val LIST_SELECT_ACTION_TO_MODEL: Map<Int, Int>
-        get() = actionMap.markToListModel +
-            mapOf(
-                280 to PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY,
-                282 to PidriveDescriptionIds.PopupOverlay.LIST_SECONDARY,
-            )
-
-    val LIST_SCROLL_ACTION_IDS: Set<Int>
-        get() = actionMap.listPressActionIds
+    fun markListModel(actionMap: HuActionMap, actionId: Int): Int? =
+        actionMap.markListModel(actionId)
+            ?: when (actionId) {
+                280 -> PidriveDescriptionIds.PopupOverlay.LIST_PRIMARY
+                282 -> PidriveDescriptionIds.PopupOverlay.LIST_SECONDARY
+                else -> null
+            }
 
     private val BROWSE_DEMO_ROWS: List<Pair<String, Int>> = listOf(
         "Guten Tag" to RhmiDataTable.Id5SpotifyImageId.SONG,
@@ -228,13 +213,6 @@ object RhmiId5MenuLab {
         "Filter" to RhmiDataTable.Id5SpotifyImageId.SKIP_NEXT,
     )
 
-    fun allAckActionIds(): Set<Int> = toolbarAckActionIds()
-
-    fun usesConfirmId(actionId: Int): Boolean =
-        actionId in byAnyAction.keys || actionId in SHUFFLE_ACTIONS || actionId in REPEAT_ACTIONS ||
-            actionId in actionMap.listPressActionIds || actionId in actionMap.markActionIds ||
-            actionId in TOOLBAR_PRESS || actionId in TOOLBAR_SELECT
-
-    private val TOOLBAR_PRESS = setOf(198, 201, 204, 207, 210, 213)
-    private val TOOLBAR_SELECT = setOf(238, 239, 240, 241, 242, 243)
+    fun usesConfirmId(actionId: Int, actionMap: HuActionMap): Boolean =
+        actionMap.isKnown(actionId) || actionId == 336 || actionId == 298
 }

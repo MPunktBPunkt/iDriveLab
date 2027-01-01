@@ -6,19 +6,19 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class RhmiMultimediaShellTest {
-    private val bindings = RhmiShellBindings(
-      titleModelId = 10,
-      artistModelId = 11,
-      albumModelId = 14,
-      albumArtBigModelId = 12,
-      albumArtSmallModelId = 13,
-      playListModelId = 458,
-      prevActionId = 272,
-      nextActionId = 334,
-      playPauseActionId = 315,
-      searchActionId = 298,
-      appSwitcherActionId = 336,
-  )
+    private val bindings = TestShellBindings.id5Lab().copy(
+        titleModelId = 10,
+        artistModelId = 11,
+        albumModelId = 14,
+        albumArtBigModelId = 12,
+        albumArtSmallModelId = 13,
+        playListModelId = 458,
+        prevActionId = 1,
+        nextActionId = 2,
+        playPauseActionId = 3,
+        id5MenuLab = false,
+        pidriveMenu = false,
+    )
 
   private val tracks = listOf(
       RhmiMultimediaTrack("A", "One", MinimalJpeg.ONE_BY_ONE),
@@ -29,9 +29,9 @@ class RhmiMultimediaShellTest {
   fun nextAndPrevUpdateMetadata() {
     val shell = RhmiMultimediaShell(bindings, tracks)
     assertEquals("A", shell.currentTrack().title)
-    shell.onAction(bindings.nextActionId)
+    shell.onAction(requireNotNull(bindings.nextActionId))
     assertEquals("B", shell.currentTrack().title)
-    shell.onAction(bindings.prevActionId)
+    shell.onAction(requireNotNull(bindings.prevActionId))
     assertEquals("A", shell.currentTrack().title)
   }
 

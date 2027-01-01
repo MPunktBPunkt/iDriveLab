@@ -21,6 +21,8 @@ class RhmiObservedStateStore(
         timestampMs = 0L,
     )
     private var visibility = RhmiVisibilityObservation.UNKNOWN
+    private val visibleByState = mutableMapOf<Int, Boolean>()
+    private val focusedByState = mutableMapOf<Int, Boolean>()
     private var focusVisiblePendingStateId: Int? = null
     private var focusVisibleConfirmedStateId: Int? = null
     private var interaction = RhmiInteractionObservation.IDLE
@@ -41,6 +43,8 @@ class RhmiObservedStateStore(
         connection = RhmiConnectionObservation.DISCONNECTED
         huState = unknownHuState(timestampMs)
         visibility = RhmiVisibilityObservation.UNKNOWN
+        visibleByState.clear()
+        focusedByState.clear()
         focusVisiblePendingStateId = null
         focusVisibleConfirmedStateId = null
         interaction = RhmiInteractionObservation.IDLE
@@ -154,22 +158,6 @@ class RhmiObservedStateStore(
                 }
             }
         }
-        if (name.startsWith("rhmi_on")) {
-            val componentId = semantic["componentId"]?.toIntOrNull()
-            val stateFromWire = Id5DescriptionCatalog.resolveObservedStateId(
-                componentId,
-                semantic["state"]?.toIntOrNull(),
-            )
-            if (stateFromWire != null) {
-                observeHuState(
-                    stateFromWire,
-                    RhmiObservationSource.RHMI_EVENT,
-                    RhmiObservationConfidence.WIRE_OBSERVED,
-                    timestampMs,
-                    eventId = semantic["eventId"]?.toIntOrNull(),
-                )
-            }
-        }
     }
 
     fun ingestStreamItem(item: StreamItem, timestampMs: Long = System.currentTimeMillis()) {
@@ -217,14 +205,13 @@ class RhmiObservedStateStore(
             11 -> {
                 val visible = parseVisible(semantic, detail)
                 if (visible != null) {
-                    visibility = if (visible) RhmiVisibilityObservation.VISIBLE else RhmiVisibilityObservation.NOT_VISIBLE
-                    if (visible) {
-                        val componentId = semantic["componentId"]?.toIntOrNull()
-                        val eventState = Id5DescriptionCatalog.resolveObservedStateId(
-                            componentId,
-                            semantic["state"]?.toIntOrNull(),
-                        ) ?: huState.stateId
-                        if (eventState != null) {
+                    val eventState = Id5DescriptionCatalog.resolveObservedStateId(
+                        semantic["componentId"]?.toIntOrNull(),
+                        semantic["state"]?.toIntOrNull(),
+                    )
+                    if (eventState != null) {
+                        visibleByState[eventState] = visible
+                        if (visible) {
                             observeHuState(
                                 eventState,
                                 RhmiObservationSource.RHMI_EVENT,
@@ -232,9 +219,18 @@ class RhmiObservedStateStore(
                                 timestampMs,
                                 eventId = 11,
                             )
+                            visibility = RhmiVisibilityObservation.VISIBLE
+                            if (focusVisiblePendingStateId == eventState) {
+                                focusVisibleConfirmedStateId = eventState
+                            }
+                        } else {
+                            recomputeObservedState(timestampMs, eventId = 11)
                         }
-                        if (focusVisiblePendingStateId != null && eventState == focusVisiblePendingStateId) {
-                            focusVisibleConfirmedStateId = eventState
+                    } else {
+                        visibility = if (visible) {
+                            RhmiVisibilityObservation.VISIBLE
+                        } else {
+                            RhmiVisibilityObservation.NOT_VISIBLE
                         }
                     }
                     journalTransition(
@@ -246,6 +242,7 @@ class RhmiObservedStateStore(
                         visibility,
                         RhmiObservationConfidence.WIRE_OBSERVED,
                         eventId = 11,
+                        detail = eventState?.let { "state=$it visible=$visible" },
                     )
                 }
             }
@@ -277,6 +274,25 @@ class RhmiObservedStateStore(
             }
             6 -> {
                 interaction = RhmiInteractionObservation.FOCUS_REQUESTED
+                val focusState = Id5DescriptionCatalog.resolveObservedStateId(
+                    semantic["componentId"]?.toIntOrNull(),
+                    semantic["state"]?.toIntOrNull(),
+                )
+                val focused = parseVisible(semantic, detail) ?: true
+                if (focusState != null) {
+                    focusedByState[focusState] = focused
+                    if (focused) {
+                        observeHuState(
+                            focusState,
+                            RhmiObservationSource.RHMI_EVENT,
+                            RhmiObservationConfidence.WIRE_OBSERVED,
+                            timestampMs,
+                            eventId = 6,
+                        )
+                    } else {
+                        recomputeObservedState(timestampMs, eventId = 6)
+                    }
+                }
             }
         }
         if (eventId in Id5DescriptionCatalog.structuralLinkActionEventIds) {
@@ -500,6 +516,26 @@ class RhmiObservedStateStore(
         lines += "638 ≠ 461: ${Id5DescriptionCatalog.modelsAreDistinct(638, 461)}"
         lines += "535 ≠ 458: ${Id5DescriptionCatalog.modelsAreDistinct(535, 458)}"
         return lines
+    }
+
+    private fun recomputeObservedState(timestampMs: Long, eventId: Int?) {
+        val focused = focusedByState.filterValues { it }.keys.maxOrNull()
+        val visible = visibleByState.filterValues { it }.keys
+        val candidate = focused ?: visible.maxOrNull()
+        visibility = when {
+            visible.isEmpty() -> RhmiVisibilityObservation.NOT_VISIBLE
+            candidate != null -> RhmiVisibilityObservation.VISIBLE
+            else -> RhmiVisibilityObservation.NOT_VISIBLE
+        }
+        if (candidate != null) {
+            observeHuState(
+                candidate,
+                RhmiObservationSource.RHMI_EVENT,
+                RhmiObservationConfidence.WIRE_OBSERVED,
+                timestampMs,
+                eventId = eventId,
+            )
+        }
     }
 
     private fun observeHuState(

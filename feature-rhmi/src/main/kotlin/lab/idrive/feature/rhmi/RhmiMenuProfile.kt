@@ -1,5 +1,7 @@
 package lab.idrive.feature.rhmi
 
+import lab.idrive.feature.rhmi.hu.HuActionMap
+import lab.idrive.feature.rhmi.hu.HuMenuNavigation
 import lab.idrive.protocol.etch.RhmiMeta
 import lab.idrive.protocol.etch.RhmiResourceType
 
@@ -64,6 +66,8 @@ data class RhmiMenuProfile(
     val aaidriveMusicAm: Boolean = false,
     /** [RhmiMenuMode.RHMI_REFERENCE] may pair with [RhmiLiveModels] (Fahrerprofil CDS on ID5 shell). */
     val cdsLiveOnId5Shell: Boolean = false,
+    val huActionMap: HuActionMap? = null,
+    val huNavigation: HuMenuNavigation? = null,
 ) {
     companion object {
         const val DEFAULT_SAS_APP_ASSET = "secrets/sas-app.p7b"

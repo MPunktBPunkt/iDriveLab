@@ -60,17 +60,24 @@ class RhmiMultimediaShell(
     }
 
     fun onAction(actionId: Int, listIndex: Int? = null): Boolean {
-        listIndex?.let { index ->
-            if (bindings.id5MenuLab) id5ListFocusIndex = index
-            if (bindings.pidriveMenu) pidriveSession.listFocusIndex = index
+        val map = bindings.huActionMap
+        if (bindings.id5MenuLab || bindings.pidriveMenu) {
+            if (map.isMark(actionId)) {
+                listIndex?.let { index ->
+                    if (bindings.id5MenuLab) id5ListFocusIndex = index
+                    if (bindings.pidriveMenu) pidriveSession.listFocusIndex = index
+                }
+                publish()
+                return true
+            }
         }
         if (bindings.id5MenuLab) {
-            if (actionId in RhmiId5MenuLab.SHUFFLE_ACTIONS) {
+            if (actionId in RhmiId5MenuLab.SHUFFLE_PRESS) {
                 id5ShuffleOn = !id5ShuffleOn
                 publish()
                 return true
             }
-            if (actionId in RhmiId5MenuLab.REPEAT_ACTIONS) {
+            if (actionId in RhmiId5MenuLab.REPEAT_PRESS) {
                 id5RepeatMode = when (id5RepeatMode) {
                     RhmiId5MenuLab.RepeatMode.OFF -> RhmiId5MenuLab.RepeatMode.ALL
                     RhmiId5MenuLab.RepeatMode.ALL -> RhmiId5MenuLab.RepeatMode.ONE
@@ -79,33 +86,28 @@ class RhmiMultimediaShell(
                 publish()
                 return true
             }
-            if (!RhmiId5MenuLab.actionMap.isMark(actionId)) {
-                RhmiId5MenuLab.destinationForPress(actionId)?.let { destination ->
-                    id5MenuDestination = destination
-                    id5ListFocusIndex = 0
-                    publish()
-                    return true
-                }
-            }
-            if (actionId in RhmiId5MenuLab.LIST_SCROLL_ACTION_IDS) {
-                if (listIndex != null) {
-                    id5ListFocusIndex = listIndex
-                } else {
-                    id5ListFocusIndex++
-                }
+            RhmiId5MenuLab.destinationForPress(actionId, map)?.let { destination ->
+                id5MenuDestination = destination
+                id5ListFocusIndex = 0
                 publish()
                 return true
             }
-            RhmiId5MenuLab.LIST_SELECT_ACTION_TO_MODEL[actionId]?.let { listModelId ->
-                if (applyId5ListSelection(listModelId)) {
+            val pressListModel = (map.binding(actionId) as? lab.idrive.feature.rhmi.hu.HuActionBinding.Press)?.listModelId
+            if (pressListModel != null) {
+                val idx = listIndex
+                if (idx == null || idx < 0) {
                     publish()
+                    return true
                 }
+                id5ListFocusIndex = idx
+                applyId5ListSelection(pressListModel)
+                publish()
                 return true
             }
-            if (actionId in RhmiId5MenuLab.allAckActionIds()) return true
+            if (map.isKnown(actionId)) return true
         }
         if (bindings.pidriveMenu) {
-            RhmiPidriveLab.screenFor(actionId)?.let { screen ->
+            RhmiPidriveLab.screenForToolbarPress(actionId)?.let { screen ->
                 pidriveSession.activeScreen = screen
                 pidriveSession.listFocusIndex = 0
                 pidriveSession.observation = pidriveSession.observation.copy(
@@ -115,23 +117,21 @@ class RhmiMultimediaShell(
                 publish()
                 return true
             }
-            if (actionId in RhmiPidriveLab.LIST_SCROLL_ACTION_IDS) {
-                if (listIndex != null) {
-                    pidriveSession.listFocusIndex = listIndex
-                } else {
-                    pidriveSession.listFocusIndex++
+            val pressListModel = (map.binding(actionId) as? lab.idrive.feature.rhmi.hu.HuActionBinding.Press)?.listModelId
+            if (pressListModel != null) {
+                val idx = listIndex
+                if (idx == null || idx < 0) {
+                    publish()
+                    return true
+                }
+                pidriveSession.listFocusIndex = idx
+                if (RhmiPidriveLab.handleListSelection(pidriveSession, pressListModel)) {
+                    syncPidriveMetadataOverride()
                 }
                 publish()
                 return true
             }
-            RhmiPidriveLab.LIST_SELECT_ACTION_TO_MODEL[actionId]?.let { listModelId ->
-                if (RhmiPidriveLab.handleListSelection(pidriveSession, listModelId)) {
-                    syncPidriveMetadataOverride()
-                    publish()
-                }
-                return true
-            }
-            if (actionId in RhmiPidriveLab.allAckActionIds()) return true
+            if (map.isKnown(actionId)) return true
         }
         return when (actionId) {
             bindings.prevActionId -> {
@@ -210,7 +210,7 @@ class RhmiMultimediaShell(
 
     private fun applyId5ListSelection(listModelId: Int): Boolean {
         if (listModelId == RhmiId5MenuLab.BROWSE_ACTIONS_LIST) {
-            val browseDest = RhmiId5MenuLab.destinationFor(239) ?: return false
+            val browseDest = RhmiId5MenuLab.destinationFor(201, bindings.huActionMap) ?: return false
             val actionRows = id5ListRowOverrides[listModelId]
                 ?: RhmiId5MenuLab.allListPayloads(browseDest)[listModelId]
                 ?: return false

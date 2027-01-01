@@ -9,6 +9,7 @@ import lab.idrive.protocol.etch.RhmiDataTable
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -34,12 +35,11 @@ class RhmiPidriveLabTest {
 
     @Test
     fun combinedActionNavigationTargets() {
-        val media = RhmiPidriveLab.navigationTargetFor(201)
+        val bindings = TestShellBindings.id5Lab(pidrive = true)
+        val media = RhmiPidriveLab.navigationTargetFor(201, bindings)
         assertEquals(172, media?.targetModelId)
         assertEquals(16, media?.stateId)
-        val diag = RhmiPidriveLab.navigationTargetFor(210)
-        assertEquals(184, diag?.targetModelId)
-        assertEquals(11, diag?.stateId)
+        assertNull(RhmiPidriveLab.navigationTargetFor(210, bindings), "210 is shuffle press, not navigation")
     }
 
     @Test
@@ -140,20 +140,7 @@ class RhmiPidriveLabTest {
 
     @Test
     fun shellSelectionUpdatesMetadata() {
-        val bindings = RhmiShellBindings(
-            titleModelId = 447,
-            artistModelId = 445,
-            albumModelId = 446,
-            albumArtBigModelId = 456,
-            albumArtSmallModelId = 455,
-            playListModelId = 458,
-            prevActionId = 272,
-            nextActionId = 334,
-            playPauseActionId = 315,
-            searchActionId = 298,
-            appSwitcherActionId = 336,
-            pidriveMenu = true,
-        )
+        val bindings = TestShellBindings.id5Lab(pidrive = true)
         val shell = RhmiMultimediaShell(bindings, emptyList())
         val session = shell.pidriveState()
         session.activeScreen = RhmiPidriveLab.Screen.MEDIA

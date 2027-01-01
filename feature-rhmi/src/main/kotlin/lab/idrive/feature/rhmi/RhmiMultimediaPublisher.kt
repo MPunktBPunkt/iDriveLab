@@ -9,6 +9,12 @@ import lab.idrive.runtime.EtchSession
 internal class RhmiMultimediaPublisher(
     private val shell: RhmiMultimediaShell,
 ) {
+    private var previous: RhmiMultimediaSnapshot? = null
+
+    fun reset() {
+        previous = null
+    }
+
     suspend fun publish(
         session: EtchSession,
         handle: Int,
@@ -16,7 +22,6 @@ internal class RhmiMultimediaPublisher(
         sendFrame: suspend (RhmiNamedFrame) -> Boolean,
         onFailure: suspend (Int) -> Unit,
     ) {
-        var previous: RhmiMultimediaSnapshot? = null
         shell.snapshots.conflate().takeWhile { snapshot ->
             val previousSnapshot = previous
             val changedStrings = if (previousSnapshot == null) {
