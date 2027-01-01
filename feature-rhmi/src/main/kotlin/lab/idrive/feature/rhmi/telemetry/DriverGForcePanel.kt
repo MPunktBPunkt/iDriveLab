@@ -45,6 +45,8 @@ class DriverGForceRenderer(private val sizePx: Int = SIZE_PX) {
 
     fun pixel(x: Int, y: Int): Int = bitmap.getPixel(x, y)
 
+    fun bitmap(): Bitmap = bitmap
+
     private fun drawPedal(label: String, rect: RectF, pressed: Boolean?, onColor: Int) {
         val r = 6f
         when (pressed) {
@@ -185,6 +187,11 @@ object DriverGForcePanel {
     fun renderArgb(state: DriverGForcePanelState): DriverGForceRenderer {
         shared.draw(state)
         return shared
+    }
+
+    fun renderBitmap(state: DriverGForcePanelState): Bitmap {
+        shared.draw(state)
+        return shared.bitmap()
     }
 
     fun motionStale(lastCdsEventMs: Long?, nowMs: Long): Boolean {

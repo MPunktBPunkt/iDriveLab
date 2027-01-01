@@ -18,6 +18,9 @@
     <string name="driver_pedal">Gaspedal</string>
     <string name="driver_table_title">Tabelle</string>
     <string name="driver_live_footnote">Anzeige = letzte CDS-Werte der App. HU-Sichtbarkeit ist separat zu verifizieren.</string>
+    <string name="driver_g_panel_title">Fahrergrafik (Vorschau)</string>
+    <string name="driver_g_invert_long">Richtung umkehren (längs)</string>
+    <string name="driver_g_invert_lat">Richtung umkehren (quer)</string>
     <string name="driver_trip_manual_hint">Fahrten manuell starten/stoppen (robuster als Auto-Erkennung).</string>
     <string name="driver_trip_start">FAHRT START</string>
     <string name="driver_trip_stop">FAHRT STOP</string>

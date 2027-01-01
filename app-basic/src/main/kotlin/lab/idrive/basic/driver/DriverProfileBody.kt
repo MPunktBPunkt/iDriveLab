@@ -1,6 +1,7 @@
 package lab.idrive.basic.driver
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -10,16 +11,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Switch
 import androidx.compose.material3.SecondaryTabRow
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -31,6 +35,7 @@ import lab.idrive.feature.cds.vehicle.TripRecord
 import lab.idrive.feature.cds.vehicle.TripStatistics
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.cds.vehicle.VehiclePropertyObservation
+import lab.idrive.feature.rhmi.telemetry.DriverGForcePanel
 import kotlin.math.roundToInt
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -81,6 +86,12 @@ fun DriverProfileBody(
 
 @Composable
 private fun LiveTab(snapshot: VehicleDataSnapshot, exteriorTempC: Float?) {
+    var invertLong by rememberSaveable { mutableStateOf(false) }
+    var invertLat by rememberSaveable { mutableStateOf(false) }
+    val gBitmap = remember(snapshot, invertLong, invertLat) {
+        val state = snapshot.fahrerprofilGForceState(System.currentTimeMillis(), invertLat, invertLong)
+        DriverGForcePanel.renderBitmap(state).asImageBitmap()
+    }
     val f = DriverProfileFormats
     val rows = listOf(
         R.string.gauge_speed to f.kmh(snapshot.drive.speedKmh),
@@ -93,6 +104,20 @@ private fun LiveTab(snapshot: VehicleDataSnapshot, exteriorTempC: Float?) {
         R.string.menu_vehicle_range to f.rangeKm(snapshot.drive.rangeKm),
     )
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(R.string.driver_g_panel_title), style = MaterialTheme.typography.titleSmall)
+        Image(
+            bitmap = gBitmap,
+            contentDescription = stringResource(R.string.driver_g_panel_title),
+            modifier = Modifier.fillMaxWidth().height(320.dp),
+        )
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.driver_g_invert_lat))
+            Switch(checked = invertLat, onCheckedChange = { invertLat = it })
+        }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(stringResource(R.string.driver_g_invert_long))
+            Switch(checked = invertLong, onCheckedChange = { invertLong = it })
+        }
         rows.forEach { (label, value) ->
             MetricCard(stringResource(label), f.dash(value))
         }
