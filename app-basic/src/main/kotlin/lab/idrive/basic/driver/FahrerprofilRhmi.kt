@@ -153,6 +153,8 @@ internal fun VehicleDataSnapshot.fahrerprofilId5LivePayload(
             brakePressed = brakePressed,
             clutchPressed = clutchPressed,
             lastCdsEventMs = lastCdsEventMs,
+            overlayRevision = FahrerprofilHuOverlay.revision(),
+            recordingToolbarImageId = FahrerprofilHuOverlay.recordingImageId(),
         ),
         renderChart = renderer,
     )

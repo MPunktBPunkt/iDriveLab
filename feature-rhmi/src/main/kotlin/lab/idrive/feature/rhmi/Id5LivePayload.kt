@@ -4,7 +4,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.conflate
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -36,16 +35,26 @@ class RhmiLiveId5Payload(
             val sendLock = Mutex()
             var latest: Id5LivePayload? = null
             var lastCoverSmallAtMs: Long? = null
+            var lastRecordingImage471: Int? = null
 
             suspend fun runSendCycle() {
-                val payload = ingestLock.withLock { latest } ?: return
-                if (!payload.scene.state24Visible) return
                 val now = nowMs()
-                ingestLock.withLock {
+                val (payload, plan) = ingestLock.withLock {
+                    val current = latest ?: return
+                    if (!current.scene.state24Visible) return
                     orchestrator.onState24Focus(state24Focused)
-                    orchestrator.tick(now)
+                    val decided = orchestrator.decide(now) ?: return
+                    decided.image?.let {
+                        orchestrator.onImageDispatched(
+                            now,
+                            it.displayBrake,
+                            it.displayClutch,
+                            it.motionStale,
+                            current.scene.motionSignature,
+                        )
+                    }
+                    current to decided
                 }
-                val plan = orchestrator.decide(now) ?: return
 
                 val imagePlan = plan.image
                 val chart = imagePlan?.let {
@@ -63,19 +72,16 @@ class RhmiLiveId5Payload(
                         encoding,
                     )
                     val result = sendFrame(frame, true)
+                    ingestLock.withLock {
+                        when {
+                            !result.sent -> orchestrator.onImageNotSent()
+                            result.replyMs != null -> orchestrator.onImageAck(result.replyMs)
+                            else -> orchestrator.onImageTimeout()
+                        }
+                    }
                     if (!result.sent) {
                         onFailure(PidriveDescriptionIds.ShellNowPlaying.COVER_BIG)
                         return
-                    }
-                    orchestrator.onImageDispatched(
-                        now,
-                        imagePlan.displayBrake,
-                        imagePlan.displayClutch,
-                        imagePlan.motionStale,
-                        payload.scene.motionSignature,
-                    )
-                    if (result.replyMs != null) {
-                        orchestrator.onImageAck(result.replyMs)
                     }
                     ConnectionDiagLog.event(
                         "rhmi",
@@ -111,6 +117,16 @@ class RhmiLiveId5Payload(
                         return
                     }
                 }
+                val image471 = payload.scene.recordingToolbarImageId
+                if (image471 != null && image471 != lastRecordingImage471) {
+                    if (sendFrame(
+                            session.imageIdFrame(handle, 471, image471, encoding),
+                            false,
+                        ).sent
+                    ) {
+                        lastRecordingImage471 = image471
+                    }
+                }
             }
 
             launch {
@@ -119,8 +135,8 @@ class RhmiLiveId5Payload(
                     sendLock.withLock { runSendCycle() }
                 }
             }
-            payloads.distinctUntilChanged { a, b -> a.contentEquals(b) }
-                .conflate()
+            // No content filter: unchanged values still prove that CDS is alive.
+            payloads.conflate()
                 .collect { payload ->
                     ingestLock.withLock {
                         latest = payload

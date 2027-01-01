@@ -44,9 +44,14 @@ class FahrerprofilLiveSendOrchestrator(
 
     private var lastImageSentAtMs: Long? = null
     private var lastMotionSentAtMs: Long? = null
-    private var pedalHoldUntilMs: Long? = null
+    private var brakeHoldUntilMs: Long? = null
+    private var clutchHoldUntilMs: Long? = null
     private var pedalSendDueAtMs: Long? = null
-    private var pressedSinceLastImage: Boolean = false
+
+    /** Pressed since the last image that did not show it; survives a release before the next send. */
+    private var brakeLatched: Boolean = false
+    private var clutchLatched: Boolean = false
+    private var resendNeeded: Boolean = false
 
     private var imageInFlight = false
     private var imageInFlightSinceMs: Long? = null
@@ -80,16 +85,11 @@ class FahrerprofilLiveSendOrchestrator(
         strings = scene.strings
         if (scene.lastCdsEventMs != null) lastCdsEventAtMs = scene.lastCdsEventMs
 
-        if (scene.brakePressed == true || scene.clutchPressed == true) {
-            pressedSinceLastImage = true
-        }
+        if (scene.brakePressed == true && lastSentBrake != true) brakeLatched = true
+        if (scene.clutchPressed == true && lastSentClutch != true) clutchLatched = true
         if (pedalRawChanged(prevBrake, scene.brakePressed) || pedalRawChanged(prevClutch, scene.clutchPressed)) {
             schedulePedalSend(nowMs)
         }
-    }
-
-    fun tick(nowMs: Long) {
-        // display hold is time-based; decide() reads hold window
     }
 
     fun onImageAck(replyMs: Long) {
@@ -102,11 +102,13 @@ class FahrerprofilLiveSendOrchestrator(
     fun onImageNotSent() {
         imageInFlight = false
         imageInFlightSinceMs = null
+        resendNeeded = true
     }
 
-    fun onImageTimeout(nowMs: Long) {
+    fun onImageTimeout() {
         imageInFlight = false
         imageInFlightSinceMs = null
+        resendNeeded = true
         imageTimeouts++
     }
 
@@ -114,10 +116,11 @@ class FahrerprofilLiveSendOrchestrator(
         if (!imageInFlight) return false
         val since = imageInFlightSinceMs ?: return false
         if (nowMs - since < imageTimeoutMs) return false
-        onImageTimeout(nowMs)
+        onImageTimeout()
         return true
     }
 
+    /** Call before the frame is written, so presses arriving during the HU reply are not lost. */
     fun onImageDispatched(
         nowMs: Long,
         displayBrake: Boolean?,
@@ -128,17 +131,16 @@ class FahrerprofilLiveSendOrchestrator(
         imageInFlight = true
         imageInFlightSinceMs = nowMs
         lastImageSentAtMs = nowMs
+        if (displayBrake == true && lastSentBrake != true) brakeHoldUntilMs = nowMs + pedalHoldMs
+        if (displayClutch == true && lastSentClutch != true) clutchHoldUntilMs = nowMs + pedalHoldMs
+        if (displayBrake == true) brakeLatched = false
+        if (displayClutch == true) clutchLatched = false
+        resendNeeded = false
         lastSentBrake = displayBrake
         lastSentClutch = displayClutch
         lastSentMotionSig = motionSig
         lastSentStale = motionStale
-        pressedSinceLastImage = false
         pedalSendDueAtMs = null
-        if (displayBrake == true || displayClutch == true) {
-            pedalHoldUntilMs = nowMs + pedalHoldMs
-        } else {
-            pedalHoldUntilMs = null
-        }
         recentImageTimes.addLast(nowMs)
         while (recentImageTimes.isNotEmpty() && nowMs - recentImageTimes.first() > 1_000L) {
             recentImageTimes.removeFirst()
@@ -156,7 +158,7 @@ class FahrerprofilLiveSendOrchestrator(
         val stale = isStale(nowMs)
         val display = displayPedals(nowMs)
         val pedalChanged = pedalDisplayChanged(display)
-        val motionChanged = motionSignature != lastSentMotionSig || stale != (lastSentStale == true)
+        val motionChanged = resendNeeded || motionSignature != lastSentMotionSig || stale != (lastSentStale == true)
         val visualChanged = pedalChanged || motionChanged || lastSentMotionSig == null
 
         var reason: ImageReason? = null
@@ -215,20 +217,12 @@ class FahrerprofilLiveSendOrchestrator(
         return nowMs - last >= minImageGapMs
     }
 
-    private fun displayPedals(nowMs: Long): Pair<Boolean?, Boolean?> {
-        val hold = pedalHoldUntilMs
-        var brake = rawBrake
-        var clutch = rawClutch
-        if (hold != null && nowMs < hold) {
-            if (lastSentBrake == true) brake = true
-            if (lastSentClutch == true) clutch = true
-        }
-        if (pressedSinceLastImage) {
-            if (rawBrake == true || brake == true) brake = true
-            if (rawClutch == true) clutch = true
-        }
-        return brake to clutch
-    }
+    private fun displayPedals(nowMs: Long): Pair<Boolean?, Boolean?> =
+        displayOne(rawBrake, brakeLatched, brakeHoldUntilMs, nowMs) to
+            displayOne(rawClutch, clutchLatched, clutchHoldUntilMs, nowMs)
+
+    private fun displayOne(raw: Boolean?, latched: Boolean, holdUntilMs: Long?, nowMs: Long): Boolean? =
+        if (latched || (holdUntilMs != null && nowMs < holdUntilMs)) true else raw
 
     private fun pedalDisplayChanged(display: Pair<Boolean?, Boolean?>): Boolean =
         display.first != lastSentBrake || display.second != lastSentClutch

@@ -493,7 +493,7 @@ class AmMenuClient(
     private suspend fun ProducerScope<HuMenuEvent>.sendFahrerprofilToolbarChrome(handle: Int) {
         if (fahrerprofilChromeSent) return
         if (menuProfile?.id != HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) return
-        listOf(644, 646, 648, 649).forEach { componentId ->
+        listOf(644, 645, 646, 648, 649).forEach { componentId ->
             if (!sendRhmiProperty(handle, componentId, RhmiPropertyId.ENABLED, "false")) return
         }
         val imageId = fahrerprofilToolbar?.recordingToolbarImageId() ?: 1002

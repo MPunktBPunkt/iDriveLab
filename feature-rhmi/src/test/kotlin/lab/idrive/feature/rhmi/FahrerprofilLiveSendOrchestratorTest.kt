@@ -69,7 +69,6 @@ class FahrerprofilLiveSendOrchestratorTest {
         ackMs: Long? = 50,
     ): FahrerprofilLiveSendOrchestrator.Plan? {
         o.ingest(s, nowMs)
-        o.tick(nowMs)
         val plan = o.decide(nowMs) ?: return null
         val image = plan.image
         if (image != null) {
@@ -175,7 +174,6 @@ class FahrerprofilLiveSendOrchestratorTest {
         while (t <= end) {
             motion++
             o.ingest(scene(motion = motion), t)
-            o.tick(t)
             val plan = o.decide(t)
             if (plan?.image != null) {
                 if (o.checkImageTimeout(t)) overlap = true
@@ -254,5 +252,54 @@ class FahrerprofilLiveSendOrchestratorTest {
             if (plan?.image != null) sent++
         }
         assertTrue(sent <= 4)
+    }
+
+    private fun drive(untilMs: Long, brakeAt: (Long) -> Boolean): List<Pair<Long, String>> {
+        val o = FahrerprofilLiveSendOrchestrator()
+        val sent = mutableListOf<Pair<Long, String>>()
+        for (t in 0..untilMs step 50) {
+            val plan = step(
+                o,
+                scene(brake = brakeAt(t), motion = (t / 100).toInt(), lastCds = T0 + t),
+                T0 + t,
+            )
+            if (plan?.image != null) sent += t to renderPlanImage(plan)
+        }
+        return sent
+    }
+
+    @Test
+    fun released_brake_clears_while_motion_continues() {
+        val sent = drive(8_000) { it in 1_000..2_500 }
+        assertTrue(sent.any { it.second == "Bcs" })
+        assertTrue(sent.filter { it.first > 3_200 }.all { it.second == "bcs" })
+    }
+
+    @Test
+    fun tap_inside_image_gap_is_still_shown() {
+        val sent = drive(4_000) { it in 1_050..1_100 }
+        assertTrue(sent.any { it.second == "Bcs" })
+        assertEquals("bcs", sent.last().second)
+    }
+
+    @Test
+    fun tap_during_hu_reply_is_still_shown() {
+        val o = FahrerprofilLiveSendOrchestrator()
+        step(o, scene(motion = 1), T0, ackMs = null)
+        o.ingest(scene(brake = true, motion = 1), T0 + 50)
+        o.ingest(scene(brake = false, motion = 1), T0 + 150)
+        assertNull(o.decide(T0 + 200)?.image)
+        o.onImageAck(400)
+        assertEquals("Bcs", renderPlanImage(step(o, scene(motion = 1), T0 + 400)!!))
+        assertNull(step(o, scene(motion = 1), T0 + 900)?.image)
+        assertEquals("bcs", renderPlanImage(step(o, scene(motion = 1), T0 + 1_050)!!))
+    }
+
+    @Test
+    fun lost_image_is_sent_again() {
+        val o = FahrerprofilLiveSendOrchestrator()
+        step(o, scene(motion = 1), T0, ackMs = null)
+        o.onImageTimeout()
+        assertNotNull(step(o, scene(motion = 1), T0 + 2_100)?.image)
     }
 }

@@ -11,10 +11,12 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -111,6 +113,7 @@ class CarService : Service() {
     val tripDistanceKm: StateFlow<Float> = tripDistance.asStateFlow()
     val driverVehicleSnapshot: StateFlow<VehicleDataSnapshot> = driverSnapshotFlow.asStateFlow()
     private val driverTripActiveFlow = MutableStateFlow<TripRecord?>(null)
+    private val driverUiTick = MutableStateFlow(0L)
     val driverTripActive: StateFlow<lab.idrive.feature.cds.vehicle.TripRecord?> = driverTripActiveFlow.asStateFlow()
     val driverObservations get() = vehicleDataProvider.propertyObservations
 
@@ -174,6 +177,13 @@ class CarService : Service() {
                     consumptionRate.reset()
                     telemetryDisplay.update { it.copy(consumptionRatePerS = null) }
                 }
+            }
+        }
+        scope.launch {
+            while (isActive) {
+                delay(250)
+                val now = System.currentTimeMillis()
+                if (FahrerprofilHuOverlay.refreshTick(now)) driverUiTick.value = now
             }
         }
         scope.launch {
@@ -241,11 +251,15 @@ class CarService : Service() {
     fun startDriverTrip() {
         driverTripRecorder.start(snapshot = vehicleDataProvider.snapshot)
         driverTripActiveFlow.value = driverTripRecorder.active
+        FahrerprofilHuOverlay.setRecording(true)
+        driverUiTick.value = System.currentTimeMillis()
     }
 
     fun stopDriverTrip() {
         val finished = driverTripRecorder.stop(vehicleDataProvider.snapshot) ?: return
         driverTripActiveFlow.value = null
+        FahrerprofilHuOverlay.setRecording(false)
+        driverUiTick.value = System.currentTimeMillis()
         driverTripHistory.value = driverTripStore.appendTrip(finished, driverTripHistory.value)
     }
 
@@ -335,10 +349,12 @@ class CarService : Service() {
                         models = null
                         liveId5Payload = RhmiLiveId5Payload(
                             VEHICLE_REFRESH_ACTION,
-                            driverVehicleSnapshot.map { snap ->
+                            combine(driverVehicleSnapshot, driverTripActiveFlow, driverUiTick) { snap, trip, tick ->
+                                FahrerprofilHuOverlay.setRecording(trip != null)
+                                val nowMs = if (tick > 0L) tick else System.currentTimeMillis()
                                 snap.fahrerprofilId5LivePayload(
                                     ::getString,
-                                    System.currentTimeMillis(),
+                                    nowMs,
                                     invertLateral = BasicPrefs.driverInvertLateral(applicationContext),
                                     invertLongitudinal = BasicPrefs.driverInvertLongitudinal(applicationContext),
                                     chartRenderer = driverHuChartRenderer,
@@ -400,6 +416,7 @@ class CarService : Service() {
                 object : FahrerprofilToolbarHandler {
                     override suspend fun onToolbarPress(actionId: Int): Boolean = ctrl.onPress(actionId)
                     override fun recordingToolbarImageId(): Int = FahrerprofilHuOverlay.recordingImageId()
+                    override fun recordingToolbarTooltip(): String = FahrerprofilHuOverlay.tooltip470()
                 }
             } else {
                 null

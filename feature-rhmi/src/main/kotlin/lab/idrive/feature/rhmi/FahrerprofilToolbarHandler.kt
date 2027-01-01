@@ -6,4 +6,7 @@ interface FahrerprofilToolbarHandler {
 
     /** Shell image model **471** (recording icon). */
     fun recordingToolbarImageId(): Int = 1002
+
+    /** Shell tooltip model **470**. */
+    fun recordingToolbarTooltip(): String = "Aufnahme starten"
 }

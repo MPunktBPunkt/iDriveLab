@@ -3,7 +3,7 @@
 **Datum:** 2027-01-01 (Desk + 7T)  
 **Repo:** iDriveLab `main` (Auftrag 2b, nach `a817fc3`)  
 **APK-SHA-256:** `524195cf192f5280b3babfadf38df48d85984088a6df330b2e80aeaad8a823ea` → `~/idrive-lab/dist/iDriveBasic-debug.apk`  
-**Gerät Desk:** OnePlus 7T **HD1900** (`192.168.178.43:5555`) — bei **CPH2581** abbrechen.
+**Gerät Desk:** OnePlus 7T **HD1900** (ADB `-s`, bei **CPH2581** abbrechen).
 
 ## Schritt 1 — Build / JVM
 

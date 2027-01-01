@@ -19,13 +19,17 @@ data class Id5LiveScene(
     val clutchPressed: Boolean? = null,
     val lastCdsEventMs: Long? = null,
     val state24Visible: Boolean = true,
+    val overlayRevision: Int = 0,
+    val recordingToolbarImageId: Int? = null,
 ) {
     fun contentEquals(other: Id5LiveScene): Boolean =
         strings == other.strings &&
             motionSignature == other.motionSignature &&
             brakePressed == other.brakePressed &&
             clutchPressed == other.clutchPressed &&
-            state24Visible == other.state24Visible
+            state24Visible == other.state24Visible &&
+            overlayRevision == other.overlayRevision &&
+            recordingToolbarImageId == other.recordingToolbarImageId
 }
 
 data class Id5LivePayload(

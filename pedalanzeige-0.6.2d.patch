@@ -1,0 +1,283 @@
+diff --git a/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestrator.kt b/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestrator.kt
+index 88e282c..b135fb9 100644
+--- a/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestrator.kt
++++ b/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestrator.kt
+@@ -44,9 +44,14 @@ class FahrerprofilLiveSendOrchestrator(
+ 
+     private var lastImageSentAtMs: Long? = null
+     private var lastMotionSentAtMs: Long? = null
+-    private var pedalHoldUntilMs: Long? = null
++    private var brakeHoldUntilMs: Long? = null
++    private var clutchHoldUntilMs: Long? = null
+     private var pedalSendDueAtMs: Long? = null
+-    private var pressedSinceLastImage: Boolean = false
++
++    /** Pressed since the last image that did not show it; survives a release before the next send. */
++    private var brakeLatched: Boolean = false
++    private var clutchLatched: Boolean = false
++    private var resendNeeded: Boolean = false
+ 
+     private var imageInFlight = false
+     private var imageInFlightSinceMs: Long? = null
+@@ -80,18 +85,13 @@ class FahrerprofilLiveSendOrchestrator(
+         strings = scene.strings
+         if (scene.lastCdsEventMs != null) lastCdsEventAtMs = scene.lastCdsEventMs
+ 
+-        if (scene.brakePressed == true || scene.clutchPressed == true) {
+-            pressedSinceLastImage = true
+-        }
++        if (scene.brakePressed == true && lastSentBrake != true) brakeLatched = true
++        if (scene.clutchPressed == true && lastSentClutch != true) clutchLatched = true
+         if (pedalRawChanged(prevBrake, scene.brakePressed) || pedalRawChanged(prevClutch, scene.clutchPressed)) {
+             schedulePedalSend(nowMs)
+         }
+     }
+ 
+-    fun tick(nowMs: Long) {
+-        // display hold is time-based; decide() reads hold window
+-    }
+-
+     fun onImageAck(replyMs: Long) {
+         imageInFlight = false
+         imageInFlightSinceMs = null
+@@ -102,11 +102,13 @@ class FahrerprofilLiveSendOrchestrator(
+     fun onImageNotSent() {
+         imageInFlight = false
+         imageInFlightSinceMs = null
++        resendNeeded = true
+     }
+ 
+-    fun onImageTimeout(nowMs: Long) {
++    fun onImageTimeout() {
+         imageInFlight = false
+         imageInFlightSinceMs = null
++        resendNeeded = true
+         imageTimeouts++
+     }
+ 
+@@ -114,10 +116,11 @@ class FahrerprofilLiveSendOrchestrator(
+         if (!imageInFlight) return false
+         val since = imageInFlightSinceMs ?: return false
+         if (nowMs - since < imageTimeoutMs) return false
+-        onImageTimeout(nowMs)
++        onImageTimeout()
+         return true
+     }
+ 
++    /** Call before the frame is written, so presses arriving during the HU reply are not lost. */
+     fun onImageDispatched(
+         nowMs: Long,
+         displayBrake: Boolean?,
+@@ -128,17 +131,17 @@ class FahrerprofilLiveSendOrchestrator(
+         imageInFlight = true
+         imageInFlightSinceMs = nowMs
+         lastImageSentAtMs = nowMs
++        // The hold starts with the first image that shows the pedal and is not renewed by later images.
++        if (displayBrake == true && lastSentBrake != true) brakeHoldUntilMs = nowMs + pedalHoldMs
++        if (displayClutch == true && lastSentClutch != true) clutchHoldUntilMs = nowMs + pedalHoldMs
++        if (displayBrake == true) brakeLatched = false
++        if (displayClutch == true) clutchLatched = false
++        resendNeeded = false
+         lastSentBrake = displayBrake
+         lastSentClutch = displayClutch
+         lastSentMotionSig = motionSig
+         lastSentStale = motionStale
+-        pressedSinceLastImage = false
+         pedalSendDueAtMs = null
+-        if (displayBrake == true || displayClutch == true) {
+-            pedalHoldUntilMs = nowMs + pedalHoldMs
+-        } else {
+-            pedalHoldUntilMs = null
+-        }
+         recentImageTimes.addLast(nowMs)
+         while (recentImageTimes.isNotEmpty() && nowMs - recentImageTimes.first() > 1_000L) {
+             recentImageTimes.removeFirst()
+@@ -156,7 +159,7 @@ class FahrerprofilLiveSendOrchestrator(
+         val stale = isStale(nowMs)
+         val display = displayPedals(nowMs)
+         val pedalChanged = pedalDisplayChanged(display)
+-        val motionChanged = motionSignature != lastSentMotionSig || stale != (lastSentStale == true)
++        val motionChanged = resendNeeded || motionSignature != lastSentMotionSig || stale != (lastSentStale == true)
+         val visualChanged = pedalChanged || motionChanged || lastSentMotionSig == null
+ 
+         var reason: ImageReason? = null
+@@ -215,20 +218,12 @@ class FahrerprofilLiveSendOrchestrator(
+         return nowMs - last >= minImageGapMs
+     }
+ 
+-    private fun displayPedals(nowMs: Long): Pair<Boolean?, Boolean?> {
+-        val hold = pedalHoldUntilMs
+-        var brake = rawBrake
+-        var clutch = rawClutch
+-        if (hold != null && nowMs < hold) {
+-            if (lastSentBrake == true) brake = true
+-            if (lastSentClutch == true) clutch = true
+-        }
+-        if (pressedSinceLastImage) {
+-            if (rawBrake == true || brake == true) brake = true
+-            if (rawClutch == true) clutch = true
+-        }
+-        return brake to clutch
+-    }
++    private fun displayPedals(nowMs: Long): Pair<Boolean?, Boolean?> =
++        displayOne(rawBrake, brakeLatched, brakeHoldUntilMs, nowMs) to
++            displayOne(rawClutch, clutchLatched, clutchHoldUntilMs, nowMs)
++
++    private fun displayOne(raw: Boolean?, latched: Boolean, holdUntilMs: Long?, nowMs: Long): Boolean? =
++        if (latched || (holdUntilMs != null && nowMs < holdUntilMs)) true else raw
+ 
+     private fun pedalDisplayChanged(display: Pair<Boolean?, Boolean?>): Boolean =
+         display.first != lastSentBrake || display.second != lastSentClutch
+diff --git a/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/Id5LivePayload.kt b/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/Id5LivePayload.kt
+index 90857f0..a605c58 100644
+--- a/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/Id5LivePayload.kt
++++ b/feature-rhmi/src/main/kotlin/lab/idrive/feature/rhmi/Id5LivePayload.kt
+@@ -4,7 +4,6 @@ import kotlinx.coroutines.coroutineScope
+ import kotlinx.coroutines.delay
+ import kotlinx.coroutines.flow.Flow
+ import kotlinx.coroutines.flow.conflate
+-import kotlinx.coroutines.flow.distinctUntilChanged
+ import kotlinx.coroutines.isActive
+ import kotlinx.coroutines.launch
+ import kotlinx.coroutines.sync.Mutex
+@@ -38,14 +37,23 @@ class RhmiLiveId5Payload(
+             var lastCoverSmallAtMs: Long? = null
+ 
+             suspend fun runSendCycle() {
+-                val payload = ingestLock.withLock { latest } ?: return
+-                if (!payload.scene.state24Visible) return
+                 val now = nowMs()
+-                ingestLock.withLock {
++                val (payload, plan) = ingestLock.withLock {
++                    val current = latest ?: return
++                    if (!current.scene.state24Visible) return
+                     orchestrator.onState24Focus(state24Focused)
+-                    orchestrator.tick(now)
++                    val decided = orchestrator.decide(now) ?: return
++                    decided.image?.let {
++                        orchestrator.onImageDispatched(
++                            now,
++                            it.displayBrake,
++                            it.displayClutch,
++                            it.motionStale,
++                            current.scene.motionSignature,
++                        )
++                    }
++                    current to decided
+                 }
+-                val plan = orchestrator.decide(now) ?: return
+ 
+                 val imagePlan = plan.image
+                 val chart = imagePlan?.let {
+@@ -63,20 +71,17 @@ class RhmiLiveId5Payload(
+                         encoding,
+                     )
+                     val result = sendFrame(frame, true)
++                    ingestLock.withLock {
++                        when {
++                            !result.sent -> orchestrator.onImageNotSent()
++                            result.replyMs != null -> orchestrator.onImageAck(result.replyMs)
++                            else -> orchestrator.onImageTimeout()
++                        }
++                    }
+                     if (!result.sent) {
+                         onFailure(PidriveDescriptionIds.ShellNowPlaying.COVER_BIG)
+                         return
+                     }
+-                    orchestrator.onImageDispatched(
+-                        now,
+-                        imagePlan.displayBrake,
+-                        imagePlan.displayClutch,
+-                        imagePlan.motionStale,
+-                        payload.scene.motionSignature,
+-                    )
+-                    if (result.replyMs != null) {
+-                        orchestrator.onImageAck(result.replyMs)
+-                    }
+                     ConnectionDiagLog.event(
+                         "rhmi",
+                         "fahrerprofil_cover",
+@@ -119,8 +124,8 @@ class RhmiLiveId5Payload(
+                     sendLock.withLock { runSendCycle() }
+                 }
+             }
+-            payloads.distinctUntilChanged { a, b -> a.contentEquals(b) }
+-                .conflate()
++            // No content filter: unchanged values still prove that CDS is alive.
++            payloads.conflate()
+                 .collect { payload ->
+                     ingestLock.withLock {
+                         latest = payload
+diff --git a/feature-rhmi/src/test/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestratorTest.kt b/feature-rhmi/src/test/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestratorTest.kt
+index 96dba7f..f72bc94 100644
+--- a/feature-rhmi/src/test/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestratorTest.kt
++++ b/feature-rhmi/src/test/kotlin/lab/idrive/feature/rhmi/FahrerprofilLiveSendOrchestratorTest.kt
+@@ -69,7 +69,6 @@ class FahrerprofilLiveSendOrchestratorTest {
+         ackMs: Long? = 50,
+     ): FahrerprofilLiveSendOrchestrator.Plan? {
+         o.ingest(s, nowMs)
+-        o.tick(nowMs)
+         val plan = o.decide(nowMs) ?: return null
+         val image = plan.image
+         if (image != null) {
+@@ -175,7 +174,6 @@ class FahrerprofilLiveSendOrchestratorTest {
+         while (t <= end) {
+             motion++
+             o.ingest(scene(motion = motion), t)
+-            o.tick(t)
+             val plan = o.decide(t)
+             if (plan?.image != null) {
+                 if (o.checkImageTimeout(t)) overlap = true
+@@ -255,4 +253,50 @@ class FahrerprofilLiveSendOrchestratorTest {
+         }
+         assertTrue(sent <= 4)
+     }
+-}
+\ No newline at end of file
++
++    /** Drive with a changing g value every 100 ms; returns (time offset, chart tag) per image. */
++    private fun drive(untilMs: Long, brakeAt: (Long) -> Boolean): List<Pair<Long, String>> {
++        val o = FahrerprofilLiveSendOrchestrator()
++        val sent = mutableListOf<Pair<Long, String>>()
++        for (t in 0..untilMs step 50) {
++            val plan = step(o, scene(brake = brakeAt(t), motion = (t / 100).toInt(), lastCds = T0 + t), T0 + t)
++            if (plan?.image != null) sent += t to renderPlanImage(plan)
++        }
++        return sent
++    }
++
++    @Test
++    fun released_brake_clears_while_motion_continues() {
++        val sent = drive(8_000) { it in 1_000..2_500 }
++        assertTrue(sent.any { it.second == "Bcs" })
++        assertTrue(sent.filter { it.first > 3_200 }.all { it.second == "bcs" })
++    }
++
++    @Test
++    fun tap_inside_image_gap_is_still_shown() {
++        val sent = drive(4_000) { it in 1_050..1_100 }
++        assertTrue(sent.any { it.second == "Bcs" })
++        assertEquals("bcs", sent.last().second)
++    }
++
++    @Test
++    fun tap_during_hu_reply_is_still_shown() {
++        val o = FahrerprofilLiveSendOrchestrator()
++        step(o, scene(motion = 1), T0, ackMs = null)
++        o.ingest(scene(brake = true, motion = 1), T0 + 50)
++        o.ingest(scene(brake = false, motion = 1), T0 + 150)
++        assertNull(o.decide(T0 + 200)?.image)
++        o.onImageAck(400)
++        assertEquals("Bcs", renderPlanImage(step(o, scene(motion = 1), T0 + 400)!!))
++        assertNull(step(o, scene(motion = 1), T0 + 900)?.image)
++        assertEquals("bcs", renderPlanImage(step(o, scene(motion = 1), T0 + 1_050)!!))
++    }
++
++    @Test
++    fun lost_image_is_sent_again() {
++        val o = FahrerprofilLiveSendOrchestrator()
++        step(o, scene(motion = 1), T0, ackMs = null)
++        o.onImageTimeout()
++        assertNotNull(step(o, scene(motion = 1), T0 + 2_100)?.image)
++    }
++}
