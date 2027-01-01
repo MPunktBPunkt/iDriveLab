@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test
 class CdsSubscribeCadenceTest {
     @Test
     fun `fast driving and rpm`() {
+        assertEquals(CdsSubscribeCadence.Mode.FAST, CdsSubscribeCadence.modeFor("driving.brakeContact"))
+        assertEquals(CdsSubscribeCadence.Mode.FAST, CdsSubscribeCadence.modeFor("driving.clutchPedal"))
         assertEquals(CdsSubscribeCadence.Mode.FAST, CdsSubscribeCadence.modeFor("driving.speedActual"))
         assertEquals(CdsSubscribeCadence.Mode.FAST, CdsSubscribeCadence.modeFor("engine.RPMSpeed"))
         assertEquals(250, CdsSubscribeCadence.intervalLimitMs("engine.RPMSpeed", 1000, 250))

@@ -35,6 +35,16 @@ class BasicCdsValuesTest {
     }
 
     @Test
+    fun step2_parses_brake_and_clutch_pedals() {
+        assertEquals(23, BasicCdsValues.brakeContactRaw("""{"brakeContact":23}"""))
+        assertEquals(true, BasicCdsValues.brakeContactPressed("""{"brakeContact":23}"""))
+        assertEquals(false, BasicCdsValues.brakeContactPressed("""{"brakeContact":0}"""))
+        assertEquals(1, BasicCdsValues.clutchPedalPosition("""{"clutchPedal":{"position":1}}"""))
+        assertEquals(true, BasicCdsValues.clutchPedalPressed("""{"clutchPedal":{"position":1}}"""))
+        assertEquals(false, BasicCdsValues.clutchPedalPressed("""{"clutchPedal":{"position":0}}"""))
+    }
+
+    @Test
     fun `r1e accelerator uses position only not ecoPosition`() {
         val raw = """{"acceleratorPedal":{"position":32,"ecoPosition":99}}"""
         assertEquals(32f, BasicCdsValues.acceleratorPedalPercent(raw))

@@ -36,6 +36,8 @@ enum class CdsGroup(val properties: List<String>) {
             "driving.averageSpeed",
             "driving.mode",
             "driving.acceleratorPedal",
+            "driving.brakeContact",
+            "driving.clutchPedal",
             "engine.temperature",
         ),
     ),

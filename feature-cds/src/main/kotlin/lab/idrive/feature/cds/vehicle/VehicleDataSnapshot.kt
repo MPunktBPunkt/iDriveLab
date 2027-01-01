@@ -10,10 +10,16 @@ data class VehicleDataSnapshot(
     val averageSpeedKmh: Float? = null,
     val drivingModeCode: Int? = null,
     val acceleratorPedalPercent: Float? = null,
+    val brakeContactRaw: Int? = null,
+    val clutchPedalRaw: Int? = null,
+    val brakePressed: Boolean? = null,
+    val clutchPressed: Boolean? = null,
     val engineTempC: Int? = null,
     val oilTempC: Int? = null,
     val instantConsumptionL100: Float? = null,
     val lastEventMs: Long? = null,
+    /** Last CDS property event (any tab); used for stale g-force display after 5 s silence. */
+    val lastCdsEventMs: Long? = null,
 ) {
     val hasLiveData: Boolean
         get() = drive.hasAny || speedDisplayedKmh != null || engineTempC != null || oilTempC != null
@@ -24,10 +30,15 @@ data class VehicleDataSnapshot(
         averageSpeedKmh = incoming.averageSpeedKmh ?: averageSpeedKmh,
         drivingModeCode = incoming.drivingModeCode ?: drivingModeCode,
         acceleratorPedalPercent = incoming.acceleratorPedalPercent ?: acceleratorPedalPercent,
+        brakeContactRaw = incoming.brakeContactRaw ?: brakeContactRaw,
+        clutchPedalRaw = incoming.clutchPedalRaw ?: clutchPedalRaw,
+        brakePressed = incoming.brakePressed ?: brakePressed,
+        clutchPressed = incoming.clutchPressed ?: clutchPressed,
         engineTempC = incoming.engineTempC ?: engineTempC,
         oilTempC = incoming.oilTempC ?: oilTempC,
         instantConsumptionL100 = incoming.instantConsumptionL100 ?: instantConsumptionL100,
         lastEventMs = incoming.lastEventMs ?: lastEventMs,
+        lastCdsEventMs = incoming.lastCdsEventMs ?: lastCdsEventMs,
     )
 }
 
@@ -39,6 +50,20 @@ internal fun VehicleDataSnapshot.applyProperty(property: String, raw: String, te
         "driving.mode" -> base.copy(drivingModeCode = BasicCdsValues.drivingModeCode(raw) ?: drivingModeCode)
         "driving.acceleratorPedal" ->
             base.copy(acceleratorPedalPercent = BasicCdsValues.acceleratorPedalPercent(raw) ?: acceleratorPedalPercent)
+        "driving.brakeContact" -> {
+            val rawVal = BasicCdsValues.brakeContactRaw(raw)
+            base.copy(
+                brakeContactRaw = rawVal ?: brakeContactRaw,
+                brakePressed = BasicCdsValues.brakeContactPressed(raw) ?: brakePressed,
+            )
+        }
+        "driving.clutchPedal" -> {
+            val rawVal = BasicCdsValues.clutchPedalPosition(raw)
+            base.copy(
+                clutchPedalRaw = rawVal ?: clutchPedalRaw,
+                clutchPressed = BasicCdsValues.clutchPedalPressed(raw) ?: clutchPressed,
+            )
+        }
         "engine.temperature" -> {
             val t = BasicCdsValues.engineTemperature(raw)
             base.copy(

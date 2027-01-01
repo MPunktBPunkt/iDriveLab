@@ -46,6 +46,30 @@ object BasicCdsValues {
         }.getOrNull()
     }
 
+    fun brakeContactRaw(raw: String): Int? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            (root["brakeContact"] as? JsonPrimitive)?.intOrNull
+                ?: root.int("brakeContact")
+        }.getOrNull()
+    }
+
+    /** `null` = not delivered; non-zero = pressed (F20 field inference). */
+    fun brakeContactPressed(raw: String): Boolean? = brakeContactRaw(raw)?.let { it != 0 }
+
+    fun clutchPedalPosition(raw: String): Int? {
+        if (raw.isBlank()) return null
+        return runCatching {
+            val root = json.parseToJsonElement(raw.trim()) as? JsonObject ?: return@runCatching null
+            val block = root["clutchPedal"] as? JsonObject ?: root
+            block.int("position")
+        }.getOrNull()
+    }
+
+    /** `null` = not delivered; `1` = pressed at standstill (F20 field inference). */
+    fun clutchPedalPressed(raw: String): Boolean? = clutchPedalPosition(raw)?.let { it == 1 }
+
     data class EngineTemperature(val engineC: Int?, val oilC: Int?)
 
     fun engineTemperature(raw: String): EngineTemperature? {

@@ -1,10 +1,12 @@
 package lab.idrive.basic.driver
 
+import java.util.Locale
 import kotlin.math.roundToInt
 import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.rhmi.Id5LivePayload
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
-import lab.idrive.feature.rhmi.telemetry.TelemetryGForceChart
+import lab.idrive.feature.rhmi.telemetry.DriverGForcePanel
+import lab.idrive.feature.rhmi.telemetry.DriverGForcePanelState
 import lab.idrive.basic.R
 import lab.idrive.basic.VEHICLE_REFRESH_ACTION
 
@@ -30,6 +32,16 @@ internal fun VehicleDataSnapshot.fahrerprofilRows(text: (Int) -> String): Map<In
 internal fun VehicleDataSnapshot.fahrerprofilId5Rows(text: (Int) -> String): Map<Int, String> =
     fahrerprofilId5Strings(text, System.currentTimeMillis())
 
+internal fun VehicleDataSnapshot.fahrerprofilPedalSignature(): Int =
+    listOf(brakeContactRaw, clutchPedalRaw, brakePressed, clutchPressed).hashCode()
+
+internal fun VehicleDataSnapshot.fahrerprofilMotionSignature(): Int =
+    listOf(
+        drive.accelLateralMps2,
+        drive.accelLongitudinalMps2,
+        acceleratorPedalPercent,
+    ).hashCode()
+
 /** SOURCE-CODE-FACT: binds CDS telemetry to measured shell model IDs (447/445/446/451–452/462–463/636–638). */
 internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
     text: (Int) -> String,
@@ -50,12 +62,14 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
     } else {
         null
     }
-    val toggleSec = 5
-    val phase = ((nowMs / 1000) % (toggleSec * 2)) / toggleSec
-    val useOilTemp = phase == 1L
-    val tempC = if (useOilTemp) oilTempC else engineTempC
+    val tempC = oilTempC ?: engineTempC
     val tempRatio = tempC?.toFloat()?.div(120f)?.coerceIn(0f, 1f)
-    val countdown = toggleSec - ((nowMs / 1000) % toggleSec).toInt()
+    val pedalExport = buildString {
+        append("brk=")
+        append(brakeContactRaw?.toString() ?: "—")
+        append(" clutch=")
+        append(clutchPedalRaw?.toString() ?: "—")
+    }
 
     val strings = buildMap {
         put(PidriveDescriptionIds.ShellNowPlaying.TRACK, "$speed · $rpm")
@@ -69,26 +83,27 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
                 (consumption2.takeIf { it != "—" }?.let { " · Ø2 $it" } ?: ""),
         )
         tankRatio?.let {
-            put(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS, String.format("%.2f", it))
+            put(
+                PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS,
+                String.format(Locale.ROOT, "%.2f", it),
+            )
         }
         tempRatio?.let {
-            put(PidriveDescriptionIds.ShellNowPlaying.DOWNLOAD_PROGRESS, String.format("%.2f", it))
+            put(
+                PidriveDescriptionIds.ShellNowPlaying.DOWNLOAD_PROGRESS,
+                String.format(Locale.ROOT, "%.2f", it),
+            )
         }
-        put(PidriveDescriptionIds.ShellNowPlaying.CURRENT_TIME, "  0:$countdown")
-        put(PidriveDescriptionIds.ShellNowPlaying.ELAPSING_TIME, "  0:$toggleSec")
+        put(PidriveDescriptionIds.ShellNowPlaying.CURRENT_TIME, "")
+        put(PidriveDescriptionIds.ShellNowPlaying.ELAPSING_TIME, "")
         val odometer = drive.odometerKm?.let { "${it} km" } ?: "—"
-        val gps = if (drive.gpsLatitude != null && drive.gpsLongitude != null) {
-            "${"%.5f".format(drive.gpsLatitude)} / ${"%.5f".format(drive.gpsLongitude)}"
-        } else {
-            "—"
-        }
         put(
             PidriveDescriptionIds.MultimediaInfoPath.TEXT1,
             "${text(R.string.gauge_speed)} $speed · ${text(R.string.gauge_gear)} $gear",
         )
         put(
             PidriveDescriptionIds.MultimediaInfoPath.TEXT2,
-            "Odo $odometer · GPS $gps",
+            "Odo $odometer · $pedalExport",
         )
         val tankLow = drive.tankLiters
         if (tankLow != null && tankLow < 5) {
@@ -103,18 +118,36 @@ internal fun VehicleDataSnapshot.fahrerprofilId5Strings(
     return strings
 }
 
+internal fun VehicleDataSnapshot.fahrerprofilGForceState(
+    nowMs: Long,
+    invertLateral: Boolean = false,
+    invertLongitudinal: Boolean = false,
+): DriverGForcePanelState = DriverGForcePanelState(
+    lateralMps2 = drive.accelLateralMps2,
+    longitudinalMps2 = drive.accelLongitudinalMps2,
+    gasPercent = acceleratorPedalPercent,
+    clutchPressed = clutchPressed,
+    brakePressed = brakePressed,
+    motionStale = DriverGForcePanel.motionStale(lastCdsEventMs, nowMs),
+    invertLateral = invertLateral,
+    invertLongitudinal = invertLongitudinal,
+)
+
 internal fun VehicleDataSnapshot.fahrerprofilId5LivePayload(
     text: (Int) -> String,
     nowMs: Long,
+    invertLateral: Boolean = false,
+    invertLongitudinal: Boolean = false,
 ): Id5LivePayload {
     val strings = fahrerprofilId5Strings(text, nowMs)
-    val gChart = TelemetryGForceChart.renderJpeg(
-        drive.accelLateralMps2,
-        drive.accelLongitudinalMps2,
+    val chart = DriverGForcePanel.renderJpeg(
+        fahrerprofilGForceState(nowMs, invertLateral, invertLongitudinal),
     )
-    val images = mapOf(
-        PidriveDescriptionIds.ShellNowPlaying.COVER_BIG to gChart,
-        PidriveDescriptionIds.ShellNowPlaying.COVER_SMALL to gChart,
+    return Id5LivePayload(
+        strings = strings,
+        images = mapOf(PidriveDescriptionIds.ShellNowPlaying.COVER_BIG to chart),
+        coverPreviewSmall = chart,
+        pedalSignature = fahrerprofilPedalSignature(),
+        motionSignature = fahrerprofilMotionSignature(),
     )
-    return Id5LivePayload(strings, images)
 }

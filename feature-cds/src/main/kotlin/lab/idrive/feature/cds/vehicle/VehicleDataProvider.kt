@@ -39,6 +39,7 @@ class VehicleDataProvider(
         }.let { obs ->
             observations[event.property] = obs.withEvent(event, nowMs)
         }
+        snapshot = snapshot.copy(lastCdsEventMs = nowMs)
         if (event.quality != Quality.VALUE) return snapshot
         val dashboard = dashboardReducer.reduce(
             lab.idrive.feature.cds.CdsDashboard(snapshot.drive, lab.idrive.feature.cds.VehicleState()),

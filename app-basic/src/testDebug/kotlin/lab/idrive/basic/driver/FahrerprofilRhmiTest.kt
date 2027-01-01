@@ -5,6 +5,7 @@ import lab.idrive.feature.cds.vehicle.VehicleDataSnapshot
 import lab.idrive.feature.rhmi.pidrive.PidriveDescriptionIds
 import lab.idrive.basic.R
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
@@ -40,7 +41,13 @@ class FahrerprofilRhmiTest {
                 PidriveDescriptionIds.ShellNowPlaying.ALBUM,
             ).all { it in rows.keys },
         )
-        assertTrue(rows.values.all { it.isNotBlank() })
+        val nonEmpty = rows.filterKeys {
+            it !in setOf(
+                PidriveDescriptionIds.ShellNowPlaying.CURRENT_TIME,
+                PidriveDescriptionIds.ShellNowPlaying.ELAPSING_TIME,
+            )
+        }
+        assertTrue(nonEmpty.values.all { it.isNotBlank() })
         assertEquals("80 km/h · 2200 rpm", rows[PidriveDescriptionIds.ShellNowPlaying.TRACK])
         assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
     }
@@ -49,9 +56,14 @@ class FahrerprofilRhmiTest {
     fun id5StringsIncludeProgressBarsAndInstrumentClusterDebug() {
         val snap = VehicleDataSnapshot(
             drive = CarTelemetry(speedKmh = 50f, tankLiters = 26),
+            brakeContactRaw = 23,
+            clutchPedalRaw = 1,
         )
         val rows = snap.fahrerprofilId5Strings(::text, 0L)
         assertTrue(PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS in rows.keys)
-        assertTrue(PidriveDescriptionIds.MultimediaInfoPath.TEXT2 in rows.keys)
+        assertTrue(rows[PidriveDescriptionIds.ShellNowPlaying.PLAYBACK_PROGRESS]!!.contains('.'))
+        assertTrue(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("brk=23"))
+        assertEquals("", rows[PidriveDescriptionIds.ShellNowPlaying.CURRENT_TIME])
+        assertFalse(rows[PidriveDescriptionIds.MultimediaInfoPath.TEXT2]!!.contains("GPS"))
     }
 }

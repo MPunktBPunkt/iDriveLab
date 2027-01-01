@@ -49,4 +49,21 @@ class CarTelemetryTest {
         assertNull(shown.accelLateralMps2)
         assertNull(shown.accelLongitudinalMps2)
     }
+
+    @Test
+    fun step2_invalid_acceleration_clears_prior_axis_reading() {
+        val rate = CounterRate()
+        val valid = CarTelemetry().withCdsEvent(
+            event("driving.acceleration", """{"acceleration":{"lateral":1.0,"longitudinal":0.5}}"""),
+            rate,
+            0,
+        )
+        val invalid = valid.withCdsEvent(
+            event("driving.acceleration", """{"acceleration":{"lateral":65535,"longitudinal":0.5}}"""),
+            rate,
+            1,
+        )
+        assertNull(invalid.accelLateralMps2)
+        assertEquals(0.5f, invalid.accelLongitudinalMps2)
+    }
 }

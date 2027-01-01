@@ -62,8 +62,8 @@ private fun CarTelemetry.withDrivingValue(property: String, raw: String): CarTel
     "driving.acceleration" -> {
         val (lateral, longitudinal) = BasicCdsValues.accelerationComponents(raw)
         copy(
-            accelLateralMps2 = lateral ?: accelLateralMps2,
-            accelLongitudinalMps2 = longitudinal ?: accelLongitudinalMps2,
+            accelLateralMps2 = lateral,
+            accelLongitudinalMps2 = longitudinal,
         )
     }
     "driving.odometer" -> copy(odometerKm = BasicCdsValues.odometerKm(raw) ?: odometerKm)

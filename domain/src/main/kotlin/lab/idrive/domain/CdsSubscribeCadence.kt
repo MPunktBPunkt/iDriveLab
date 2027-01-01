@@ -19,6 +19,8 @@ object CdsSubscribeCadence {
         "engine.RPMSpeed",
         "driving.acceleration",
         "driving.acceleratorPedal",
+        "driving.brakeContact",
+        "driving.clutchPedal",
     )
 
     /** Position updates on a slow cadence; not a one-shot static property. */
