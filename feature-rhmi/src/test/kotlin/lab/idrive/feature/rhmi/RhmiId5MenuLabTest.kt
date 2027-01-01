@@ -14,8 +14,8 @@ class RhmiId5MenuLabTest {
         assertEquals(10, catalog[515]?.size)
         assertEquals(2, catalog[RhmiId5MenuLab.BROWSE_ACTIONS_LIST]?.size)
         assertEquals(6, catalog[RhmiId5MenuLab.BROWSE_CONTENT_LIST]?.size)
-        assertEquals(10, catalog[530]?.size)
-        assertEquals(10, catalog[570]?.size)
+        assertEquals(3, catalog[530]?.size)
+        assertEquals(3, catalog[570]?.size)
         assertEquals(5, RhmiId5MenuLab.STATE_11_LIST_MODELS.count { catalog.containsKey(it) })
     }
 

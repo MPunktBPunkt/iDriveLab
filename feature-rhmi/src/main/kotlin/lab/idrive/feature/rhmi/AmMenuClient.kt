@@ -62,7 +62,9 @@ class AmMenuClient(
     private val debugPort: RhmiDebugPort? = null,
     private val rawEtchEnabled: () -> Boolean = { false },
     private val observationRouting: RhmiObservationRouting = RhmiObservationRouting.PRIMARY,
+    private val fahrerprofilToolbar: FahrerprofilToolbarHandler? = null,
 ) {
+    private var e22ListVisibilitySent = false
     private val trace = onTrace?.let { MenuTrace(clock, it) }
     private var rhmi: RhmiInstallation? = null
     private var liveJob: Job? = null
@@ -395,6 +397,7 @@ class AmMenuClient(
         val shell = multimediaShell ?: return
         shell.publish()
         liveJob = launch {
+            ensureE22ListVisibility(handle)
             publisher.publish(session, handle, encoding, sendFrame = { sendRuntime(it) }) { modelId ->
                 send(HuMenuEvent.Incoming(clock(), "rhmi_setData", "modelId=$modelId", "not_sent"))
             }
@@ -465,6 +468,32 @@ class AmMenuClient(
         ConnectionDiagLog.event("rhmi", "shell_search", mapOf("eventId" to eventId.toString()))
     }
 
+    private suspend fun ProducerScope<HuMenuEvent>.ensureE22ListVisibility(handle: Int) {
+        if (e22ListVisibilitySent) return
+        if (menuProfile?.id != "id5-spotify-basic-rhmi") return
+        if (multimediaShell?.bindings?.id5MenuLab != true) return
+        val components = listOf(60, 82, 84)
+        for (componentId in components) {
+            val id = session.nextId()
+            val frame = RhmiNamedFrame(
+                "rhmi_setProperty",
+                RhmiCalls.rhmiSetProperty(
+                    id,
+                    handle,
+                    componentId,
+                    RhmiPropertyId.VISIBLE,
+                    "true",
+                    encoding,
+                ),
+                id,
+                mapOf("handle" to "$handle", "componentId" to "$componentId", "property" to "VISIBLE"),
+            )
+            if (!sendRuntime(frame)) return
+        }
+        e22ListVisibilitySent = true
+        ConnectionDiagLog.event("rhmi", "e22_list_visible", mapOf("components" to components.joinToString(",")))
+    }
+
     private fun updateFahrerprofilState24Focus(item: StreamItem) {
         val eventId = item.semantic["eventId"]?.toIntOrNull() ?: return
         val componentId = item.semantic["componentId"]?.toIntOrNull()
@@ -519,6 +548,11 @@ class AmMenuClient(
                     return
                 }
                 if (shell == null || bindings == null) {
+                    if (menuProfile?.id == HuActionMap.PROFILE_FAHRERPROFIL_BASIC_RHMI) {
+                        fahrerprofilToolbar?.onToolbarPress(actionId)
+                        if (!sendActionAck(handle, actionId, confirmId = 1)) return
+                        return
+                    }
                     navigation?.targetFor(actionId)?.let { t ->
                         val nav = RhmiId5MenuLab.NavigationTarget(t.targetModelId, t.stateId)
                         if (!sendCombinedActionTarget(handle, actionId, nav)) return

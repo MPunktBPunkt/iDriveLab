@@ -12,6 +12,7 @@ import lab.idrive.protocol.etch.RhmiDataTable.IconMenuRow
  */
 object RhmiId5MenuLab {
     const val DUMMY_ROW_COUNT = 10
+    private const val FIELD_DEMO_ROW_COUNT = 3
 
     /** Rotating IMAGEDB ids for lab list rows (field-visible variety, toolbar defaults 154–157). */
     private val DUMMY_LIST_ICON_IDS = intArrayOf(
@@ -135,11 +136,18 @@ object RhmiId5MenuLab {
     }
 
     fun dummyRows(destination: Destination, count: Int = DUMMY_ROW_COUNT): List<IconMenuRow> {
-        val prefix = rowLabelPrefix(destination)
-        return (1..count).map { index ->
+        val rows = when (destination.title) {
+            "Warteschlange" -> (1..FIELD_DEMO_ROW_COUNT).map { i -> "Titel $i" }
+            "Aktionen" -> (1..FIELD_DEMO_ROW_COUNT).map { i -> "Aktionen $i" }
+            else -> {
+                val prefix = rowLabelPrefix(destination)
+                (1..count).map { index -> "$prefix $index" }
+            }
+        }
+        return rows.mapIndexed { index, label ->
             IconMenuRow(
-                label = "$prefix $index",
-                iconImageId = dummyRowIconId(index),
+                label = label,
+                iconImageId = dummyRowIconId(index + 1),
             )
         }
     }
