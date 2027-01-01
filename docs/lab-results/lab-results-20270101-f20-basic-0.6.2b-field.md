@@ -69,10 +69,10 @@ Alle: `launch=F20`, `referencePolicy=BASIC_LAB`, `endReason=EXPORT_SNAPSHOT`, RH
 | `setData` **456** | 128 | **204** |
 | `setData` **455** | 128 | **4** |
 | Anteil **456** an 455+456 | 50 % | **~98 %** |
-| `setData` **451** (Cover) | 71 | **2** |
-| `setData` **637** / **636** | 6 / 9 | **20** / **2** |
+| `setData` **451** (Elapsing / Spielzeit) | 71 | **2** |
+| `setData` **637** / **636** (Kombi-Textzeilen, Pedalwerte nur eingebettet) | 6 / 9 | **20** / **2** |
 
-Interpretation: Die in 0.6.2b eingeführte **Fahrergrafik-/Send-Policy** verschiebt Bild- bzw. G-Kraft-Updates stark auf Modell **456**; Pedal-CDS (**637**) ist häufiger im Takt als unter 0.6.1. Rohwerte für **456**/`637` sind im Export bewusst ohne Payload (`MenuTrace`-Redaktion) — Erfolg auf der Leitung über `_result_rhmi_setData` / `SENT`-LOCAL-Einträge.
+Interpretation: Die in 0.6.2b eingeführte **Fahrergrafik-/Send-Policy** verschiebt G-Kraft-/Fahrgrafik-Updates stark auf Modell **456** (JPEG). **451** ist die Shell-Spielzeit, nicht das Cover. **637** ist keine Pedal-UI, sondern `MultimediaInfoPath.TEXT2` — die ~20 Änderungen korrespondieren im Stand mit Pedalwechseln (Kilometerstand konstant). Rohbytes für **456** sind im Export redigiert; Erfolg über `_result_rhmi_setData` / Latenz (s. Schritt 1).
 
 ### Toolbar-Chronologie #80 (Operator)
 
@@ -97,6 +97,65 @@ Nur **10** Toolbar-Aktionen in #80 (gegenüber **19** in #75) — Shuffle/Repeat
 **#79:** Längerer Lauf (131 s), Nav- und Listenmuster konsistent zu #74; **234** (5×) vollständig geACKt (Verbesserung ggü. #74 mit 2× ohne ACK); **329** weiter mit `success=false` (Listen-Kontext, unverändertes HU-Verhalten).
 
 **#81:** Referenz-Profil **READY**; Aktionen u. a. **277/278** (Listen), **473/475** nach Chrome — erwartetes E22-Verhalten. Jeweils 1× `setData` auf **168/172/176/180** im Gesamtlauf (Shell-Demo), plus dominante Demo-Listen **458**.
+
+---
+
+## Schritt 1 — Export-Auswertung (#79–#81, Inbox)
+
+Auswertung mit `scripts/analyze-field-runs.py --deep` (2027-01-02). Keine Rohbytes im Repo.
+
+### listIndex (277 / 278 / 329 / 334 / 234)
+
+| Run | Profil | 277 | 278 | 329 | 334 | 234 |
+|-----|--------|-----|-----|-----|-----|-----|
+| **#79** PiDrive | basic | — | 0,1,… | 1–6,… | 1,2,0,… | 0,1,2,… |
+| **#80** Fahrerprofil | basic | — | — | — | — | — |
+| **#81** E22 | basic | 0–4,… | 0–5,… | 0–5,… | 0–2 | 0–5,… |
+
+**#80:** Kein Listen-Traffic (nur Toolbar + CDS); `listIndex` für 277/278/329/334/234 **nicht belegbar**.
+
+### Toolbar → Seitenwechsel (Event 1/11, `componentId` 11/16/12/18)
+
+| Run | 198→11 | 201→16 | 204→12 | 207→18 |
+|-----|--------|--------|--------|--------|
+| **#79** | — | ja (≈251–259 ms nach Druck) | ja | ja |
+| **#80** | ja (≈215–223 ms) | ja | ja | ja |
+| **#81** | ja | ja | ja | ja |
+
+Bestätigt Martins Beobachtung (#80): nach **198/201/204/207** öffnen die Shell-Seiten — nicht nur ACK.
+
+### Weitere Fragen
+
+| Frage | #79 | #80 | #81 |
+|-------|-----|-----|-----|
+| **336** (Öffnen-Ziel) | nein | nein | nein |
+| **283 / 284** Rändel | — | — | — |
+| **Event 146** | nein | nein | nein |
+| **Event 2** (`requestFrom`/`requestCount`) | 1 Zeile | 0 | 1 Zeile |
+| **329** `success=false` (App-seitig) | 7 | 0 | 10 |
+| Nav-`setData` 168/172/176/180 | 172/176/180 | **168/172/176/180** | 168/172/176/180 |
+
+### HU-Antwortzeit `rhmi_setData` (TX → `_result`, per `requestId`/`inReplyTo`)
+
+| Run | Modell | n | Median | p95 | Max | max gleichzeitig offen |
+|-----|--------|---|--------|-----|-----|------------------------|
+| **#80** | **456** | 203 | **205 ms** | 284 ms | 592 ms | **12** |
+| **#80** | Texte | 235 | 67 ms | 278 ms | 670 ms | (gemischt) |
+| **#81** | Texte | 24 | 72 ms | 124 ms | 163 ms | 13 |
+
+### Listen-Tabellen (515 / 530 / 554 / 556 / 570)
+
+| Run | TX |
+|-----|-----|
+| **#79** | 515, 530, 554, 570 je 1× |
+| **#80** | keine `dataTable`-TX (Fahrerprofil ohne Shell-Listen) |
+| **#81** | 515, 530, 554, **556**, 570 je 1× |
+
+Reihenfolge/Timing je Öffnen: in diesem Skript nur Häufigkeit; Detail-Timing **offen** (Auftrag 3 Simulator).
+
+### `fahrerprofil_cover` (Status-Snapshots)
+
+In den fünf Statusdateien dieser Session: **kein** `fahrerprofil_cover`-Eintrag (nur `mirror_cover` beim Vollbild-Mirror).
 
 ---
 

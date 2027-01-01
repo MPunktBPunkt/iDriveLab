@@ -17,6 +17,8 @@ OPEN_STATE_EVENTS = {11, 12, 16, 18, 24}
 
 def load_attempt(path: Path) -> list[dict[str, Any]]:
     data = json.loads(path.read_text(encoding="utf-8"))
+    if isinstance(data, dict) and "runs" in data:
+        return data["runs"]
     if isinstance(data, dict) and "attempts" in data:
         return data["attempts"]
     if isinstance(data, list):
@@ -121,7 +123,30 @@ def main() -> int:
         action="store_true",
         help="Run against bundled example fixture",
     )
+    parser.add_argument(
+        "--deep",
+        action="store_true",
+        help="Markdown report from field-runs.v1 timeline (listIndex, latency, navigation)",
+    )
+    parser.add_argument(
+        "--paths",
+        nargs="*",
+        type=Path,
+        help="Multiple exports for --deep",
+    )
     args = parser.parse_args()
+    if args.deep:
+        import sys as _sys
+
+        _sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from lib.field_run_timeline import analyze_paths
+
+        paths = args.paths or ([args.export] if args.export else [])
+        if not paths:
+            print("--deep needs export path(s)", file=sys.stderr)
+            return 1
+        print(analyze_paths([p for p in paths if p]))
+        return 0
     if args.example or args.export is None:
         example = Path(__file__).resolve().parents[1] / "docs/examples/field-export-example.json"
         if not example.is_file():
