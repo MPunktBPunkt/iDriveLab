@@ -305,7 +305,7 @@ private fun BasicDrawer(section: BasicSection, expertMode: Boolean, select: (Bas
 }
 
 @Composable
-private fun BasicMainScaffold(
+internal fun BasicMainScaffold(
     section: BasicSection,
     state: Dashboard,
     menu: MenuTab,

@@ -14,6 +14,7 @@ import lab.idrive.domain.CarPosition
 import lab.idrive.feature.cds.CarTelemetry
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.hypot
 import kotlin.math.sin
 
 /**
@@ -62,15 +63,19 @@ class SimulatedPositionSource(
             emitAt(from)
             return
         }
-        legT += 0.12
+        // Move as far as the reported speed says, otherwise the GPS test shows huge deviations.
+        val legNorthM = (to.first - from.first) * METRES_PER_DEGREE
+        val legEastM = (to.second - from.second) * METRES_PER_DEGREE * cos(Math.toRadians(from.first))
+        legT += SPEED_KMH / 3.6 / hypot(legNorthM, legEastM)
+        val heading = bearingDeg(from.first, from.second, to.first, to.second)
+        val reached = legT.coerceAtMost(1.0)
+        val lat = from.first + (to.first - from.first) * reached
+        val lon = from.second + (to.second - from.second) * reached
         if (legT >= 1.0) {
             legT = 0.0
-            index = (index + 1).coerceAtMost(waypoints.lastIndex)
+            index++
         }
-        val lat = from.first + (to.first - from.first) * legT
-        val lon = from.second + (to.second - from.second) * legT
-        val heading = bearingDeg(from.first, from.second, to.first, to.second)
-        emitAt(lat to lon, heading, speedKmh = 45f)
+        emitAt(lat to lon, heading, speedKmh = SPEED_KMH)
     }
 
     private fun emitAt(point: Pair<Double, Double>, heading: Float? = null, speedKmh: Float = 0f) {
@@ -106,5 +111,10 @@ class SimulatedPositionSource(
         val x = cos(Math.toRadians(lat1)) * sin(Math.toRadians(lat2)) -
             sin(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * cos(dLon)
         return ((Math.toDegrees(atan2(y, x)) + 360) % 360).toFloat()
+    }
+
+    private companion object {
+        const val SPEED_KMH = 50f
+        const val METRES_PER_DEGREE = 111_195.0
     }
 }

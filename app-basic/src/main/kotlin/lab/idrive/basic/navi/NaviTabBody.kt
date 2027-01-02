@@ -5,12 +5,9 @@ import android.net.NetworkCapabilities
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -68,10 +65,10 @@ fun NaviTabBody(
     var followCar by remember { mutableStateOf(true) }
     val online = rememberOnline(context)
     val defaultDestName = stringResource(R.string.navi_default_destination_name)
-    val scroll = rememberScrollState()
 
+    // BasicScreen already scrolls; a nested verticalScroll gets infinite height and crashes.
     Column(
-        Modifier.fillMaxSize().verticalScroll(scroll).padding(12.dp),
+        Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         position?.let { pos ->
@@ -116,22 +113,28 @@ fun NaviTabBody(
         } else if (!online) {
             Text(stringResource(R.string.navi_map_offline), style = MaterialTheme.typography.bodySmall)
         } else {
-            NaviMapView(
-                position = position,
-                routeLine = route?.line ?: emptyList(),
-                sessionPath = path,
-                bearingUp = bearingUp,
-                darkStyle = darkMap,
-                followCar = followCar,
-                recenterTick = recenterTick,
-                modifier = Modifier.fillMaxWidth().height(280.dp),
-                onUserPan = { followCar = false },
-                onLongPress = { point ->
-                    if (!destinationLocked) {
-                        onDestination(NaviDestination(point.latitude, point.longitude, defaultDestName))
-                    }
-                },
-            )
+            val mapModifier = Modifier.fillMaxWidth().height(280.dp)
+            val mapStub = NaviMapViewTesting.content
+            if (mapStub != null) {
+                mapStub(mapModifier)
+            } else {
+                NaviMapView(
+                    position = position,
+                    routeLine = route?.line ?: emptyList(),
+                    sessionPath = path,
+                    bearingUp = bearingUp,
+                    darkStyle = darkMap,
+                    followCar = followCar,
+                    recenterTick = recenterTick,
+                    modifier = mapModifier,
+                    onUserPan = { followCar = false },
+                    onLongPress = { point ->
+                        if (!destinationLocked) {
+                            onDestination(NaviDestination(point.latitude, point.longitude, defaultDestName))
+                        }
+                    },
+                )
+            }
             Text(stringResource(R.string.navi_osm_attribution), style = MaterialTheme.typography.labelSmall)
         }
 

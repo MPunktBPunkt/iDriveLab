@@ -1,10 +1,12 @@
 package lab.idrive.basic.navi
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
+import android.view.MotionEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -15,6 +17,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import lab.idrive.domain.CarPosition
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
@@ -34,6 +39,7 @@ import org.maplibre.geojson.Point
 private const val STYLE_LIGHT = "https://tiles.openfreemap.org/styles/liberty"
 private const val STYLE_DARK = "https://tiles.openfreemap.org/styles/dark"
 
+@SuppressLint("ClickableViewAccessibility")
 @Composable
 fun NaviMapView(
     position: CarPosition?,
@@ -53,11 +59,31 @@ fun NaviMapView(
     var appliedRecenter by remember { mutableIntStateOf(-1) }
     var mapListenersAttached by remember { mutableStateOf(false) }
     val styleUrl = if (darkStyle) STYLE_DARK else STYLE_LIGHT
-    DisposableEffect(mapView) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(mapView, lifecycle) {
         mapView.onCreate(null)
-        mapView.onStart()
+        // Replays ON_START/ON_RESUME for the current state, then follows the screen.
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> mapView.onStart()
+                Lifecycle.Event.ON_RESUME -> mapView.onResume()
+                Lifecycle.Event.ON_PAUSE -> mapView.onPause()
+                Lifecycle.Event.ON_STOP -> mapView.onStop()
+                else -> Unit
+            }
+        }
+        lifecycle.addObserver(observer)
+        // The map sits inside a scrolling page: keep vertical drags on the map.
+        mapView.setOnTouchListener { view, event ->
+            if (event.actionMasked == MotionEvent.ACTION_DOWN) {
+                view.parent?.requestDisallowInterceptTouchEvent(true)
+            }
+            false
+        }
         onDispose {
-            mapView.onStop()
+            lifecycle.removeObserver(observer)
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onPause()
+            if (lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStop()
             mapView.onDestroy()
         }
     }

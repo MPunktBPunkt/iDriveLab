@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 121
-        versionName = "0.6.2j"
+        versionCode = 122
+        versionName = "0.6.2k"
         val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) != "false"
         buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }
@@ -65,6 +65,9 @@ dependencies {
     debugImplementation(libs.jsch)
     debugImplementation(libs.androidx.security.crypto)
     testImplementation(libs.junit.jupiter)
+    testImplementation(platform(libs.androidx.compose.bom))
+    testImplementation("androidx.compose.ui:ui-test-junit4")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
     testImplementation("org.robolectric:robolectric:4.15.1")
     testImplementation("junit:junit:4.13.2")
     testRuntimeOnly(libs.junit.platform.launcher)
