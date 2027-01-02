@@ -54,7 +54,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
+import lab.idrive.basic.navi.GpsTestReport
 import lab.idrive.basic.navi.NaviDestination
+import lab.idrive.basic.navi.NaviRoutePlan
+import lab.idrive.basic.navi.NaviSavedDestinations
 import lab.idrive.domain.CarPosition
 import lab.idrive.domain.CdsGroup
 import org.maplibre.android.geometry.LatLng
@@ -128,10 +131,27 @@ fun BasicScreen(
     onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     navPosition: CarPosition?,
     navDestination: NaviDestination?,
+    navRoute: NaviRoutePlan?,
+    navRouteLoading: Boolean,
+    navRouteError: String?,
     navPath: List<LatLng>,
+    navSavedDestinations: List<NaviSavedDestinations.Entry>,
+    navSimulation: Boolean,
+    navDarkMap: Boolean,
+    gpsTestRunning: Boolean,
+    gpsTestReport: GpsTestReport?,
+    navDestinationLocked: Boolean,
+    valhallaBaseUrl: String,
     onNaviDestination: (NaviDestination?) -> Unit,
-    onNaviSendToCar: suspend (NaviDestination) -> String,
+    onNaviComputeRoute: suspend () -> Unit,
     onNaviClearPath: () -> Unit,
+    onNaviSaveDestination: (NaviDestination) -> Unit,
+    onNaviPickSaved: (NaviSavedDestinations.Entry) -> Unit,
+    onNaviSimulation: (Boolean) -> Unit,
+    onNaviDarkMap: (Boolean) -> Unit,
+    onGpsTestStart: () -> Unit,
+    onGpsTestStop: () -> Unit,
+    onValhallaBaseUrl: (String) -> Unit,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -188,10 +208,27 @@ fun BasicScreen(
                 onFullScreenCustomSend = onFullScreenCustomSend,
                 navPosition = navPosition,
                 navDestination = navDestination,
+                navRoute = navRoute,
+                navRouteLoading = navRouteLoading,
+                navRouteError = navRouteError,
                 navPath = navPath,
+                navSavedDestinations = navSavedDestinations,
+                navSimulation = navSimulation,
+                navDarkMap = navDarkMap,
+                gpsTestRunning = gpsTestRunning,
+                gpsTestReport = gpsTestReport,
+                navDestinationLocked = navDestinationLocked,
+                valhallaBaseUrl = valhallaBaseUrl,
                 onNaviDestination = onNaviDestination,
-                onNaviSendToCar = onNaviSendToCar,
+                onNaviComputeRoute = onNaviComputeRoute,
                 onNaviClearPath = onNaviClearPath,
+                onNaviSaveDestination = onNaviSaveDestination,
+                onNaviPickSaved = onNaviPickSaved,
+                onNaviSimulation = onNaviSimulation,
+                onNaviDarkMap = onNaviDarkMap,
+                onGpsTestStart = onGpsTestStart,
+                onGpsTestStop = onGpsTestStop,
+                onValhallaBaseUrl = onValhallaBaseUrl,
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = onMirrorActivate,
@@ -251,10 +288,27 @@ private fun BasicMainScaffold(
     onFullScreenCustomSend: suspend (ByteArray, FullScreenCustomTarget, lab.idrive.feature.rhmi.id5.Id5State12ProbeStage, lab.idrive.feature.rhmi.id5.Id5State12ChromeVariant, Boolean) -> State12ProbeSendResult,
     navPosition: CarPosition?,
     navDestination: NaviDestination?,
+    navRoute: NaviRoutePlan?,
+    navRouteLoading: Boolean,
+    navRouteError: String?,
     navPath: List<LatLng>,
+    navSavedDestinations: List<NaviSavedDestinations.Entry>,
+    navSimulation: Boolean,
+    navDarkMap: Boolean,
+    gpsTestRunning: Boolean,
+    gpsTestReport: GpsTestReport?,
+    navDestinationLocked: Boolean,
+    valhallaBaseUrl: String,
     onNaviDestination: (NaviDestination?) -> Unit,
-    onNaviSendToCar: suspend (NaviDestination) -> String,
+    onNaviComputeRoute: suspend () -> Unit,
     onNaviClearPath: () -> Unit,
+    onNaviSaveDestination: (NaviDestination) -> Unit,
+    onNaviPickSaved: (NaviSavedDestinations.Entry) -> Unit,
+    onNaviSimulation: (Boolean) -> Unit,
+    onNaviDarkMap: (Boolean) -> Unit,
+    onGpsTestStart: () -> Unit,
+    onGpsTestStop: () -> Unit,
+    onValhallaBaseUrl: (String) -> Unit,
     mirrorMenu: lab.idrive.feature.rhmi.HuMenuState,
     mirrorObserved: lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot,
     onMirrorActivate: () -> Unit,
@@ -280,7 +334,9 @@ private fun BasicMainScaffold(
             ) {
                 BasicAppHeader(state, section, onMenuClick)
                 when (section) {
-                    BasicSection.SETTINGS -> SettingsBody(state, menu, expertMode, onAccent, onExpertMode)
+                    BasicSection.SETTINGS -> SettingsBody(
+                        state, menu, expertMode, onAccent, onExpertMode, valhallaBaseUrl, onValhallaBaseUrl,
+                    )
                     BasicSection.EXPERT -> ExpertPanel(
                         authenticated = state.authenticated,
                         readState = expertRead,
@@ -309,12 +365,26 @@ private fun BasicMainScaffold(
                     BasicSection.NAVI -> {
                         lab.idrive.basic.navi.NaviTabBody(
                             dashboard = state,
-                            menu = menu.state,
                             position = navPosition,
                             destination = navDestination,
+                            route = navRoute,
+                            routeLoading = navRouteLoading,
+                            routeError = navRouteError,
+                            gpsTestRunning = gpsTestRunning,
+                            gpsTestReport = gpsTestReport,
+                            savedDestinations = navSavedDestinations,
+                            simulationMode = navSimulation,
+                            darkMap = navDarkMap,
                             path = navPath,
+                            destinationLocked = navDestinationLocked,
                             onDestination = onNaviDestination,
-                            onSendToCar = onNaviSendToCar,
+                            onComputeRoute = onNaviComputeRoute,
+                            onStartGpsTest = onGpsTestStart,
+                            onStopGpsTest = onGpsTestStop,
+                            onSaveDestination = onNaviSaveDestination,
+                            onPickSaved = onNaviPickSaved,
+                            onSimulationMode = onNaviSimulation,
+                            onDarkMap = onNaviDarkMap,
                             onClearPath = onNaviClearPath,
                         )
                         ConnectionControls(state, retry, toggleBackground)
@@ -351,9 +421,22 @@ private fun SettingsBody(
     expertMode: Boolean,
     onAccent: (Accent) -> Unit,
     onExpertMode: (Boolean) -> Unit,
+    valhallaBaseUrl: String,
+    onValhallaBaseUrl: (String) -> Unit,
 ) {
     Text(stringResource(R.string.version, BuildConfig.VERSION_NAME, BuildConfig.VERSION_CODE))
     ExpertModeCheckbox(expertMode, onExpertMode)
+    var valhallaDraft by rememberSaveable(valhallaBaseUrl) { mutableStateOf(valhallaBaseUrl) }
+    androidx.compose.material3.OutlinedTextField(
+        value = valhallaDraft,
+        onValueChange = { valhallaDraft = it },
+        label = { Text(stringResource(R.string.settings_valhalla_url)) },
+        modifier = Modifier.fillMaxWidth(),
+        singleLine = true,
+    )
+    Button(onClick = { onValhallaBaseUrl(valhallaDraft) }, modifier = Modifier.fillMaxWidth()) {
+        Text(stringResource(android.R.string.ok))
+    }
     UpdatePanel(state, menu) { onAccent(it) }
     Text(stringResource(R.string.privacy), style = MaterialTheme.typography.bodySmall)
 }

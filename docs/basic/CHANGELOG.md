@@ -3,9 +3,13 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2i
+
+`versionCode` 120. Tab **Navi** (Telefon-Routing): Valhalla FOSSGIS, `PositionSource` Auto/Simulation, GPS-Messung, gemerkte Ziele — **kein** HU-`linkAction`. Bericht: [lab-results-20270102-basic-062i.md](../lab-results/lab-results-20270102-basic-062i.md).
+
 ## 0.6.2h
 
-`versionCode` 119. Tab **Navi**: MapLibre/OpenFreeMap (Zustimmung), CDS-GPS+Extended, Ziel an HU-Nav (**571** / linkAction Event **2**). Bericht: [lab-results-20270102-basic-062h.md](../lab-results/lab-results-20270102-basic-062h.md).
+`versionCode` 119. Tab **Navi** (Zwischenstand HU-Ziel — durch 0.6.2i ersetzt). Bericht: [lab-results-20270102-basic-062h.md](../lab-results/lab-results-20270102-basic-062h.md).
 
 ## 0.6.2g
 

@@ -15,8 +15,8 @@ android {
         applicationId = "lab.idrive.basic"
         minSdk = libs.versions.minSdk.get().toInt()
         targetSdk = libs.versions.targetSdk.get().toInt()
-        versionCode = 119
-        versionName = "0.6.2h"
+        versionCode = 120
+        versionName = "0.6.2i"
         val exposeFieldProfiles = (project.findProperty("basicFieldProfiles") as String?) != "false"
         buildConfigField("Boolean", "EXPOSE_FIELD_TEST_PROFILES", exposeFieldProfiles.toString())
     }

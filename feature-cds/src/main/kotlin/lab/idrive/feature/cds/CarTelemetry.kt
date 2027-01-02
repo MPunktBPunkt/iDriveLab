@@ -18,6 +18,8 @@ data class CarTelemetry(
     val gpsHeading: Float? = null,
     val gpsAltitude: Float? = null,
     val gpsQuality: Int? = null,
+    /** navigation.GPSExtendedInfo speed, INFERENCE cm/s → km/h. */
+    val gpsExtendedSpeedKmh: Float? = null,
     val gpsUpdatedAtMs: Long? = null,
     val torqueNm: Float? = null,
     val accelLongitudinalMps2: Float? = null,
@@ -47,6 +49,7 @@ data class CarTelemetry(
         gpsHeading = incoming.gpsHeading ?: gpsHeading,
         gpsAltitude = incoming.gpsAltitude ?: gpsAltitude,
         gpsQuality = incoming.gpsQuality ?: gpsQuality,
+        gpsExtendedSpeedKmh = incoming.gpsExtendedSpeedKmh ?: gpsExtendedSpeedKmh,
         gpsUpdatedAtMs = incoming.gpsUpdatedAtMs ?: gpsUpdatedAtMs,
         torqueNm = incoming.torqueNm ?: torqueNm,
         accelLongitudinalMps2 = incoming.accelLongitudinalMps2 ?: accelLongitudinalMps2,
@@ -86,10 +89,12 @@ private fun CarTelemetry.withDrivingValue(property: String, raw: String, nowMs: 
     }
     "navigation.GPSExtendedInfo" -> {
         val info = BasicCdsValues.gpsExtendedInfo(raw)
+        val extKmh = info?.speedRaw?.let { raw -> raw * 0.036f }
         copy(
             gpsAltitude = info?.altitude ?: gpsAltitude,
             gpsHeading = info?.heading ?: gpsHeading,
             gpsQuality = info?.quality ?: gpsQuality,
+            gpsExtendedSpeedKmh = extKmh ?: gpsExtendedSpeedKmh,
         )
     }
     else -> null

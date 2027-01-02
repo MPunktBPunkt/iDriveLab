@@ -11,8 +11,27 @@ object NaviGpsExportStats {
     private var sawHeading = false
     private var lastSpeedKmh: Float? = null
     private var lastSpeedActualKmh: Float? = null
+    private var lastExtendedSpeedKmh: Float? = null
 
-    fun onSample(quality: Int?, heading: Float?, speedKmh: Float?, speedActualKmh: Float?, atMs: Long) {
+    fun reset() {
+        sampleCount = 0
+        lastAtMs = null
+        totalIntervalMs = 0L
+        lastQuality = null
+        sawHeading = false
+        lastSpeedKmh = null
+        lastSpeedActualKmh = null
+        lastExtendedSpeedKmh = null
+    }
+
+    fun onSample(
+        quality: Int?,
+        heading: Float?,
+        speedKmh: Float?,
+        speedActualKmh: Float?,
+        extendedSpeedKmh: Float?,
+        atMs: Long,
+    ) {
         lastAtMs?.let { prev ->
             val delta = (atMs - prev).coerceAtLeast(0L)
             totalIntervalMs += delta
@@ -23,6 +42,7 @@ object NaviGpsExportStats {
         if (heading != null) sawHeading = true
         if (speedKmh != null) lastSpeedKmh = speedKmh
         if (speedActualKmh != null) lastSpeedActualKmh = speedActualKmh
+        if (extendedSpeedKmh != null) lastExtendedSpeedKmh = extendedSpeedKmh
     }
 
     fun toJson(): JSONObject = JSONObject()
@@ -32,4 +52,5 @@ object NaviGpsExportStats {
         .put("headingPresent", sawHeading)
         .put("speedKmh", lastSpeedKmh)
         .put("speedActualKmh", lastSpeedActualKmh)
+        .put("speedExtendedKmh", lastExtendedSpeedKmh)
 }

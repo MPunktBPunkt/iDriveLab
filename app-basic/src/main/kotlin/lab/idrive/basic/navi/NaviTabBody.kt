@@ -9,35 +9,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import kotlin.math.atan2
-import kotlin.math.cos
-import kotlin.math.sin
-import kotlin.math.sqrt
+import kotlinx.coroutines.launch
 import lab.idrive.basic.BasicCard
 import lab.idrive.basic.Dashboard
 import lab.idrive.basic.R
 import lab.idrive.domain.CarPosition
-import lab.idrive.feature.rhmi.HuMenuState
-import lab.idrive.feature.rhmi.MenuPhase
-import lab.idrive.feature.rhmi.RhmiExperimentPhase
 import org.maplibre.android.geometry.LatLng
 
 data class NaviDestination(val latitude: Double, val longitude: Double, val name: String)
@@ -45,12 +38,26 @@ data class NaviDestination(val latitude: Double, val longitude: Double, val name
 @Composable
 fun NaviTabBody(
     dashboard: Dashboard,
-    menu: HuMenuState,
     position: CarPosition?,
     destination: NaviDestination?,
-    onDestination: (NaviDestination?) -> Unit,
-    onSendToCar: suspend (NaviDestination) -> String,
+    route: NaviRoutePlan?,
+    routeLoading: Boolean,
+    routeError: String?,
+    gpsTestRunning: Boolean,
+    gpsTestReport: GpsTestReport?,
+    savedDestinations: List<NaviSavedDestinations.Entry>,
+    simulationMode: Boolean,
+    darkMap: Boolean,
     path: List<LatLng>,
+    destinationLocked: Boolean,
+    onDestination: (NaviDestination?) -> Unit,
+    onComputeRoute: suspend () -> Unit,
+    onStartGpsTest: () -> Unit,
+    onStopGpsTest: () -> Unit,
+    onSaveDestination: (NaviDestination) -> Unit,
+    onPickSaved: (NaviSavedDestinations.Entry) -> Unit,
+    onSimulationMode: (Boolean) -> Unit,
+    onDarkMap: (Boolean) -> Unit,
     onClearPath: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -58,12 +65,14 @@ fun NaviTabBody(
     var consent by remember { mutableStateOf(NaviMapConsent.isGranted(context)) }
     var bearingUp by remember { mutableStateOf(true) }
     var recenterTick by remember { mutableStateOf(0) }
-    var confirmTarget by remember { mutableStateOf<NaviDestination?>(null) }
-    var status by remember { mutableStateOf<String?>(null) }
     val online = rememberOnline(context)
     val defaultDestName = stringResource(R.string.navi_default_destination_name)
+    val scroll = rememberScrollState()
 
-    Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(scroll).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
         position?.let { pos ->
             val ageSec = ((System.currentTimeMillis() - pos.observedAtMs) / 1000).coerceAtLeast(0)
             val color = if (pos.stale) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface
@@ -80,6 +89,19 @@ fun NaviTabBody(
             )
         } ?: Text(stringResource(R.string.navi_position_none), style = MaterialTheme.typography.bodySmall)
 
+        if (simulationMode) {
+            Text(stringResource(R.string.navi_simulation_active), style = MaterialTheme.typography.labelSmall)
+        }
+
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            OutlinedButton(onClick = { onSimulationMode(!simulationMode) }, modifier = Modifier.weight(1f)) {
+                Text(stringResource(R.string.navi_toggle_simulation))
+            }
+            OutlinedButton(onClick = { onDarkMap(!darkMap) }, modifier = Modifier.weight(1f)) {
+                Text(if (darkMap) stringResource(R.string.navi_map_dark) else stringResource(R.string.navi_map_light))
+            }
+        }
+
         if (!consent) {
             BasicCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -95,15 +117,16 @@ fun NaviTabBody(
         } else {
             NaviMapView(
                 position = position,
-                destination = destination?.let { LatLng(it.latitude, it.longitude) },
-                path = path,
+                routeLine = route?.line ?: emptyList(),
+                sessionPath = path,
                 bearingUp = bearingUp,
+                darkStyle = darkMap,
                 recenterTick = recenterTick,
                 modifier = Modifier.fillMaxWidth().height(280.dp),
                 onLongPress = { point ->
-                    onDestination(
-                        NaviDestination(point.latitude, point.longitude, defaultDestName),
-                    )
+                    if (!destinationLocked) {
+                        onDestination(NaviDestination(point.latitude, point.longitude, defaultDestName))
+                    }
                 },
             )
             Text(stringResource(R.string.navi_osm_attribution), style = MaterialTheme.typography.labelSmall)
@@ -115,6 +138,20 @@ fun NaviTabBody(
                 style = MaterialTheme.typography.bodySmall,
             )
         }
+        if (destinationLocked) {
+            Text(stringResource(R.string.navi_destination_locked), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
+        }
+
+        if (savedDestinations.isNotEmpty()) {
+            Text(stringResource(R.string.navi_saved_header), style = MaterialTheme.typography.labelMedium)
+            savedDestinations.forEach { entry ->
+                OutlinedButton(
+                    onClick = { if (!destinationLocked) onPickSaved(entry) },
+                    enabled = !destinationLocked,
+                    modifier = Modifier.fillMaxWidth(),
+                ) { Text(entry.name) }
+            }
+        }
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
@@ -123,69 +160,57 @@ fun NaviTabBody(
                 modifier = Modifier.weight(1f),
             ) { Text(stringResource(R.string.navi_center_on_car)) }
             OutlinedButton(onClick = { bearingUp = !bearingUp }, modifier = Modifier.weight(1f)) {
-                Text(
-                    if (bearingUp) stringResource(R.string.navi_bearing_up) else stringResource(R.string.navi_north_up),
-                )
+                Text(if (bearingUp) stringResource(R.string.navi_bearing_up) else stringResource(R.string.navi_north_up))
             }
-            OutlinedButton(onClick = { onClearPath() }, modifier = Modifier.weight(1f)) {
+            OutlinedButton(onClick = onClearPath, modifier = Modifier.weight(1f)) {
                 Text(stringResource(R.string.navi_clear_track))
             }
         }
 
-        val speed = dashboard.telemetry.speedKmh
-        val canSend = menu.phase == MenuPhase.REGISTERED &&
-            menu.rhmiPhase == RhmiExperimentPhase.READY &&
-            destination != null &&
-            speed != null && speed <= 0.5f &&
-            dashboard.authenticated
+        destination?.let { dest ->
+            Button(
+                onClick = { scope.launch { onComputeRoute() } },
+                enabled = consent && online && !routeLoading && position != null && !destinationLocked,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                if (routeLoading) CircularProgressIndicator(strokeWidth = 2.dp, modifier = Modifier.height(18.dp))
+                else Text(stringResource(R.string.navi_compute_route))
+            }
+            OutlinedButton(
+                onClick = { onSaveDestination(dest) },
+                enabled = !destinationLocked,
+                modifier = Modifier.fillMaxWidth(),
+            ) { Text(stringResource(R.string.navi_save_destination)) }
+        }
+
+        routeError?.let {
+            Text(stringResource(R.string.navi_route_error, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+        }
+        route?.let { plan ->
+            Text(
+                stringResource(R.string.navi_route_summary, "%.1f".format(plan.distanceKm), formatDuration(plan.durationSec)),
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Text(stringResource(R.string.navi_route_no_traffic), style = MaterialTheme.typography.labelSmall)
+            plan.maneuvers.take(12).forEach { m ->
+                Text("• ${m.instruction}", style = MaterialTheme.typography.bodySmall)
+            }
+        }
 
         Button(
-            onClick = { confirmTarget = destination },
-            enabled = canSend,
+            onClick = { if (gpsTestRunning) onStopGpsTest() else onStartGpsTest() },
             modifier = Modifier.fillMaxWidth(),
-        ) { Text(stringResource(R.string.navi_send_to_car)) }
-
-        status?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace)
+        ) { Text(if (gpsTestRunning) stringResource(R.string.navi_gps_test_stop) else stringResource(R.string.navi_gps_test_start)) }
+        gpsTestReport?.let {
+            Text(stringResource(R.string.navi_gps_test_done), style = MaterialTheme.typography.labelSmall)
         }
     }
+}
 
-  confirmTarget?.let { target ->
-        val distM = position?.let { haversineM(it.latitude, it.longitude, target.latitude, target.longitude) }
-        AlertDialog(
-            onDismissRequest = { confirmTarget = null },
-            title = { Text(stringResource(R.string.navi_send_confirm_title)) },
-            text = {
-                Text(
-                    stringResource(
-                        R.string.navi_send_confirm_body,
-                        target.name,
-                        distM?.let { "%.0f m".format(it) } ?: "—",
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val t = confirmTarget
-                        confirmTarget = null
-                        if (t != null) {
-                            scope.launch {
-                                val raw = onSendToCar(t)
-                                status = when (raw) {
-                                    "check_hu" -> context.getString(R.string.navi_send_status_check_hu)
-                                    else -> raw
-                                }
-                            }
-                        }
-                    },
-                ) { Text(stringResource(R.string.navi_send_confirm_ok)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmTarget = null }) { Text(stringResource(android.R.string.cancel)) }
-            },
-        )
-    }
+private fun formatDuration(sec: Int): String {
+    val m = sec / 60
+    val s = sec % 60
+    return "%d:%02d".format(m, s)
 }
 
 @Composable
@@ -194,13 +219,4 @@ private fun rememberOnline(context: android.content.Context): Boolean {
     val net = cm.activeNetwork ?: return false
     val caps = cm.getNetworkCapabilities(net) ?: return false
     return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-}
-
-private fun haversineM(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
-    val r = 6_371_000.0
-    val dLat = Math.toRadians(lat2 - lat1)
-    val dLon = Math.toRadians(lon2 - lon1)
-    val a = sin(dLat / 2) * sin(dLat / 2) +
-        cos(Math.toRadians(lat1)) * cos(Math.toRadians(lat2)) * sin(dLon / 2) * sin(dLon / 2)
-    return 2 * r * atan2(sqrt(a), sqrt(1 - a))
 }

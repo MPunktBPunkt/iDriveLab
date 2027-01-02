@@ -57,7 +57,17 @@ class MainActivity : ComponentActivity() {
             val driverObservations by model.driverObservationsState.collectAsStateWithLifecycle()
             val navPosition by model.navPositionState.collectAsStateWithLifecycle()
             val navDestination by model.navDestinationState.collectAsStateWithLifecycle()
+            val navRoute by model.navRouteState.collectAsStateWithLifecycle()
+            val navRouteLoading by model.navRouteLoadingState.collectAsStateWithLifecycle()
+            val navRouteError by model.navRouteErrorState.collectAsStateWithLifecycle()
             val navPath by model.navPathState.collectAsStateWithLifecycle()
+            val navSaved by model.navSavedState.collectAsStateWithLifecycle()
+            val navSimulation by model.navSimulationState.collectAsStateWithLifecycle()
+            val navDarkMap by model.navDarkMapState.collectAsStateWithLifecycle()
+            val gpsTestRunning by model.gpsTestRunningState.collectAsStateWithLifecycle()
+            val gpsTestReport by model.gpsTestReportState.collectAsStateWithLifecycle()
+            val speedKmh = dashboard.telemetry.speedKmh
+            val destLocked = dashboard.authenticated && (speedKmh == null || speedKmh > 0.5f)
             BasicScreen(
                 state = dashboard,
                 menu = MenuTab(
@@ -87,10 +97,27 @@ class MainActivity : ComponentActivity() {
                 onFullScreenCustomSend = model::sendFullScreenCustom,
                 navPosition = navPosition,
                 navDestination = navDestination,
+                navRoute = navRoute,
+                navRouteLoading = navRouteLoading,
+                navRouteError = navRouteError,
                 navPath = navPath,
+                navSavedDestinations = navSaved,
+                navSimulation = navSimulation,
+                navDarkMap = navDarkMap,
+                gpsTestRunning = gpsTestRunning,
+                gpsTestReport = gpsTestReport,
+                navDestinationLocked = destLocked,
+                valhallaBaseUrl = model.valhallaBaseUrl(this@MainActivity),
                 onNaviDestination = model::setNaviDestination,
-                onNaviSendToCar = model::sendNaviDestinationToCar,
+                onNaviComputeRoute = model::computeNaviRoute,
                 onNaviClearPath = model::clearNaviPath,
+                onNaviSaveDestination = { model.saveNaviDestination(this@MainActivity, it) },
+                onNaviPickSaved = model::pickSavedDestination,
+                onNaviSimulation = { model.setNaviSimulation(this@MainActivity, it) },
+                onNaviDarkMap = model::setNaviDarkMap,
+                onGpsTestStart = model::startGpsTest,
+                onGpsTestStop = model::stopGpsTest,
+                onValhallaBaseUrl = { model.setValhallaBaseUrl(this@MainActivity, it) },
                 mirrorMenu = mirrorMenu,
                 mirrorObserved = mirrorObserved,
                 onMirrorActivate = model::registerHuMirror,

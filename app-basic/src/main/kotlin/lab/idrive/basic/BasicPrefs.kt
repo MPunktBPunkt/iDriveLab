@@ -42,6 +42,21 @@ internal object BasicPrefs {
         prefs(context).edit().putBoolean("driver_g_invert_long", value).apply()
     }
 
+    fun valhallaBaseUrl(context: Context): String =
+        prefs(context).getString("valhalla_base_url", lab.idrive.basic.navi.ValhallaRouteClient.DEFAULT_BASE)
+            ?: lab.idrive.basic.navi.ValhallaRouteClient.DEFAULT_BASE
+
+    fun setValhallaBaseUrl(context: Context, url: String) {
+        prefs(context).edit().putString("valhalla_base_url", url.trim()).apply()
+    }
+
+    fun naviSimulation(context: Context): Boolean =
+        prefs(context).getBoolean("navi_simulation", false)
+
+    fun setNaviSimulation(context: Context, enabled: Boolean) {
+        prefs(context).edit().putBoolean("navi_simulation", enabled).apply()
+    }
+
     private fun prefs(context: Context) =
         context.applicationContext.getSharedPreferences(FILE, Context.MODE_PRIVATE)
 }

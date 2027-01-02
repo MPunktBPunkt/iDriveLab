@@ -29,12 +29,18 @@ import lab.idrive.feature.rhmi.e22.ObservedRhmiSnapshot
 import lab.idrive.feature.rhmi.e22.RhmiMirrorObservedSession
 import lab.idrive.feature.rhmi.id5.Id5FullscreenImageSend
 import lab.idrive.feature.rhmi.id5.Id5RaImageSlot
-import lab.idrive.feature.rhmi.id5.RhmiAddressWire
-import lab.idrive.feature.rhmi.id5.RhmiNavigateToCarSend
+import lab.idrive.basic.navi.CarPositionSource
+import lab.idrive.basic.navi.GpsTestReport
+import lab.idrive.basic.navi.GpsTestSample
 import lab.idrive.basic.navi.NaviDestination
 import lab.idrive.basic.navi.NaviGpsExportStats
-import lab.idrive.basic.navi.NaviPositionEngine
-import lab.idrive.basic.navi.NaviSendJournal
+import lab.idrive.basic.navi.NaviGpsTestExport
+import lab.idrive.basic.navi.NaviGpsTestSession
+import lab.idrive.basic.navi.NaviRoutePlan
+import lab.idrive.basic.navi.NaviSavedDestinations
+import lab.idrive.basic.navi.PositionSource
+import lab.idrive.basic.navi.SimulatedPositionSource
+import lab.idrive.basic.navi.ValhallaRouteClient
 import lab.idrive.domain.CarPosition
 import org.maplibre.android.geometry.LatLng
 import lab.idrive.feature.cds.vehicle.TripRecord
@@ -99,49 +105,124 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     val navDestinationState = navDestination.asStateFlow()
     private val navPath = MutableStateFlow<List<LatLng>>(emptyList())
     val navPathState = navPath.asStateFlow()
+    private val navRoute = MutableStateFlow<NaviRoutePlan?>(null)
+    val navRouteState = navRoute.asStateFlow()
+    private val navRouteLoading = MutableStateFlow(false)
+    val navRouteLoadingState = navRouteLoading.asStateFlow()
+    private val navRouteError = MutableStateFlow<String?>(null)
+    val navRouteErrorState = navRouteError.asStateFlow()
+    private val navSaved = MutableStateFlow<List<NaviSavedDestinations.Entry>>(emptyList())
+    val navSavedState = navSaved.asStateFlow()
+    private val navSimulation = MutableStateFlow(false)
+    val navSimulationState = navSimulation.asStateFlow()
+    private val navDarkMap = MutableStateFlow(false)
+    val navDarkMapState = navDarkMap.asStateFlow()
+    private val gpsTestReport = MutableStateFlow<GpsTestReport?>(null)
+    val gpsTestReportState = gpsTestReport.asStateFlow()
+    private val gpsTestRunning = MutableStateFlow(false)
+    val gpsTestRunningState = gpsTestRunning.asStateFlow()
+    private val gpsTestSession = NaviGpsTestSession()
+    private var positionSource: PositionSource? = null
+    private var positionCollectJob: Job? = null
 
     fun setNaviDestination(destination: NaviDestination?) {
         navDestination.value = destination
+        navRoute.value = null
+        navRouteError.value = null
     }
 
     fun setNaviDestinationFromGeo(lat: Double, lon: Double, label: String?) {
-        navDestination.value = NaviDestination(
-            latitude = lat,
-            longitude = lon,
-            name = label?.takeIf { it.isNotBlank() } ?: "iDrive Basic Ziel",
+        setNaviDestination(
+            NaviDestination(
+                latitude = lat,
+                longitude = lon,
+                name = label?.takeIf { it.isNotBlank() } ?: "iDrive Basic Ziel",
+            ),
         )
     }
 
     fun clearNaviPath() {
         navPath.value = emptyList()
-        NaviPositionEngine.resetSessionHeading()
+        lab.idrive.basic.navi.NaviPositionEngine.resetSessionHeading()
     }
 
-    suspend fun sendNaviDestinationToCar(destination: NaviDestination): String =
-        withContext(Dispatchers.IO) {
-            val menuState = menu.value
-            if (menuState.rhmiPhase != RhmiExperimentPhase.READY) {
-                return@withContext "rhmi_not_ready"
-            }
-            val handle = menuState.rhmiHandle ?: return@withContext "rhmi_handle_missing"
-            val speed = dashboard.value.telemetry.speedKmh
-            if (speed == null || speed > 0.5f) return@withContext "vehicle_not_standstill"
-            val address = RhmiAddressWire.formatAddress(
-                latitude = destination.latitude,
-                longitude = destination.longitude,
-                displayName = destination.name,
-            )
-            val result = RhmiNavigateToCarSend.send(handle, address, ::executeLabDebug)
-            NaviSendJournal.record(
-                atMs = System.currentTimeMillis(),
-                ok = result.ok,
-                addressTextLength = result.addressTextLength,
-                setDataOutcome = result.setDataOutcome,
-                triggerOutcome = result.triggerOutcome,
-                error = result.error,
-            )
-            if (result.ok) "check_hu" else (result.error ?: "send_failed")
+    fun pickSavedDestination(entry: NaviSavedDestinations.Entry) {
+        setNaviDestination(NaviDestination(entry.latitude, entry.longitude, entry.name))
+    }
+
+    fun saveNaviDestination(context: Context, destination: NaviDestination) {
+        navSaved.value = NaviSavedDestinations.add(
+            context.applicationContext,
+            NaviSavedDestinations.Entry(destination.name, destination.latitude, destination.longitude),
+        )
+    }
+
+    fun setNaviSimulation(context: Context, enabled: Boolean) {
+        BasicPrefs.setNaviSimulation(context, enabled)
+        navSimulation.value = enabled
+        service?.let { attachPositionSource(it, enabled) }
+    }
+
+    fun setNaviDarkMap(enabled: Boolean) {
+        navDarkMap.value = enabled
+    }
+
+    fun refreshNaviPrefs(context: Context) {
+        val app = context.applicationContext
+        navSaved.value = NaviSavedDestinations.load(app)
+        navSimulation.value = BasicPrefs.naviSimulation(app)
+    }
+
+    fun startGpsTest() {
+        gpsTestSession.start()
+        gpsTestRunning.value = true
+        gpsTestReport.value = null
+        NaviGpsExportStats.reset()
+    }
+
+    fun stopGpsTest() {
+        gpsTestReport.value = gpsTestSession.stop()
+        gpsTestRunning.value = false
+        NaviGpsTestExport.publish(gpsTestReport.value)
+    }
+
+    suspend fun computeNaviRoute(): Unit = withContext(Dispatchers.IO) {
+        val ctx = boundContext ?: return@withContext
+        if (!lab.idrive.basic.navi.NaviMapConsent.isGranted(ctx)) {
+            navRouteError.value = "consent_required"
+            return@withContext
         }
+        val pos = navPosition.value ?: run {
+            navRouteError.value = "no_position"
+            return@withContext
+        }
+        val dest = navDestination.value ?: run {
+            navRouteError.value = "no_destination"
+            return@withContext
+        }
+        navRouteLoading.value = true
+        navRouteError.value = null
+        val ua = "iDriveBasic/${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE}) Android"
+        val result = ValhallaRouteClient.route(
+            baseUrl = BasicPrefs.valhallaBaseUrl(ctx),
+            userAgent = ua,
+            startLat = pos.latitude,
+            startLon = pos.longitude,
+            endLat = dest.latitude,
+            endLon = dest.longitude,
+        )
+        navRouteLoading.value = false
+        result.fold(
+            onSuccess = { navRoute.value = it },
+            onFailure = { navRouteError.value = it.message ?: "route_failed" },
+        )
+    }
+
+    fun setValhallaBaseUrl(context: Context, url: String) {
+        BasicPrefs.setValhallaBaseUrl(context, url)
+    }
+
+    fun valhallaBaseUrl(context: Context): String = BasicPrefs.valhallaBaseUrl(context)
 
     private companion object {
         const val EXPERT_MAX_SAMPLES = 180
@@ -241,6 +322,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
 
     fun bind(context: Context) {
         if (boundContext != null) return
+        refreshNaviPrefs(context)
         expertMode.value = BasicPrefs.expertMode(context)
         val app = context.applicationContext as BasicApplication
         menuProfileId.value =
@@ -595,6 +677,9 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private fun observe(service: CarService?) {
         this.service = service
         subscription?.cancel()
+        positionCollectJob?.cancel()
+        positionCollectJob = null
+        positionSource = null
         snapshot.value = Dashboard()
         menu.value = HuMenuState()
         mirrorMenu.value = HuMenuState()
@@ -617,25 +702,10 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 }
                 launch { service.driverTripActive.collect { driverActiveTrip.value = it } }
                 launch { service.driverTrips().collect { driverHistory.value = it.trips } }
+                attachPositionSource(service, navSimulation.value)
                 launch {
                     service.telemetry.collect { telemetry ->
-                        val pos = NaviPositionEngine.fromTelemetry(telemetry)
-                        navPosition.value = pos
-                        if (pos != null) {
-                            NaviGpsExportStats.onSample(
-                                quality = pos.quality,
-                                heading = pos.headingDeg,
-                                speedKmh = telemetry.speedKmh,
-                                speedActualKmh = telemetry.speedKmh,
-                                atMs = pos.observedAtMs,
-                            )
-                            val point = LatLng(pos.latitude, pos.longitude)
-                            val prev = navPath.value.lastOrNull()
-                            if (prev == null || prev.latitude != point.latitude || prev.longitude != point.longitude) {
-                                val next = (navPath.value + point).takeLast(2000)
-                                navPath.value = next
-                            }
-                        }
+                        recordGpsPathAndTest(telemetry)
                     }
                 }
                 combine(
@@ -647,6 +717,54 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 ) { connection, background, telemetry, tripDistanceKm, vehicle ->
                     Dashboard(connection, background, telemetry, tripDistanceKm, vehicle)
                 }.collect { snapshot.value = it }
+            }
+        }
+    }
+
+    private fun attachPositionSource(service: CarService, simulation: Boolean) {
+        positionCollectJob?.cancel()
+        positionSource = if (simulation) {
+            SimulatedPositionSource(viewModelScope)
+        } else {
+            CarPositionSource(viewModelScope, service.telemetry)
+        }
+        positionCollectJob = viewModelScope.launch {
+            positionSource?.position?.collect { navPosition.value = it }
+        }
+    }
+
+    private fun recordGpsPathAndTest(telemetry: CarTelemetry) {
+        val pos = navPosition.value ?: lab.idrive.basic.navi.NaviPositionEngine.fromTelemetry(telemetry)
+        if (pos != null) {
+            NaviGpsExportStats.onSample(
+                quality = pos.quality,
+                heading = pos.headingDeg,
+                speedKmh = telemetry.speedKmh,
+                speedActualKmh = telemetry.speedKmh,
+                extendedSpeedKmh = telemetry.gpsExtendedSpeedKmh,
+                atMs = pos.observedAtMs,
+            )
+            if (gpsTestSession.running) {
+                gpsTestSession.add(
+                    GpsTestSample(
+                        atMs = pos.observedAtMs,
+                        latitude = pos.latitude,
+                        longitude = pos.longitude,
+                        headingDeg = pos.headingDeg,
+                        speedActualKmh = telemetry.speedKmh,
+                        speedExtendedKmh = telemetry.gpsExtendedSpeedKmh,
+                    ),
+                )
+                if (!gpsTestSession.running) {
+                    gpsTestRunning.value = false
+                    gpsTestReport.value = gpsTestSession.report
+                    NaviGpsTestExport.publish(gpsTestSession.report)
+                }
+            }
+            val point = LatLng(pos.latitude, pos.longitude)
+            val prev = navPath.value.lastOrNull()
+            if (prev == null || prev.latitude != point.latitude || prev.longitude != point.longitude) {
+                navPath.value = (navPath.value + point).takeLast(2000)
             }
         }
     }
