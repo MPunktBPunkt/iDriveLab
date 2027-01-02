@@ -1206,7 +1206,6 @@ private val DEBUG_AWAIT_HU_PROVENANCE = setOf(
     "STATE12_PROBE",
     "FULLSCREEN_TAB",
     "FULLSCREEN_CUSTOM",
-    "NAVI_TAB",
 )
 private val DEBUG_AWAIT_HU_OPERATIONS = setOf(
     "rhmi_setProperty",

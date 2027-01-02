@@ -14,6 +14,11 @@ object NaviPositionEngine {
         lastHeading = null
     }
 
+    fun withFreshStale(position: CarPosition, nowMs: Long = System.currentTimeMillis()): CarPosition {
+        val stale = nowMs - position.observedAtMs > STALE_MS
+        return if (position.stale == stale) position else position.copy(stale = stale)
+    }
+
     fun fromTelemetry(telemetry: CarTelemetry, nowMs: Long = System.currentTimeMillis()): CarPosition? {
         val lat = telemetry.gpsLatitude ?: return null
         val lon = telemetry.gpsLongitude ?: return null

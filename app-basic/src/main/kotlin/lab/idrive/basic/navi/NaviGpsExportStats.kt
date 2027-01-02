@@ -32,6 +32,7 @@ object NaviGpsExportStats {
         extendedSpeedKmh: Float?,
         atMs: Long,
     ) {
+        if (lastAtMs == atMs) return
         lastAtMs?.let { prev ->
             val delta = (atMs - prev).coerceAtLeast(0L)
             totalIntervalMs += delta

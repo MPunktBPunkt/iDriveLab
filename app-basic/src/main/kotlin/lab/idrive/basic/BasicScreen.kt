@@ -18,8 +18,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -141,6 +143,9 @@ fun BasicScreen(
     gpsTestRunning: Boolean,
     gpsTestReport: GpsTestReport?,
     navDestinationLocked: Boolean,
+    navGeoPrompt: NaviDestination?,
+    onConfirmNavGeo: () -> Unit,
+    onDismissNavGeo: () -> Unit,
     valhallaBaseUrl: String,
     onNaviDestination: (NaviDestination?) -> Unit,
     onNaviComputeRoute: suspend () -> Unit,
@@ -182,6 +187,32 @@ fun BasicScreen(
     val drawerState = rememberDrawerState(DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     MaterialTheme(colorScheme = colors) {
+        navGeoPrompt?.let { dest ->
+            AlertDialog(
+                onDismissRequest = onDismissNavGeo,
+                title = { Text(stringResource(R.string.navi_geo_confirm_title)) },
+                text = {
+                    Text(
+                        stringResource(
+                            R.string.navi_geo_confirm_body,
+                            dest.name,
+                            dest.latitude,
+                            dest.longitude,
+                        ),
+                    )
+                },
+                confirmButton = {
+                    TextButton(onClick = onConfirmNavGeo) {
+                        Text(stringResource(android.R.string.ok))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = onDismissNavGeo) {
+                        Text(stringResource(android.R.string.cancel))
+                    }
+                },
+            )
+        }
         ModalNavigationDrawer(
             drawerState = drawerState,
             drawerContent = {
@@ -218,6 +249,9 @@ fun BasicScreen(
                 gpsTestRunning = gpsTestRunning,
                 gpsTestReport = gpsTestReport,
                 navDestinationLocked = navDestinationLocked,
+                navGeoPrompt = navGeoPrompt,
+                onConfirmNavGeo = onConfirmNavGeo,
+                onDismissNavGeo = onDismissNavGeo,
                 valhallaBaseUrl = valhallaBaseUrl,
                 onNaviDestination = onNaviDestination,
                 onNaviComputeRoute = onNaviComputeRoute,
@@ -298,6 +332,9 @@ private fun BasicMainScaffold(
     gpsTestRunning: Boolean,
     gpsTestReport: GpsTestReport?,
     navDestinationLocked: Boolean,
+    navGeoPrompt: NaviDestination?,
+    onConfirmNavGeo: () -> Unit,
+    onDismissNavGeo: () -> Unit,
     valhallaBaseUrl: String,
     onNaviDestination: (NaviDestination?) -> Unit,
     onNaviComputeRoute: suspend () -> Unit,

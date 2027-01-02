@@ -11,8 +11,10 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -124,6 +126,12 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     private val gpsTestSession = NaviGpsTestSession()
     private var positionSource: PositionSource? = null
     private var positionCollectJob: Job? = null
+    private var pendingGeoTarget: NaviDestination? = null
+    private var pendingGeoAddressOnly: String? = null
+    private val navPendingGeoPrompt = MutableStateFlow<NaviDestination?>(null)
+    val navPendingGeoPromptState = navPendingGeoPrompt.asStateFlow()
+    private val navGeoUserMessage = MutableSharedFlow<Int>(extraBufferCapacity = 4)
+    val navGeoUserMessageFlow = navGeoUserMessage.asSharedFlow()
 
     fun setNaviDestination(destination: NaviDestination?) {
         navDestination.value = destination
@@ -131,14 +139,54 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         navRouteError.value = null
     }
 
-    fun setNaviDestinationFromGeo(lat: Double, lon: Double, label: String?) {
-        setNaviDestination(
-            NaviDestination(
-                latitude = lat,
-                longitude = lon,
-                name = label?.takeIf { it.isNotBlank() } ?: "iDrive Basic Ziel",
-            ),
+    fun applyNaviGeoTarget(lat: Double, lon: Double, label: String?) {
+        val dest = NaviDestination(
+            latitude = lat,
+            longitude = lon,
+            name = label?.takeIf { it.isNotBlank() } ?: "iDrive Basic Ziel",
         )
+        if (isNaviDestinationLocked()) {
+            pendingGeoTarget = dest
+            navGeoUserMessage.tryEmit(R.string.navi_geo_deferred)
+        } else {
+            setNaviDestination(dest)
+        }
+    }
+
+    fun tryDeferNaviGeoAddress(text: String): Boolean {
+        if (!isNaviDestinationLocked()) return false
+        pendingGeoAddressOnly = text
+        navGeoUserMessage.tryEmit(R.string.navi_geo_deferred)
+        return true
+    }
+
+    fun confirmPendingNaviGeo() {
+        navPendingGeoPrompt.value?.let { setNaviDestination(it) }
+        navPendingGeoPrompt.value = null
+    }
+
+    fun dismissPendingNaviGeo() {
+        navPendingGeoPrompt.value = null
+    }
+
+    private fun isNaviDestinationLocked(): Boolean {
+        val dash = snapshot.value
+        val speed = dash.telemetry.speedKmh ?: return dash.authenticated
+        return dash.authenticated && speed > 0.5f
+    }
+
+    private fun maybePromptDeferredGeo(telemetry: CarTelemetry, authenticated: Boolean) {
+        val speed = telemetry.speedKmh
+        val locked = authenticated && (speed == null || speed > 0.5f)
+        if (locked) return
+        if (pendingGeoTarget != null) {
+            navPendingGeoPrompt.value = pendingGeoTarget
+            pendingGeoTarget = null
+        }
+        if (pendingGeoAddressOnly != null) {
+            navGeoUserMessage.tryEmit(R.string.navi_geo_address_only)
+            pendingGeoAddressOnly = null
+        }
     }
 
     fun clearNaviPath() {
@@ -160,7 +208,15 @@ class BasicViewModel : ViewModel(), ServiceConnection {
     fun setNaviSimulation(context: Context, enabled: Boolean) {
         BasicPrefs.setNaviSimulation(context, enabled)
         navSimulation.value = enabled
-        service?.let { attachPositionSource(it, enabled) }
+        if (enabled) {
+            attachPositionSource(service, true)
+        } else if (service != null) {
+            attachPositionSource(service, false)
+        } else {
+            positionCollectJob?.cancel()
+            positionSource = null
+            navPosition.value = null
+        }
     }
 
     fun setNaviDarkMap(enabled: Boolean) {
@@ -171,6 +227,7 @@ class BasicViewModel : ViewModel(), ServiceConnection {
         val app = context.applicationContext
         navSaved.value = NaviSavedDestinations.load(app)
         navSimulation.value = BasicPrefs.naviSimulation(app)
+        if (navSimulation.value) attachPositionSource(service, true)
     }
 
     fun startGpsTest() {
@@ -703,11 +760,6 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                 launch { service.driverTripActive.collect { driverActiveTrip.value = it } }
                 launch { service.driverTrips().collect { driverHistory.value = it.trips } }
                 attachPositionSource(service, navSimulation.value)
-                launch {
-                    service.telemetry.collect { telemetry ->
-                        recordGpsPathAndTest(telemetry)
-                    }
-                }
                 combine(
                     service.state,
                     service.background,
@@ -715,57 +767,74 @@ class BasicViewModel : ViewModel(), ServiceConnection {
                     service.tripDistanceKm,
                     service.vehicle,
                 ) { connection, background, telemetry, tripDistanceKm, vehicle ->
+                    maybePromptDeferredGeo(telemetry, connection == ConnectionState.AUTHENTICATED)
                     Dashboard(connection, background, telemetry, tripDistanceKm, vehicle)
                 }.collect { snapshot.value = it }
             }
+        } else if (navSimulation.value) {
+            attachPositionSource(null, true)
         }
     }
 
-    private fun attachPositionSource(service: CarService, simulation: Boolean) {
+    private fun attachPositionSource(service: CarService?, simulation: Boolean) {
         positionCollectJob?.cancel()
         positionSource = if (simulation) {
             SimulatedPositionSource(viewModelScope)
         } else {
-            CarPositionSource(viewModelScope, service.telemetry)
+            val live = requireNotNull(service) { "Car required for live GNSS" }
+            CarPositionSource(viewModelScope, live.telemetry)
         }
+        var lastTelemetry = CarTelemetry()
         positionCollectJob = viewModelScope.launch {
-            positionSource?.position?.collect { navPosition.value = it }
+            launch {
+                while (isActive) {
+                    delay(1_000)
+                    navPosition.value?.let { p ->
+                        val fresh = lab.idrive.basic.navi.NaviPositionEngine.withFreshStale(p)
+                        if (fresh != p) navPosition.value = fresh
+                    }
+                }
+            }
+            positionSource?.telemetry?.let { flow ->
+                launch { flow.collect { lastTelemetry = it } }
+            }
+            positionSource?.position?.collect { pos ->
+                navPosition.value = pos
+                if (pos != null) recordGpsPathAndTest(pos, lastTelemetry)
+            }
         }
     }
 
-    private fun recordGpsPathAndTest(telemetry: CarTelemetry) {
-        val pos = navPosition.value ?: lab.idrive.basic.navi.NaviPositionEngine.fromTelemetry(telemetry)
-        if (pos != null) {
-            NaviGpsExportStats.onSample(
-                quality = pos.quality,
-                heading = pos.headingDeg,
-                speedKmh = telemetry.speedKmh,
-                speedActualKmh = telemetry.speedKmh,
-                extendedSpeedKmh = telemetry.gpsExtendedSpeedKmh,
-                atMs = pos.observedAtMs,
+    private fun recordGpsPathAndTest(pos: CarPosition, telemetry: CarTelemetry) {
+        NaviGpsExportStats.onSample(
+            quality = pos.quality,
+            heading = pos.headingDeg,
+            speedKmh = telemetry.speedKmh,
+            speedActualKmh = telemetry.speedKmh,
+            extendedSpeedKmh = telemetry.gpsExtendedSpeedKmh,
+            atMs = pos.observedAtMs,
+        )
+        if (gpsTestSession.running) {
+            gpsTestSession.add(
+                GpsTestSample(
+                    atMs = pos.observedAtMs,
+                    latitude = pos.latitude,
+                    longitude = pos.longitude,
+                    headingDeg = pos.headingDeg,
+                    speedActualKmh = telemetry.speedKmh,
+                    speedExtendedKmh = telemetry.gpsExtendedSpeedKmh,
+                ),
             )
-            if (gpsTestSession.running) {
-                gpsTestSession.add(
-                    GpsTestSample(
-                        atMs = pos.observedAtMs,
-                        latitude = pos.latitude,
-                        longitude = pos.longitude,
-                        headingDeg = pos.headingDeg,
-                        speedActualKmh = telemetry.speedKmh,
-                        speedExtendedKmh = telemetry.gpsExtendedSpeedKmh,
-                    ),
-                )
-                if (!gpsTestSession.running) {
-                    gpsTestRunning.value = false
-                    gpsTestReport.value = gpsTestSession.report
-                    NaviGpsTestExport.publish(gpsTestSession.report)
-                }
+            if (!gpsTestSession.running) {
+                gpsTestRunning.value = false
+                gpsTestReport.value = gpsTestSession.report
+                NaviGpsTestExport.publish(gpsTestSession.report)
             }
-            val point = LatLng(pos.latitude, pos.longitude)
-            val prev = navPath.value.lastOrNull()
-            if (prev == null || prev.latitude != point.latitude || prev.longitude != point.longitude) {
-                navPath.value = (navPath.value + point).takeLast(2000)
-            }
+        }
+        val point = LatLng(pos.latitude, pos.longitude)
+        val prev = navPath.value.lastOrNull()
+        if (prev == null || prev.latitude != point.latitude || prev.longitude != point.longitude) {
+            navPath.value = (navPath.value + point).takeLast(2000)
         }
     }
 }

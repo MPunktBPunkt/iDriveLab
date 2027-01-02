@@ -451,4 +451,10 @@
     <string name="id5_lab_image_clear_journal">Clear image journal</string>
     <string name="id5_lab_export_evidence">Save evidence JSON</string>
     <string name="id5_lab_evidence_saved">Evidence under files/id5-lab-evidence/</string>
+    <string name="navi_geo_address_only">Only an address was shared. Please pick the destination on the map.</string>
+    <string name="navi_geo_invalid">No valid destination in the link.</string>
+    <string name="navi_geo_deferred">Destination saved — confirm after you stop.</string>
+    <string name="navi_geo_confirm_title">Use shared destination?</string>
+    <string name="navi_geo_confirm_body">%1$s (%.5f, %.5f)</string>
+    <string name="navi_gps_test_summary">Interval %1$d ms · max gap %2$d ms · deviation p95 %3$.1f m · heading %4$s</string>
 </resources>

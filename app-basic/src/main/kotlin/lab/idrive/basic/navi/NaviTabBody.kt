@@ -65,6 +65,7 @@ fun NaviTabBody(
     var consent by remember { mutableStateOf(NaviMapConsent.isGranted(context)) }
     var bearingUp by remember { mutableStateOf(true) }
     var recenterTick by remember { mutableStateOf(0) }
+    var followCar by remember { mutableStateOf(true) }
     val online = rememberOnline(context)
     val defaultDestName = stringResource(R.string.navi_default_destination_name)
     val scroll = rememberScrollState()
@@ -121,8 +122,10 @@ fun NaviTabBody(
                 sessionPath = path,
                 bearingUp = bearingUp,
                 darkStyle = darkMap,
+                followCar = followCar,
                 recenterTick = recenterTick,
                 modifier = Modifier.fillMaxWidth().height(280.dp),
+                onUserPan = { followCar = false },
                 onLongPress = { point ->
                     if (!destinationLocked) {
                         onDestination(NaviDestination(point.latitude, point.longitude, defaultDestName))
@@ -155,7 +158,10 @@ fun NaviTabBody(
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
             OutlinedButton(
-                onClick = { recenterTick++ },
+                onClick = {
+                    followCar = true
+                    recenterTick++
+                },
                 enabled = consent && online && position != null,
                 modifier = Modifier.weight(1f),
             ) { Text(stringResource(R.string.navi_center_on_car)) }
@@ -201,8 +207,19 @@ fun NaviTabBody(
             onClick = { if (gpsTestRunning) onStopGpsTest() else onStartGpsTest() },
             modifier = Modifier.fillMaxWidth(),
         ) { Text(if (gpsTestRunning) stringResource(R.string.navi_gps_test_stop) else stringResource(R.string.navi_gps_test_start)) }
-        gpsTestReport?.let {
+        gpsTestReport?.let { report ->
             Text(stringResource(R.string.navi_gps_test_done), style = MaterialTheme.typography.labelSmall)
+            val headingText = report.headingDeltaMedianDeg?.let { "%.1f°".format(it) } ?: "—"
+            Text(
+                stringResource(
+                    R.string.navi_gps_test_summary,
+                    report.intervalMedianMs,
+                    report.intervalMaxGapMs,
+                    report.jumpP95M,
+                    headingText,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+            )
         }
     }
 }

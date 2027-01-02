@@ -416,4 +416,10 @@
     <string name="rhmi_debug_status_rhmi">RHMI</string>
     <string name="rhmi_debug_last">Letztes Ereignis: %1$s · actionId %2$s</string>
     <string name="rhmi_debug_session">Debug-Session %1$s…</string>
+    <string name="navi_geo_address_only">Nur eine Adresse geteilt. Bitte das Ziel auf der Karte wählen.</string>
+    <string name="navi_geo_invalid">Kein gültiges Ziel im Link.</string>
+    <string name="navi_geo_deferred">Ziel vorgemerkt — nach dem Anhalten bestätigen.</string>
+    <string name="navi_geo_confirm_title">Geteiltes Ziel übernehmen?</string>
+    <string name="navi_geo_confirm_body">%1$s (%.5f, %.5f)</string>
+    <string name="navi_gps_test_summary">Takt %1$d ms · max. Lücke %2$d ms · Abweichung p95 %3$.1f m · Richtung %4$s</string>
 </resources>

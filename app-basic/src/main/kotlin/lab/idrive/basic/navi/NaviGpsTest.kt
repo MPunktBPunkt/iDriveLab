@@ -58,12 +58,12 @@ object NaviGpsTestAnalyzer {
                 if (prev.latitude == cur.latitude && prev.longitude == cur.longitude) dup++
                 val dtSec = (cur.atMs - prev.atMs).coerceAtLeast(1L) / 1000.0
                 val dist = haversineM(prev.latitude, prev.longitude, cur.latitude, cur.longitude)
-                val expected = (prev.speedActualKmh ?: 0f) / 3.6f * dtSec
-                jumps.add(kotlin.math.abs(dist - expected))
+                val speeds = listOfNotNull(prev.speedActualKmh, cur.speedActualKmh)
+                if (speeds.isNotEmpty()) jumps.add(kotlin.math.abs(dist - speeds.average() / 3.6 * dtSec))
                 val moveBearing = bearingDeg(prev.latitude, prev.longitude, cur.latitude, cur.longitude)
                 val h = cur.headingDeg
                 val spd = cur.speedActualKmh
-                if (h != null && spd != null && spd > 20f) {
+                if (h != null && spd != null && spd > 20f && dist >= MIN_BEARING_DISTANCE_M) {
                     headingDeltas.add(angularDiffDeg(h.toDouble(), moveBearing))
                 }
                 val ext = cur.speedExtendedKmh
@@ -87,6 +87,9 @@ object NaviGpsTestAnalyzer {
             speedRatioMedian = speedRatios.takeIf { it.isNotEmpty() }?.let { percentile(it, 0.5) },
         )
     }
+
+    /** Below this distance the direction between two fixes is noise. */
+    private const val MIN_BEARING_DISTANCE_M = 3.0
 
     private fun percentile(values: List<Double>, p: Double): Double {
         if (values.isEmpty()) return 0.0
@@ -153,7 +156,8 @@ class NaviGpsTestSession {
             stop(sample.atMs)
             return false
         }
-        samples += sample
+        // Telemetry also fires for speed, rpm and so on; count each GPS fix once.
+        if (samples.lastOrNull()?.atMs != sample.atMs) samples += sample
         return true
     }
 

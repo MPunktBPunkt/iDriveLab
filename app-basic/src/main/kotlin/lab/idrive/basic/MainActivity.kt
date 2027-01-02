@@ -2,6 +2,7 @@ package lab.idrive.basic
 
 import android.Manifest
 import android.content.Intent
+import lab.idrive.basic.navi.NaviGeoUri
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -11,6 +12,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 
@@ -22,14 +24,17 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun handleGeoIntent(intent: Intent?) {
-        val uri = intent?.data ?: return
-        if (uri.scheme != "geo") return
-        val part = uri.schemeSpecificPart?.substringBefore("?") ?: return
-        val coords = part.split(",").map { it.trim().toDoubleOrNull() }
-        val lat = coords.getOrNull(0) ?: return
-        val lon = coords.getOrNull(1) ?: return
-        val label = uri.getQueryParameter("q")
-        model.setNaviDestinationFromGeo(lat, lon, label)
+        if (intent?.data?.scheme != "geo") return
+        when (val geo = NaviGeoUri.parse(intent.dataString)) {
+            is NaviGeoUri.Result.Target ->
+                model.applyNaviGeoTarget(geo.latitude, geo.longitude, geo.label)
+            is NaviGeoUri.Result.AddressOnly ->
+                if (!model.tryDeferNaviGeoAddress(geo.text)) {
+                    Toast.makeText(this, R.string.navi_geo_address_only, Toast.LENGTH_LONG).show()
+                }
+            NaviGeoUri.Result.Invalid ->
+                Toast.makeText(this, R.string.navi_geo_invalid, Toast.LENGTH_LONG).show()
+        }
     }
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
@@ -42,7 +47,13 @@ class MainActivity : ComponentActivity() {
         handleGeoIntent(intent)
         setContent {
             RhmiDebugLabHostEffect(model)
+            LaunchedEffect(Unit) {
+                model.navGeoUserMessageFlow.collect { resId ->
+                    Toast.makeText(this@MainActivity, resId, Toast.LENGTH_LONG).show()
+                }
+            }
             val dashboard by model.dashboard.collectAsStateWithLifecycle()
+            val navGeoPrompt by model.navPendingGeoPromptState.collectAsStateWithLifecycle()
             val expertMode by model.expertModeState.collectAsStateWithLifecycle()
             val expertRead by model.expertReadState.collectAsStateWithLifecycle()
             val menu by model.menuState.collectAsStateWithLifecycle()
@@ -107,6 +118,9 @@ class MainActivity : ComponentActivity() {
                 gpsTestRunning = gpsTestRunning,
                 gpsTestReport = gpsTestReport,
                 navDestinationLocked = destLocked,
+                navGeoPrompt = navGeoPrompt,
+                onConfirmNavGeo = model::confirmPendingNaviGeo,
+                onDismissNavGeo = model::dismissPendingNaviGeo,
                 valhallaBaseUrl = model.valhallaBaseUrl(this@MainActivity),
                 onNaviDestination = model::setNaviDestination,
                 onNaviComputeRoute = model::computeNaviRoute,

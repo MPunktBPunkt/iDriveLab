@@ -3,10 +3,11 @@ package lab.idrive.basic.navi
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import lab.idrive.domain.CarPosition
@@ -37,14 +38,16 @@ class SimulatedPositionSource(
 
     private val _position = MutableStateFlow<CarPosition?>(null)
     override val position: StateFlow<CarPosition?> = _position.asStateFlow()
-    override val telemetry: Flow<CarTelemetry>? = null
+    private val _telemetry = MutableSharedFlow<CarTelemetry>(replay = 1)
+    override val telemetry: Flow<CarTelemetry> = _telemetry.asSharedFlow()
 
     private var index = 0
     private var legT = 0.0
+    private var simClockMs = 0L
 
     init {
         scope.launch {
-            emitAt(0, waypoints[0])
+            emitAt(waypoints[0])
             while (isActive) {
                 delay(1_000)
                 advance()
@@ -56,7 +59,7 @@ class SimulatedPositionSource(
         val from = waypoints[index]
         val to = waypoints[(index + 1).coerceAtMost(waypoints.lastIndex)]
         if (index >= waypoints.lastIndex) {
-            emitAt(index, from)
+            emitAt(from)
             return
         }
         legT += 0.12
@@ -67,20 +70,33 @@ class SimulatedPositionSource(
         val lat = from.first + (to.first - from.first) * legT
         val lon = from.second + (to.second - from.second) * legT
         val heading = bearingDeg(from.first, from.second, to.first, to.second)
-        emitAt(index, lat to lon, heading, speedKmh = 45f)
+        emitAt(lat to lon, heading, speedKmh = 45f)
     }
 
-    private fun emitAt(seq: Int, point: Pair<Double, Double>, heading: Float? = null, speedKmh: Float = 0f) {
-        val now = System.currentTimeMillis()
+    private fun emitAt(point: Pair<Double, Double>, heading: Float? = null, speedKmh: Float = 0f) {
+        if (simClockMs == 0L) simClockMs = System.currentTimeMillis() else simClockMs += 1_000
+        val atMs = simClockMs
         _position.value = CarPosition(
             latitude = point.first,
             longitude = point.second,
             headingDeg = heading,
             altitudeM = 12f,
             quality = 3,
-            observedAtMs = now,
+            observedAtMs = atMs,
             stale = false,
             displayHeadingDeg = heading,
+        )
+        _telemetry.tryEmit(
+            CarTelemetry(
+                speedKmh = speedKmh,
+                gpsLatitude = point.first,
+                gpsLongitude = point.second,
+                gpsHeading = heading,
+                gpsAltitude = 12f,
+                gpsQuality = 3,
+                gpsExtendedSpeedKmh = speedKmh,
+                gpsUpdatedAtMs = atMs,
+            ),
         )
     }
 

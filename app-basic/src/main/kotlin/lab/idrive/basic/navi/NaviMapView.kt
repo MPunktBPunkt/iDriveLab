@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -21,6 +22,7 @@ import org.maplibre.android.geometry.LatLng
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.LineLayer
+import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
@@ -39,14 +41,17 @@ fun NaviMapView(
     sessionPath: List<LatLng>,
     bearingUp: Boolean,
     darkStyle: Boolean,
+    followCar: Boolean,
     recenterTick: Int,
     modifier: Modifier = Modifier,
+    onUserPan: () -> Unit,
     onLongPress: (LatLng) -> Unit,
 ) {
     val context = LocalContext.current
     remember { MapLibre.getInstance(context) }
     val mapView = remember { MapView(context) }
     var appliedRecenter by remember { mutableIntStateOf(-1) }
+    var mapListenersAttached by remember { mutableStateOf(false) }
     val styleUrl = if (darkStyle) STYLE_DARK else STYLE_LIGHT
     DisposableEffect(mapView) {
         mapView.onCreate(null)
@@ -61,18 +66,48 @@ fun NaviMapView(
         modifier = modifier,
         update = { view ->
             view.getMapAsync { map ->
+                if (!mapListenersAttached) {
+                    map.addOnMapLongClickListener { point ->
+                        onLongPress(point)
+                        true
+                    }
+                    map.addOnCameraMoveStartedListener { reason ->
+                        if (reason == org.maplibre.android.maps.MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) {
+                            onUserPan()
+                        }
+                    }
+                    mapListenersAttached = true
+                }
                 if (map.style?.uri != styleUrl) {
                     map.setStyle(Style.Builder().fromUri(styleUrl)) { style ->
                         bindLayers(style)
-                        updateMap(map, style, position, routeLine, sessionPath, bearingUp, recenterTick, appliedRecenter) { appliedRecenter = it }
-                        map.addOnMapLongClickListener { point ->
-                            onLongPress(point)
-                            true
-                        }
+                        updateMap(
+                            map,
+                            style,
+                            position,
+                            routeLine,
+                            sessionPath,
+                            bearingUp,
+                            followCar,
+                            recenterTick,
+                            appliedRecenter,
+                            onApplied = { appliedRecenter = it },
+                        )
                     }
                 } else {
                     map.style?.let { style ->
-                        updateMap(map, style, position, routeLine, sessionPath, bearingUp, recenterTick, appliedRecenter) { appliedRecenter = it }
+                        updateMap(
+                            map,
+                            style,
+                            position,
+                            routeLine,
+                            sessionPath,
+                            bearingUp,
+                            followCar,
+                            recenterTick,
+                            appliedRecenter,
+                            onApplied = { appliedRecenter = it },
+                        )
                     }
                 }
             }
@@ -107,6 +142,8 @@ private fun bindLayers(style: Style) {
         style.addLayer(
             SymbolLayer(LAYER_CAR, SOURCE_CAR).withProperties(
                 PropertyFactory.iconImage(ICON_CAR),
+                // Heading is relative to north, so rotate with the map and not with the screen.
+                PropertyFactory.iconRotationAlignment(Property.ICON_ROTATION_ALIGNMENT_MAP),
                 PropertyFactory.iconAllowOverlap(true),
                 PropertyFactory.iconIgnorePlacement(true),
                 PropertyFactory.iconSize(1.2f),
@@ -122,6 +159,7 @@ private fun updateMap(
     routeLine: List<Pair<Double, Double>>,
     sessionPath: List<LatLng>,
     bearingUp: Boolean,
+    followCar: Boolean,
     recenterTick: Int,
     appliedRecenter: Int,
     onApplied: (Int) -> Unit,
@@ -146,13 +184,15 @@ private fun updateMap(
         val bearing = (position.displayHeadingDeg ?: 0f).toDouble()
         carSrc?.setGeoJson(Feature.fromGeometry(Point.fromLngLat(lon, lat)))
         style.getLayerAs<SymbolLayer>(LAYER_CAR)?.setProperties(
-            PropertyFactory.iconRotate(if (bearingUp) bearing.toFloat() else 0f),
+            PropertyFactory.iconRotate(bearing.toFloat()),
         )
-        if (appliedRecenter != recenterTick) {
-            onApplied(recenterTick)
+        val recenterNow = appliedRecenter != recenterTick
+        if (recenterNow) onApplied(recenterTick)
+        if (followCar || recenterNow) {
+            val zoom = if (recenterNow) 15.0 else map.cameraPosition.zoom
             map.cameraPosition = CameraPosition.Builder()
                 .target(LatLng(lat, lon))
-                .zoom(15.0)
+                .zoom(zoom)
                 .bearing(if (bearingUp) bearing else 0.0)
                 .build()
         }
