@@ -3,6 +3,14 @@
 Normative Details: [DEVELOPER-BASIC](DEVELOPER-BASIC.md). Nur **feld- und versionsrelevante**
 Zeilen; vollständige Git-Historie auf `main`.
 
+## 0.6.2k
+
+`versionCode` 122. **Navi (6c):** verschachteltes Scrollen entfernt (Tab-Crash), Geo-Dialog-Format, Map-Lifecycle/Touch, Simulation 50 km/h für GPS-Test; Robolectric Tab-Smoke + Platzhalter-Tests. Berichte: [lab-results-20270102-basic-062k.md](../lab-results/lab-results-20270102-basic-062k.md), [7T-Desk](../lab-results/lab-results-20270102-basic-062k-7t-desk.md).
+
+## 0.6.2j
+
+`versionCode` 121. **Navi (6b):** `geo:`-Deferral/Dialog, Map-Follow, `PositionSource`/GPS-Test, Entfernung HU-Navigate-Wire. Bericht: [lab-results-20270102-basic-062j.md](../lab-results/lab-results-20270102-basic-062j.md).
+
 ## 0.6.2i
 
 `versionCode` 120. Tab **Navi** (Telefon-Routing): Valhalla FOSSGIS, `PositionSource` Auto/Simulation, GPS-Messung, gemerkte Ziele — **kein** HU-`linkAction`. Bericht: [lab-results-20270102-basic-062i.md](../lab-results/lab-results-20270102-basic-062i.md).

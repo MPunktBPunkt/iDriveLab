@@ -1,0 +1,16 @@
+{
+  "source": "lab_logs_snapshot @ 127.0.0.1:18765 (7T SSH debug, 2027-01-02 ~11:52 CET)",
+  "naviGpsTestReport": {
+    "sampleCount": 55,
+    "durationMs": 54000,
+    "intervalMedianMs": 1000,
+    "intervalP95Ms": 1000,
+    "intervalMaxGapMs": 1000,
+    "duplicateFraction": 0,
+    "jumpMedianM": 0.0010954099997544375,
+    "jumpP95M": 0.0014705241143335712,
+    "headingDeltaMedianDeg": 0.012461649788747309,
+    "headingDeltaP95Deg": 0.013341670707802677,
+    "speedRatioMedian": 1
+  }
+}
