@@ -1,6 +1,6 @@
 # Lab 0.6.2i — Navi Stufe 1 (Telefon)
 
-**Build:** `0.6.2i` / **120** · `publishBasicDist`: **64 879 328** Bytes (~61,9 MiB; 0.6.2h identisch, +Routing-Logik im APK).
+**Build:** `0.6.2i` / **120** · `publishBasicDist`: **64 916 852** Bytes (~61,9 MiB; 0.6.2h ~64,88 MB).
 
 ## Desk
 
