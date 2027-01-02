@@ -1,6 +1,6 @@
 # iDrive Basic 0.6.2j (121) — Auftrag 6b Navi-Fixes
 
-**Basis:** `57880ec` · **Build:** `0.6.2j` / **121** · **Dist:** `~/idrive-lab/dist/iDriveBasic-debug.apk` (64 936 316 Bytes).
+**Basis:** `57880ec` · **Build:** `0.6.2j` / **121** · **Dist:** `~/idrive-lab/dist/iDriveBasic-debug.apk` (64 936 316 Bytes, SHA-256 `de0479d741613d32722b18e93b03429b52ba05e612f955fce5084bb05033d319`).
 
 ## Änderungen (Review 6 → 6b)
 
